@@ -11,6 +11,46 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_python_trace(self):
+        """Compare every displayed trace with the calls and returns of its Python example."""
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('function traceCount('):page.index('function traceLink(')]
+        script=model+"""
+const runs=[];
+for(const step of [1,2]){
+  for(let n=0;n<=5;n++)runs.push(traceCount(n,step));
+}
+for(const args of [[-1,1],[2.5,1],[6,1],[3,0]])require('node:assert/strict').throws(()=>traceCount(...args),RangeError);
+console.log(JSON.stringify(runs))
+"""
+        traces=json.loads(subprocess.check_output(['node'],input=script.encode('utf8')))
+        for step in [1,2]:
+            for start in range(6):
+                with self.subTest(step=step,start=start):
+                    stack=[]
+                    expected=[]
+                    def record(action,n,line,value=None):
+                        expected.append((action,n,line,value,stack.copy()))
+                    def count(n):
+                        stack.append(n)
+                        record('call',n,2)
+                        if n==0:
+                            record('base',n,3,0)
+                            stack.pop()
+                            return 0
+                        record('wait',n,4)
+                        answer=step+count(n-1)
+                        record('return',n,4,answer)
+                        stack.pop()
+                        return answer
+                    record('start',start,5)
+                    result=count(start)
+                    record('print',start,5,result)
+                    actual=traces.pop(0)
+                    self.assertEqual(expected,[(e['action'],e['n'],e['line'],e['value'],e['stack']) for e in actual])
+                    self.assertEqual(result,step*start)
+        self.assertFalse(traces)
+
     def test_companion_coverage(self):
         """Each topic has distinct choices and two clues. Each realm has two kinds of support."""
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')

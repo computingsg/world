@@ -166,6 +166,90 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
  #lumi{top:calc(3% + 50px);font-size:13px;padding:2px 12px 2px 5px}#lumi .lumiFace{font-size:29px}
 }
 
+/* Python lab */
+#inside .traceLink{display:block;text-align:left;width:100%;padding:12px 16px;margin:10px 0 12px;border-radius:14px;color:#fff;background:linear-gradient(105deg,#19184a,#423493);font-size:16px}
+.traceLink small{display:block;color:#98f8e6;font-weight:500;margin-top:3px}
+#modal.tracing{margin:auto;width:min(94vw,790px);max-height:94dvh;padding:22px 24px;background:#111037;color:white;border:1px solid #726da3;box-shadow:0 22px 80px #06062996}
+.tracing::backdrop{background:#070724ae}
+.tracing #tag{color:#88f9e8;margin:5px 0 9px}.tracing #modalTitle{font-size:29px;margin:0 0 14px}
+.tracing #close,.tracing #mic2{background:#39376b;color:white}
+.traceOptions,.traceControls,.traceFoot,.traceHead,.traceReadout,.tracePrompt,.traceChoices,.traceFrame{display:flex;align-items:center;gap:8px}
+.traceOptions,.traceFoot,.tracePrompt,.traceHead,.traceFrame{justify-content:space-between;flex-wrap:wrap}
+.traceOptions{font-size:15px;color:#e3e4ff;margin-bottom:12px}
+.traceOptions select{font:inherit;font-weight:700;background:#292555;color:#ffde77;border:1px solid #7173a4;padding:6px;border-radius:10px;cursor:pointer}
+.traceGrid{display:grid;grid-template-columns:1.14fr 1fr;gap:12px}
+.traceSource,.traceSky{border-radius:18px;border:1px solid #464777;background:#090b29;position:relative;padding:16px;min-width:0}
+.traceSky{background:radial-gradient(ellipse at 50% 100%,#49388388,transparent 80%),radial-gradient(#e2e4fd44 .6px,transparent .9px) 5px 7px / 27px 24px,#181646;display:flex;flex-direction:column;justify-content:space-between}
+.traceKicker{font-size:11px;color:#bcbbe9;font-weight:800;text-transform:uppercase;letter-spacing:1.8px}
+.traceSource pre{font:15px/1.95 Consolas,monospace;margin:8px -6px 12px;color:#ecebff}
+.traceLine{display:block;padding-left:6px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.traceLine.hot{color:#ffdf74;background:#5041248a;box-shadow:inset 3px 0 #ffce56}
+.onReturn .traceLine.hot{color:#7cfce1;background:#1154529c;box-shadow:inset 3px 0 #7cfce1}
+.traceOutput,.tracePhase{font:bold 15px Consolas,monospace;color:#8bffe0;white-space:pre}
+.traceHead span{font-size:12px;color:#d6e1ff}.tracePhase{text-align:center;margin-top:5px}
+.traceTower{display:flex;flex-direction:column-reverse;justify-content:flex-start;gap:4px;min-height:166px;padding-top:5px}
+.emptyStack{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:95%;text-align:center;color:#f0eaff}
+.emptyStack b{font-size:12px;color:#bbb5ee;display:block;margin-bottom:6px}.emptyStack code{font:700 16px Consolas,monospace;color:#ffde77}
+.traceFrame{color:#d1ceef;background:#343161;border:1px solid #524d86;padding:2px 11px;border-radius:8px;font-size:13px;line-height:18px}
+.traceFrame code{font:bold 14px Consolas,monospace}.traceFrame.active{background:#ffdb76;border-color:#fff4c6;color:#301e18;font-weight:750;box-shadow:0 2px 12px #fdc94938}
+.traceFrame.giving{background:#77f8df;border-color:#bcfff6;color:#062e38}
+@media(prefers-reduced-motion:no-preference){.tracing:not(.noDrift) .traceFrame{animation:pushFrame .32s ease-out}.tracing:not(.noDrift) .traceFrame.giving{animation:yieldFrame .32s ease-out}}
+@keyframes pushFrame{from{transform:translateY(-12px);opacity:.24}}
+@keyframes yieldFrame{from{transform:scale(.95)}}
+.traceReadout{gap:13px;font-size:15px;min-height:67px;padding:8px 0}
+.traceReadout b{flex:none;font:700 14px Consolas,monospace;color:#ffdf77}
+.traceControls button,.traceChoices button,.trChange{padding:10px 14px;font-size:15px;color:white;border-radius:22px;background:#38356c}
+.traceControls button{flex:1}.traceControls .trStep,.traceChoices button[aria-pressed=true]{background:#ffd568;color:#171336}
+.traceControls button:disabled{opacity:.5;cursor:default}.traceChoices button:disabled{cursor:default;transform:none}
+.traceTask{margin-top:14px;padding:12px 16px;background:#24224e;border-radius:16px;font-size:15px}
+.traceTask .lumiHint,.trChange{margin:6px 0 0;color:#93ffe5;background:transparent;padding:5px 0}
+.traceTask .clueBox,.traceTask .shine{margin:0}.traceChoices button{min-width:42px;padding:7px 14px;border:1px solid #7976ab}
+.traceNote{display:block;color:#d4d4f4;font-size:14px;margin-top:5px}.trChange{display:block}
+.traceFoot button{font-size:14px;padding:11px 0 0;color:#cacaff}.traceFoot .trQuiz{color:#84fae4}
+.tracing :focus-visible{outline:3px solid #a2ffed;outline-offset:2px}
+@media(max-width:710px){
+ #modal.tracing{padding:14px;max-height:97dvh;width:96vw;border-radius:21px}
+ .tracing #tag{font-size:10px;letter-spacing:1.1px}.tracing #modalTitle{font-size:23px;margin:0 0 10px}
+ .tracing #mic2,.tracing #close{top:10px}.tracing #close{right:9px}.tracing #mic2{right:50px}
+ .traceOptions{font-size:13px;gap:4px;margin-bottom:8px}.traceOptions select{padding:5px}
+ .traceGrid{grid-template-columns:1fr;gap:7px}
+ .traceSource,.traceSky{padding:9px 12px;border-radius:12px}.traceSource pre{font-size:14px;margin:4px -5px 0;line-height:1.5}
+ .traceOutput{position:absolute;right:12px;top:13px;font-size:13px}
+ .traceTower{min-height:133px;padding-top:3px;gap:2px}
+ .traceFrame{font-size:12px;padding:1px 9px;line-height:16px}.traceFrame code{font-size:13px}
+ .tracePhase{font-size:13px;position:absolute;right:11px;top:6px}.traceHead span{display:none}
+ .traceReadout{font-size:14px;min-height:76px;gap:9px}.traceReadout b{font-size:12px;min-width:47px}
+ .traceControls{gap:5px}.traceControls button{font-size:13px;padding:10px 3px;white-space:nowrap}
+ .traceTask{margin-top:9px;font-size:14px;padding:9px 11px}.traceNote{font-size:13px}
+ .traceChoices button{padding:6px 10px;min-width:37px}.traceChoices{gap:5px}
+ .traceTask .lumiHint{font-size:13px}.traceFoot button{font-size:13px}
+}
+.traceTask{min-height:130px}
+@media(max-width:710px){
+ .traceTask{min-height:122px}
+ #modal.tracing{height:min(97dvh,770px)}
+}
+@media(max-width:359px){.traceReadout{min-height:95px}.traceTask{min-height:151px}}
+@media(min-width:711px) and (max-width:860px){.traceSource pre{font-size:14px}}
+@media(max-height:565px) and (orientation:landscape){
+ #modal.tracing{max-height:98dvh;padding:10px 14px;border-radius:16px}
+ .tracing #modalTitle{font-size:20px;margin:0 0 7px}.tracing #tag{display:none}
+ .tracing #close,.tracing #mic2{top:4px;height:30px;width:30px}
+ .tracing #mic2{right:43px}.tracing #close{right:9px}
+ .traceGrid{grid-template-columns:1.12fr 1fr;gap:8px}
+ .traceSource,.traceSky{padding:7px 10px;border-radius:11px}
+ .traceSource pre{font-size:13px;margin:4px -4px;line-height:1.55}
+ .traceOutput{position:absolute;right:10px;top:10px;font-size:13px}
+ .traceTower{min-height:116px;gap:1px;padding-top:1px}
+ .traceFrame,.traceFrame code{font-size:12px;line-height:16px;padding:0 5px}
+ .tracePhase{font-size:12px;position:absolute;right:11px;top:6px}.traceHead span{display:none}
+ .traceOptions{font-size:13px;margin-bottom:7px}.traceOptions select{padding:2px 4px}
+ .traceReadout{font-size:13px;min-height:50px;padding:4px 0}
+ .traceControls button{padding:7px;font-size:13px}
+ .traceTask{margin-top:8px;min-height:116px;padding:8px 12px;font-size:14px}
+ .traceChoices button{padding:4px 10px}
+}
+
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
 <header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>ComputingSG</small>Atlas</div></div>
@@ -266,7 +350,8 @@ function show(n){
   try{history.replaceState(null,'','#'+routeNames[current])}catch{}
  }
 }
-function panel(title,tag){finishTrip();stopTour();
+function panel(title,tag){finishTrip();stopTour();stopTrace();
+ if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#lumi')pinRoute(inFlight?'fly':routeNames[current]);
  haltBoat();
  $('modalTitle').textContent=title;$('tag').textContent=tag;$('inside').replaceChildren();$('modal').scrollTop=0;
@@ -506,6 +591,7 @@ function practise(k,p,opts,answer){
   const pos=trail.indexOf(k);
   if(pos>=0&&pos+1<trail.length)button(opts,'Next in trail →',()=>lesson(trail[pos+1]),'chip');
   else if(pos>=0)button(opts,'See my trail →',trailPage,'chip');
+  if(k==='recursion')traceLink(area);
   if(!resting)button(area,'See my stars →',companion,'lumiText');
   area.tabIndex=-1;area.focus({preventScroll:true});area.scrollIntoView({block:'nearest'})
  }
@@ -636,6 +722,7 @@ function trailPage(){
   button(p,'Copy trail link',async function(){try{await navigator.clipboard.writeText(line.value);this.textContent='Link copied'}catch{line.select();this.textContent='Select and copy the link'}},'cta gold')
  }else{pinRoute('topics');button(p,'Try a beginner trail',()=>{trail=['steps','python','loops','order','search'];storeTrail();trailPage()},'choice')}
  button(p,'Choose topics  →',topicMap,'skip');
+ if(trail.includes('recursion'))traceLink(p);
  if(trail.join(',')===starter.join(','))button(p,'▶  Watch the walkthrough · 2:04',startTour,'askPrompt')
 }
 function topicMap(){
@@ -669,6 +756,166 @@ function branch(p,title,ids){
  add(p,'div',title,'mapLabel');const node=add(p,'div','','nodes');
  ids.forEach(id=>button(node,lookup[id][2],()=>lesson(id),'chip'))
 }
+// A bounded model of the two Python examples. The last entry is the top of the call stack.
+function traceCount(start,increment){
+ if(!Number.isInteger(start)||start<0||start>5||![1,2].includes(increment))throw new RangeError('Invalid trace');
+ const events=[],stack=[];
+ const record=(line,action,n,description,value=null)=>events.push({line,action,n,description,value,stack:stack.slice()});
+ function count(n){
+  stack.push(n);
+  record(2,'call',n,'count('+n+') checks '+n+' == 0. '+(n?'False. It needs a smaller call.':'True! We’ve reached the base case.'));
+  if(n===0){
+   record(3,'base',0,'Return 0 directly. No further call is needed.',0);
+   stack.pop();return 0
+  }
+  record(4,'wait',n,'count('+n+') pauses. It needs the answer from count('+(n-1)+') before it can add '+increment+'.');
+  const inner=count(n-1),result=increment+inner;
+  record(4,'return',n,'count('+(n-1)+') returned '+inner+'. Now count('+n+') returns '+increment+' + '+inner+' = '+result+'.',result);
+  stack.pop();return result
+ }
+ record(5,'start',start,'Python calls count('+start+'). Each call gets its own value of n. Watch the newest call at the top.');
+ const result=count(start);
+ record(5,'print',start,'The stack is empty. Python prints '+result+'. '+(start?start+' addition'+(start===1?'':'s')+' of '+increment+' took place as the calls returned.':'The first call reached the base case immediately.'),result);
+ return events
+}
+
+function traceLink(p){
+ const link=button(p,'Trace recursion  →',()=>stackLab(),'traceLink');
+ add(link,'small','Predict the output and step through Python')
+}
+let stopTrace=()=>{};
+function stackLab(){
+ selectedTopic='recursion';
+ if(!resting){
+  if(!routeReadyForLumi&&lastTopic===selectedTopic&&lastPath.includes(selectedTopic))trail=lastPath.slice();
+  lastTopic=selectedTopic;lastPath=trail.includes(selectedTopic)?trail.slice():[];remember()
+ }
+ if(inFlight)landAt(0);else if(current!==0)show(0);
+ const p=panel('Trace recursion','Parcel Moon  ·  Python lab'),modal=$('modal');pinRoute('trace');
+ modal.classList.add('tracing');modal.classList.toggle('noDrift',still);window.speechSynthesis?.cancel();
+ let start=3,inc=1,events=[],index=0,timer=null,guess=null,celebrated=false;
+ const settings=add(p,'div','','traceOptions');
+ function choose(label,values,onchange){
+  const holder=add(settings,'label',label),select=add(holder,'select','');
+  for(const v of values)add(select,'option',String(v)).value=v;
+  select.onchange=()=>{onchange(Number(select.value));reset()};
+  return select
+ }
+ const input=choose('Start at n = ',[0,1,2,3,4,5],v=>start=v);
+ const amount=choose('Add on return ',[1,2],v=>inc=v);
+ const grid=add(p,'div','','traceGrid'),source=add(grid,'div','','traceSource');
+ add(source,'b','Python','traceKicker');
+ const code=add(source,'pre',''),lines=[];
+ for(let j=1;j<=5;j++)lines[j]=add(code,'span','','traceLine');
+ const output=add(source,'div','','traceOutput');
+ const sky=add(grid,'div','','traceSky'),head=add(sky,'div','','traceHead');
+ add(head,'b','Call stack','traceKicker');const depth=add(head,'span','');
+ const tower=add(sky,'div','','traceTower');tower.setAttribute('role','list');tower.setAttribute('aria-label','Call stack, oldest first');
+ const emptyStack=add(sky,'div','','emptyStack');
+ const phase=add(sky,'div','','tracePhase');
+ const readout=add(p,'div','','traceReadout');readout.setAttribute('role','status');
+ const controls=add(p,'div','','traceControls');
+ const prev=button(controls,'← Back',()=>move(-1),'trBack');
+ const play=button(controls,'Play',toggle,'trPlay');
+ const next=button(controls,'Step →',()=>move(1),'trStep');
+ button(controls,'Reset',reset,'trReset');
+ const task=add(p,'div','','traceTask');
+ const links=add(p,'div','','traceFoot');
+ button(links,'Recursion quiz →',()=>lesson('recursion','quiz'),'trQuiz');
+ if(trail.includes('recursion'))button(links,'My trail',trailPage,'trTrail');
+ else button(links,'Five-stop trail',()=>{trail=starter.slice();trailPage()},'trTrail');
+ function pause(){clearInterval(timer);timer=null;play.textContent='Play'}
+ function toggle(){
+  if(timer!==null)return pause();
+  if(index===events.length-1){index=0;render()}
+  if(readAloud)window.speechSynthesis?.cancel();
+  play.textContent='Pause';
+  timer=setInterval(()=>{
+   if(document.hidden||$('voice').open||!modal.open||!grid.isConnected)return pause();
+   index++;render()
+  },2300)
+ }
+ function move(delta){
+  pause();index=Math.max(0,Math.min(events.length-1,index+delta));render();
+  say(events[index].description)
+ }
+ function reset(){
+  pause();if(readAloud)window.speechSynthesis?.cancel();
+  index=0;guess=null;celebrated=false;input.value=start;amount.value=inc;
+  events=traceCount(start,inc);
+  const text=['def count(n):','    if n == 0:','        return 0','    return '+inc+' + count(n - 1)','print(count('+start+'))'];
+  text.forEach((s,j)=>lines[j+1].textContent=s);
+  task.replaceChildren();
+  const prompt=add(task,'div','','tracePrompt');add(prompt,'b','What will Python print?');
+  const options=add(prompt,'div','','traceChoices');
+  const result=events.at(-1).value;
+  const values=[...new Set([result,start,start+1,Math.max(0,result-inc),result+1,result+2])].slice(0,3).sort((a,b)=>a-b);
+  for(const v of values){
+   const b=button(options,String(v),()=>{
+    guess=v;for(const el of options.children)el.setAttribute('aria-pressed',el===b);
+    note.textContent='You chose '+v+'. Step through the calls to check.';say(note.textContent)
+   },'trGuess');b.setAttribute('aria-pressed','false')
+  }
+  const note=add(task,'span','Choose an answer, then press Step or Play.','traceNote');note.setAttribute('role','status');
+  clueBox(task,'Watch what happens when n is zero. Does that call add anything?',start?'Count the calls with n above zero. Each adds '+inc+' once, on the way back.':'Check the first return statement. No other call is needed.');
+  render()
+ }
+ function render(){
+  const e=events[index],done=e.action==='print',returning=e.action==='return'||e.action==='base';
+  if(done)pause();
+  prev.disabled=index===0;next.disabled=done;
+  if(done)play.textContent='Replay';
+  code.classList.toggle('onReturn',returning);
+  lines.forEach((node,j)=>{node.classList.toggle('hot',j===e.line);if(j===e.line)node.setAttribute('aria-current','step');else node.removeAttribute('aria-current')});
+  output.textContent='Output   '+(done?e.value:'…');
+  depth.textContent=e.stack.length+' active';
+  emptyStack.hidden=e.stack.length!==0;
+  if(!emptyStack.hidden){
+   emptyStack.replaceChildren();
+   add(emptyStack,'b',done?'Return values':'First call');
+   add(emptyStack,'code',done?events.filter(x=>x.action==='base'||x.action==='return').map(x=>x.value).join(' → '):'count('+start+')')
+  }
+  while(tower.childElementCount>e.stack.length)tower.lastElementChild.remove();
+  e.stack.forEach((n,j)=>{
+   const top=j===e.stack.length-1;
+   let row=tower.children[j];
+   if(!row){row=add(tower,'div','','traceFrame');row.setAttribute('role','listitem');add(row,'code','count('+n+')');add(row,'span','')}
+   row.classList.toggle('active',top);row.classList.toggle('giving',top&&returning);
+   row.lastChild.textContent=!top?inc+' + ?':returning?'returns '+e.value:e.action==='wait'?'calls count('+(n-1)+')':'n = '+n;
+   row.setAttribute('aria-label','count('+n+') '+(!top?'waiting to add '+inc:row.lastChild.textContent))
+  });
+  phase.textContent=({start:'Ready to call',call:'↓ Check n',wait:'↓ Call again',base:'◆ Base case',return:'↑ Return',print:'All calls finished'})[e.action];
+  readout.replaceChildren();add(readout,'b',(index+1)+' / '+events.length);add(readout,'span',e.description);
+  if(done){
+   const correct=guess===e.value;
+   task.replaceChildren();
+   const line=guess===null?'The result is '+e.value+'. Try predicting the next one.':correct?'You predicted '+e.value+' correctly!':'You predicted '+guess+'. Python prints '+e.value+'. '+(start?'Go back to see which calls added '+inc+'.':'At zero, the function returns before it can add anything.');
+   if(correct&&!resting)celebrate(task,line);else add(task,'b',line);
+   const challenge=start===0?'Try count(3)':inc===1?'Change +1 to +2':'Try the base case';
+   button(task,challenge+' →',()=>{
+    if(!start){start=3;inc=1}else if(inc===1)inc=2;else start=0;
+    reset();input.focus({preventScroll:true})
+   },'trChange');
+   if(correct&&!celebrated){cheer();celebrated=true}
+  }else if(task.querySelector('.trChange')){
+   task.replaceChildren();add(task,'span','Review the highlighted line or reset to make another prediction.','traceNote')
+  }
+  if(index>0){
+   for(const b of task.querySelectorAll('.trGuess'))b.disabled=true;
+   const note=task.querySelector('.traceNote');
+   if(note&&task.querySelector('.trGuess'))note.textContent=guess===null?'Follow the highlighted line.':'Your prediction was '+guess+'.'
+  }
+ }
+ function keys(event){
+  if($('voice').open||event.target.tagName==='SELECT'||event.altKey||event.ctrlKey||event.metaKey)return;
+  if(['ArrowRight','ArrowLeft'].includes(event.key)){event.preventDefault();move(event.key==='ArrowRight'?1:-1)}
+ }
+ modal.addEventListener('keydown',keys);
+ stopTrace=()=>{pause();modal.removeEventListener('keydown',keys);modal.classList.remove('tracing','noDrift');stopTrace=()=>{}};
+ reset();modal.scrollTop=0;$('close').focus({preventScroll:true})
+}
+
+
 function lesson(k,mode='idea'){
  const t=lookup[k];if(!t)return topicMap();selectedTopic=k;
  if(!resting&&lastTopic===k&&lastPath.includes(k)&&!routeReadyForLumi)trail=lastPath.slice();
@@ -682,6 +929,7 @@ function lesson(k,mode='idea'){
  for(let [id,label] of [['idea','Explain'],['example','Example'],['quiz','Quiz me']]){
   let b=button(opts,label,()=>lesson(k,id),'chip');b.setAttribute('aria-pressed',id===mode)
  }
+ if(k==='recursion'&&mode!=='quiz')traceLink(p);
  if(mode==='quiz')practise(k,p,opts,answer);
  else if(!resting)button(p,solved.has(k)?'★  Solved · Practise again':again.has(k)?'✦  Try again with Lumi':'✦  Earn a star with Lumi',()=>lesson(k,'quiz'),'lumiText');
  say(line);
@@ -723,7 +971,7 @@ function askPanel(unknown=false){
 
 $('mapBtn').onclick=topicMap;
 $('modal').addEventListener('close',()=>{
- if(!$('modal').open){stopTour();pinRoute(inFlight?'fly':routeNames[current]);selectedTopic='';if(readAloud)window.speechSynthesis?.cancel()}
+ if(!$('modal').open){stopTrace();stopTour();pinRoute(inFlight?'fly':routeNames[current]);selectedTopic='';if(readAloud)window.speechSynthesis?.cancel()}
 });
 function talk(){
  if(inFlight)landAt(current);wave();let [place,guide,cap,color,msg,opts,right,yes,hint,links]=islands[current];
@@ -792,6 +1040,7 @@ $('field').onclick=lab;
 var routeReady=false,routeReadyForLumi=false;const routeNames=['parcel-moon','glowcap-forest','prism-peaks','sunken-keep','cloud-armada','starfall-spires'];
 function openRoute(){
  const route=location.hash.slice(1);
+ if(route==='trace')return stackLab();
  if(route==='lumi')return companion();
  if(route==='start')return startTour();
  if($('modal').classList.contains('touring')){$('modal').close();stopTour()}
@@ -804,7 +1053,7 @@ function openRoute(){
  }
 
  const index=routeNames.indexOf(location.hash.slice(1));
- if(index>=0){if(inFlight)landAt(index);else show(index)}
+ if(index>=0){if($('modal').classList.contains('tracing'))$('modal').close();if(inFlight)landAt(index);else show(index)}
 }
 window.addEventListener('hashchange',openRoute);
 const clues=[
@@ -1034,6 +1283,10 @@ function voicePanel(){haltBoat();
  if($('modal').open&&document.querySelector('.pad'))$('tips').textContent='Say a button name, or “option one”, “option two” and so on.';
  if($('modal').open&&document.querySelector('.prediction'))$('tips').textContent='Try “option two”, “hint” or “reveal”.';
  else if(!$('modal').open)$('tips').textContent+=' Say “companion” to meet Lumi.';
+ if($('modal').classList.contains('tracing')){
+  const playback=document.querySelector('.trPlay');if(playback.textContent==='Pause')playback.click();
+  $('tips').textContent='Try “step”, “back”, “play”, “reset”, “hint” or “option two”.'
+ }
  voice.showModal()
 }
 $('mic').onclick=$('mic2').onclick=voicePanel;
@@ -1048,6 +1301,14 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if(/^(trace|trace recursion|recursion lab|python lab)$/.test(word))return act(stackLab);
+ if($('modal').open&&$('modal').classList.contains('tracing')){
+  const selector=new Map([['next','.trStep'],['next step','.trStep'],['step','.trStep'],['back','.trBack'],['previous step','.trBack'],['reset','.trReset'],['play','.trPlay'],['replay','.trPlay'],['recursion quiz','.trQuiz']]).get(word);
+  const option=word.match(/^option (.+)$/);
+  const b=selector?document.querySelector(selector):option?document.querySelectorAll('.trGuess')[parseNumber(option[1])-1]:null;
+  if(b){dismissVoice();if(!b.disabled)b.click();return true}
+  if(word==='pause'){dismissVoice();return true}
+ }
  if(/^(lumi|lumie|loomy|loomi|companion|my companion|meet lumi|my stars)$/.test(word))return act(companion);
  if($('modal').open&&document.querySelector('.prediction')){
   const n=parseNumber(word.replace(/^(option|answer|choice|number) /,''));
