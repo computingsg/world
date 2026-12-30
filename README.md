@@ -12,6 +12,12 @@ For a class, try [Baya’s signal](https://computing.sg/world/#first-flight/1), 
 
 The six lights use a separate browser key, `atlas-lanterns-v1`. Solving a stop leaves full mission checkpoints and badges unchanged. With browser storage blocked, lights last for the open page. A shared link carries no progress, answers or identity.
 
+### [Return Flight](https://computing.sg/world/#return-flight)
+
+Try a second trip with a new prediction at each stop. Choose one answer and read the guide’s explanation. Missed topics move to the back of the queue with a different example. Each guide has three examples. When all six topics are solved, the review shows the last successful example for each one and suggests a full mission, prioritising unfinished missions on topics that needed practice. Start a new round to replace the review with a fresh set.
+
+The harbour and Missions both offer **Return Flight**. Try the commands “return flight”, “option two” and “next stop”. Teachers can share the link above. Each browser resumes its own queue, with the topic order, attempt counts and example numbers stored under `atlas-return-flight-v1`. If storage is blocked, the review lasts for the open page. Answers do not earn First flight lanterns or full mission badges.
+
 ### [Six realm missions](https://computing.sg/world/#missions)
 
 Choose **Missions** from the Parcel Moon or the passport. Each guide has a five-stage mission. Select **Mission** in the other realms to start or resume that guide’s journey. The original shorter activities are available under **Quick challenge**. The Parcel Moon still has its **Rescue** shortcut.

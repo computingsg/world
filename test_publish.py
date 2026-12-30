@@ -11,6 +11,53 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_return_flight(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const returnKey='):page.index('let round=newRound()')]
+        script=model+"""
+const assert=require('node:assert/strict');
+const answers=[
+ ['Take photo','Scan','Lower ramp'],
+ ['14','11','17'],
+ ['5','3','8'],
+ ['Flag for review','No flag under this rule','Flag for review'],
+ ['4','4','0'],
+ ['8 and 9','3 and 4','5 and 6']
+];
+for(let i=0;i<6;i++){
+ const data=new Set();
+ for(let v=0;v<3;v++){
+  const card=prediction(i,v);
+  data.add(card.data);
+  assert.equal(new Set(card.options).size,3);
+  assert.equal(card.options[card.right],answers[i][v]);
+  assert(card.why);
+  for(const k of [0,1,2])if(k!==card.right)assert(card.notes[k]);
+ }
+ assert.equal(data.size,3);
+}
+const r=newRound();
+assert.equal(markPrediction(r,4),null);
+for(let i=0;i<6;i++){
+ assert.equal(r.queue[0],i);
+ assert(!markPrediction(r,(prediction(i,0).right+1)%3).ok);
+ assert.equal(r.queue.at(-1),i);
+ assert.deepEqual(readRound(JSON.stringify(r)),r);
+}
+for(let i=0;i<6;i++){
+ assert.equal(roundCase(r,i),1);
+ assert(markPrediction(r,prediction(i,1).right).ok);
+ assert.deepEqual(readRound(JSON.stringify(r)),r);
+ assert.equal(roundCase(r,i),2);
+}
+assert.equal(r.queue.length,0);
+assert.equal(markPrediction(r,1),null);
+for(const bad of [null,'{','{}',JSON.stringify({...r,queue:[2,2]}),
+ JSON.stringify({...r,queue:[6]}),JSON.stringify({...r,seed:[0]}),
+ JSON.stringify({...r,tries:[0,0,0,0,0,0]})])assert.deepEqual(readRound(bad),newRound());
+"""
+        subprocess.run(['node'],input=script.encode('utf8'),check=True)
+
     def test_first_flight(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         model=page[page.index('const expeditions='):page.index('const missionKey=')]
