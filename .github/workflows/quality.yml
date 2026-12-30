@@ -1,0 +1,44 @@
+name: Quality checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Optional public repository from projects.json (e.g. h2book)
+        type: string
+        required: false
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -v
+      - name: Scan selected public project
+        if: github.event_name == 'workflow_dispatch' && inputs.project != ''
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: |
+          python inventory.py --latest --project "$PROJECT"
+          python audit.py --restore
+          python audit.py --scope sites --snapshot --out run --gate
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.project != ''
+        with:
+          name: public-site-audit
+          path: run/
+          if-no-files-found: ignore
+          retention-days: 7
