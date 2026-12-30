@@ -1,0 +1,61 @@
+name: Public dashboard
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: world-public-dashboard
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      update: ${{ steps.plan.outputs.update }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check public default branches
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 publish.py plan
+      - uses: actions/cache/restore@v4
+        if: steps.plan.outputs.update == 'yes'
+        id: cache
+        with:
+          path: .public-cache
+          key: world-v1-${{ steps.plan.outputs.key }}
+          restore-keys: world-v1-
+      - name: Verify all public sources
+        if: steps.plan.outputs.update == 'yes'
+        run: python3 publish.py build
+      - uses: actions/cache/save@v4
+        if: steps.plan.outputs.update == 'yes' && steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: .public-cache
+          key: world-v1-${{ steps.plan.outputs.key }}
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.plan.outputs.update == 'yes'
+        with:
+          path: _site
+  deploy:
+    needs: check
+    if: needs.check.outputs.update == 'yes'
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: pages
