@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Computing.sg World · Atlas</title>
-<meta name="description" content="Explore six 3D realms, meet the guides, solve computing challenges and discover Computing.sg lessons.">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ComputingSG World · Atlas</title>
+<meta name="description" content="Explore six 3D realms, meet the guides, solve computing challenges and discover ComputingSG lessons.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; img-src data: blob:; connect-src https://raw.githubusercontent.com/dkaraush/tinyasr/; form-action 'none'; base-uri 'none'">
 <style>
@@ -36,10 +36,52 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 @media(max-width:399px){.intro .cta{font-size:13px;padding:0 10px}.intro .row{gap:5px}}
 @media(max-width:350px){.intro .cta{font-size:12px;padding:0 7px}}
 @media(max-height:575px) and (orientation:landscape){#dots{display:none}.controls{gap:9px}.intro .cta{height:35px}}
+.brand small{letter-spacing:1.4px;text-transform:none;font-size:13px}.brand{font-size:25px}#launch{background:#ffd04b;color:#142747;gap:7px}#mic{background:#fffdf2}#mic span{display:none}#launch svg{width:20px;height:20px}
+#mapBtn{color:white;background:#252260e6;border:1px solid #ccbfffaa;box-shadow:0 5px 12px #0e133234}#mapBtn svg{height:21px;width:21px}
+#flight[hidden],.flying footer,.flying #guide,.flying #secret,.flying #help,.flying #launch,.flying #all,.flying #pause,.fallback #launch{display:none!important}
+#flight{position:fixed;inset:0;pointer-events:none}.flying .shade{background:linear-gradient(0deg,#0a062fcd,transparent 22%,transparent 76%,#0a062f70)}
+.flying #scene{cursor:crosshair}.flightBar{position:absolute;bottom:3.5%;left:4%;right:4%;display:flex;align-items:center;gap:9px;justify-content:space-between;pointer-events:none}
+.flightBar button,.port{pointer-events:auto}.flightBar .cta{height:44px;font-size:14px;padding:0 17px}.flightBar .cta:disabled{opacity:.74;background:#fff9df;cursor:default;box-shadow:none}
+.flightReadout{color:#fffbe6;font-weight:650;text-shadow:0 1px 7px #0a0925}.flightReadout b{font-size:19px;color:#ffe06e;display:block;letter-spacing:.2px}#flightStatus{font-size:14px}
+.port{border-radius:23px;position:absolute;transform:translate(-50%,-100%);padding:6px 13px;background:#0b163ceb;border:1px solid var(--accent);box-shadow:0 2px 15px #18112c55;color:#fff;font-size:14px;letter-spacing:.1px}
+.port:hover,.port:active,.port.at{transform:translate(-50%,-100%) scale(1.1);background:var(--accent);color:#121335}
+.port:before{content:' ';display:inline-block;width:7px;height:7px;background:var(--accent);margin-right:6px;border-radius:50%}.port.at:before{display:none}
+#exitFlight{background:#152149;color:white;border:1px solid #ffffff70}#paint{background:#eefbf9}
+#inside>.cluster{margin-bottom:11px;padding:10px 12px 8px;border-radius:13px;background:#f0f3f6;border-left:5px solid}
+.mapLabel{font-size:12px;font-weight:800;letter-spacing:.04em;margin-bottom:6px;color:#35526d}
+.chip,.mini,.trailName,.trailBtn{background:white;border:1px solid #c6d6db;border-radius:18px;padding:7px 12px;font-size:13px;color:#143450;margin:0 6px 6px 0}
+.chip:hover,.chip[aria-pressed=true],.trailBtn{background:#123453;color:white}.trailBtn{padding:12px 15px;border-radius:14px;margin-bottom:12px}
+.tutor{border-radius:4px 17px 17px;background:#e2f4ee;padding:12px 16px;margin-bottom:12px}.tutor p.message{margin:4px 0;font-size:16px}.tutor b{color:#08605c}
+.pathGraph{margin:12px 0 15px;text-align:center;border-radius:16px;background:#15163d;padding:14px 8px;color:#fff}
+.pathGraph .mapLabel{color:#b7c7ea;font-size:11px;text-transform:uppercase;letter-spacing:.15em}.nodes{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+.nodes .chip{background:#2e3463;color:#fff;border:1px solid #8d92ba;margin:0;font-size:12px}.nodes .chip:hover{background:#463897}.hub{margin:0 auto;width:max-content;max-width:94%;border:2px solid;border-radius:14px;padding:6px 18px;font-weight:800;color:#ffde80}
+.nodes+.hub{margin-top:23px;position:relative}.nodes+.hub:before,.hub+.mapLabel:before{content:'↓';display:block;font-size:15px;line-height:21px;color:#97dcd9}.nodes+.hub:before{position:absolute;top:-24px;left:calc(50% - 6px)}
+.nodeButtons{display:flex;flex-wrap:wrap;justify-content:flex-start}.trailRow{display:flex;gap:2px}.trailName{flex:1;text-align:left;padding:11px 13px;border-radius:12px}
+.trailRow .mini{width:36px;border-radius:12px;font-size:19px;padding:0}.askForm{display:flex;gap:6px;align-items:stretch;margin-bottom:17px}.askForm input{margin:0;min-width:0}.reveal{margin-top:6px}
+#inside .askPrompt{display:block;background:#e2f4ee;border-radius:12px;font-size:14px;text-align:left;padding:11px 14px;width:100%;margin:8px 0;color:#065850}.askPrompt:hover{background:#cae9dc!important}
+#app header{left:3.6%;right:3.6%}
+@media(max-width:920px){header .row{gap:6px}#mapBtn span{display:none}#mapBtn,#mic{padding:0;width:38px}.pill{height:38px;padding:0 12px}.flightBar{flex-direction:column;gap:10px;text-align:center}.flightBar .cta{font-size:13px;padding:0 11px;height:38px}.flightBar .row{gap:6px}.flightReadout b{font-size:16px}#flightStatus{font-size:12px}.flightBar{bottom:2.6%}}
+@media(max-width:620px){.brand small{font-size:11px;letter-spacing:0}.brand{gap:4px;font-size:19px}.brand .logo{display:none}#app header{left:3%;right:3%}#launch svg{display:none}#pause,#mic,#mapBtn,#all{width:33px;height:33px}.pill{height:33px;padding:0 9px;font-size:12px}#pass{padding:0 8px;gap:3px}#pass svg{width:16px}header .row{gap:4px}.port{font-size:12px;padding:4px 9px}.flying .brand .logo{display:block}.flightBar .cta{padding:0 10px}}
+@media(max-width:370px){#app header{left:2%;right:2%}.brand small{font-size:10px}header .row{gap:3px}#pass svg{display:none}#launch{padding:0 8px}.flightBar .cta{padding:0 7px;font-size:12px}}
+@media(max-height:540px){.flightReadout{display:none}.flightBar{align-items:center;bottom:3%}.port{font-size:11px;padding:3px 8px}.flightBar .cta{height:32px;padding:0 9px}.flying header{top:2%}}
+
+
+#jump[hidden],.inTransit #help{display:none}
+#jump{position:fixed;inset:0;z-index:20;display:grid;justify-items:center;align-content:end;gap:7px;padding-bottom:7dvh;color:white;background:linear-gradient(transparent 63%,#08062eaa);text-shadow:0 3px 13px #150838}
+#jump b{font-size:clamp(22px,4vw,42px);font-weight:900;letter-spacing:-1px}
+#jump small{letter-spacing:4px;color:#ffde75;font-weight:900}
+#skipJump{color:white;border:1px solid #ffffff77;background:#1b1144ab;border-radius:40px;padding:8px 18px;margin-top:8px}
+.inTransit #guide,.inTransit header,.inTransit #flight,.inTransit #secret,.inTransit footer,.inTransit .shade{visibility:hidden!important;opacity:0;pointer-events:none}
+#follow{background:#143c62;color:white}
+@media(max-width:520px){.flightBar .row .cta{padding:0 9px;font-size:12px}.flightBar{left:1%;right:1%}}
+@media(max-width:365px){.flightBar .row .cta{padding:0 7px;font-size:11px}.flightBar .row{gap:3px}}
+
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
-<header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>Computing.sg</small>Atlas</div></div>
-<div class="row"><button id="mic" class="pill" aria-label="Voice commands" title="Voice commands"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg><span>Voice</span></button><button id="pause" class="pill"></button><button id="pass" class="pill" aria-label="My passport"><svg viewBox="0 0 24 24"><path fill="#ffbf35" stroke="#cd8624" stroke-width="1.3" d="m12 2 3 6.2 7 1-5.1 5 1.3 7-6.2-3.4L5.7 21l1.2-7L2 9l7-1Z"/></svg><span id="badge"></span></button><button id="all" class="pill navy" aria-label="Explore all realms"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2ZM8 3v15m8-12v15"/></svg><span>Explore all</span></button></div></header>
+<header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>ComputingSG</small>Atlas</div></div>
+<div class="row"><button id="launch" class="pill" aria-label="Fly the bumboat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10 21 3l-7 18-3-8-8-3ZM11 13 21 3"/></svg>Fly</button><button id="mapBtn" aria-label="Knowledge map" title="Knowledge map" class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="16" r="3"/><circle cx="18" cy="17" r="3"/><circle cx="11" cy="6" r="3"/><path d="m7 13 3-5m3 0 4 6M8 16h7"/></svg><span>Topics</span></button><button id="mic" class="pill" aria-label="Voice commands" title="Voice commands"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg><span>Voice</span></button><button id="pause" class="pill"></button><button id="pass" class="pill" aria-label="My passport"><svg viewBox="0 0 24 24"><path fill="#ffbf35" stroke="#cd8624" stroke-width="1.3" d="m12 2 3 6.2 7 1-5.1 5 1.3 7-6.2-3.4L5.7 21l1.2-7L2 9l7-1Z"/></svg><span id="badge"></span></button><button id="all" class="pill navy" aria-label="Explore all realms"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2ZM8 3v15m8-12v15"/></svg><span>Explore all</span></button></div></header>
+<div id="jump" hidden><small>IN TRANSIT</small><b id="jumpName" role="status"></b><button id="skipJump">Skip flight</button></div>
+<div id="flight" hidden><div id="markers"></div><div class="flightBar"><div class="flightReadout"><b id="starsLeft"></b><div id="flightStatus" role="status"></div></div><div class="row"><button class="cta" id="follow">Follow</button><button class="cta" id="paint">Repaint</button><button id="dock" class="cta gold">Visit</button><button class="cta" id="exitFlight">Exit flight</button></div></div></div>
 <p id="oops">3D is unavailable here. You can still meet the guides, try challenges and browse the resource shelves.</p><button id="secret" title="Look closer" aria-label="Discover a hidden Singapore detail"></button><button id="guide"><span id="who"></span></button>
 <footer><div class="intro"><div id="isle"></div><h1 id="name" aria-live="polite"></h1><p id="text"></p><div class="row"><button class="cta gold" id="talk"></button><button class="cta" id="field">Mission</button><button class="cta" id="browse">Resources</button></div></div><div class="controls"><button class="arrow" id="prev" aria-label="Previous realm">‹</button><div id="dots"></div><button class="arrow" id="next" aria-label="Next realm">›</button></div></footer><div id="help">Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; ← → to travel</div>
 <dialog id="modal" aria-labelledby="modalTitle"><button id="mic2" aria-label="Voice commands" title="Voice commands"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg></button><button id="close" aria-label="Close">×</button><div id="tag"></div><h2 id="modalTitle"></h2><div id="inside"></div></dialog><dialog id="voice" aria-labelledby="voiceTitle">
@@ -104,7 +146,7 @@ THE SOFTWARE.
 ['aseanmath/','Maths Thinkers around ASEAN','Pick a boat and solve a puzzle.'],
 ...['bn Brunei','id Indonesia','kh Cambodia','la Laos','mm Myanmar','my Malaysia','ph Philippines','sg Singapore','th Thailand','tl Timor-Leste','vn Vietnam'].map(s=>['math'+s.slice(0,2)+'/',s.slice(3),'Maths Thinkers · local practice activities'])]],
 ['Starfall Spires','Lux','Test a new puzzle for the next expedition.','#ffa1d4','I’m Lux. I showed a star map puzzle to three friends who love coding. They all finished it in a minute. What would give me better evidence about beginners?',['Ask the same three again','Time myself instead','Watch some beginners try it'],2,'Test with the people you are designing for. Notice where they hesitate before giving them a hint.','Think about whose experience is missing from the first trial.',[
-['','Computing.sg','Meet the community and explore its projects.'],
+['','ComputingSG','Meet the community and explore its projects.'],
 ['icaic/','ICAIC 2026','Explore the conference programme and foundation.'],
 ['aseanmath/teach/workflow.html','Teacher workshop','Design a maths lesson with AI.']]]];
 const $=id=>document.getElementById(id),base='https://computing.sg/';
@@ -113,12 +155,13 @@ const projectName=path=>path.split('/')[0]||'computingsg.github.io';
 if(selectedProjects){
  const available=new Set(selectedProjects),placed=new Set();
  for(let island of islands)island[9]=island[9].filter(([path])=>{let n=projectName(path);if(!available.has(n))return false;placed.add(n);return true});
- for(let n of selectedProjects)if(!placed.has(n))islands[5][9].push([n==='computingsg.github.io'?'':n+'/',n,'New Computing.sg project'])
+ for(let n of selectedProjects)if(!placed.has(n))islands[5][9].push([n==='computingsg.github.io'?'':n+'/',n,'New ComputingSG project'])
 }
 const marks=new Set(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let current=0,moveScene=()=>{},cheer=()=>{},wave=()=>{},still=reduce;
+let finishTrip=()=>{},current=0,moveScene=()=>{},cheer=()=>{},wave=()=>{},still=reduce;
 try{JSON.parse(localStorage.getItem('atlas-v1')||'[]').forEach(n=>{if(islands[n])marks.add(n)})}catch{}
 function show(n){
+ if(inFlight){landAt((n+6)%6);return}
  if(window.speechSynthesis?.speaking)window.speechSynthesis.cancel();
  let prev=current;current=(n+islands.length)%islands.length;
  const [title,guide,caption,color]=islands[current];
@@ -130,7 +173,8 @@ function show(n){
   try{history.replaceState(null,'','#'+routeNames[current])}catch{}
  }
 }
-function panel(title,tag){
+function panel(title,tag){finishTrip();
+ haltBoat();
  $('modalTitle').textContent=title;$('tag').textContent=tag;$('inside').replaceChildren();$('modal').scrollTop=0;
  if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0;
  return $('inside')
@@ -140,9 +184,185 @@ function button(p,txt,fn,cls='choice'){let b=add(p,'button',txt,cls);b.onclick=f
 function resource(p,r){if(!r)return;
  let a=add(p,'a','','resource');a.href=base+r[0];a.target='_blank';a.rel='noopener noreferrer';add(a,'b',r[1]+' ↗');add(a,'small',r[2]);return a
 }
+// Guide notes: slug, realm, label, related foundations, phrases, explanation, example, question, answer and public paths.
+const topics=[
+['steps',1,'Algorithms',[],'algorithm|algorithms|steps|decomposition|pseudocode|computational thinking','An algorithm is a precise set of steps that finishes a task. Break a big job into smaller jobs, then decide what each one needs.','Kopi’s machine needs a recipe, a batch size and a stopping rule. “Bake until ready” needs a measurable test.','What could replace “bake for a while”?','Try “bake for 12 minutes”. A timer can tell when to stop.','ctva/ ctsg/ h2book/ch01/ g0book/unit1/'],
+['python',1,'Python basics',['steps'],'python|variables|assignment|programming|code|coding','A variable is a name for a value. In Python, the expression on the right of = is evaluated before the name on the left is updated.','Start with treats = 2. Run treats = treats + 3. The new value is 5.','If you run that second line again, what is stored?','Eight. The next calculation starts from five.','g3book/python/ h2book/ch02/ bettercomputing/dsa/python/'],
+['decisions',1,'Decisions',['steps'],'branches|conditionals|condition|selection|if else|flowchart|boolean','A condition is a question with a true or false answer. A branch lets your program take a different path for each answer.','An airship boards a group if group_size <= spare_seats. The equal sign matters when the group fits exactly.','Can a group of six board with six places left?','Yes. Six is less than or equal to six.','g3book/flow/ g3book/python/#ch10'],
+['loops',1,'Loops',['python','decisions'],'loop|loops|for loop|while loop|iteration|repeat|trace table','A loop repeats a block of instructions. Use a for loop to visit the items of a sequence. A while loop checks a condition before each pass.','Start at 1 and double three times. Trace the values after each pass. They are 2, 4 and 8.','What happens if a while loop never changes a true condition and has no other exit?','It keeps running. Check which instruction will eventually make the condition false.','g3book/trace/ g3book/python/#ch11 g3book/order/ g0book/wheel/'],
+['recursion',0,'Recursion',['python','decisions'],'recursion|recursive|base case|call stack','Recursion means a function calls itself. A base case gives a direct answer. Each recursive step must move towards that case.','For a non-negative integer n, count(n) returns 0 at n = 0. Otherwise it returns 1 + count(n − 1). For 3 the calls go 3, 2, 1, 0 and then return 0, 1, 2, 3.','What goes wrong if the next call uses n again?','For a positive starting value the base case is never reached. Python eventually raises a recursion error.','bettercomputing/dsa/merlion/ h2book/ch05/'],
+['search',0,'Binary search',['loops','order'],'binary search|search|searching|linear search|big o|time complexity|lockers','Binary search uses order to discard half the remaining choices after each comparison. Without that order, the same shortcut can lose the answer.','For lockers 1 to 15, try 8. If the parcel is higher, try 12, the midpoint of 9 to 15.','If the next clue says lower, which lockers remain?','Only 9, 10 and 11. Try 10 next. Four guesses cover all 15 lockers.','bettercomputing/dsa/cats/ h2book/ch07/ g3book/python/#ch19'],
+['order',0,'Sorting',['loops'],'sort|sorting|bubble sort|merge sort|insertion sort|quick sort|quicksort','Sorting arranges items by a chosen key. Insertion sort maintains an ordered section and inserts each new item where it belongs.','With 2, 5 and 9 already in order, make space between 2 and 5 for a new 4.','Which items move one position right?','First 9, then 5. The result is 2, 4, 5, 9.','h2book/ch08/ bettercomputing/dsa/library/'],
+['structures',0,'Stacks and queues',['python'],'stack|stacks|queue|queues|fifo|lifo|data structures|dsa|linked list','A queue removes the earliest arrival first. A stack removes the latest arrival first. Choose based on which item should come out next.','Baya receives parcels A, B, C. The delivery queue starts with A. A stack built in the same order has C on top.','Which structure suits Undo?','A stack. Undo reverses the most recent action first.','h2book/ch11/ h2book/ch12/ bettercomputing/dsa/'],
+['graphs',0,'Graphs and paths',['structures'],'graph|graphs|breadth first search|bfs|shortest path|vertices|edges','A graph represents places as vertices and connections as edges. Breadth-first search uses a queue to visit places in order of their number of hops from the start.','A direct ferry and a two-stop detour both reach Pip. Breadth-first search prefers the direct route because it uses fewer edges.','Does the route with the fewest hops always take the least time?','No. A single slow ferry can take longer than two fast ones. Travel times need a weighted graph.','bettercomputing/dsa/hippo/ h2book/ch13/'],
+['numbers',4,'Counting and division',[],'math|maths|mathematics|counting|remainder|division|rounding|ceil|capacity','Division finds the number of full groups and what remains. If everyone needs a place, even one remaining passenger needs another trip.','Twenty-five divided by six gives four full groups and one spare passenger. Plan five flights.','How many flights for 24 passengers and six places each?','Exactly four. There is no remainder.','aseanmath/ ctva/crate-counter/'],
+['sheets',4,'Spreadsheets',['numbers'],'spreadsheet|spreadsheets|excel|formula|formulas|cell reference|lookup|vlookup','A spreadsheet formula can use other cells as inputs. A relative reference moves when copied. Dollar signs fix the column, the row or both.','In B2, use =A2*$D$1 to multiply a quantity by a price held in D1.','What will the formula look like when copied down one row?','=A3*$D$1. The quantity changes row and the price stays fixed.','g3book/excel/ g3book/explore/'],
+['data',4,'Reading data',['numbers'],'data analysis|visualisation|visualization|charts|averages|median|mean|statistics','A summary can hide differences. Check the labels, units and distribution before comparing two groups.','Flight times of 2, 3 and 25 minutes have a mean of 10 minutes and a median of 3.','Which measure changes more if the long flight takes 55 minutes?','The mean rises to 20. The median stays at 3.','ctva/chart-detectives.html ctva/rain-reader/ g0book/unit4/'],
+['ai',2,'AI literacy',['data'],'artificial intelligence|ai|generative ai|ai agents|hallucination|prompt','A model learns patterns from examples. A fluent answer can still be wrong. Identify a claim you can check against reliable evidence.','Pip asks a study helper for a citation. Before relying on it, Pip checks whether the source exists and whether it supports the claim.','Would a second answer from the same model prove the first one correct?','No. It might repeat the same mistake. Check an independent source.','ijaio2027/agentjunior.html huat/study-helper/ ijaio/'],
+['knn',2,'Nearest neighbours',['ai','numbers'],'knn|k nearest neighbours|k nearest neighbors|machine learning|nearest neighbour|nearest neighbors|classification|classifier|classify','A nearest-neighbour classifier compares a new example with labelled examples. In an unweighted vote each of the k closest examples has one vote.','Pip sees pear, mango, pear, mango, mango in distance order. With k = 3 the first three votes give pear.','What does the classifier predict with k = 5?','Mango wins three votes to two. The true label still needs checking.','h2book/ch26/ ijaio2027/stage2-play-doodle-classifier.html noaip/'],
+['evaluation',2,'Model evaluation',['knn','testing'],'evaluation|ai accuracy|accuracy|precision|recall|f1|confusion matrix|test set|training data','Precision asks what fraction of predicted positives were right. Recall asks what fraction of actual positives the model found.','Pip flags 10 parcels, of which 8 really are lost. There are 20 lost parcels in total. Precision is 8/10, or 80%.','What is recall?','Eight out of twenty, or 40%. Twelve lost parcels were missed.','h2book/ch27/ noaip/glossary.html ijaio2027/'],
+['networks',3,'Networks',['steps'],'network|networks|packets|tcp|ip address|dns|internet','A network carries messages between devices. DNS looks up information such as the IP address associated with a host name. Routers forward packets towards their destination.','Think of a realm name as the label of a port and an address as routing information. A lookup helps you find the address.','If you know a host name, do you already know the route every packet will take?','No. Routers make forwarding decisions as packets travel.','h2book/ch19/ g0book/unit2/'],
+['safety',3,'Staying safe',['networks'],'security|cybersecurity|phishing|scam|password|passphrase|cyber security|online safety','Check unexpected requests independently. A familiar logo and a deadline do not prove who sent a message.','A ferry message demands a login code. Taro opens the ferry app independently and checks for a real notice.','Should you share a login code with a person who messages you?','Keep it private. Use a trusted route to contact the service yourself.','cybersec/ huat/roll-a-passphrase/ h2book/ch23/'],
+['privacy',3,'Privacy and fairness',['safety','ai'],'privacy|personal data|ethics|ethical|bias|fairness|consent','Ask what data a system really needs, who can see it and who could be left out by the design.','A flight game needs the number of passengers to calculate seats. It can do the calculation without collecting their names.','What can you leave out if you only want the busiest hour?','Count passengers by hour. You do not need individual names for that question.','g0book/unit6/ g0book/unit7/ h2book/ch25/'],
+['testing',5,'Testing and debugging',['decisions'],'debug|debugging|test data|testing|validation|boundary|debugger|bugs','A test pairs an input with an expected outcome. Try typical cases, boundary values and inputs the program should reject.','A ferry takes groups of 1 to 6. Try 0, 1, 6 and 7 to check both ends of the permitted range.','Why test 6 as well as 7?','Six must be accepted. Seven must be rejected. An incorrect comparison can fail one of these tests.','g3book/testing/ g3book/bugs/ h2book/ch04/'],
+['design',5,'Design for people',['testing'],'usability|user experience|design|user testing|accessibility|interface|ux','Choose a task that matters to the intended users. Watch them attempt it without coaching. Record where the design causes confusion.','Lux asks a first-time traveller to find the next realm. If the traveller hesitates, Lux notes the point of hesitation before offering help.','Why include beginners in the test?','Experienced explorers may already know shortcuts that hide confusing instructions.','g0book/unit8/ h2book/ch20/ ibcs/workshop.html'],
+['sql',5,'Databases and SQL',['data','decisions'],'sql|database|databases|sqlite|primary key|query|nosql','A relational database stores rows in tables. SELECT chooses the columns to return and WHERE filters rows.','SELECT name FROM flights WHERE seats > 0 returns the names of flights with seats left.','Would a flight with exactly zero seats appear?','No. Zero is not greater than zero.','h2book/ch16/ h2book/ch17/ h2book/ch18/'],
+['web',5,'Web applications',['networks','python','design'],'web|web application|flask|html|css|javascript|website','A browser sends a request. A server handles it and returns a response. HTML structures the page, CSS styles it and JavaScript can make it interactive.','Atlas runs the locker search in the browser. A shared booking system would need a place to keep bookings consistent between users.','Can a score saved only in one browser appear automatically on another device?','No. You would need a way to transfer the score or a shared service.','h2book/ch21/ bettercomputing/ ibcs/']
+];
+const pageIndex=/*ATLAS_INDEX*/[];
+const lookup=Object.fromEntries(topics.map(t=>[t[0],t]));
+const primary=['search','loops','knn','safety','numbers','design'];
+const visited=new Set();
+try{JSON.parse(localStorage.getItem('atlas-learn-v2')||'[]').forEach(k=>{if(lookup[k])visited.add(k)})}catch{}
+let trail=[],selectedTopic='',inFlight=false,fly=()=>directory(),landAt=i=>show(i),haltBoat=()=>{};
+const routeBase='https://computing.sg/world/';
+function linksFor(t){
+ const rows=[],seen=new Set(),allowed=new Set(selectedProjects||islands.flatMap(i=>i[9].map(r=>projectName(r[0]))));
+ const addLink=(path,label,desc)=>{
+  if(!allowed.has(projectName(path))||seen.has(path.split('#')[0]))return;
+  seen.add(path.split('#')[0]);rows.push([path,label,desc])
+ };
+ for(const path of t[9].split(' ')){
+  const bare=path.split('#')[0],p=pageIndex.find(row=>row[0]===bare);
+  const r=islands.flatMap(i=>i[9]).find(r=>r[0]===path);
+  if(p||r||!pageIndex.length)addLink(path,r?.[1]||p?.[1]||bare,r?.[2]||projectName(path)+' · Guide pick')
+ }
+ if(t[0]==='numbers')for(const r of islands[4][9])addLink(...r);
+ const keys=t[4].split('|').filter(x=>x.length>3);
+ for(const [path,title,heading] of pageIndex){
+  let v=' '+normal(title+' '+heading)+' ';
+  if(keys.some(k=>v.includes(' '+k+' ')))addLink(path,title,projectName(path)+' · Related page')
+ }
+ return rows
+}
+function matchTopic(s){
+ const line=' '+normal(s).replace(/\ba i\b/g,'ai')+' ';let score=0,hit;
+ for(let t of topics)for(let key of [t[0],t[2],...t[4].split('|')]){
+  let k=normal(key);
+  if(k.length>score&&line.includes(' '+k+' ')){hit=t;score=k.length}
+ }
+ return hit
+}
+function navigateRealm(n){$('modal').close();if(inFlight)landAt(n);else show(n)}
+function pinRoute(value){
+ if(location.protocol==='file:')return;
+ try{history.replaceState(null,'','#'+value)}catch{}
+}
+function routeHref(){return routeBase+'#trail/'+trail.join(',')}
+function storeTrail(){
+ try{localStorage.setItem('atlas-route-v2',JSON.stringify(trail))}catch{}
+}
+try{trail=Array.from(new Set(JSON.parse(localStorage.getItem('atlas-route-v2')||'[]').filter(k=>Object.hasOwn(lookup,k)))).slice(0,8)}catch{}
+function flipTopic(k){
+ if(trail.includes(k))trail=trail.filter(x=>x!==k);else if(trail.length<8)trail.push(k);
+ storeTrail()
+}
+function trailPage(){
+ const p=panel('Learning trail',trail.length+' / 8 topics');selectedTopic='';
+ add(p,'p','Choose a topic to start. You can share this sequence with your class. Stamps and scores stay in this browser.');
+ trail.forEach((k,i)=>{
+  let row=add(p,'div','','trailRow');
+  button(row,(i+1)+'. '+lookup[k][2]+(visited.has(k)?' ✓':''),()=>lesson(k),'trailName');
+  if(i)button(row,'↑',()=>{[trail[i-1],trail[i]]=[k,trail[i-1]];storeTrail();trailPage()},'mini').setAttribute('aria-label','Move '+lookup[k][2]+' up');
+  button(row,'×',()=>{flipTopic(k);trailPage()},'mini').setAttribute('aria-label','Remove '+lookup[k][2])
+ });
+ if(trail.length){
+  pinRoute('trail/'+trail.join(','));
+  let line=add(p,'input','');line.readOnly=true;line.value=routeHref();line.setAttribute('aria-label','Trail link');line.onclick=()=>line.select();
+  button(p,'Copy trail link',async function(){try{await navigator.clipboard.writeText(line.value);this.textContent='Link copied'}catch{line.select();this.textContent='Select and copy the link'}},'cta gold')
+ }else{pinRoute('topics');button(p,'Try a beginner trail',()=>{trail=['steps','python','loops','order','search'];storeTrail();trailPage()},'choice')}
+ button(p,'Choose topics  →',topicMap,'skip')
+}
+function topicMap(){
+ const p=panel('Knowledge map',topics.length+' topics · '+(selectedProjects?.length||26)+' projects');
+ selectedTopic='';pinRoute('topics');
+ button(p,'Learning trail · '+trail.length+' / 8   →',trailPage,'choice trailBtn');
+ let input=add(p,'input','');input.type='search';input.placeholder='Find a topic, guide or resource';input.setAttribute('aria-label',input.placeholder);
+ const out=add(p,'div','');
+ function render(){
+  out.replaceChildren();let q=normal(input.value);
+  islands.forEach(([place,who,,color],i)=>{
+   let list=topics.filter(t=>t[1]===i&&(!q||normal([place,who,t[2],t[4]].join(' ')).includes(q)));
+   if(!list.length)return;
+   let group=add(out,'div','','cluster');group.style.borderLeftColor=color;
+   add(group,'div',place+' · '+who,'mapLabel');
+   list.forEach(t=>button(group,t[2]+(visited.has(t[0])?' ✓':''),()=>lesson(t[0]),'chip'))
+  });
+  if(q){
+   const pages=pageIndex.filter(r=>normal(r.join(' ')).includes(q));
+   if(pages.length) add(out,'div','From the sites · '+pages.length,'label');
+   for(let [path,title] of pages.slice(0,35))resource(out,[path,title,projectName(path)]);
+   if(!out.children.length)add(out,'p','Try loops, Python or data. You can also browse by realm.')
+  }
+ }
+ input.oninput=render;render();
+ button(p,'All project shelves  →',()=>directory(),'skip')
+}
+function branch(p,title,ids){
+ if(!ids.length)return;
+ add(p,'div',title,'mapLabel');const node=add(p,'div','','nodes');
+ ids.forEach(id=>button(node,lookup[id][2],()=>lesson(id),'chip'))
+}
+function lesson(k,mode='idea'){
+ const t=lookup[k];if(!t)return topicMap();selectedTopic=k;
+ const [,i,title,before,,idea,example,question,answer]=t;
+ if(inFlight)landAt(i);else if(i!==current)show(i);
+ const who=islands[i][1],p=panel(title,who+' · Topic guide');pinRoute('topic/'+k);wave();
+ let line=mode==='example'?example:mode==='quiz'?example+' '+question:idea;
+ const body=add(p,'div','','tutor');add(body,'b',who);add(body,'p',line,'message');
+ const opts=add(p,'div','','nodeButtons');
+ for(let [id,label] of [['idea','Explain'],['example','Example'],['quiz','Quiz me']]){
+  let b=button(opts,label,()=>lesson(k,id),'chip');b.setAttribute('aria-pressed',id===mode)
+ }
+ if(mode==='quiz')button(p,'Reveal and explain',function(){
+  this.remove();add(body,'p',answer,'answer');say(answer);visited.add(k);
+  try{localStorage.setItem('atlas-learn-v2',JSON.stringify([...visited]))}catch{}
+  if(trail.includes(k)&&trail.indexOf(k)+1<trail.length)button(opts,'Next in trail →',()=>lesson(trail[trail.indexOf(k)+1]),'chip')
+ },'choice reveal');
+ say(line);
+ const graph=add(p,'div','','pathGraph');
+ branch(graph,'Build on',before);
+ let center=add(graph,'div',title,'hub');center.style.borderColor=islands[i][3];
+ branch(graph,'Explore next',topics.filter(t=>t[3].includes(k)).map(t=>t[0]));
+ let ctl=add(p,'div','','nodeButtons');
+ let pin=button(ctl,trail.includes(k)?'Remove from trail':trail.length===8?'Trail full':'+ Add to trail',()=>{flipTopic(k);lesson(k,mode)},'chip');
+ pin.disabled=trail.length===8&&!trail.includes(k);
+ button(ctl,'My trail ('+trail.length+')',trailPage,'chip');button(ctl,'Map',topicMap,'chip');
+ const links=linksFor(t);
+ add(p,'div','Activities · '+links.length,'label');
+ if(!links.length)button(p,'See the realm resources',()=>directory(true),'choice');
+ for(let r of links)resource(p,r);
+ button(p,'Visit '+islands[i][0]+' →',()=>navigateRealm(i),'skip')
+}
+function askTutor(q){
+ let s=normal(q);
+ if(s==='quiz me'||s==='test me')return lesson(selectedTopic||primary[current],'quiz');
+ if(/^(example|show me an example|give me an example|another example)$/.test(s))return lesson(selectedTopic||primary[current],'example');
+ if(/^(what next|next topic|where do i start|what should i learn next)$/.test(s)){
+  const next=topics.find(t=>t[3].includes(selectedTopic)&&!visited.has(t[0]));return lesson(next?.[0]||primary[current])
+ }
+ const t=matchTopic(s);
+ if(t)return lesson(t[0],s.includes('example')?'example':s.includes('quiz')?'quiz':'idea');
+ askPanel(true)
+}
+function askPanel(unknown=false){
+ const p=panel('Ask '+islands[current][1],'ComputingSG · Topic guide');
+ add(p,'p',unknown?'I don’t have that answer yet. Try one of my topics below.':'Ask about a topic or use the microphone above. I answer from ComputingSG guide notes.','message');
+ const form=add(p,'form','','askForm');let input=add(form,'input','');input.placeholder='How does recursion work?';input.setAttribute('aria-label','Question for your guide');input.maxLength=120;
+ const go=add(form,'button','Ask','action');go.type='submit';form.onsubmit=e=>{e.preventDefault();askTutor(input.value)};
+ add(p,'div','Try asking','mapLabel');
+ for(let topic of topics.filter(t=>t[1]===current))button(p,'Explain '+topic[2].toLowerCase(),()=>lesson(topic[0]),'choice');
+ button(p,'All topics →',topicMap,'skip')
+}
+
+
+$('mapBtn').onclick=topicMap;
+$('modal').addEventListener('close',()=>{
+ if(!$('modal').open){pinRoute(inFlight?'fly':routeNames[current]);selectedTopic='';if(readAloud)window.speechSynthesis?.cancel()}
+});
 function talk(){
- wave();let [place,guide,cap,color,msg,opts,right,yes,hint,links]=islands[current];
- let p=panel(guide,place+'   /   Mini challenge');add(p,'p',msg,'message');say(msg+' '+opts.join('. '));
+ if(inFlight)landAt(current);wave();let [place,guide,cap,color,msg,opts,right,yes,hint,links]=islands[current];
+ let p=panel(guide,place+'   /   Mini challenge');button(p,'Ask '+guide+' a question  →',()=>askPanel(),'askPrompt');add(p,'p',msg,'message');say(msg+' '+opts.join('. '));
  let choices=add(p,'div',''),feedback=add(p,'div','','feedback');feedback.setAttribute('role','status');
  opts.forEach((s,i)=>button(choices,s,function(){
  if(i!==right){this.disabled=true;feedback.textContent=hint;say(hint);return}
@@ -167,6 +387,9 @@ function lockerGame(){
 }
 function passport(){
  let p=panel('My passport',marks.size+' of 6 stamps');add(p,'p',marks.size===6?'You’ve explored every realm. Try a guide’s recommended activity next.':'Solve a guide’s challenge to collect a stamp. Progress stays in this browser when storage is available.');
+ let lights=0;try{lights=new Set(JSON.parse(localStorage.getItem('atlas-flight-v2')||'[]')).size}catch{}
+ add(p,'p','Flight lights · '+lights+' / 6. Tap Fly to steer the bumboat between ports.');
+ button(p,'Knowledge map · '+visited.size+' self-checks revealed   →',topicMap,'askPrompt');
  add(p,'p','Field missions · '+medals.size+' / 6. Tap a realm below to visit its guide. A diamond marks each completed mission.');add(p,'p','Hidden Singapore · '+found.size+' / 6. Look for a gold sparkle near each guide. Tap the object below it.');islands.forEach(([title,guide,,color],i)=>{let b=button(p,(marks.has(i)?'✓  ':'○  ')+title+'   ·   '+guide+(medals.has(i)?'  ◆':''),()=>{$('modal').close();show(i)},'choice');b.style.borderLeft='7px solid '+color});
 }
 function directory(local=false){
@@ -183,19 +406,29 @@ function directory(local=false){
   if(local&&!word)button(list,'All realms  →',()=>directory(),'skip')
  }
  q.oninput=render;render();
+ button(p,'Explore the knowledge map →',topicMap,'askPrompt');;
 }
 $('talk').onclick=$('guide').onclick=talk;$('all').onclick=()=>directory();$('browse').onclick=()=>directory(true);$('pass').onclick=passport;
 $('close').onclick=()=>$('modal').close();$('modal').onclick=e=>{if(e.target===$('modal')){let r=$('modal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('modal').close()}};
 $('prev').onclick=()=>show(current-1);$('next').onclick=()=>show(current+1);
-window.addEventListener('keydown',e=>{if($('modal').open||$('voice').open)return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1))}});
+window.addEventListener('keydown',e=>{if(inFlight||$('modal').open||$('voice').open)return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1))}});
 $('pause').onclick=()=>{still=!still;motion()};function motion(){$('pause').textContent=still?'▶':'Ⅱ';$('pause').title=still?'Resume motion':'Pause motion';$('pause').setAttribute('aria-label',$('pause').title)}
 motion();
 
 $('field').onclick=lab;
 var routeReady=false;const routeNames=['parcel-moon','glowcap-forest','prism-peaks','sunken-keep','cloud-armada','starfall-spires'];
 function openRoute(){
+ const route=location.hash.slice(1);
+ if(route==='fly')return fly();
+ if(route==='topics')return topicMap();
+ if(route.startsWith('topic/')&&Object.hasOwn(lookup,route.slice(6)))return lesson(route.slice(6));
+ if(route.startsWith('trail/')){
+  const keys=Array.from(new Set(route.slice(6).split(',').filter(k=>Object.hasOwn(lookup,k)))).slice(0,8);
+  if(keys.length){trail=keys;return trailPage()}
+ }
+
  const index=routeNames.indexOf(location.hash.slice(1));
- if(index>=0)show(index)
+ if(index>=0){if(inFlight)landAt(index);else show(index)}
 }
 window.addEventListener('hashchange',openRoute);
 const clues=[
@@ -222,6 +455,7 @@ function award(){
  cheer()
 }
 function lab(){
+ if(inFlight)landAt(current);
  if(!current){lockerGame();return}
  const p=panel(missions[current],islands[current][1]+'   /   Field mission');
  const goal=add(p,'p','','message'),stage=add(p,'div','','stage'),note=add(p,'div','','feedback'),pad=add(p,'div','','pad');
@@ -416,8 +650,8 @@ async function startListening(){
  }catch(err){if(id!==requestID)return;releaseMic();setButton('Microphone unavailable. Check browser permission or type your command.','Try again')}
 }
 listen.onclick=()=>{if(!ready)prepare();else if(recording)stopListening();else startListening()};
-function voicePanel(){
- window.speechSynthesis?.cancel();updateVoices();heard.value='';$('tips').textContent=$('modal').open&&document.querySelector('.door')?'Try “locker eight” or “close”.':document.querySelector('.choice')&&$('modal').open&&document.querySelector('.message')?'Try “option two”, “repeat” or “close”.':'Try “talk to the guide”, “next realm”, “find Python” or “passport”.';
+function voicePanel(){haltBoat();
+ window.speechSynthesis?.cancel();updateVoices();heard.value='';$('tips').textContent=$('modal').open&&document.querySelector('.door')?'Try “locker eight” or “close”.':document.querySelector('.choice')&&$('modal').open&&document.querySelector('.message')?'Try “option two”, “repeat” or “close”.':'Try “fly”, “explain recursion”, “find Python” or “learning trail”.';
  if($('modal').open&&document.querySelector('.pad'))$('tips').textContent='Say a button name, or “option one”, “option two” and so on.';
  voice.showModal()
 }
@@ -433,6 +667,14 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if(/^(fly|start flying|fly the boat|start flight|free flight)$/.test(word))return act(fly);
+ if(/^(exit flight|land|stop flying)$/.test(word))return act(()=>landAt(current));
+ if(/^(topic|topics|topic map|knowledge map|show topics)$/.test(word))return act(topicMap);
+ if(/^(trail|learning trail|my trail)$/.test(word))return act(trailPage);
+ if(/^(ask a question|ask the guide)$/.test(word))return act(()=>askPanel());
+ if(/^(explain |what is |what are |why |how |can you |give me an example|quiz me|example|what next|next topic|where do i start|show me an example)/.test(word)){
+  dismissVoice();askTutor(word);return true
+ }
  if(/^(next|next island|next realm|go forward)$/.test(word))return act(()=>show(current+1));
  if(/^(back|previous|previous realm|go back)$/.test(word))return act(()=>show(current-1));
  if(/^(passport|my passport|show passport)$/.test(word))return act(passport);
@@ -468,6 +710,7 @@ function execute(text){
  }
  if(selected&&!selected.disabled){dismissVoice();selected.click();return true}
  }
+ if(matchTopic(word)||document.querySelector('#modal[open] .askForm')){dismissVoice();askTutor(word);return true}
  return false
 }
 $('commands').onsubmit=e=>{e.preventDefault();if(recording)return stopListening();if(!execute(heard.value))stateText.textContent='Try a command shown above, or type “find” and a topic.'};
@@ -525,7 +768,7 @@ function space(){
  float noise(vec2 p){vec2 f=fract(p);vec2 i=floor(p);f=f*f*(3.-2.*f);return mix(mix(rnd(i),rnd(i+vec2(1,0)),f.x),mix(rnd(i+vec2(0,1)),rnd(i+vec2(1,1)),f.x),f.y);}
  void main(){vec3 d=normalize(ray);vec2 uv=vec2(atan(d.x,-d.z),asin(d.y));vec2 w=uv;w.y+=.22*w.x+.038*sin(uv.x*10.)+.003*clock;
  float n=noise(w*6.)*.5+noise(w*13.)*.27+noise(w*29.)*.13+noise(w*68.)*.066+noise(w*142.)*.034;
- float a=d.y+.14*(n-.45);vec3 col=mix(midCol,topCol,smoothstep(-.3,.16,a));col=mix(col,bottomCol,smoothstep(.05,.52,-a));
+ float a=mix(d.y,-.07-.18*d.x,smoothstep(.48,.92,-d.y))+.14*(n-.45);vec3 col=mix(midCol,topCol,smoothstep(-.3,.16,a));col=mix(col,bottomCol,smoothstep(.05,.52,-a));
  float band=abs(w.y+.16+.13*(n-.5));col+=vec3(.32,.30,.63)*pow(max(0.,1.-band*3.3),3.)*(n+.13);
  col+=smoothstep(.47,.92,n)*vec3(.19,.07,.22);
  vec2 u=uv*113.;vec2 f=fract(u)-.5;float b=rnd(floor(u));col+=step(.82,b)*(1.-smoothstep(.006,.035+.095*pow(b,16.),length(f)))*(.42+.27*sin(b*832.+clock*1.51));
@@ -717,9 +960,274 @@ function mascot(parent,i){
 let lands=islands.map((_,i)=>island(i)),chars=lands.map((p,i)=>mascot(p,i));
 let t=0,now=0,travel=0,angle=0,pitch=0,zoom=1,drag=null,waving=0,party=-4,x=0,target=0,first=true,aspect=1;
 let confetti=[];for(let j=0;j<54;j++){let ob=cube(scene,[coral,teal,gold,0x86d8ff,cream][j%5],0,0,0,.08,.148,.027);ob.visible=false;confetti.push(ob)}
+// Free flight shares the realm geometry with the close-up scenes.
+const fleet=g(scene),boat=g(fleet),hull=g(boat),pilot=g(boat,0,.4,.14),flame=[],portLabels=[],portRings=[],lights=[];
+const seaColours=[0x0ba98f,0xff6152,0x975bfa,0x169ddc];
+let tint=0;try{tint=Number(localStorage.getItem('atlas-boat-v2'))||0}catch{}
+const enamel=new T.MeshStandardMaterial({color:seaColours[tint%4],roughness:.48});
+function paint(){tint=(tint+1)%4;enamel.color.setHex(seaColours[tint]);try{localStorage.setItem('atlas-boat-v2',tint)}catch{}first=true}
+function boatModel(){
+ low(hull,brown,0,0,0,.74,.38,1.28);
+ low(hull,enamel,0,.14,0,.79,.31,1.35);low(hull,gold,0,.29,0,.79,.19,1.33);
+ low(hull,0xb35535,0,.338,0,.69,.17,1.23);
+ for(let d of [-1,1]){
+  pole(hull,cream,[.53*d,.38,-.68],[.53*d,.8,-.68],.046);
+  pole(hull,cream,[.53*d,.38,.66],[.53*d,.8,.66],.046);
+  pole(hull,gold,[.53*d,.8,-.68],[.53*d,.8,.66],.05);
+  low(hull,0x282043,.666*d,.06,.81,.207,.2,.377);
+  low(hull,radiant(0x00fff3),.67*d,.067,1.08,.153,.154,.14);
+  flame.push(glow(hull,0x18e8ff,.67*d,.064,1.18,.92,.9));
+  low(hull,cream,.36*d,.266,-1.08,.128,.117,.133);low(hull,dark,.38*d,.27,-1.169,.062);
+  low(pilot,enamel,d*.37,.5,-.11,.144,.224,.17);ball(pilot,cream,d*.37,.47,-.255,.122);
+ }
+ ball(pilot,cream,0,.64,0,.395,.43,.31);ball(pilot,enamel,0,1.087,0,.535,.514,.501);
+ ball(pilot,cream,0,1.19,-.201,.478,.412,.416);ball(pilot,dark,0,1.18,-.327,.44,.36,.352);
+ for(let d of [-1,1])ball(pilot,radiant(0xa3ffec),d*.15,1.22,-.655,.047,.088,.038);
+ pole(pilot,gold,[.404,1.16,.044],[.543,1.66,.044],.025);ball(pilot,radiant(0xffde64),.543,1.66,.044,.089);
+ for(let j=0;j<3;j++)cube(pilot,cream,0,1.14+j*.115,.488-j*.031,.225,.044,.04);
+}
+boatModel();fleet.visible=false;
+// Keep the detailed models at the ports and use simpler meshes at flight distances.
+const distant=new Map([[circle,new T.SphereGeometry(1,10,7)],[leaf,new T.SphereGeometry(1,6,4)]]);
+const lod=[];
+for(const land of lands)land.traverse(o=>{
+ if(!o.isMesh)return;
+ const geo=o.geometry;
+ if(geo.type==='TorusGeometry'&&!distant.has(geo)){
+  const {radius,tube}=geo.parameters;distant.set(geo,new T.TorusGeometry(radius,tube,4,24))
+ }
+ if(distant.has(geo))lod.push([o,geo,distant.get(geo)])
+});
+function flightDetail(active){for(let [mesh,full,small] of lod)mesh.geometry=active?small:full}
+const passportKey='atlas-flight-v2';const beacons=new Set();
+try{JSON.parse(localStorage.getItem(passportKey)||'[]').forEach(n=>{if(Number.isInteger(n)&&islands[n])beacons.add(n)})}catch{}
+let manual=new Set(),spacePorts=[],dest=null,selected=-1,docking=-1,flightTime=0,arrival=0,velocity=new V(),aim=new V(),courseDir=0;
+let lastFacing=0,pressPoint=null,launchRealm=0,following=false,chase=0;
+$('follow').onclick=()=>{following=!following;$('follow').textContent=following?'Overview':'Follow';first=true};
+const starsLeft=$('starsLeft'),status=$('flightStatus'),seaPlane=new T.Plane(new V(0,1,0),-1.45),pointerRay=new T.Raycaster();
+const navTo=i=>{if(!inFlight)return;dest=spacePorts[i].clone();selected=i;manual.clear();arrival=0;status.textContent='Flying to '+islands[i][0];first=true};
+for(let i=0;i<6;i++){
+ let b=button($('markers'),islands[i][1],()=>{if(docking===i)landAt(i);else navTo(i)},'port');
+ b.setAttribute('aria-label','Fly to '+islands[i][0]);portLabels.push(b);
+ let c=islands[i][3];b.style.setProperty('--accent',c);let h=g(fleet);
+ let edge=ring(h,radiant(c),0,-.41,0,2.41,.046);edge.scale.z=.86;portRings.push(h);
+ let star=g(fleet);part(star,new T.OctahedronGeometry(.39),radiant(0xffe373),0,0,0,.86,1.64,.86);
+ glow(star,0xfbb234,0,0,0,2.37);let arc=ring(star,radiant(0xffe873),0,0,0,.62,.022);arc.rotation.x=1.01;lights.push(star)
+}
+const tracks=g(fleet);
+let dotGeo=new T.SphereGeometry(.065,6,5),trails=[];
+for(let i=0;i<6;i++)for(let j=0;j<11;j++)trails.push(part(tracks,dotGeo,radiant(j%3?0x89a0ed:0xe8f9ff),0,0,0));
+function layout(){
+ let portrait=aspect<.91;
+ spacePorts=(portrait?[[-4.3,-9],[4.3,-9],[4.3,0],[3.7,8.2],[-3.7,8.2],[-4.3,0]]:[[-10,-4.7],[0,-8.13],[10,-4.7],[8.65,5.4],[0,7.52],[-8.65,5.4]]).map(([x,z])=>new V(x,1.45,z));
+ for(let i=0;i<6;i++){
+  let v=spacePorts[i],land=lands[i];land.scale.setScalar(portrait?.5:.56);land.position.set(v.x,.08,v.z);land.visible=true;
+  portRings[i].position.copy(land.position);portRings[i].scale.setScalar(portrait?.91:1);
+  let k=secrets[i];k.visible=false;
+  for(let j=0;j<11;j++){let pt=trails[i*11+j];pt.position.copy(v).multiplyScalar((j+1)*.075);pt.position.y=.11}
+ }
+ if(selected>=0)dest=spacePorts[selected].clone()
+}
+function stopKeys(){manual.clear();pressPoint=null;velocity.set(0,0,0);dest=null;selected=-1}
+haltBoat=stopKeys;
+function updateStars(){
+ starsLeft.textContent=beacons.size===6?'All 6 lights restored!':beacons.size+' / 6 lights';
+ for(let j=0;j<6;j++){
+  portLabels[j].textContent=(beacons.has(j)?'✓ ':'')+islands[j][1];
+  lights[j].visible=!beacons.has(j)
+ }
+}
+fly=()=>{
+ if(inFlight)return;
+ $('modal').close();launchRealm=current;inFlight=true;stopKeys();document.body.classList.add('flying');$('flight').hidden=false;
+ boat.position.set(0,1.45,0);boat.rotation.set(0,0,0);lastFacing=0;courseDir=0;
+ drag=null;docking=-1;arrival=0;first=true;chase=0;following=false;$('follow').textContent='Follow';
+ status.textContent='Light up six ports. Tap a guide or steer your boat.';
+ $('dock').disabled=true;$('dock').textContent='Approach a port';
+ depart('The six ports',0x57ffef,()=>{fleet.visible=true;flightDetail(true);renderer.shadowMap.enabled=false;cam.fov=46;
+ layout();updateStars();theme(0)});pinRoute('fly');$('exitFlight').focus({preventScroll:true})
+};
+landAt=i=>{
+ if(!inFlight){show(i);return}
+ inFlight=false;stopKeys();document.body.classList.remove('flying');$('flight').hidden=true;
+ show(i);first=true;
+ $('talk').focus({preventScroll:true})
+};
+function board(){if(docking>=0)landAt(docking)}
+$('launch').onclick=fly;$('dock').onclick=board;$('paint').onclick=paint;$('exitFlight').onclick=()=>landAt(launchRealm);
+let directions={KeyW:[0,-1],ArrowUp:[0,-1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0],KeyS:[0,1],ArrowDown:[0,1]};
+function steer(e){
+ if(!inFlight||transit||$('modal').open||$('voice').open)return;
+ if(e.code in directions){e.preventDefault();manual.add(e.code);dest=null;selected=-1;first=true}
+ if(e.code==='KeyE')board();if(e.code==='Escape')landAt(launchRealm)
+}
+window.addEventListener('keydown',steer);window.addEventListener('keyup',e=>manual.delete(e.code));
+window.addEventListener('blur',stopKeys);
+window.addEventListener('resize',()=>{if(inFlight&&!transit){stopKeys();requestAnimationFrame(()=>{layout();first=true})}});
+function point(e){
+ const v=new V();
+ pointerRay.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
+ if(pointerRay.ray.intersectPlane(seaPlane,v)){
+  let nearest=spacePorts.findIndex(k=>k.distanceTo(v)<2.26);
+  if(nearest>=0){navTo(nearest);return}
+  v.x=T.MathUtils.clamp(v.x,aspect<.91?-5.4:-12.7,aspect<.91?5.4:12.7);v.z=T.MathUtils.clamp(v.z,-10.45,9.12);
+  dest=v;selected=-1;first=true
+ }
+}
+function flightFrame(dt){
+ let portrait=aspect<.91,paused=$('voice').open||$('modal').open;
+ if(!still&&!paused)flightTime+=dt;
+ let b=boat.position;
+ if(!paused){
+  aim.set(0,0,0);
+  for(let code of manual){let [dx,dz]=directions[code];aim.x+=dx;aim.z+=dz}
+  if(dest){aim.copy(dest).sub(b);aim.y=0}
+  if(aim.lengthSq()>.002)courseDir=Math.atan2(-aim.x,-aim.z);
+  const gap=aim.length(),speed=dest?Math.min(beacons.size===6?14:10,gap*4):beacons.size===6?13:9;
+  aim.normalize().multiplyScalar(speed);
+  velocity.lerp(aim,1-Math.exp(-dt*12));
+  if(still||cheap)velocity.copy(aim);
+  b.addScaledVector(velocity,dt);
+  if(dest&&gap<.15){b.x=dest.x;b.z=dest.z;dest=null;selected=-1;velocity.set(0,0,0)}
+  b.x=T.MathUtils.clamp(b.x,portrait?-5.4:-12.7,portrait?5.4:12.7);b.z=T.MathUtils.clamp(b.z,-10.45,9.12)
+ }
+ b.y=1.45+.098*sin(flightTime*2.2);
+ let delta=Math.atan2(sin(courseDir-lastFacing),cos(courseDir-lastFacing));
+ lastFacing+=delta*(still?1:1-Math.exp(-dt*10));boat.rotation.y=lastFacing;
+ boat.rotation.z=still?0:Math.max(-.26,Math.min(.26,delta*.21));boat.rotation.x=-.045*sin(flightTime*2.2);
+ for(let a of flame)a.scale.setScalar(.6+.12*sin(flightTime*8)+velocity.length()*.093);
+ let near=spacePorts.findIndex(v=>Math.hypot(v.x-b.x,v.z-b.z)<2.12);
+ if(near!==docking){
+  docking=near;$('dock').disabled=near<0;$('dock').textContent=near<0?'Approach a port':'Visit '+islands[near][1]+' →';
+  if(near>=0){
+   if(!beacons.has(near)){beacons.add(near);try{localStorage.setItem(passportKey,JSON.stringify([...beacons]))}catch{}updateStars()}
+   status.textContent=beacons.size===6?'All ports online. Your bumboat has its star drive!':islands[near][0]+' · Press E or tap Visit';
+  }else if(!dest)status.textContent='Steer with WASD, arrows or a tap.'
+ }
+ let range=portrait?Math.max(34,17.5/aspect):Math.max(30.5,37/aspect);
+ const focus=following?1:still?0:Math.min(.76,velocity.length()*.089);
+ chase+=(focus-chase)*(still?1:1-Math.exp(-dt*3.4));
+ const mix=T.MathUtils.lerp,px=mix(b.x*.095,b.x,chase),pz=mix(b.z*.064,b.z,chase);
+ cam.position.set(px,mix(range*.728+1,portrait?7.5:6.5,chase),pz+mix(range*.686,portrait?11.9:9.8,chase));
+ cam.lookAt(px,1,pz-2.4*chase);cam.rotateZ(-.006*velocity.x*chase);
+ cam.updateProjectionMatrix();cam.updateMatrixWorld();sky.position.copy(cam.position);sky.material.uniforms.clock.value=flightTime;
+ background.position.set(0,-12,-10);background.rotation.y=0;moon.position.set(-19,-2,-13);stars.visible=true;moon.visible=true;fireflies.visible=false;
+ sun.position.set(-7,15,6);sun.target.position.set(0,0,0);
+ for(let i=0;i<6;i++){
+  let v=spacePorts[i];let near=i===docking;
+  let pos=new V(v.x,2.6,v.z-.74).project(cam),tag=portLabels[i];tag.style.left=(pos.x+1)*50+'%';tag.style.top=(1-pos.y)*50+'%';tag.classList.toggle('at',near);
+  tag.hidden=pos.z>=1||pos.z<=-1||Math.abs(pos.x)>.89||pos.y>.78||pos.y<-.67;
+  let actor=chars[i];actor.model.rotation.y=.24*sin(flightTime+i);actor.model.position.y=.34;
+  actor.wing.rotation.z=near?-2.2+sin(7*flightTime)*.32:-.62;
+  lights[i].position.copy(v).multiplyScalar(.69);lights[i].position.y=1.42+.18*cos(flightTime*2+i);lights[i].rotation.y=flightTime;
+  portRings[i].rotation.y=.065*sin(flightTime+i)
+ }
+ if(beacons.size===6)for(let f of flame)f.material.color.setHex(0xffcf26);
+ boat.scale.setScalar(near>=0?.66:1);boat.position.y+=near>=0?1.22:0;
+ drawView();
+ boat.position.y-=near>=0?1.22:0
+}
+
+
+// The camera leaves the real port and dives into the next one. The scenery is
+// relocated only inside the opaque part of the passage.
+let transit=null,arriving=0;
+const tunnel=new T.Scene(),lens=new T.PerspectiveCamera(66,1,.1,160);
+const passage={clock:{value:0},aspect:{value:1},cover:{value:0},accent:{value:new T.Color()}};
+const veil=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+ uniforms:passage,transparent:true,depthWrite:false,depthTest:false,
+ vertexShader:'varying vec2 p; void main(){p=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:'varying vec2 p;uniform float clock,aspect,cover;uniform vec3 accent;\n'+
+ 'void main(){vec2 q=p*vec2(aspect,1.);q-=vec2(.17*sin(6.*clock),.12*cos(clock*7.));float r=length(q)+.005;float a=atan(q.y,q.x);float z=1./(.06+r)+clock*11.;float bend=a+sin(z*.78)*.24+z*.48;'+
+ 'float fog=.5+.5*cos(6.*bend+sin(a*11.+z)*1.7+sin(12.*bend+z));float hot=pow(fog,5.);'+
+ 'vec3 col=mix(vec3(.045,.039,.22),vec3(.38,.105,.81),fog*.64+.17*sin(z*2.));'+
+ 'col+=hot*mix(vec3(.23,.57,.95),accent,.5)*.65+vec3(.13,.41,.52)/(.17+4.*r);'+
+ 'float k=clamp(cover*1.65-.65*min(r,1.)+.07*fog,0.,1.);gl_FragColor=vec4(col,smoothstep(.09,.99,k));}'
+}));
+const tubeWalls=new T.Scene();
+veil.frustumCulled=false;tubeWalls.add(veil);
+const rings=[],wake=new T.Group();tunnel.add(wake);
+for(let j=0;j<12;j++){
+ const m=new T.MeshBasicMaterial({color:j%3?0x72faff:0xffd88a,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
+ let ring=new T.Mesh(new T.TorusGeometry(5,j%3?.035:.078,5,60,5.86),m);
+ ring.rotation.z=j*1.66;wake.add(ring);rings.push(ring)
+}
+const rays=new Float32Array(270*6);
+for(let i=0;i<rays.length;i+=6){
+ let a=rnd()*ta,r=2.1+9*rnd(),z=-rnd()*74;
+ rays[i]=rays[i+3]=cos(a)*r;rays[i+1]=rays[i+4]=sin(a)*r;rays[i+2]=z;rays[i+5]=z-1-rnd()*5
+}
+const rayGeo=new T.BufferGeometry();rayGeo.setAttribute('position',new T.BufferAttribute(rays,3));
+const rayMat=new T.LineBasicMaterial({color:0xabfcff,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
+const spray=new T.LineSegments(rayGeo,rayMat);wake.add(spray);
+const shuttle=boat.clone();tunnel.add(shuttle,new T.HemisphereLight(0xf6ffff,0xba8bfa,2.3));
+const headlamp=new T.DirectionalLight(0xfffbdf,2.2);headlamp.position.set(3,6,4);tunnel.add(headlamp);
+const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+function arrive(){
+ if(!transit||!transit.swap)return;
+ let commit=transit.swap;transit.swap=null;commit();x=target;cam.fov=inFlight?46:38;cam.updateProjectionMatrix()
+}
+function endPassage(){
+ if(!transit)return;
+ arrive();transit=null;arriving=0;first=true;document.body.classList.remove('inTransit');$('jump').hidden=true;
+ if(!inFlight)wave()
+}
+$('skipJump').onclick=endPassage;
+window.addEventListener('keydown',e=>{if(!transit)return;if(e.code==='Escape'){e.preventDefault();endPassage()}else if(e.code==='Tab')return;else if(['Space','Enter'].includes(e.code)&&document.activeElement===$('skipJump'))endPassage();else if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','KeyE'].includes(e.code))e.preventDefault();else return;e.stopImmediatePropagation()},true);
+function depart(name,accent,commit){
+ endPassage();
+ if(still||!routeReady||$('modal').open||$('voice').open){
+  commit();x=target;
+  if(still&&routeReady&&canvas.animate)canvas.animate([{opacity:.7},{opacity:1}],{duration:180});
+  return
+ }
+ transit={start:performance.now(),pos:cam.position.clone(),att:cam.quaternion.clone(),fov:cam.fov,swap:commit};
+ passage.accent.value.set(accent);drag=null;stopKeys();
+ $('jumpName').textContent=name;$('jump').hidden=false;document.body.classList.add('inTransit')
+}
+function passageFrame(dt){
+ let j=transit,p=Math.min(1,(performance.now()-j.start)/2450);
+ if(still||p>=1){endPassage();update(dt);return}
+ let fade=ease((p-.12)/.26)*ease((.88-p)/.26);
+ if(fade>=1){
+  if(p>=.5)arrive();
+  renderer.clear()
+ }else if(p<.5){
+  let f=ease(p/.4);
+  cam.position.copy(j.pos);cam.quaternion.copy(j.att);
+  cam.translateZ(f*5.5);cam.translateY(f*2.1);cam.translateX(-f*2.7);
+  cam.rotateY(-.18*f);cam.rotateX(-.155*f);cam.rotateZ(.15*f);
+  cam.fov=j.fov+f*21;cam.updateProjectionMatrix();sky.position.copy(cam.position);
+  renderer.render(scene,cam)
+ }else{
+  arrive();arriving=1-ease((p-.55)/.45);update(dt)
+ }
+ if(fade<=0)return;
+ passage.clock.value=p;passage.aspect.value=aspect;passage.cover.value=fade;
+ lens.aspect=aspect;lens.updateProjectionMatrix();
+ wake.rotation.z=.46*sin(p*5.);
+ for(let i=0;i<rings.length;i++){
+  let z=(i*6+72-(p*101)%72)%72,r=rings[i];r.position.set(.9*sin(z*.13+p*7),.6*cos(z*.16+p*6),-z);
+  r.material.opacity=fade*ease((72-z)/26)*.92;r.rotation.z=i*1.66+p*1.5
+ }
+ rayMat.opacity=fade*.83;spray.position.z=(p*125)%42;
+ shuttle.position.set(.93*sin(8*p)*Math.min(aspect,1),-.46+.18*sin(14*p),-7.6-4*(1-fade));
+ shuttle.rotation.set(.38,.22*cos(p*8),.32*cos(8*p));shuttle.scale.setScalar(fade*Math.min(1,aspect*1.52));
+ renderer.autoClear=false;renderer.clearDepth();renderer.render(tubeWalls,lens);renderer.render(tunnel,lens);renderer.autoClear=true
+}
+function drawView(){
+ if(!arriving){renderer.render(scene,cam);return}
+ let f=arriving,original=cam.fov;
+ cam.translateZ(f*(inFlight?13:16));cam.translateX(f*(inFlight?4:7));cam.translateY(7*f);
+ cam.rotateY(.24*f);cam.rotateX(-.23*f);cam.rotateZ(-.16*f);
+ cam.fov=original+f*22;cam.updateProjectionMatrix();sky.position.copy(cam.position);
+ renderer.render(scene,cam);cam.fov=original;cam.updateProjectionMatrix()
+}
+
 function resize(){aspect=cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,cheap?.62:1.45));renderer.setSize(innerWidth,innerHeight,false);first=true}
 window.addEventListener('resize',resize);resize();
 function update(delta){
+ if(inFlight){flightFrame(delta);return}
  let mobile=aspect<=1||innerWidth<=760&&innerHeight>575;
  if(!still)t+=delta;let d=1-Math.exp(-delta*(cheap?11:5.4));if(Math.abs(target-x)<.008||still)x=target;else x+=(target-x)*d;
  let sailing=Math.min(1,Math.abs(x-target)/6);
@@ -729,7 +1237,7 @@ function update(delta){
  orbit.set(x-bias*cos(a),height,bias*sin(a));
  cam.position.set(orbit.x+r*sin(a),height+r*Math.tan(tilt),orbit.z+r*cos(a));cam.lookAt(orbit);cam.updateMatrixWorld();
  sky.position.copy(cam.position);sun.position.set(x-5,10,6);sun.target.position.x=x;
- background.position.x=x;background.rotation.y=a*.73;
+ background.position.set(x,0,0);background.rotation.y=a*.73;moon.position.z=-16.8;
  sky.material.uniforms.clock.value=t;
  background.rotation.y=a*.72;moon.position.x=mobile?-4.23:-10.9;moon.position.y=mobile?5.24:2.67;moon.scale.setScalar(mobile?.67:1);
  drifters.forEach(([o,y],j)=>{o.position.y=y+.16*sin(t*.68+j);o.rotation.y=j+.09*t});
@@ -747,19 +1255,30 @@ function update(delta){
  let time=t-party;central.model.position.y=.34+(time<.53?.41*sin(time*pi/.53):0);
  confetti.forEach((o,j)=>{o.visible=time<1.56&&!still;if(!o.visible)return;let v=2.6+(j%7)*.47;o.position.set(target+sin(j*23)*v*time,1.38+(v+1.47)*time-5.4*time*time,cos(j*23)*time*2.75);o.rotation.set(time*7+j,time*4,j+time*6)});
  let pos=new V(target,current===2?4.08:3.81,0).project(cam),b=$('guide');b.style.left=(pos.x+1)*50+'%';b.style.top=Math.max(innerHeight<580?107:132,(1-pos.y)*innerHeight/2)+'px';b.hidden=sailing>.045;b.style.visibility=b.hidden?'hidden':'visible';
- renderer.render(scene,cam)
+ drawView()
 }
-function tick(ts){if(ts-now<(cheap?97:20)){requestAnimationFrame(tick);return}let dt=Math.min(.19,(ts-now)*.001);now=ts;if(!document.hidden&&(!still||first||target!==x||drag)){update(dt);first=false}requestAnimationFrame(tick)}
-moveScene=(i,old)=>{theme(i);let diff=i-old;if(diff>3)diff-=6;if(diff< -3)diff+=6;target+=diff*24;
+function tick(ts){if(ts-now<(cheap?97:20)){requestAnimationFrame(tick);return}let dt=Math.min(.19,(ts-now)*.001);now=ts;if(!document.hidden&&(!still||first||target!==x||drag||transit||(inFlight&&(dest||manual.size||velocity.lengthSq()>.001)))){if(transit)passageFrame(dt);else update(dt);first=false}requestAnimationFrame(tick)}
+finishTrip=endPassage;
+moveScene=(i,old)=>{
+ const applyMove=()=>{
+ if(fleet.visible){
+  fleet.visible=false;flightDetail(false);
+  for(let j=0;j<6;j++){lands[j].scale.setScalar(1);lands[j].position.z=0;lands[j].position.y=0;secrets[j].visible=true}
+  cam.fov=38;cam.updateProjectionMatrix();renderer.shadowMap.enabled=!cheap;target=0
+ }
+ theme(i);let diff=i-old;if(diff>3)diff-=6;if(diff< -3)diff+=6;target+=diff*24;
  lands.forEach((p,j)=>{let steps=j-i;if(steps>3)steps-=6;if(steps< -3)steps+=6;p.position.x=target+steps*24});
- angle=pitch=0;zoom=1;first=true;waving=still?0:1.69;party=-4};
+ angle=pitch=0;zoom=1;first=true;fireflies.visible=true;for(const s of secrets)s.visible=true;waving=still?0:1.69;party=-4};
+ if(i===old&&!fleet.visible){applyMove();return}
+ depart(islands[i][0],islands[i][3],applyMove)
+};
 wave=()=>{waving=still?0:1.57};cheer=()=>{if(!still){party=t;wave()}};
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,angle,pitch}};
-canvas.onpointermove=e=>{if(!drag)return;angle=Math.max(-1.19,Math.min(1.19,drag.angle+(drag.x-e.clientX)*.006));pitch=Math.max(-.64,Math.min(1.49,drag.pitch+(e.clientY-drag.y)*.007));first=true};
-canvas.onpointercancel=()=>drag=null;
-canvas.onpointerup=e=>{if(!drag)return;let tap=Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<9;drag=null;if(tap&&Math.abs(x-target)<.5){let ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);if(ray.intersectObject(chars[current].model,true).length)talk();else if(ray.intersectObject(secrets[current],true).length)discover()}};
-canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.76,Math.min(1.6,zoom+e.deltaY*.00094));first=true},{passive:false});
+canvas.onpointerdown=e=>{if(inFlight){canvas.setPointerCapture(e.pointerId);pressPoint=e.pointerId;point(e);return}canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,angle,pitch}};
+canvas.onpointermove=e=>{if(inFlight){if(pressPoint===e.pointerId)point(e);return}if(!drag)return;angle=Math.max(-1.19,Math.min(1.19,drag.angle+(drag.x-e.clientX)*.006));pitch=Math.max(-.64,Math.min(1.49,drag.pitch+(e.clientY-drag.y)*.007));first=true};
+canvas.onpointercancel=()=>{pressPoint=drag=null};
+canvas.onpointerup=e=>{if(inFlight){pressPoint=null;return}if(!drag)return;let tap=Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<9;drag=null;if(tap&&Math.abs(x-target)<.5){let ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);if(ray.intersectObject(chars[current].model,true).length)talk();else if(ray.intersectObject(secrets[current],true).length)discover()}};
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(inFlight)return;zoom=Math.max(.76,Math.min(1.6,zoom+e.deltaY*.00094));first=true},{passive:false});
 show(0);update(.016);requestAnimationFrame(tick)
 }
 
-routeReady=true;openRoute();if(!document.getElementById('name').textContent)show(0);</script></html>
+if(!$('name').textContent)show(0);routeReady=true;openRoute();</script></html>

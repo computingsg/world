@@ -42,6 +42,28 @@ class PublicChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, self.assertRaises(ValueError):
             p.publish({'projects':[{'name':'unselected'}]}, Path(folder))
 
+    def test_map_metadata_only(self):
+        with tempfile.TemporaryDirectory() as folder,patch.object(p,'CATALOG',['example']):
+            f=Path(folder)/'page.html'
+            f.write_text('<title>Card tricks</title><h1>Count <b>cards</b></h1>Detailed solution')
+            inputs=[('example',path,f) for path in ['play/index.html','answers.html',
+                'draft/demo.html','../bad.html','admin/index.html','notes.pdf','keys/a.html']]
+            inputs.append(('unselected','index.html',f))
+            self.assertEqual(p.learning_pages(inputs),[['example/play/','Card tricks','Count cards']])
+            f.write_text('<meta name="robots" content="noindex"><title>Hidden</title>')
+            self.assertEqual(p.learning_pages(inputs),[])
+
+    def test_map_escapes_title_in_script(self):
+        with tempfile.TemporaryDirectory() as folder,patch.object(p,'CATALOG',['example']):
+            f=Path(folder)/'page.html'
+            f.write_text('<title>&lt;/script&gt;Card game</title>')
+            site=Path(folder)/'site'
+            p.publish({'projects':[{'name':'example'}]},site,[('example','play.html',f)])
+            page=(site/'index.html').read_text(encoding='utf8')
+            self.assertNotIn('</script>Card game',page)
+            self.assertIn(r'\u003c/script>Card game',page)
+            self.assertNotIn('dashboard.html',page)
+
     def test_partial_report_refused(self):
         with self.assertRaises(ValueError):
             p.summarise({},[],'bad')

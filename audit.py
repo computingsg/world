@@ -1,4 +1,4 @@
-"""Computing.sg quality checks. Run with --help for collection and release modes."""
+"""ComputingSG quality checks. Run with --help for collection and release modes."""
 from pathlib import Path
 import argparse, json, hashlib, csv, sys, re, subprocess, collections
 from datetime import date

@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 import hashlib
+import html
 import json
 import os
 import re
@@ -192,7 +193,31 @@ def summarise(heads,inputs,revision):
                     for name,head in sorted(heads.items())]
     }
 
-def publish(report,destination):
+def learning_pages(inputs):
+    """Only public site navigation metadata goes into the learning map."""
+    rows=[]
+    excluded=re.compile(r'(^|[-_./])(answers?|solutions?|keys?|drafts?|private|admin|archive|backup|dist|templates?|tests?|samples?|404|confirm|reviewer|debug|reports?|preview)(?=$|[-_./])',re.I)
+    for repo,path,blob in inputs:
+        if (repo not in CATALOG or not blob or not NAME.fullmatch(repo)
+                or not re.fullmatch(r'(?:[A-Za-z0-9][-A-Za-z0-9_]*/)*[A-Za-z0-9][-A-Za-z0-9_]*\.html?',path)
+                or excluded.search(path)):
+            continue
+        source=blob.read_text(encoding='utf8',errors='replace')
+        if re.search(r'<meta\b[^>]*noindex',source,re.I):
+            continue
+        def label(tag):
+            m=re.search(r'<'+tag+r'\b[^>]*>(.*?)</'+tag+r'\s*>',source,re.S|re.I)
+            if not m:return ''
+            value=' '.join(html.unescape(re.sub(r'<[^>]+>',' ',m[1])).split())
+            return re.sub(r'\bcomputing[.]sg\b','ComputingSG',value,flags=re.I)[:110]
+        title=label('title') or label('h1')
+        if not title or re.search(r'\b(answer key|answer book|solutions|draft|not found)\b',title,re.I):continue
+        prefix='' if repo=='computingsg.github.io' else repo+'/'
+        route=prefix+(path[:-10] if path.split('/')[-1]=='index.html' else path)
+        rows.append([route,title,label('h1')])
+    return sorted(rows)
+
+def publish(report,destination,inputs=()):
     destination.mkdir(parents=True,exist_ok=True)
     if set(p.name for p in destination.iterdir())-{'summary.json','index.html','dashboard.html'}:
         raise ValueError('Unexpected files in output folder')
@@ -205,7 +230,11 @@ def publish(report,destination):
     marker='/*PUBLIC_PROJECTS*/null'
     if page.count(marker)!=1:
         raise ValueError('Missing Atlas catalogue marker')
-    (destination/'index.html').write_text(page.replace(marker,json.dumps(names)),encoding='utf8')
+    if page.count('/*ATLAS_INDEX*/[]')!=1:
+        raise ValueError('Missing learning page marker')
+    pages=json.dumps(learning_pages(inputs),ensure_ascii=True).replace('<',r'\u003c')
+    page=page.replace(marker,json.dumps(names)).replace('/*ATLAS_INDEX*/[]',pages)
+    (destination/'index.html').write_text(page,encoding='utf8')
     sources.dump(destination/'summary.json',report)
     # The source dashboard.html is the offline audit template. Keep it private.
     shutil.copyfile(ROOT/'index.html',destination/'dashboard.html')
@@ -218,7 +247,7 @@ def build():
     with ThreadPoolExecutor(max_workers=3) as pool:
         inputs=[entry for group in pool.map(obtain,heads.items()) for entry in group]
     result=summarise(heads,inputs,plan_data['revision'])
-    publish(result,SITE)
+    publish(result,SITE,inputs)
     print(len(heads),'projects;',sum(x['files'] for x in result['projects']),'selected public files checked.')
     for folder in CACHE.iterdir():
         if folder.is_dir():
