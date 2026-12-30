@@ -194,10 +194,21 @@ def summarise(heads,inputs,revision):
 
 def publish(report,destination):
     destination.mkdir(parents=True,exist_ok=True)
-    if set(p.name for p in destination.iterdir())-{'summary.json','index.html'}:
+    if set(p.name for p in destination.iterdir())-{'summary.json','index.html','dashboard.html'}:
         raise ValueError('Unexpected files in output folder')
+    if any(p.is_symlink() for p in destination.iterdir()):
+        raise ValueError('Refusing linked output files')
+    names=[project['name'] for project in report['projects']]
+    if set(names)!=set(CATALOG) or any(not NAME.fullmatch(n) for n in names):
+        raise ValueError('Invalid Atlas catalogue')
+    page=(ROOT/'atlas.html').read_text(encoding='utf8')
+    marker='/*PUBLIC_PROJECTS*/null'
+    if page.count(marker)!=1:
+        raise ValueError('Missing Atlas catalogue marker')
+    (destination/'index.html').write_text(page.replace(marker,json.dumps(names)),encoding='utf8')
     sources.dump(destination/'summary.json',report)
-    shutil.copyfile(ROOT/'index.html',destination/'index.html')
+    # The source dashboard.html is the offline audit template. Keep it private.
+    shutil.copyfile(ROOT/'index.html',destination/'dashboard.html')
 
 def build():
     plan_data=json.loads(PLAN.read_text(encoding='utf8'))

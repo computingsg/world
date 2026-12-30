@@ -2,9 +2,15 @@
 
 A quality checker for Computing.sg books, learning activities and assessment banks. Run it before releasing a revised edition to find broken references, mismatched marks, incomplete solutions and changes in what was tested. The output is an offline dashboard with searchable evidence and CSV exports.
 
-## Public dashboard
+## Atlas and the public dashboard
 
-[Open the summary](https://computing.sg/world/) or [inspect the update history](https://github.com/computingsg/world/actions/workflows/monitor.yml). The public dashboard uses the explicit list in [public-projects.json](public-projects.json). The larger historical catalog in `projects.json` remains available for local scans.
+[Enter Atlas](https://computing.sg/world/), [open the summary](https://computing.sg/world/dashboard.html) or [inspect the update history](https://github.com/computingsg/world/actions/workflows/monitor.yml). The public site uses the explicit list in [public-projects.json](public-projects.json). The historical catalog in `projects.json` remains available for local scans.
+
+Each guide offers a question, an interactive mission and a curated resource shelf. Copy the URL after visiting a realm to share it with a class. Keyboard users can change realms with the arrow keys. The passport uses local browser storage. No sign-in is required. The guides use scripted dialogue.
+
+Voice controls are optional. Select Voice, load TinyASR, then start speaking. Try “next realm”, “find Python”, “mission” or “option two”. Check the transcript before selecting Go. Speech recognition uses the [TinyASR WebAssembly engine and English model](https://github.com/dkaraush/tinyasr) downloaded from a pinned GitHub revision on request (about 36 MB). Audio is processed in the browser. Read-aloud uses an available local English voice. The app also supports text commands.
+
+The source `atlas.html` includes Three.js r160 and its MIT licence, followed by Atlas UI, voice and 3D code. The Pages build inserts the selected names and publishes this as `index.html`. The source `index.html` is the public checks interface and becomes `dashboard.html` on Pages. The offline audit template named `dashboard.html` stays out of the Pages build. Newly selected projects appear in Starfall Spires until a custom entry is added.
 
 To change the public selection, edit the JSON array of repository names and commit to `main`. Use public projects under `computingsg` only. A change to this repository or a manual run triggers a refresh. The scheduled workflow checks the selected default branches at minutes 07, 22, 37 and 52 of each hour. Runs may start late. GitHub can disable schedules after 60 days of repository inactivity. If the checks stop, inspect the workflow history and re-enable the schedule in Actions.
 

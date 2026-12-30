@@ -28,9 +28,19 @@ class PublicChecks(unittest.TestCase):
             self.assertEqual(report['projects'][0]['error'],1)
             self.assertEqual(set(report['projects'][0]),{'sha','name','date','files','html','review','dynamic','error'})
             p.publish(report,Path(folder)/'site')
-            self.assertEqual({x.name for x in (Path(folder)/'site').iterdir()},{'index.html','summary.json'})
+            site=Path(folder)/'site'
+            self.assertEqual({x.name for x in site.iterdir()},{'index.html','dashboard.html','summary.json'})
+            atlas=(site/'index.html').read_text(encoding='utf8')
+            self.assertIn('const selectedProjects=["example"]',atlas)
+            self.assertNotIn('dashboard.html',atlas)
+            self.assertEqual((site/'dashboard.html').read_bytes(),(p.ROOT/'index.html').read_bytes())
+            self.assertIn('href="./"',(site/'dashboard.html').read_text(encoding='utf8'))
             for private in ['sample.html','missing.html','Private passage',str(folder)]:
                 self.assertNotIn(private,json.dumps(report))
+
+    def test_unselected_atlas_entry_refused(self):
+        with tempfile.TemporaryDirectory() as folder, self.assertRaises(ValueError):
+            p.publish({'projects':[{'name':'unselected'}]}, Path(folder))
 
     def test_partial_report_refused(self):
         with self.assertRaises(ValueError):
