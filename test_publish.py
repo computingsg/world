@@ -11,6 +11,36 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_orchid_repairs(self):
+        """Check that exactly one preset repairs each system and equivalent expressions work."""
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const repairs=['):page.index('function rescueScene(')]
+        script=model+"""
+const assert=require('node:assert/strict');
+assert.deepEqual(repairs.map(r=>r.topic),['steps','python','decisions','loops','recursion']);
+const success=(i,expr)=>testRepair(i,expr).every(row=>row.pass);
+const repairsMade=repairs.map((r,i)=>r.picks.filter(s=>success(i,s)));
+assert.deepEqual(repairsMade,[['scan()|lock()|send()'],['stored + cells'],['power >= 8'],['total'],['n - 1']]);
+assert(success(1,'(cells + stored)'));
+assert(success(2,'7 < power'));
+assert(success(3,'total * 1'));
+assert(success(4,'-1+n'));
+assert(!success(4,'n - 2'));
+assert(!success(4,'n + 1'));
+assert(testRepair(4,'n').some(row=>row.got.includes('stopped')));
+assert(success(2,'power > 7'));
+assert(!success(2,'power > 8'));
+for(const s of ['','(n','n ** 2','foo()','n; n','invalid','n / 0','n = 1','n'.repeat(49)])
+  assert.throws(()=>flightExpression(s,{n:1}));
+assert.throws(()=>testRepair(3,'99'));
+console.log(JSON.stringify(repairs.map((r,i)=>testRepair(i,repairsMade[i][0]))));
+"""
+        logs=json.loads(subprocess.check_output(['node'],input=script.encode('utf8')))
+        self.assertEqual([r['got'] for r in logs[1]],[str(s+c) for s,c in [(3,2),(4,0),(1,5)]])
+        self.assertEqual([r['got'] for r in logs[2]],[str(p>=8) for p in (7,8,9)])
+        self.assertEqual([r['got'] for r in logs[3]],[str(list(range(n))) for n in (3,1,4)])
+        self.assertEqual([r['got'] for r in logs[4]],[str(list(range(n,-1,-1))) for n in (3,1,0,5)])
+
     def test_python_trace(self):
         """Compare every displayed trace with the calls and returns of its Python example."""
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')

@@ -250,12 +250,94 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
  .traceChoices button{padding:4px 10px}
 }
 
+/* Orchid rescue */
+#sos{position:absolute;top:calc(4.3% + 122px);left:4.3%;background:linear-gradient(110deg,#692946,#301745);border:1px solid #ffae9c;border-radius:30px;color:#fff8e5;display:flex;align-items:center;gap:8px;padding:10px 15px;font-size:15px;box-shadow:0 4px 18px #08052955;z-index:3}
+#sos span{font-size:12px;font-weight:900;color:#ffb997;letter-spacing:1px}.inTransit #sos,.flying #sos{display:none}
+#inside .rescueLink{background:linear-gradient(110deg,#3e2152,#712756)}#inside .rescueLink small{color:#ffdbc3}
+#modal.rescuing{margin:auto;width:min(1020px,96vw);max-height:96dvh;padding:22px 24px 15px;background:#100f2e;color:#faf9ff;border:1px solid #716c9e;box-shadow:0 25px 82px #080625bf}
+.rescuing::backdrop{background:#090720bd}
+.rescuing #modalTitle{font-size:28px;margin:3px 0 17px;letter-spacing:-.9px}.rescuing #tag{color:#8af5e1;margin:0;font-size:11px}
+.rescuing #mic2,.rescuing #close{background:#33305e;color:white}
+.rDeck{display:grid;grid-template-columns:1.03fr 1fr;gap:21px}
+.rView{min-width:0;display:flex;flex-direction:column;position:relative}
+.rScreen{flex:1;overflow:hidden;position:relative;min-height:390px;border-radius:19px;background:radial-gradient(ellipse at 60% 115%,#ffb378 0,#d45e99 33%,#58328e 60%,#171549 90%);isolation:isolate}
+.rScreen.inOrbit,.rFlight .rScreen{background:radial-gradient(ellipse at 15% 105%,#7650c1,#28246a 49%,#10113d 85%)}
+.rScreen canvas{position:absolute;inset:0;width:100%;height:100%}
+.rFlag,.rCaption{position:absolute;background:#100e34dc;border:1px solid #c1acff66;color:#fff9dc;padding:6px 12px;border-radius:20px;font-weight:750;font-size:12px;left:14px}
+.rFlag{top:14px;color:#ffcb91;letter-spacing:1px}.rCaption{bottom:12px;color:#baffef}
+.rStrip{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.rStrip div{display:grid;text-align:center;color:#c8cbe9;background:#28274b;border-radius:12px;padding:6px 1px;font-size:11px;align-items:center}
+.rStrip b{font-size:14px}.rStrip .online{background:#17474f;color:#9bffe9}
+.rBody{min-width:0;align-self:center;padding:8px 0}
+.rLabel{color:#ffcb77;font-size:12px;text-transform:uppercase;letter-spacing:1.25px}
+.rBody h3{font-size:25px;line-height:1.1;margin:6px 0;letter-spacing:-.5px;outline:none}
+.rInfo{margin:8px 0 12px;font-size:15px;color:#e3e2fc;line-height:1.4}
+.rCode{display:block;border-radius:14px;background:#07091f;border:1px solid #3b3c63;padding:13px 16px;color:#d5faff;margin:0 0 11px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.52 Consolas,monospace}
+.rCode span{display:block}.rCode mark{color:#ffdf86;background:#62451f88;border-radius:4px;box-shadow:0 0 0 2px #62451f88}
+.rChoices{display:flex;flex-wrap:wrap;gap:6px}
+.rPick{display:flex;gap:9px;align-items:center;text-align:left;border-radius:11px;border:1px solid #52557c;padding:8px 11px;color:#e6e5ff;background:#252349;font-size:14px}
+.rPick code{font:700 14px Consolas,monospace}.rPick b{font-size:11px;color:#b2b2da}.rPick[aria-pressed=true]{background:#124049;color:#a0ffea;border-color:#70ddcc}
+.rPick[aria-pressed=true] b{color:#99ffee}
+.rTip,.rEditor{display:block;color:#bbbfe3;font-size:13px;margin:8px 0}
+.rEditor{display:flex;gap:9px;align-items:center}.rEditor input{flex:1;min-width:0;background:#191938;color:#fcf9ff;font:15px Consolas,monospace;border:1px solid #686c91;padding:8px 11px;margin:0;border-radius:10px}
+.rEditor input::placeholder{color:#aca9cf}
+.rResult:not(:empty){background:#482241;padding:10px 13px;border-radius:12px;color:#ffe2cd;margin:8px 0;font-size:14px;overflow-wrap:anywhere}
+.rResult p{margin:2px 0}
+.rGo{border-radius:24px;padding:12px 20px;background:#ffd265;color:#211632;width:100%;margin:5px 0;font-weight:800}
+.rBody .lumiHint,.rReview,.rFoot button,.rSkip{background:none;padding:8px 0;color:#89efdc;font-size:14px}
+.rReview{margin-right:15px;color:#d4d8ff}
+.rBody .clueBox{margin:0 14px 0 0;display:inline-block}.rBody .clueBox:has(div:not(:empty)){display:block}
+.rBody .clueBox>div:not(:empty){background:#32305c;color:#eaf0ff}
+.rFoot{display:flex;flex-wrap:wrap;align-items:center;gap:14px;color:#b7b9d8;margin-top:8px;font-size:12px}
+.rFoot span{flex:1}.rFoot button{font-size:13px;color:#d5d7f8}
+.rLog{background:#1a1b42;border:1px solid #3e3c64;border-radius:14px;padding:12px 16px;font:15px/1.9 Consolas,monospace;color:#8df5df;margin:12px 0}
+.rBadge{background:linear-gradient(105deg,#4d334a,#362e54);border:1px solid #f0ba6688;color:#ffdf8b;font-weight:800;border-radius:14px;padding:15px;margin:12px 0}
+.rescuing :focus-visible:not(h3){outline:3px solid #8ff5df;outline-offset:2px}
+.rFlight .rDeck{display:block;position:relative}.rFlight .rScreen{flex:none;height:min(64dvh,580px);min-height:200px}
+.rCountdown{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;font-size:clamp(56px,12vw,105px);font-weight:900;color:#ffe895;background:#100e36d9;border:2px solid #fbe27a;border-radius:50%;height:1.55em;width:1.55em;box-shadow:0 0 44px #ffd76150}
+.rCountdown:empty{display:none}
+.rFlight .rBody{position:absolute;right:12px;bottom:70px}.rFlight .rSkip{background:#100e34dc;border-radius:22px;padding:9px 15px}
+.rFallback{width:100px;height:180px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 0 16px #ffe8df4a)}
+.rFallback>*{position:absolute}
+.rHull{inset:16% 16% 15%;border-radius:50% 50% 20% 20%;background:linear-gradient(#ff6363 24%,ivory 24% 84%,#ef5546 84%)}
+.rWindow,.rLamp,.rGlass{left:30%;top:38%;width:40%;height:22%;border:5px solid #171636;border-radius:50%;background:#354384}
+.rFins{inset:60% 0 9%;border-radius:50% 50% 12% 12%;background:#cf4e65;z-index:-1}
+.rDish{inset:3% 48% 84%;background:#ffe78a;box-shadow:0 0 11px yellow}.rLamp{background:aquamarine}.rGlass{background:none;border-color:aquamarine;box-shadow:0 0 12px aqua}
+.rPods{inset:53% 80% 13% 1%;border-radius:45% 45% 15% 15%;background:ivory;box-shadow:79px 0 ivory}
+.rExhaust{inset:85% 35% -20%;background:linear-gradient(white,#ffb330,transparent);clip-path:polygon(0 0,100% 0,50% 100%)}
+.rScreen[data-level="0"] i,.rScreen[data-level="1"] i:not(.rDish),.rScreen[data-level="2"] i:is(.rGlass,.rPods,.rExhaust),.rScreen[data-level="3"] i:is(.rPods,.rExhaust),.rScreen[data-level="4"] .rExhaust{display:none}
+.takingOff .rFallback{animation:rRise 7s ease-in-out both}.inOrbit .rFallback{transform:translate(-50%,-50%) rotate(52deg)}
+@keyframes rRise{0%{transform:translate(-50%,0)}80%{transform:translate(-75%,-90%) rotate(21deg)}100%{transform:translate(-50%,-50%) rotate(52deg)}}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #sos{top:calc(2.4% + 53px);left:50%;transform:translateX(-50%);font-size:13px;padding:8px 10px;gap:5px}
+ #sos span{display:none}
+}
+@media(max-width:780px){
+ #modal.rescuing{width:min(97vw,600px);max-height:97dvh;padding:14px}
+ .rescuing #modalTitle{font-size:22px;margin-bottom:9px}.rescuing #tag{font-size:9px;letter-spacing:.9px}
+ .rescuing #close,.rescuing #mic2{top:11px;width:32px;height:32px}.rescuing #close{right:10px}.rescuing #mic2{right:48px}
+ .rDeck{display:flex;flex-direction:column;gap:9px}.rScreen{flex:none;height:clamp(156px,26dvh,270px);min-height:0}
+ .rBody{width:100%;padding:0}.rBody h3{font-size:21px;margin:4px 0}.rInfo{font-size:14px;margin:5px 0 8px}
+ .rStrip{gap:3px;margin-top:5px}.rStrip div{font-size:10px;padding:4px 0}.rStrip b{font-size:12px}
+ .rCode{padding:9px 11px;font-size:13px;line-height:1.4;margin-bottom:8px}
+ .rPick{padding:7px 9px;gap:6px}.rPick code{font-size:13px}
+ .rFlag,.rCaption{font-size:10px;padding:4px 8px;left:7px}.rCaption{bottom:6px}.rFlag{top:7px}
+ .rLabel,.rFoot{font-size:11px}.rFoot{gap:9px}.rFoot button{font-size:12px}
+ .rFallback{zoom:.7}.rLog{font-size:13px}.rEditor{font-size:12px}.rEditor input{font-size:16px}
+}
+@media(max-width:365px){#sos{font-size:11px;padding:8px 6px;left:51%}.rStrip div{font-size:9px}.rescuing #modalTitle{font-size:18px}}
+@media(max-height:575px) and (orientation:landscape){#sos{top:calc(3% + 50px);left:calc(4% + 124px);transform:none;font-size:12px;padding:7px 12px}#sos span{display:none}.rDeck{display:grid;grid-template-columns:42% 1fr}.rScreen{flex:1;min-height:210px}.rView{position:sticky;top:0;align-self:start;width:100%}.rFlight .rView{position:relative}.rStrip div{font-size:9px}}
+@media(min-width:500px) and (max-aspect-ratio:1/1){#sos{left:calc(3% + 125px);transform:none}}
+@media(min-width:500px) and (max-width:760px){#sos{left:calc(3% + 125px);transform:none}}
+@media(max-width:499px) and (orientation:portrait){#guide{min-height:28px;padding-block:4px}}
+
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
 <header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>ComputingSG</small>Atlas</div></div>
 <div class="row"><button id="launch" class="pill" aria-label="Fly the bumboat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10 21 3l-7 18-3-8-8-3ZM11 13 21 3"/></svg>Fly</button><button id="mapBtn" aria-label="Knowledge map" title="Knowledge map" class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="16" r="3"/><circle cx="18" cy="17" r="3"/><circle cx="11" cy="6" r="3"/><path d="m7 13 3-5m3 0 4 6M8 16h7"/></svg><span>Topics</span></button><button id="mic" class="pill" aria-label="Voice commands" title="Voice commands"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg><span>Voice</span></button><button id="pause" class="pill"></button><button id="pass" class="pill" aria-label="My passport"><svg viewBox="0 0 24 24"><path fill="#ffbf35" stroke="#cd8624" stroke-width="1.3" d="m12 2 3 6.2 7 1-5.1 5 1.3 7-6.2-3.4L5.7 21l1.2-7L2 9l7-1Z"/></svg><span id="badge"></span></button><button id="all" class="pill navy" aria-label="Explore all realms"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2ZM8 3v15m8-12v15"/></svg><span>Explore all</span></button></div></header>
 <button id="startHere" aria-haspopup="dialog" aria-label="Start here. Python to Recursion video and learning trail">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#72fada"/><path d="M9 6.8 17 12l-8 5.2Z" fill="#11213c"/></svg>Start here <small>2:04</small></button>
+<button id="sos" aria-haspopup="dialog" aria-label="Rescue Baya’s spacecraft"><span>SOS</span> Rescue</button>
 <button id="lumi" aria-haspopup="dialog"><span id="lumiLabel">Lumi</span></button>
 <div id="jump" hidden><small>IN TRANSIT</small><b id="jumpName" role="status"></b><button id="skipJump">Skip flight</button></div>
 <div id="flight" hidden><div id="markers"></div><div class="flightBar"><div class="flightReadout"><b id="starsLeft"></b><div id="flightStatus" role="status"></div></div><div class="row"><button class="cta" id="follow">Follow</button><button class="cta" id="paint">Repaint</button><button id="dock" class="cta gold">Visit</button><button class="cta" id="exitFlight">Exit flight</button></div></div></div>
@@ -350,7 +432,8 @@ function show(n){
   try{history.replaceState(null,'','#'+routeNames[current])}catch{}
  }
 }
-function panel(title,tag){finishTrip();stopTour();stopTrace();
+function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();
+ if(location.hash==='#rescue')pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#lumi')pinRoute(inFlight?'fly':routeNames[current]);
  haltBoat();
@@ -529,6 +612,7 @@ function companion(){
   const row=add(p,'div','','nodeButtons');
   for(const id of again)button(row,'↻ '+lookup[id][2],()=>lesson(id,'quiz'),'chip')
  }
+ rescueLink(p);
  const here=primary[current];
  add(p,'div',islands[current][0],'mapLabel');
  button(p,(marks.has(current)?'✓  ':'')+'Talk to '+islands[current][1],talk,'choice');
@@ -591,7 +675,7 @@ function practise(k,p,opts,answer){
   const pos=trail.indexOf(k);
   if(pos>=0&&pos+1<trail.length)button(opts,'Next in trail →',()=>lesson(trail[pos+1]),'chip');
   else if(pos>=0)button(opts,'See my trail →',trailPage,'chip');
-  if(k==='recursion')traceLink(area);
+  if(k==='recursion'){traceLink(area);rescueLink(area)}
   if(!resting)button(area,'See my stars →',companion,'lumiText');
   area.tabIndex=-1;area.focus({preventScroll:true});area.scrollIntoView({block:'nearest'})
  }
@@ -722,7 +806,7 @@ function trailPage(){
   button(p,'Copy trail link',async function(){try{await navigator.clipboard.writeText(line.value);this.textContent='Link copied'}catch{line.select();this.textContent='Select and copy the link'}},'cta gold')
  }else{pinRoute('topics');button(p,'Try a beginner trail',()=>{trail=['steps','python','loops','order','search'];storeTrail();trailPage()},'choice')}
  button(p,'Choose topics  →',topicMap,'skip');
- if(trail.includes('recursion'))traceLink(p);
+ if(trail.includes('recursion')){traceLink(p);rescueLink(p)}
  if(trail.join(',')===starter.join(','))button(p,'▶  Watch the walkthrough · 2:04',startTour,'askPrompt')
 }
 function topicMap(){
@@ -757,6 +841,442 @@ function branch(p,title,ids){
  ids.forEach(id=>button(node,lookup[id][2],()=>lesson(id),'chip'))
 }
 // A bounded model of the two Python examples. The last entry is the top of the call stack.
+// The flight computer accepts a small, bounded subset of Python integer expressions.
+// Student text is data. No eval, generated script, external interpreter or network.
+const repairs=[
+ {part:'Antenna',topic:'steps',title:'Find the signal',goal:'Baya is stranded on the Parcel Moon. Scan for home, lock on to its signal, then send an SOS.',
+  code:['def radio():','    @'],picks:['lock()|scan()|send()','scan()|send()|lock()','scan()|lock()|send()'],
+  hints:['What must the radio find before it can lock on?','The signal needs to be locked before you send anything.'],
+  why:'Scanning finds a frequency. Locking keeps it steady while the radio sends the message.'},
+ {part:'Power',topic:'python',title:'Restore the lights',goal:'Each spare cell adds one unit. Keep the existing charge and add every spare cell.',
+  code:['def charge(stored, cells):','    return @'],picks:['stored - cells','stored + cells','stored * cells'],
+  vars:['stored','cells'],tests:[[3,2],[4,0],[1,5]],target:(s,c)=>s+c,
+  hints:['Try the case with no spare cells. The original charge should stay the same.','Start at 3 and put two more units into the battery. Which operator does that?'],
+  why:'The sum includes both the old charge and the spare cells. Zero extra cells leave the charge unchanged.'},
+ {part:'Shield',topic:'decisions',title:'Seal the cockpit',goal:'The shield can start with eight units or more. Return True exactly when there is enough power.',
+  code:['def ready(power):','    return @'],picks:['power > 8','power <= 8','power >= 8'],
+  vars:['power'],tests:[[7],[8],[9]],target:p=>p>=8,
+  hints:['Test the boundary. What should happen with exactly eight units?','The comparison needs to accept both a greater value and an equal value.'],
+  why:'The boundary matters. A strict greater-than test would reject a charge of exactly eight.'},
+ {part:'Engines',topic:'loops',title:'Fire every engine',goal:'Engine numbers start at zero. For three engines, light 0, 1 and 2 exactly once.',
+  code:['def ignite(total):','    for i in range(@):','        light(i)'],picks:['total + 1','total','total - 1'],
+  vars:['total'],tests:[[3],[1],[4]],target:t=>Array.from({length:t},(_,i)=>i),
+  hints:['The upper limit of range is excluded.','range(2) gives 0 and 1. How many calls to light is that?'],
+  why:'range(total) starts at zero and stops just before total. Each engine gets one ignition signal.'},
+ {part:'Countdown',topic:'recursion',title:'Reach zero',goal:'Send every number down to zero, once each. The test stops a call that moves away from zero.',
+  code:['def count(n):','    ping(n)','    if n == 0:','        return','    count(@)'],picks:['n','n - 2','n - 1'],
+  vars:['n'],tests:[[3],[1],[0],[5]],target:n=>Array.from({length:n+1},(_,i)=>n-i),
+  hints:['The base case is zero. Does the next call get any closer?','After ping(3), the next call must send 2. After 2, it must send 1.'],
+  why:'Each call sends its number, then hands the next smaller number to count. At zero, return stops the calls.'}
+];
+function flightExpression(text,vars){
+ const message='Use the names shown, whole numbers, +, −, *, parentheses or one comparison.';
+ if(typeof text!=='string'||text.length>48)throw Error(message);
+ const tokens=text.match(/[a-zA-Z_]\w*|\d+|>=|<=|==|!=|\S/g)||[];
+ let i=0;
+ const eat=t=>tokens[i]===t&&!!(++i);
+ function atom(){
+  if(eat('(')){const v=sum();if(!eat(')'))throw Error('Close the parentheses around the expression.');return v}
+  if(eat('-'))return -atom();
+  if(eat('+'))return atom();
+  const token=tokens[i++];
+  if(Object.hasOwn(vars,token))return vars[token];
+  if(/^(0|[1-9]\d?)$/.test(token))return Number(token);
+  throw Error(message)
+ }
+ function product(){
+  let value=atom();
+  while(eat('*')){value*=atom();if(!Number.isSafeInteger(value))throw Error('Use smaller values.')}
+  return value
+ }
+ function sum(){
+  let value=product();
+  while(tokens[i]==='+'||tokens[i]==='-'){
+   const sign=tokens[i++];value+=sign==='+'?product():-product();
+   if(!Number.isSafeInteger(value))throw Error('Use smaller values.')
+  }
+  return value
+ }
+ let value=sum();
+ const op=tokens[i];
+ if(['>=','<=','==','!=','>','<'].includes(op)){
+  i++;const right=sum();
+  value=({'>=':value>=right,'<=':value<=right,'==':value===right,'!=':value!==right,'>':value>right,'<':value<right})[op]
+ }
+ if(i!==tokens.length)throw Error(message);
+ return value
+}
+function testRepair(id,text){
+ const spec=repairs[id],format=v=>typeof v==='boolean'?(v?'True':'False'):Array.isArray(v)?'['+v.join(', ')+']':String(v);
+ if(id===0){
+  const calls=text.split('|'),order=spec.picks[2].split('|');
+  return order.map((expected,j)=>({name:'Step '+(j+1),expected,got:calls[j],pass:calls[j]===expected}))
+ }
+ function evaluate(args){
+  const env=Object.fromEntries(spec.vars.map((v,j)=>[v,args[j]]));
+  return flightExpression(text,env)
+ }
+ function simulate(args){
+  if(id<3)return evaluate(args);
+  if(id===3){
+   const stop=evaluate(args);
+   if(typeof stop!=='number')throw Error('Use an integer limit.');
+   if(stop>12)throw Error('More than 12 signals. Test stopped.');
+   return Array.from({length:Math.max(0,stop)},(_,j)=>j)
+  }
+  const signals=[];
+  let n=args[0];
+  for(;;){
+   signals.push(n);
+   if(n===0)return signals;
+   const next=evaluate([n]);
+   if(typeof next!=='number')throw Error('Use an integer for the next call.');
+   if(next<0||next>=n)return signals.join(' → ')+' → '+next+' · stopped';
+   n=next
+  }
+ }
+ return spec.tests.map(args=>{
+  const expected=spec.target(...args),actual=simulate(args);
+  return {name:spec.code[0].split('(')[0].slice(4)+'('+args.join(', ')+')',expected:format(expected),got:format(actual),pass:JSON.stringify(expected)===JSON.stringify(actual)}
+ })
+}
+
+
+// A hangar view rendered only while the rescue dialog is open.
+function rescueScene(canvas){
+ const T=THREE,pi=Math.PI,cos=Math.cos,sin=Math.sin;
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+ renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));
+ const space=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,180);
+ const materials=new Map(),shapes=new Map();
+ const mesh=(p,key,source,c,x,y,z,w,h,d,lit=false)=>{
+  const id=c+':'+lit;
+  if(!materials.has(id))materials.set(id,lit?new T.MeshBasicMaterial({color:c}):new T.MeshPhongMaterial({color:c,shininess:26}));
+  if(!shapes.has(key))shapes.set(key,source());
+  const o=new T.Mesh(shapes.get(key),materials.get(id));p.add(o);o.position.set(x,y,z);o.scale.set(w,h,d);return o
+ };
+ function group(p,x=0,y=0,z=0){const o=new T.Group();o.position.set(x,y,z);p.add(o);return o}
+ const orb=(p,c,x,y,z,w,h=w,d=w,lit=false)=>mesh(p,'o',()=>new T.SphereGeometry(1,24,16),c,x,y,z,w,h,d,lit);
+ const box=(p,c,x,y,z,w,h,d,lit=false)=>mesh(p,'b',()=>new T.BoxGeometry(),c,x,y,z,w,h,d,lit);
+ const cone=(p,c,x,y,z,a,b,h,lit=false)=>mesh(p,'c'+a/b,()=>new T.CylinderGeometry(a/b,1,1,36),c,x,y,z,b,h,b,lit);
+ function hoop(p,c,x,y,z,r,t,lit=false){
+  const o=mesh(p,'r'+t/r,()=>new T.TorusGeometry(1,t/r,8,60),c,x,y,z,r,r,r,lit);o.rotation.x=pi/2;return o
+ }
+ const white=0xfff4da,red=0xf14a49,ink=0x172045,purple=0x54418c,mint=0x52ffde,amber=0xffc137,blue=0x14819e;
+ space.add(new T.HemisphereLight(0xfff3fc,0x815bc3,1.37));
+ const key=new T.DirectionalLight(0xffddb0,2.2);key.position.set(-5,8,6);space.add(key);
+ const fill=new T.DirectionalLight(0x72dfff,2.5);fill.position.set(3,3,-4);space.add(fill);
+ let seed=479;const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ const sky=group(space),planet=group(sky,-6,4.15,-12);
+ planet.rotation.z=.34;planet.rotation.x=.22;
+ orb(planet,0xff985e,0,0,0,2.32);
+ for(const [r,t,c] of [[3,.13,0xffbc83],[3.35,.15,0xffdf96],[3.78,.035,white]])hoop(planet,c,0,0,0,r,t,true);
+ const points=[];for(let i=0;i<1400;i++)points.push(rand()*90-45,rand()*98-12,-7-rand()*45);
+ const stars=new T.Points(new T.BufferGeometry(),new T.PointsMaterial({color:0xfffaef,size:.072}));
+ stars.geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));space.add(stars);
+ const ground=group(space);
+ for(let j=0;j<25;j++){
+  const x=rand()*36-18;
+  const rock=mesh(ground,'rock',()=>new T.ConeGeometry(1,1,5),j%2?0x523387:0x362763,x,-1.8,-6-rand()*7,1.4+rand()*2,2+rand()*5,2);
+  rock.rotation.z=rand()*.75-.35
+ }
+ // Flared garden towers inspired by the Singapore skyline.
+ for(const [x,h,z] of [[-4.6,3,-3.5],[4.3,4.5,-4],[6,3.3,-5],[-3.6,2.1,-5]]){
+  const tree=group(ground,x,0,z);cone(tree,purple,0,h/2-1,0,.22,.4,h+1);
+  cone(tree,0x813c95,0,h-.58,0,1.19,.15,1.3);
+  for(let j=0;j<9;j++){
+   const a=j*pi*2/9,branch=group(tree);branch.rotation.y=a;
+   box(branch,0xf771a5,.61,h-.55,0,.065,1.88,.06,true).rotation.z=-.64;
+   orb(branch,0xffe994,1.17,h+.2,0,.064,.064,.064,true)
+  }
+  hoop(tree,0xffaed2,0,h+.05,0,1.14,.05,true)
+ }
+ cone(ground,ink,0,-.53,0,4.3,5,.93);
+ cone(ground,purple,0,-.07,0,3.94,4.2,.2);
+ hoop(ground,mint,0,.052,0,3.6,.038,true);hoop(ground,amber,0,.054,0,2.28,.024,true);
+ for(let j=0;j<22;j++){const pad=group(ground);pad.rotation.y=pi*j/11;box(pad,0x9488dc,0,.04,3.05,.15,.035,.63)}
+ const ship=group(space),stages=Array.from({length:5},()=>group(ship));
+ const aerial=group(stages[0],0,4.85,0);
+ cone(aerial,white,0,.46,0,.025,.044,.96);orb(aerial,amber,0,1,0,.126,.126,.126,true);
+ const waves=[1,2,3].map(j=>hoop(aerial,mint,0,.99,0,.22*j,.014,true));
+ // Porcelain fuselage, a red nose, brass fittings and swept side wings.
+ cone(ship,white,0,2.95,0,.84,1.02,2.1);
+ cone(ship,white,0,4.22,0,.57,.846,.48);
+ cone(ship,red,0,4.78,0,.08,.6,.74);
+ orb(ship,red,0,5.1,0,.113,.135,.113);
+ cone(ship,red,0,1.78,0,1.035,.84,.34);
+ cone(ship,ink,0,1.36,0,.83,.65,.5);
+ cone(ship,purple,0,.87,0,.48,.71,.57);
+ hoop(ship,amber,0,1.6,0,.855,.052);hoop(ship,ink,0,4,0,.84,.044);
+ hoop(stages[1],mint,0,2,0,1.019,.052,true);
+ orb(ship,ink,0,3.21,.79,.62,.61,.24);
+ orb(ship,blue,0,3.21,.88,.504,.5,.22);
+ orb(stages[1],mint,0,3.21,.93,.48,.48,.2,true);
+ orb(ship,white,-.13,3.39,1.088,.17,.075,.048,true).rotation.z=.49;
+ for(let j=0;j<8;j++)orb(ship,amber,.545*cos(j*pi/4),3.21+.545*sin(j*pi/4),.913,.036);
+ const shield=hoop(stages[2],0x4fffea,0,3.21,.969,.61,.048,true);shield.rotation.x=0;
+ const jets=[];
+ for(let s of [-1,1]){
+  const wing=group(ship);wing.rotation.y=s*.19;
+  box(wing,red,s*1.04,1.82,0,.47,1.96,.49).rotation.z=-s*.51;
+  box(wing,ink,s*1.49,.77,0,.23,1.29,.35).rotation.z=s*.28;
+  cone(wing,ink,s*1.66,.17,0,.19,.34,.23);
+  for(const y of [2.34,2.63,2.92])box(stages[1],0xffcb43,s*.73,y,.656,.115,.14,.074,true);
+  const booster=group(stages[3],s*1.4,0,0);
+  cone(booster,white,0,1.58,0,.295,.38,1.57);
+  cone(booster,red,0,2.63,0,.039,.298,.55);
+  cone(booster,ink,0,.7,0,.29,.41,.38);
+  hoop(booster,mint,0,.85,0,.37,.065,true);
+  jets.push(group(booster,0,.51,0))
+ }
+ for(let j=-1;j<=1;j++)box(stages[4],amber,j*.17,2.33,1,.112,.194,.08,true);
+ jets.push(group(stages[4],0,.54,0));
+ for(const jet of jets){
+  cone(jet,0xff8843,0,-.75,0,.33,.025,1.56,true);
+  cone(jet,0xfff2a3,0,-.48,.079,.26,.034,1.15,true);
+  orb(jet,white,0,-.19,.139,.194,.39,.154,true)
+ }
+ const clouds=Array.from({length:23},(_,j)=>orb(ground,j%2?0xffdbb0:0xa7b8f3,0,0,0,1));
+ const comet=Array.from({length:58},(_,i)=>box(space,i%3?0xc4ecff:amber,0,0,0,.024,1,.024,true));
+ const ease=q=>{q=Math.max(0,Math.min(1,q));return q*q*(3-2*q)};
+ let w=0,h=0;
+ function render(level,time,progress){
+  if(!canvas.clientWidth||!canvas.clientHeight)return;
+  if(w!==canvas.clientWidth||h!==canvas.clientHeight){
+   w=canvas.clientWidth;h=canvas.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()
+  }
+  stages.forEach((o,i)=>o.visible=level>i);
+  waves.forEach((o,i)=>o.scale.setScalar((.12+((time*.54+i/3)%1)*.68)));
+  const lift=ease((progress-.17)/.76),zoom=ease(progress/.28),tilt=ease((progress-.52)/.46);
+  const altitude=lift*20+lift*lift*28;
+  ship.position.y=altitude+.035+.047*sin(time*2)*level/5;
+  ship.rotation.y=-.33+.24*sin(time*.7)+zoom*1.6;ship.rotation.z=-tilt*.88;
+  ship.position.x=-tilt*1.65;
+  const r=(10.9+zoom*2.4+tilt*1.5)*Math.max(1,.81/cam.aspect);
+  const a=-.11+zoom*.76-tilt*.74;
+  cam.position.set(r*sin(a),altitude+4.6-zoom*2.78,r*cos(a));
+  cam.lookAt(0,altitude+2.69-.57*zoom,0);
+  sky.position.set(0,altitude*.83,0);planet.rotation.y=time*.14;
+  ground.visible=altitude<16;
+  jets.forEach((o,i)=>{o.scale.y=(.23+zoom*1.68)*(1+.092*sin(29*time+4*i));o.scale.x=o.scale.z=i===2?1.69:1});
+  for(let j=0;j<clouds.length;j++){
+   const o=clouds[j],q=(time*.73+j*.618)%1;o.visible=progress>0&&progress<.54;
+   if(o.visible){const d=q*4+.55;o.position.set(cos(7*j)*d,.07+q*q,sin(7*j)*d);o.scale.setScalar((1-q*q)*(.5+q)*zoom)}
+  }
+  for(let j=0;j<comet.length;j++){
+   const o=comet[j],d=2.8+j%6*.66;o.visible=progress>.29&&progress<1;
+   if(o.visible){
+    o.position.set(d*cos(j*4),altitude+((j*.618+30-time*1.38)%1+1)%1*20-8,d*sin(j*4)-2);
+    o.scale.y=2.6*sin(pi*ease((progress-.29)/.71))+.03
+   }
+  }
+  renderer.render(space,cam)
+ }
+ return {render,dispose(){for(const g of shapes.values())g.dispose();for(const m of materials.values())m.dispose();stars.geometry.dispose();stars.material.dispose();renderer.dispose();renderer.forceContextLoss()}}
+}
+
+
+const rescueKey='atlas-rescue-v1';
+let rescueLevel=0,rescued=false,rescueStored=true,stopRescue=()=>{},rescueAction=()=>false;
+try{
+ const save=JSON.parse(localStorage.getItem(rescueKey));
+ if(Number.isInteger(save?.level)&&save.level>=0&&save.level<=5){
+  rescueLevel=save.level;rescued=save.launched===true
+ }
+}catch{rescueStored=false}
+function saveRescue(){
+ try{localStorage.setItem(rescueKey,JSON.stringify({level:rescueLevel,launched:rescued}));rescueStored=true}
+ catch{rescueStored=false}
+}
+function rescueLink(p){
+ const b=button(p,rescued?'✦  Rescue complete · Fly again →':rescueLevel?'Resume the rescue · '+rescueLevel+' / 5 →':'Rescue Baya’s spacecraft →',rescue,'traceLink rescueLink');
+ add(b,'small','Debug five Python programs and launch the ship')
+}
+$('sos').onclick=rescue;
+function rescue(){
+ const modal=$('modal'),p=panel('Rescue the Orchid','ComputingSG   /   Python mission');
+ pinRoute('rescue');modal.classList.add('rescuing');window.speechSynthesis?.cancel();
+ const deck=add(p,'div','','rDeck'),view=add(deck,'section','','rView'),screen=add(view,'div','','rScreen');
+ const canvas=add(screen,'canvas','');canvas.setAttribute('aria-label','Orchid spacecraft on the Parcel Moon');canvas.setAttribute('role','img');
+ const flag=add(screen,'span','SOS   /   01','rFlag');
+ const caption=add(screen,'span','','rCaption'),clock=add(screen,'span','','rCountdown');
+ clock.setAttribute('aria-live','polite');
+ const strip=add(view,'div','','rStrip'),lights=repairs.map((r,i)=>{
+  const item=add(strip,'div','');add(item,'b','0'+(i+1));add(item,'span',r.part);return item
+ });
+ const body=add(deck,'section','','rBody'),foot=add(p,'div','','rFoot');
+ const memoryText=add(foot,'span','');
+ const note=()=>memoryText.textContent=rescueStored?'Repairs saved in this browser':'Repairs last for this page only';
+ const sound=button(foot,'Sound off',toggleSound,'rSound');sound.setAttribute('aria-pressed','false');
+ const motionBtn=button(foot,'',null, 'rMotion');
+ let machine,frame=0,prev=0,time=0,elapsed=0,airborne=false,settled=false,paused=still,dirty=true,audio=null;
+ let action=null,skip=null,check=null,editor=null,picks=[],active=-1;
+ try{if(!$('app').classList.contains('fallback'))machine=rescueScene(canvas)}catch{}
+ if(!machine){
+  canvas.hidden=true;
+  const art=add(screen,'div','','rFallback');
+  add(art,'div','','rHull');add(art,'div','','rWindow');add(art,'div','','rFins');
+  for(const name of ['rDish','rLamp','rGlass','rPods','rExhaust'])add(art,'i','',name)
+ }
+ function toggleSound(){
+  if(audio){audio.close();audio=null}
+  else try{audio=new AudioContext();audio.resume();ping()}catch{sound.textContent='Sound unavailable';sound.disabled=true;return}
+  sound.setAttribute('aria-pressed',!!audio);sound.textContent=audio?'Sound on':'Sound off'
+ }
+ function ping(){
+  if(!audio)return;
+  const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(410,t);osc.frequency.exponentialRampToValueAtTime(1190,t+.14);
+  gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(.076,t+.02);gain.gain.exponentialRampToValueAtTime(.001,t+.24);
+  osc.connect(gain).connect(audio.destination);osc.start();osc.stop(t+.25)
+ }
+ let engine=null;
+ function roar(){
+  if(!audio||paused)return;
+  const buffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+  const t=audio.currentTime,filter=audio.createBiquadFilter(),gain=audio.createGain();
+  engine=audio.createBufferSource();engine.buffer=buffer;engine.loop=true;filter.type='lowpass';
+  filter.frequency.setValueAtTime(105,t);filter.frequency.exponentialRampToValueAtTime(780,t+3);
+  gain.gain.setValueAtTime(.01,t);gain.gain.linearRampToValueAtTime(.36,t+1.5);gain.gain.exponentialRampToValueAtTime(.001,t+6.5);
+  engine.connect(filter).connect(gain).connect(audio.destination);engine.start();engine.stop(t+6.6)
+ }
+ function update(){
+  dirty=true;note();motionBtn.textContent=paused?'Enable motion':'Reduce motion';
+  lights.forEach((el,j)=>{el.classList.toggle('online',rescueLevel>j);el.firstChild.textContent=rescueLevel>j?'✓':'0'+(j+1)});
+  flag.textContent=settled?'IN ORBIT':airborne?'COUNTDOWN':rescueLevel===5?'READY':'SOS   /   '+rescueLevel+' of 5';
+  screen.dataset.level=rescueLevel;screen.classList.toggle('inOrbit',settled);
+  caption.textContent=settled?'Orchid  ·  Homebound':airborne?'Engines firing':rescueLevel?repairs[rescueLevel-1].part+' online':'Parcel Moon  ·  Dock 07';
+  canvas.setAttribute('aria-label','Orchid spacecraft. '+caption.textContent+'. '+rescueLevel+' of 5 repairs complete.')
+ }
+ motionBtn.onclick=()=>{paused=!paused;if(airborne&&paused)arrive();update()};
+ function tick(now){
+  if(!modal.open||!deck.isConnected)return;
+  frame=requestAnimationFrame(tick);
+  if(document.hidden||$('voice').open){prev=now;return}
+  const delta=(now-prev)/1000;
+  if(!dirty&&(paused||delta<(airborne?.025:.049)))return;
+  prev=now;dirty=false;
+  if(!paused)time+=Math.min(delta,.18);
+  if(airborne){
+   elapsed+=Math.min(delta,.29);
+   if(elapsed<3){
+    const digit=String(3-Math.floor(elapsed/.75));
+    if(clock.textContent!==digit){clock.textContent=digit;caption.textContent='ping('+digit+')';ping()}
+   }else if(elapsed>=10)arrive();
+   else{
+    if(clock.textContent){clock.textContent='';flag.textContent='LIFTOFF';screen.classList.add('takingOff');roar()}
+    caption.textContent=elapsed<4.3?'Engines firing':elapsed<6?'Clearing the dock':elapsed<8?'Leaving the Parcel Moon':'Entering orbit'
+   }
+  }
+  if(machine)machine.render(rescueLevel,time,settled?1:airborne?Math.max(0,(elapsed-3)/7):0)
+ }
+ const observer=new ResizeObserver(()=>dirty=true);observer.observe(screen);
+ stopRescue=()=>{
+  cancelAnimationFrame(frame);observer.disconnect();machine?.dispose();audio?.close();
+  modal.classList.remove('rescuing','rFlight');stopRescue=()=>{};rescueAction=()=>false
+ };
+ function page(){
+  body.replaceChildren();action=null;skip=null;check=null;editor=null;picks=[];active=-1;
+  update();modal.scrollTop=0
+ }
+ function heading(label,title,info){
+  add(body,'b',label,'rLabel');const h=add(body,'h3',title);h.tabIndex=-1;h.focus({preventScroll:true});
+  add(body,'p',info,'rInfo');say(info)
+ }
+ function go(text,fn){action=button(body,text,fn,'rGo');return action}
+ function challenge(){
+  page();
+  if(rescueLevel===5)return ready();
+  const id=rescueLevel,spec=repairs[id],fmt=s=>s.replaceAll('|',' → ');
+  heading('Repair 0'+(id+1)+' / 05   ·   '+lookup[spec.topic][2],spec.title,spec.goal);
+  const code=add(body,'pre','','rCode');
+  const choices=add(body,'div','','rChoices');
+  const note=add(body,'small','Choose a replacement for the highlighted code.','rTip');
+  if(id){
+   const label=add(body,'label','Or type an expression','rEditor');
+   editor=add(label,'input','');editor.maxLength=48;editor.spellcheck=false;editor.autocomplete='off';editor.placeholder=spec.picks[0];
+   editor.oninput=()=>choose(-1);editor.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check.click()}}
+  }
+  const result=add(body,'div','','rResult');result.setAttribute('role','status');
+  const value=()=>active<0?editor.value.trim():spec.picks[active];
+  function choose(j){
+   active=j;result.replaceChildren();code.replaceChildren();if(j>=0&&editor)editor.value='';
+   picks.forEach((b,i)=>b.setAttribute('aria-pressed',i===active));
+   for(const line of spec.code){
+    if(!line.includes('@'))add(code,'span',line);
+    else{
+     const [before,after]=line.split('@'),str=value()||'…';
+     for(const part of str.split(id?'\n':'|')){
+      const row=add(code,'span',before);add(row,'mark',part);row.append(after)
+     }
+    }
+   }
+   note.textContent=j<0?'Use integers, names, +, -, *, parentheses or one comparison.':id?'Choose a line or test the current program.':'Choose an order, then run the tests.'
+  }
+  spec.picks.forEach((s,j)=>{
+   const b=button(choices,'',()=>choose(j),'rPick');add(b,'b',String(j+1));add(b,'code',fmt(s));picks.push(b)
+  });
+  choose(0);
+  check=button(body,'Run tests  →',run,'rGo rCheck');
+  const hints=clueBox(body,...spec.hints);
+  button(body,'Review '+lookup[spec.topic][2]+' →',()=>lesson(spec.topic),'rReview');
+  function run(){
+   result.replaceChildren();let rows;
+   try{rows=testRepair(id,value())}catch(e){add(result,'p',e.message);say(e.message);result.scrollIntoView({block:'nearest'});return}
+   const failed=rows.find(r=>!r.pass);
+   if(failed){
+    const why=id?'For '+failed.name+', expected '+failed.expected+' but got '+failed.got+'.':failed.name+' needs '+failed.expected+' before the next action.';
+    add(result,'b',rows.filter(r=>r.pass).length+' / '+rows.length+' checks passed');
+    add(result,'p',why);say(why);hints?.classList.add('offer');result.scrollIntoView({block:'nearest'});return
+   }
+
+   rescueLevel++;saveRescue();ping();page();
+   heading('Repair 0'+rescueLevel+' complete',spec.part+' online',spec.why);
+   const log=add(body,'div','','rLog');
+   rows.forEach(r=>add(log,'div','✓  '+r.name+'   →   '+r.got));
+   if(!resting)celebrate(body,id===4?'The countdown reached zero. Let’s get Baya home!':'That fixed it! '+(5-rescueLevel)+' more '+(rescueLevel===4?'repair':'repairs')+' to go.');
+   go(rescueLevel===5?'Check launch systems →':'Next repair  →',challenge);
+   if(!resting)body.lastChild.focus({preventScroll:true})
+  }
+ }
+ function ready(){
+  page();heading('Five systems online','Ready for liftoff','Baya has sent the all-clear. Launch the Orchid to bring our pilot home.');
+  const log=add(body,'div','','rLog');for(const r of repairs)add(log,'div','✓  '+r.part+'   /   '+lookup[r.topic][2]);
+  go(rescued?'Launch again →':'Launch the Orchid →',launch);
+  if(rescued)button(body,'Practise the repairs again',again,'rReview')
+ }
+ function launch(){
+  airborne=true;settled=false;elapsed=0;page();
+  modal.classList.add('rFlight');
+  skip=button(body,'Skip launch',arrive,'rSkip');skip.focus({preventScroll:true});
+  if(paused)return arrive();
+  say('Three. Two. One. Zero. Liftoff!')
+ }
+ function arrive(){
+  if(!airborne)return;
+  airborne=false;settled=true;rescued=true;saveRescue();
+  clock.textContent='';screen.classList.remove('takingOff');modal.classList.remove('rFlight');try{engine?.stop()}catch{}
+  page();heading('Mission complete  ·  5 / 5','Baya is home!','“I saw the lights of Singapore from orbit. You brought me home!”');
+  add(body,'div','✦   Orchid Rescue   ·   Pilot badge earned','rBadge');
+  add(body,'p','One last challenge. Why would subtracting 2 from 3 skip the base case? Trace 3, 1, −1 and explain it to a friend.','rInfo');
+  go('Explore recursion →',stackLab);
+  button(body,'Replay launch',launch,'rReview');button(body,'Practise again',again,'rReview');
+  button(body,'My passport',passport,'rReview')
+ }
+ function again(){rescueLevel=0;settled=false;saveRescue();challenge()}
+ rescueAction=word=>{
+  const opt=word.match(/^(?:option|choice) (.+)$/);
+  const target=opt?picks[parseNumber(opt[1])-1]:['test','run','run tests','check'].includes(word)?check:
+   ['next','next repair','continue','launch','lift off'].includes(word)?action:
+   word==='skip launch'?skip:null;
+  if(!target)return false;
+  dismissVoice();target.click();return true
+ };
+ challenge();frame=requestAnimationFrame(tick)
+}
+
+
 function traceCount(start,increment){
  if(!Number.isInteger(start)||start<0||start>5||![1,2].includes(increment))throw new RangeError('Invalid trace');
  const events=[],stack=[];
@@ -821,6 +1341,7 @@ function stackLab(){
  button(controls,'Reset',reset,'trReset');
  const task=add(p,'div','','traceTask');
  const links=add(p,'div','','traceFoot');
+ button(links,'Rescue Baya →',rescue,'trRescue');
  button(links,'Recursion quiz →',()=>lesson('recursion','quiz'),'trQuiz');
  if(trail.includes('recursion'))button(links,'My trail',trailPage,'trTrail');
  else button(links,'Five-stop trail',()=>{trail=starter.slice();trailPage()},'trTrail');
@@ -929,7 +1450,7 @@ function lesson(k,mode='idea'){
  for(let [id,label] of [['idea','Explain'],['example','Example'],['quiz','Quiz me']]){
   let b=button(opts,label,()=>lesson(k,id),'chip');b.setAttribute('aria-pressed',id===mode)
  }
- if(k==='recursion'&&mode!=='quiz')traceLink(p);
+ if(k==='recursion'&&mode!=='quiz'){traceLink(p);rescueLink(p)}
  if(mode==='quiz')practise(k,p,opts,answer);
  else if(!resting)button(p,solved.has(k)?'★  Solved · Practise again':again.has(k)?'✦  Try again with Lumi':'✦  Earn a star with Lumi',()=>lesson(k,'quiz'),'lumiText');
  say(line);
@@ -971,7 +1492,7 @@ function askPanel(unknown=false){
 
 $('mapBtn').onclick=topicMap;
 $('modal').addEventListener('close',()=>{
- if(!$('modal').open){stopTrace();stopTour();pinRoute(inFlight?'fly':routeNames[current]);selectedTopic='';if(readAloud)window.speechSynthesis?.cancel()}
+ if(!$('modal').open){stopRescue();stopTrace();stopTour();pinRoute(inFlight?'fly':routeNames[current]);selectedTopic='';if(readAloud)window.speechSynthesis?.cancel()}
 });
 function talk(){
  if(inFlight)landAt(current);wave();let [place,guide,cap,color,msg,opts,right,yes,hint,links]=islands[current];
@@ -1009,6 +1530,8 @@ function passport(){
  let p=panel('My passport',marks.size+' of 6 stamps');add(p,'p',marks.size===6?'You’ve explored every realm. Try a guide’s recommended activity next.':'Solve a guide’s challenge to collect a stamp. Progress stays in this browser when storage is available.');
  let lights=0;try{lights=new Set(JSON.parse(localStorage.getItem('atlas-flight-v2')||'[]')).size}catch{}
  add(p,'p','Flight lights · '+lights+' / 6. Tap Fly to steer the bumboat between ports.');
+ if(rescued)add(p,'div','✦   Orchid Rescue   ·   Pilot badge','rBadge');
+ rescueLink(p);
  button(p,'✦  Lumi · '+solved.size+' stars →',companion,'askPrompt');
  button(p,'Knowledge map · '+visited.size+' self-checks revealed   →',topicMap,'askPrompt');
  add(p,'p','Field missions · '+medals.size+' / 6. Tap a realm below to visit its guide. A diamond marks each completed mission.');add(p,'p','Hidden Singapore · '+found.size+' / 6. Look for a gold sparkle near each guide. Tap the object below it.');islands.forEach(([title,guide,,color],i)=>{let b=button(p,(marks.has(i)?'✓  ':'○  ')+title+'   ·   '+guide+(medals.has(i)?'  ◆':''),()=>{$('modal').close();show(i)},'choice');b.style.borderLeft='7px solid '+color});
@@ -1040,6 +1563,7 @@ $('field').onclick=lab;
 var routeReady=false,routeReadyForLumi=false;const routeNames=['parcel-moon','glowcap-forest','prism-peaks','sunken-keep','cloud-armada','starfall-spires'];
 function openRoute(){
  const route=location.hash.slice(1);
+ if(route==='rescue')return rescue();
  if(route==='trace')return stackLab();
  if(route==='lumi')return companion();
  if(route==='start')return startTour();
@@ -1053,7 +1577,7 @@ function openRoute(){
  }
 
  const index=routeNames.indexOf(location.hash.slice(1));
- if(index>=0){if($('modal').classList.contains('tracing'))$('modal').close();if(inFlight)landAt(index);else show(index)}
+ if(index>=0){if($('modal').matches('.tracing,.rescuing'))$('modal').close();if(inFlight)landAt(index);else show(index)}
 }
 window.addEventListener('hashchange',openRoute);
 const clues=[
@@ -1287,6 +1811,7 @@ function voicePanel(){haltBoat();
   const playback=document.querySelector('.trPlay');if(playback.textContent==='Pause')playback.click();
   $('tips').textContent='Try “step”, “back”, “play”, “reset”, “hint” or “option two”.'
  }
+ if($('modal').classList.contains('rescuing'))$('tips').textContent='Try “option two”, “run tests”, “hint”, “next repair” or “launch”.';
  voice.showModal()
 }
 $('mic').onclick=$('mic2').onclick=voicePanel;
@@ -1301,6 +1826,8 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if(/^(rescue|rescue mission|rescue baya|space rescue)$/.test(word))return act(rescue);
+ if($('modal').open&&$('modal').classList.contains('rescuing')&&rescueAction(word))return true;
  if(/^(trace|trace recursion|recursion lab|python lab)$/.test(word))return act(stackLab);
  if($('modal').open&&$('modal').classList.contains('tracing')){
   const selector=new Map([['next','.trStep'],['next step','.trStep'],['step','.trStep'],['back','.trBack'],['previous step','.trBack'],['reset','.trReset'],['play','.trPlay'],['replay','.trPlay'],['recursion quiz','.trQuiz']]).get(word);
@@ -1938,16 +2465,16 @@ function update(delta){
  key.style.top=(1-spot.y)*50+'%';key.style.left=(1+spot.x)*50+'%';
  fireflies.position.x=x;fairies.forEach((o,j)=>{o.position.set(4.7*sin(j*2.733+t*.12),.5+(j*.91+t*.214)%3.95,2.4*cos(j*3.391+t*.2));o.scale.setScalar(.6+.37*sin(t*2.8+j))});
   for(let i=0;i<6;i++)lands[i].visible=Math.abs(lands[i].position.x-x)<18;
- 
+
  let blink=still?1:Math.max(.055,Math.min(1,Math.abs((t+.13)%4-2)*11));
  central.eyes.scale.y=blink;central.model.rotation.y=a-.07;central.body.position.y=.034*sin(t*2.63);central.head.rotation.z=.044*cos(t*1.44);central.head.rotation.y=.076*sin(t*1.2);
  central.wing.rotation.z=-(waving>0?2+.4*sin(t*13):.53+.19*sin(t*2.7));central.other.rotation.z=.56+.18*sin(t*2.7+1.1);waving=Math.max(0,waving-delta);
  let time=t-party;central.model.position.y=.34+(time<.53?.41*sin(time*pi/.53):0);
  confetti.forEach((o,j)=>{o.visible=time<1.56&&!still;if(!o.visible)return;let v=2.6+(j%7)*.47;o.position.set(target+sin(j*23)*v*time,1.38+(v+1.47)*time-5.4*time*time,cos(j*23)*time*2.75);o.rotation.set(time*7+j,time*4,j+time*6)});
- let pos=new V(target,current===2?4.08:3.81,0).project(cam),b=$('guide');b.style.left=(pos.x+1)*50+'%';b.style.top=Math.max(innerHeight<580?107:132,(1-pos.y)*innerHeight/2)+'px';b.hidden=sailing>.045;b.style.visibility=b.hidden?'hidden':'visible';
+ let pos=new V(target,current===2?4.08:3.81,0).project(cam),b=$('guide');b.style.left=(pos.x+1)*50+'%';b.style.top=Math.max(innerWidth<500&&innerHeight>=innerWidth?Math.ceil(innerHeight*.024)+127:innerHeight<580?107:132,(1-pos.y)*innerHeight/2)+'px';b.hidden=sailing>.045;b.style.visibility=b.hidden?'hidden':'visible';
  drawView()
 }
-function tick(ts){if(ts-now<(cheap?97:20)){requestAnimationFrame(tick);return}let dt=Math.min(.19,(ts-now)*.001);now=ts;if(!document.hidden&&!$('modal').classList.contains('touring')&&(!still||first||target!==x||drag||transit||(inFlight&&(dest||manual.size||velocity.lengthSq()>.001)))){if(transit)passageFrame(dt);else update(dt);first=false}requestAnimationFrame(tick)}
+function tick(ts){if(ts-now<(cheap?97:20)){requestAnimationFrame(tick);return}let dt=Math.min(.19,(ts-now)*.001);now=ts;if(!document.hidden&&!$('modal').matches('.touring,.rescuing')&&(!still||first||target!==x||drag||transit||(inFlight&&(dest||manual.size||velocity.lengthSq()>.001)))){if(transit)passageFrame(dt);else update(dt);first=false}requestAnimationFrame(tick)}
 finishTrip=endPassage;
 moveScene=(i,old)=>{
  const applyMove=()=>{
