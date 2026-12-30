@@ -266,7 +266,7 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .rFlag,.rCaption{position:absolute;background:#100e34dc;border:1px solid #c1acff66;color:#fff9dc;padding:6px 12px;border-radius:20px;font-weight:750;font-size:12px;left:14px}
 .rFlag{top:14px;color:#ffcb91;letter-spacing:1px}.rCaption{bottom:12px;color:#baffef}
 .rStrip{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
-.rStrip div{display:grid;text-align:center;color:#c8cbe9;background:#28274b;border-radius:12px;padding:6px 1px;font-size:11px;align-items:center}
+.rStrip button{display:grid;text-align:center;color:#c8cbe9;background:#28274b;border-radius:12px;padding:6px 1px;font-size:11px;align-items:center}
 .rStrip b{font-size:14px}.rStrip .online{background:#17474f;color:#9bffe9}
 .rBody{min-width:0;align-self:center;padding:8px 0}
 .rLabel{color:#ffcb77;font-size:12px;text-transform:uppercase;letter-spacing:1.25px}
@@ -318,15 +318,15 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
  .rescuing #close,.rescuing #mic2{top:11px;width:32px;height:32px}.rescuing #close{right:10px}.rescuing #mic2{right:48px}
  .rDeck{display:flex;flex-direction:column;gap:9px}.rScreen{flex:none;height:clamp(156px,26dvh,270px);min-height:0}
  .rBody{width:100%;padding:0}.rBody h3{font-size:21px;margin:4px 0}.rInfo{font-size:14px;margin:5px 0 8px}
- .rStrip{gap:3px;margin-top:5px}.rStrip div{font-size:10px;padding:4px 0}.rStrip b{font-size:12px}
+ .rStrip{gap:3px;margin-top:5px}.rStrip button{font-size:10px;padding:4px 0}.rStrip b{font-size:12px}
  .rCode{padding:9px 11px;font-size:13px;line-height:1.4;margin-bottom:8px}
  .rPick{padding:7px 9px;gap:6px}.rPick code{font-size:13px}
  .rFlag,.rCaption{font-size:10px;padding:4px 8px;left:7px}.rCaption{bottom:6px}.rFlag{top:7px}
  .rLabel,.rFoot{font-size:11px}.rFoot{gap:9px}.rFoot button{font-size:12px}
  .rFallback{zoom:.7}.rLog{font-size:13px}.rEditor{font-size:12px}.rEditor input{font-size:16px}
 }
-@media(max-width:365px){#sos{font-size:11px;padding:8px 6px;left:51%}.rStrip div{font-size:9px}.rescuing #modalTitle{font-size:18px}}
-@media(max-height:575px) and (orientation:landscape){#sos{top:calc(3% + 50px);left:calc(4% + 124px);transform:none;font-size:12px;padding:7px 12px}#sos span{display:none}.rDeck{display:grid;grid-template-columns:42% 1fr}.rScreen{flex:1;min-height:210px}.rView{position:sticky;top:0;align-self:start;width:100%}.rFlight .rView{position:relative}.rStrip div{font-size:9px}}
+@media(max-width:365px){#sos{font-size:11px;padding:8px 6px;left:51%}.rStrip button{font-size:9px}.rescuing #modalTitle{font-size:18px}}
+@media(max-height:575px) and (orientation:landscape){#sos{top:calc(3% + 50px);left:calc(4% + 124px);transform:none;font-size:12px;padding:7px 12px}#sos span{display:none}.rDeck{display:grid;grid-template-columns:42% 1fr}.rScreen{flex:1;min-height:210px}.rView{position:sticky;top:0;align-self:start;width:100%}.rFlight .rView{position:relative}.rStrip button{font-size:9px}}
 @media(min-width:500px) and (max-aspect-ratio:1/1){#sos{left:calc(3% + 125px);transform:none}}
 @media(min-width:500px) and (max-width:760px){#sos{left:calc(3% + 125px);transform:none}}
 @media(max-width:499px) and (orientation:portrait){#guide{min-height:28px;padding-block:4px}}
@@ -342,6 +342,34 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .pyPrint,.pyOK,.pyBad{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.45 Consolas,monospace;margin:5px 0}
 .pyPrint{background:#0b0e28;color:#eaf1ff;padding:8px 11px;border-radius:10px;max-height:110px;overflow:auto}
 .pyOK{color:#9affec}.pyBad{color:#ffdfaa}
+
+.rStrip button{min-height:44px;font-weight:500;box-shadow:inset 0 0 0 1px #8c9be533}
+.rStrip button:hover,.rStrip button[aria-current=true]{background:#393968;color:#fff4ce;box-shadow:inset 0 0 0 2px #ffda80}
+.rStrip button:disabled{cursor:default}
+.drillHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0 0;color:#c9cde9;font-size:13px}
+.drillHead button,.drillBox button{padding:7px 0;color:#93ffe6;font-size:13px;white-space:nowrap}
+.rPick{max-width:100%}.rPick code{white-space:normal;overflow-wrap:anywhere}
+.drillBox{border-radius:14px;background:#232147;margin-top:8px;padding:9px 14px 5px}
+.drillBox[hidden],.rFlight .drillHead{display:none}
+.drillControls,.drillTools,.drillRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.drillControls label{display:flex;align-items:center;gap:5px;color:#dddffc;font-size:13px}
+.drillControls select{border:1px solid #656691;background:#100f2e;color:#fff;border-radius:9px;padding:6px;font:600 15px system-ui}
+.drillTools{justify-content:space-between;gap:5px}
+.drillCall{font:600 15px/1.4 Consolas,monospace;color:#ffdf98;overflow-wrap:anywhere}
+.drillRow{justify-content:space-between;margin-bottom:7px}
+.drillBox input{display:block;color:#fff;background:#100f2e;width:100%;padding:6px;border:1px solid #858acd}
+.drillBox input[hidden]{display:none}
+.drillSignal:not(:empty){position:absolute;left:50%;bottom:6%;transform:translateX(-50%);display:grid;justify-items:center;gap:6px;white-space:nowrap;border:1px solid #7affe6a6;border-radius:15px;padding:9px 15px;background:#090c2bea;box-shadow:0 0 24px #65ffef25;color:#9bffeb;font:700 22px/1.1 Consolas,monospace}
+.signalling .rCaption{visibility:hidden}.drillSignal{z-index:2}
+.signalDots{display:flex;gap:4px}
+.signalDots i{height:4px;width:10px;background:#525889;border-radius:4px}
+.signalDots i.lit{background:#ffdb73;box-shadow:0 0 8px #ffcf6c66}
+@media(max-width:760px){.drillSignal:not(:empty){font-size:17px;padding:6px 10px;left:auto;right:8px;bottom:8px;transform:none}.signalDots i{width:7px}.drillHead button{min-height:36px}}
+.drillDone{background:#192d40;border-radius:14px;padding:12px;color:#9affe1;font-size:14px;line-height:1.5;margin:12px 0}
+.drillDone b{display:block;color:#ffdb86;font-size:13px;letter-spacing:1px}
+.drillDone code{white-space:pre-wrap;overflow-wrap:anywhere}
+.rLog{overflow-wrap:anywhere}
+@media(max-width:760px){.rescuing:has(.drillBox:not([hidden])) .rScreen{height:clamp(100px,17dvh,160px)}.drillHead{margin-top:1px;font-size:12px}.drillBox{padding:7px 10px 3px;margin-top:3px}.drillControls{gap:6px}.drillRow{margin-bottom:4px}.drillControls select{padding:3px 5px}.drillCall{font-size:14px}.drillHead button,.drillBox button{padding:6px 0}.rescuing:has(.drillBox:not([hidden])) .rFallback{zoom:.52}}
 
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
@@ -445,7 +473,7 @@ function show(n){
  }
 }
 function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();
- if(['#rescue','#python'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
+ if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#lumi')pinRoute(inFlight?'fly':routeNames[current]);
  haltBoat();
@@ -881,6 +909,36 @@ const repairs=[
   hints:['The base case is zero. Does the next call get any closer?','After ping(3), the next call must send 2. After 2, it must send 1.'],
   why:'Each call sends its number, then hands the next smaller number to count. At zero, return stops the calls.'}
 ];
+// Only numeric settings and a public exercise name can enter a shared link.
+const drillNames=['antenna','power','shield','engines','countdown'];
+const drillDefaults=[[2],[6,3],[8],[5],[4]];
+const drillLimits=[[[1,3]],[[0,12],[0,12]],[[0,16]],[[0,8]],[[0,8]]];
+function drillRoute(id,args,python){
+ return 'practice/'+drillNames[id]+'/'+args.join(',')+(python?'/python':'')
+}
+function readDrill(route){
+ const m=/^practice\/([a-z]+)(?:\/(\d{1,2}(?:,\d{1,2})?))?(\/python)?$/.exec(route);
+ if(!m)return null;
+ const id=drillNames.indexOf(m[1]);
+ if(id<0)return null;
+ const args=m[2]?m[2].split(',').map(Number):drillDefaults[id].slice();
+ const limits=drillLimits[id];
+ if(args.length!==limits.length||limits.some(([min,max],i)=>args[i]<min||args[i]>max))return null;
+ return {id,args,python:!!m[3]}
+}
+function drillSpec(id,args){
+ const spec=repairs[id];
+ if(id){
+  const tests=[args,...spec.tests.filter(row=>row.join()!==args.join())];
+  return {...spec,tests}
+ }
+ const n=args[0],scan=Array(n).fill('scan()').join('|');
+ return {...spec,goal:'Scan '+(n===1?'once':n===2?'twice':'three times')+' to confirm the signal. Then lock on and send one SOS.',
+  picks:['lock()|'+scan+'|send()',scan+'|send()|lock()',scan+'|lock()|send()'],
+  why:'The radio needs '+n+' scan'+(n===1?'':'s')+' before it locks on. Only then can it send the SOS.'}
+}
+
+
 function flightExpression(text,vars){
  const message='Use the names shown, whole numbers, +, −, *, parentheses or one comparison.';
  if(typeof text!=='string'||text.length>48)throw Error(message);
@@ -918,8 +976,8 @@ function flightExpression(text,vars){
  if(i!==tokens.length)throw Error(message);
  return value
 }
-function testRepair(id,text){
- const spec=repairs[id],format=v=>typeof v==='boolean'?(v?'True':'False'):Array.isArray(v)?'['+v.join(', ')+']':String(v);
+function testRepair(id,text,spec=repairs[id]){
+ const format=v=>typeof v==='boolean'?(v?'True':'False'):Array.isArray(v)?'['+v.join(', ')+']':String(v);
  if(id===0){
   const calls=text.split('|'),order=spec.picks[2].split('|');
   return order.map((expected,j)=>({name:'Step '+(j+1),expected,got:calls[j],pass:calls[j]===expected}))
@@ -1103,12 +1161,12 @@ function saveRescue(){
 function pythonEngine(){
  let worker,timer;
  function stop(){clearTimeout(timer);worker?.terminate();worker=null}
- function run(id,code,status,finish){
+ function run(id,code,args,status,finish){
   function fail(message){stop();finish({error:message})}
   const unavailable='Python could not load. Retry when connected or switch to Guided to keep playing.';
   try{
    if(!worker){
-    worker=new Worker('./orchid-worker.js');
+    worker=new Worker('./orchid-worker.js?v=2');
     status('Loading Python for the first time…')
    }else status('Checking the function…');
    const current=worker;
@@ -1123,7 +1181,7 @@ function pythonEngine(){
     }else if(data.kind==='done')finish(data);
     else fail(unavailable)
    };
-   worker.postMessage({id,code})
+   worker.postMessage({id,code,args})
   }catch{fail(unavailable)}
  }
  return {run,stop}
@@ -1138,21 +1196,117 @@ function rescueLink(p){
  add(b,'small','Debug five Python programs and launch the ship')
 }
 $('sos').onclick=rescue;
-function rescue(pythonFirst=false){
+function rescue(pythonFirst=false,drill=null){
  const runtime=pythonEngine(),drafts=[];let pythonMode=pythonFirst===true;
  const modal=$('modal'),p=panel('Rescue the Orchid','ComputingSG   /   Python mission');
- pinRoute(pythonMode?'python':'rescue');modal.classList.add('rescuing');window.speechSynthesis?.cancel();
+ pinRoute(route());modal.classList.add('rescuing');window.speechSynthesis?.cancel();
  const deck=add(p,'div','','rDeck'),view=add(deck,'section','','rView'),screen=add(view,'div','','rScreen');
  const canvas=add(screen,'canvas','');canvas.setAttribute('aria-label','Orchid spacecraft on the Parcel Moon');canvas.setAttribute('role','img');
  const flag=add(screen,'span','SOS   /   01','rFlag');
  const caption=add(screen,'span','','rCaption'),clock=add(screen,'span','','rCountdown');
  clock.setAttribute('aria-live','polite');
  const strip=add(view,'div','','rStrip'),lights=repairs.map((r,i)=>{
-  const item=add(strip,'div','');add(item,'b','0'+(i+1));add(item,'span',r.part);return item
+  const item=button(strip,'',()=>practise(i),'');
+  item.setAttribute('aria-label','Practise '+r.part);item.title='Practise '+r.part;
+  add(item,'b','0'+(i+1));add(item,'span',r.part);return item
  });
+ const nav=add(view,'div','','drillHead'),navTitle=add(nav,'span','');
+ const returnBtn=button(nav,'',resume,'');
+ const box=add(view,'div','','drillBox');
+ const practiceDrafts=[],guidedDrafts=[],practiceChoices=[],practiceArgs=drillDefaults.map(a=>a.slice());
+ if(drill)practiceArgs[drill.id]=drill.args.slice();
+ let solved=false,waiting=false;
+ function route(){
+  return drill?drillRoute(drill.id,drill.args,pythonMode):pythonMode?'python':'rescue'
+ }
+ function switchTo(next){
+  if(airborne)return;
+  if(waiting){runtime.stop();waiting=false}
+  drill=next;solved=false;settled=false;
+  pinRoute(route());challenge()
+ }
+ function practise(id){
+  if(id<0||id>=repairs.length)return;
+  switchTo({id,args:practiceArgs[id].slice()})
+ }
+ function resume(){switchTo(null)}
+ function settings(){
+  box.replaceChildren();box.hidden=!drill;
+  navTitle.textContent=drill?'Practice only':'Choose a system to practise';
+  returnBtn.textContent=drill?(rescueLevel===5?'Back to launch →':'Back to mission →'):'';
+  returnBtn.hidden=!drill;
+  if(!drill)return;
+  const {id,args}=drill;
+  const row=add(box,'div','','drillRow');
+  add(row,'code',id?repairs[id].code[0].slice(4).split('(')[0]+'('+args.join(', ')+')':'radio()','drillCall');
+  const controls=add(row,'div','','drillControls');
+  const names=id?repairs[id].vars:['Scans'];
+  drillLimits[id].forEach(([a,b],j)=>{
+   const holder=add(controls,'label',names[j]),select=add(holder,'select','');
+   for(let i=a;i<=b;i++)add(select,'option',String(i)).value=i;
+   select.value=args[j];
+   select.onchange=()=>{
+    practiceArgs[id][j]=Number(select.value);
+    practise(id);
+    box.querySelectorAll('select')[j].focus({preventScroll:true})
+   }
+  });
+  const tools=add(box,'div','','drillTools');
+  button(tools,'New input ↻',()=>{
+   practiceArgs[id]=drillLimits[id].map(([a,b],j)=>a+(args[j]-a+1+Math.floor(Math.random()*(b-a)))%(b-a+1));
+   practise(id);
+   box.querySelector('button').focus({preventScroll:true})
+  },'drillNew');
+  const copy=button(tools,'Copy practice link',async()=>{
+   const url=routeBase+'#'+route();
+   try{await navigator.clipboard.writeText(url);copy.textContent='Link copied ✓'}
+   catch{field.hidden=false;field.value=url;field.focus();field.select();copy.textContent='Select and copy below'}
+  },'drillShare');
+  const field=add(box,'input','');field.readOnly=true;field.hidden=true;field.setAttribute('aria-label','Practice link')
+ }
+ function question(id,args){
+  const [x]=args;
+  return [
+   'Why must the radio lock on before it sends the SOS?',
+   'What would the ship’s charge be with one more spare cell?',
+   x===8?'Would a strict greater-than comparison pass at eight?':'Which input tells you whether > and >= behave differently?',
+   x?'Why is the last engine numbered '+(x-1)+'?':'Why does the loop make no calls for zero engines?',
+   x?'Why are there '+(x+1)+' signals for a countdown from '+x+'?':'Which line stops the very first call?'
+  ][id]
+ }
+
+
+ const signalPanel=add(screen,'div','','drillSignal');
+ let signalTimer;
+ function stopSignals(){clearInterval(signalTimer);signalPanel.replaceChildren();screen.classList.remove('signalling')}
+ function replaySignals(){
+  stopSignals();
+  const {id,args}=drill,[a,b]=args;
+  const frames=[
+   ()=>[...Array(a).fill('SCAN'),'LOCK','SEND'],
+   ()=>Array.from({length:b+1},(_,i)=>String(a+i)+' units'),
+   ()=>[a+' units',a>=8?'SHIELD ON':'SHIELD OFF'],
+   ()=>a?Array.from({length:a},(_,i)=>'light('+i+')'):['No signals'],
+   ()=>Array.from({length:a+1},(_,i)=>'ping('+(a-i)+')')
+  ][id]();
+  let n=0;
+  screen.classList.add('signalling');
+  const display=add(signalPanel,'strong',''),dots=add(signalPanel,'div','','signalDots');
+  frames.forEach(()=>add(dots,'i',''));
+  const draw=()=>{
+   display.textContent=frames[n];
+   Array.from(dots.children).forEach((e,i)=>e.classList.toggle('lit',i<=n));
+   if(++n===frames.length)clearInterval(signalTimer)
+  };
+  if(paused)n=frames.length-1;
+  else if(frames.length>1)signalTimer=setInterval(draw,650);
+  draw()
+ }
+
+
  const body=add(deck,'section','','rBody'),foot=add(p,'div','','rFoot');
  const memoryText=add(foot,'span','');
- const note=()=>memoryText.textContent=rescueStored?'Repairs saved in this browser':'Repairs last for this page only';
+ const note=()=>memoryText.textContent=drill?'Mission progress unchanged':rescueStored?'Repairs saved in this browser':'Repairs last for this page only';
  const sound=button(foot,'Sound off',toggleSound,'rSound');sound.setAttribute('aria-pressed','false');
  const motionBtn=button(foot,'',null, 'rMotion');
  let machine,frame=0,prev=0,time=0,elapsed=0,airborne=false,settled=false,paused=still,dirty=true,audio=null;
@@ -1189,13 +1343,24 @@ function rescue(pythonFirst=false){
  }
  function update(){
   dirty=true;note();motionBtn.textContent=paused?'Enable motion':'Reduce motion';
-  lights.forEach((el,j)=>{el.classList.toggle('online',rescueLevel>j);el.firstChild.textContent=rescueLevel>j?'✓':'0'+(j+1)});
+  lights.forEach((el,j)=>{
+   const done=drill?drill.id===j&&solved:rescueLevel>j;
+   el.disabled=airborne;el.classList.toggle('online',done);el.firstChild.textContent=done?'✓':'0'+(j+1);
+   el.setAttribute('aria-current',String(drill?j===drill.id:j===rescueLevel))
+  });
+  if(drill){
+   flag.textContent=solved?'TEST PASSED':'PRACTICE   /   0'+(drill.id+1);
+   caption.textContent=repairs[drill.id].part+' · Test flight';
+   screen.dataset.level=drill.id+Number(solved);screen.classList.remove('inOrbit');
+   canvas.setAttribute('aria-label','Practice flight. '+repairs[drill.id].part+(solved?' ready.':' under test.'));
+   return
+  }
   flag.textContent=settled?'IN ORBIT':airborne?'COUNTDOWN':rescueLevel===5?'READY':'SOS   /   '+rescueLevel+' of 5';
   screen.dataset.level=rescueLevel;screen.classList.toggle('inOrbit',settled);
   caption.textContent=settled?'Orchid  ·  Homebound':airborne?'Engines firing':rescueLevel?repairs[rescueLevel-1].part+' online':'Parcel Moon  ·  Dock 07';
   canvas.setAttribute('aria-label','Orchid spacecraft. '+caption.textContent+'. '+rescueLevel+' of 5 repairs complete.')
  }
- motionBtn.onclick=()=>{paused=!paused;if(airborne&&paused)arrive();update()};
+ motionBtn.onclick=()=>{paused=!paused;if(airborne&&paused)arrive();if(drill&&solved)replaySignals();update()};
  function tick(now){
   if(!modal.open||!deck.isConnected)return;
   frame=requestAnimationFrame(tick);
@@ -1215,15 +1380,15 @@ function rescue(pythonFirst=false){
     caption.textContent=elapsed<4.3?'Engines firing':elapsed<6?'Clearing the dock':elapsed<8?'Leaving the Parcel Moon':'Entering orbit'
    }
   }
-  if(machine)machine.render(rescueLevel,time,settled?1:airborne?Math.max(0,(elapsed-3)/7):0)
+  if(machine)machine.render(drill?drill.id+Number(solved):rescueLevel,time,settled?1:airborne?Math.max(0,(elapsed-3)/7):0)
  }
  const observer=new ResizeObserver(()=>dirty=true);observer.observe(screen);
  stopRescue=()=>{
-  runtime.stop();cancelAnimationFrame(frame);observer.disconnect();machine?.dispose();audio?.close();
+  stopSignals();runtime.stop();cancelAnimationFrame(frame);observer.disconnect();machine?.dispose();audio?.close();
   modal.classList.remove('rescuing','rFlight');stopRescue=()=>{};rescueAction=()=>false
  };
  function page(){
-  body.replaceChildren();action=null;skip=null;check=null;editor=null;picks=[];active=-1;
+  stopSignals();settings();body.replaceChildren();action=null;skip=null;check=null;editor=null;picks=[];active=-1;
   update();modal.scrollTop=0
  }
  function heading(label,title,info){
@@ -1233,14 +1398,15 @@ function rescue(pythonFirst=false){
  function go(text,fn){action=button(body,text,fn,'rGo');return action}
  function challenge(){
   page();
-  if(rescueLevel===5)return ready();
-  const id=rescueLevel,spec=repairs[id],fmt=s=>s.replaceAll('|',' → ');
-  heading('Repair 0'+(id+1)+' / 05   ·   '+lookup[spec.topic][2],spec.title,spec.goal);
+  if(!drill&&rescueLevel===5)return ready();
+  const id=drill?drill.id:rescueLevel,spec=drill?drillSpec(id,drill.args):repairs[id],
+    codeDrafts=drill?practiceDrafts:drafts,choicesSaved=drill?practiceChoices:guidedDrafts,fmt=s=>s.replaceAll('|',' → ');
+  heading((drill?'Practice 0':'Repair 0')+(id+1)+' / 05   ·   '+lookup[spec.topic][2],spec.title,spec.goal);
   const modes=add(body,'div','','pyModes');
   for(const [i,title] of ['Guided','Edit Python'].entries()){
    const b=button(modes,title,()=>{
     if(pythonMode===!!i)return;
-    runtime.stop();pythonMode=!!i;pinRoute(pythonMode?'python':'rescue');challenge()
+    pythonMode=!!i;switchTo(drill)
    },'');
    b.setAttribute('aria-pressed',pythonMode===!!i)
   }
@@ -1252,11 +1418,11 @@ function rescue(pythonFirst=false){
    const source=add(body,'textarea','','pySource');
    source.setAttribute('aria-label','Python function');source.maxLength=1500;
    source.spellcheck=false;source.autocapitalize='off';source.autocomplete='off';source.setAttribute('autocorrect','off');
-   source.rows=Math.max(5,spec.code.length+1);source.value=drafts[id]??starter;
+   source.rows=Math.max(5,spec.code.length+1);source.value=codeDrafts[id]??starter;
    const note=add(body,'small','Whole numbers, booleans, loops and print() · Ctrl + Enter to run','rTip');
    const results=add(body,'div','','rResult');results.setAttribute('role','status');
    let busy=false;
-   function edit(){drafts[id]=source.value;results.replaceChildren()}
+   function edit(){codeDrafts[id]=source.value;results.replaceChildren()}
    source.oninput=edit;
    source.onkeydown=e=>{
     if(busy||e.isComposing||e.key!=='Enter')return;
@@ -1266,14 +1432,14 @@ function rescue(pythonFirst=false){
     source.setRangeText('\n'+line.match(/^ */)[0]+(line.trimEnd().endsWith(':')?'    ':''),source.selectionStart,source.selectionEnd,'end');edit()
    };
    function pending(state){
-    busy=state;source.readOnly=reset.disabled=state;
+    busy=waiting=state;source.readOnly=reset.disabled=state;
     check.textContent=state?'Stop Python':'Run Python  →'
    }
    function message(text){results.textContent=text}
    function run(){
     if(busy){runtime.stop();pending(false);message('Stopped. Your code is still here.');return}
     pending(true);
-    runtime.run(id,source.value,message,({rows,error})=>{
+    runtime.run(id,source.value,drill?.args||null,message,({rows,error})=>{
      pending(false);results.replaceChildren();
      if(error){message(error);say(error)}
      else if(rows.every(r=>r.pass)){finishRepair(rows);return}
@@ -1308,6 +1474,7 @@ function rescue(pythonFirst=false){
   const value=()=>active<0?editor.value.trim():spec.picks[active];
   function choose(j){
    active=j;result.replaceChildren();code.replaceChildren();if(j>=0&&editor)editor.value='';
+   choicesSaved[id]={index:j,text:editor?.value||''};
    picks.forEach((b,i)=>b.setAttribute('aria-pressed',i===active));
    for(const line of spec.code){
     if(!line.includes('@'))add(code,'span',line);
@@ -1323,13 +1490,14 @@ function rescue(pythonFirst=false){
   spec.picks.forEach((s,j)=>{
    const b=button(choices,'',()=>choose(j),'rPick');add(b,'b',String(j+1));add(b,'code',fmt(s));picks.push(b)
   });
-  choose(0);
+  if(editor)editor.value=choicesSaved[id]?.text||'';
+  choose(choicesSaved[id]?.index??0);
   check=button(body,'Run tests  →',run,'rGo rCheck');
   const hints=clueBox(body,...spec.hints);
   button(body,'Review '+lookup[spec.topic][2]+' →',()=>lesson(spec.topic),'rReview');
   function run(){
    result.replaceChildren();let rows;
-   try{rows=testRepair(id,value())}catch(e){add(result,'p',e.message);say(e.message);result.scrollIntoView({block:'nearest'});return}
+   try{rows=testRepair(id,value(),spec)}catch(e){add(result,'p',e.message);say(e.message);result.scrollIntoView({block:'nearest'});return}
    const failed=rows.find(r=>!r.pass);
    if(failed){
     const why=id?'For '+failed.name+', expected '+failed.expected+' but got '+failed.got+'.':failed.name+' needs '+failed.expected+' before the next action.';
@@ -1340,6 +1508,22 @@ function rescue(pythonFirst=false){
    finishRepair(rows)
   }
   function finishRepair(rows){
+   if(drill){
+    solved=true;ping();page();replaySignals();
+    heading('Practice complete   ·   '+spec.part,'All checks passed',spec.why);
+    const log=add(body,'div','','rLog');
+    rows.forEach(r=>add(log,'div','✓  '+r.name+'   →   '+r.got));
+    if(pythonMode)pythonOutput(log,rows);
+    const prompt=add(body,'div','','drillDone');
+    add(prompt,'b','EXPLAIN IT TO A FRIEND');add(prompt,'span',question(id,drill.args));
+    go('Try a new input  →',()=>box.querySelector('.drillNew').click());
+    if(!paused)button(body,'Replay signals',()=>{modal.scrollTop=0;replaySignals()},'rReview');
+    button(body,'Review my code',()=>practise(id),'rReview');
+    button(body,'Next system →',()=>practise((id+1)%repairs.length),'rReview');
+    return
+   }
+
+
    rescueLevel++;saveRescue();ping();page();
    heading('Repair 0'+rescueLevel+' complete',spec.part+' online',spec.why);
    const log=add(body,'div','','rLog');
@@ -1347,7 +1531,8 @@ function rescue(pythonFirst=false){
    if(pythonMode)pythonOutput(log,rows);
    if(!resting)celebrate(body,id===4?'The countdown reached zero. Let’s get Baya home!':'That fixed it! '+(5-rescueLevel)+' more '+(rescueLevel===4?'repair':'repairs')+' to go.');
    go(rescueLevel===5?'Check launch systems →':'Next repair  →',challenge);
-   if(!resting)body.lastChild.focus({preventScroll:true})
+   if(!resting)action.focus({preventScroll:true});
+   button(body,'Practise '+spec.part+' with new inputs',()=>practise(id),'rReview')
   }
  }
  function ready(){
@@ -1374,8 +1559,15 @@ function rescue(pythonFirst=false){
   button(body,'Replay launch',launch,'rReview');button(body,'Practise again',again,'rReview');
   button(body,'My passport',passport,'rReview')
  }
- function again(){rescueLevel=0;settled=false;saveRescue();challenge()}
+ function again(){drafts.length=guidedDrafts.length=0;rescueLevel=0;settled=false;saveRescue();challenge()}
  rescueAction=word=>{
+  if(!airborne){
+   const i=drillNames.indexOf(word.replace(/^(practice|practise) /,''));
+   if(i>=0&&/^(practice|practise) /.test(word)){dismissVoice();practise(i);return true}
+   if(drill&&['back to mission','resume mission','back to launch','new input'].includes(word)){
+    dismissVoice();if(word==='new input')box.querySelector('.drillNew').click();else resume();return true
+   }
+  }
   const opt=word.match(/^(?:option|choice) (.+)$/);
   const target=opt?picks[parseNumber(opt[1])-1]:['test','run','run tests','run python','check'].includes(word)?check:
    ['next','next repair','continue','launch','lift off'].includes(word)?action:
@@ -1452,6 +1644,7 @@ function stackLab(){
  const task=add(p,'div','','traceTask');
  const links=add(p,'div','','traceFoot');
  button(links,'Rescue Baya →',rescue,'trRescue');
+ button(links,'Practise countdown →',()=>rescue(false,readDrill('practice/countdown')),'trDrill');
  button(links,'Recursion quiz →',()=>lesson('recursion','quiz'),'trQuiz');
  if(trail.includes('recursion'))button(links,'My trail',trailPage,'trTrail');
  else button(links,'Five-stop trail',()=>{trail=starter.slice();trailPage()},'trTrail');
@@ -1673,6 +1866,11 @@ $('field').onclick=lab;
 var routeReady=false,routeReadyForLumi=false;const routeNames=['parcel-moon','glowcap-forest','prism-peaks','sunken-keep','cloud-armada','starfall-spires'];
 function openRoute(){
  const route=location.hash.slice(1);
+ if(route.startsWith('practice/')){
+  const drill=readDrill(route);
+  if(drill)return rescue(drill.python,drill);
+  return rescue()
+ }
  if(route==='python')return rescue(true);
  if(route==='rescue')return rescue();
  if(route==='trace')return stackLab();
@@ -1939,6 +2137,8 @@ function execute(text){
  if(!word)return false;
  if(/^(rescue|rescue mission|rescue baya|space rescue)$/.test(word))return act(rescue);
  if($('modal').open&&$('modal').classList.contains('rescuing')&&rescueAction(word))return true;
+ const practiceMatch=word.match(/^(?:practice|practise) (antenna|power|shield|engines|countdown)$/);
+ if(practiceMatch&&!$('modal').classList.contains('rFlight'))return act(()=>rescue(false,readDrill('practice/'+practiceMatch[1])));
  if(/^(trace|trace recursion|recursion lab|python lab)$/.test(word))return act(stackLab);
  if($('modal').open&&$('modal').classList.contains('tracing')){
   const selector=new Map([['next','.trStep'],['next step','.trStep'],['step','.trStep'],['back','.trBack'],['previous step','.trBack'],['reset','.trReset'],['play','.trPlay'],['replay','.trPlay'],['recursion quiz','.trQuiz']]).get(word);

@@ -14,8 +14,8 @@ class PublicChecks(unittest.TestCase):
     def test_orchid_python(self):
         page=(p.ROOT/'orchid-worker.js').read_text(encoding='utf8')
         runner=page.split('const orchidRunner=String.raw`',1)[1].split('`;',1)[0]
-        def run(level, source):
-            scope={'_level':level,'_student':source}
+        def run(level, source, inputs=None):
+            scope={'_level':level,'_student':source,'_practice':json.dumps(inputs)}
             exec(runner,scope)
             return json.loads(scope['_result'])
         solutions=[
@@ -29,6 +29,18 @@ class PublicChecks(unittest.TestCase):
             rows=run(level,source)['rows']
             self.assertTrue(rows and all(r['pass'] for r in rows),rows)
         self.assertEqual(rows[0]['output'],'3\n2\n1\n0')
+        for level,inputs in enumerate([[3],[12,0],[16],[8],[8]]):
+            source=solutions[level]
+            if level==0:
+                self.assertFalse(run(level,source,inputs)['rows'][0]['pass'])
+                source=source.replace('scan()', 'for i in range(3): scan()')
+            rows=run(level,source,inputs)['rows']
+            self.assertTrue(all(r['pass'] for r in rows),rows)
+            self.assertEqual(rows[0]['name'],['radio()','charge(12, 0)','ready(16)','ignite(8)','count(8)'][level])
+            self.assertEqual(len(set(r['name'] for r in rows)),len(rows))
+        self.assertFalse(all(r['pass'] for r in run(2,'def ready(p): return p>8',[10])['rows']))
+        for invalid in [[9],[-1],[True],['3'],[2,3],[]]:
+            self.assertIn('error',run(4,solutions[4],invalid))
         for level,source in enumerate([
             'def radio():\n    lock()\n    scan()\n    send()',
             'def charge(a,b): print(a+b)',
@@ -50,6 +62,18 @@ class PublicChecks(unittest.TestCase):
 const assert=require('node:assert/strict');
 assert.deepEqual(repairs.map(r=>r.topic),['steps','python','decisions','loops','recursion']);
 const success=(i,expr)=>testRepair(i,expr).every(row=>row.pass);
+for(const bad of ['practice/unknown','practice/countdown/9','practice/antenna/0','practice/shield/-1',
+  'practice/power/3','practice/engines/1,2','practice/power/1,13','practice/shield/5/python/script'])
+  assert.equal(readDrill(bad),null);
+for(const [i,args] of [[0,[3]],[1,[12,0]],[2,[8]],[3,[0]],[4,[8]]]){
+  const spec=drillSpec(i,args);
+  for(const python of [false,true])
+    assert.deepEqual(readDrill(drillRoute(i,args,python)),{id:i,args,python});
+  assert.equal(spec.picks.filter(s=>testRepair(i,s,spec).every(r=>r.pass)).length,1);
+  if(i)assert.deepEqual(spec.tests[0],args);
+}
+assert.equal(drillSpec(0,[2]).picks[2],'scan()|scan()|lock()|send()');
+assert.deepEqual(readDrill('practice/countdown/python'),{id:4,args:[4],python:true});
 const repairsMade=repairs.map((r,i)=>r.picks.filter(s=>success(i,s)));
 assert.deepEqual(repairsMade,[['scan()|lock()|send()'],['stored + cells'],['power >= 8'],['total'],['n - 1']]);
 assert(success(1,'(cells + stored)'));

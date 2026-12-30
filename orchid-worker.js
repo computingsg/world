@@ -2,7 +2,7 @@ const orchidRunner=String.raw`
 import ast
 import json
 
-def _check(source, level):
+def _check(source, level, inputs):
     name, arity, cases, tools = [
         ('radio', 0, [()], ('scan','lock','send')),
         ('charge', 2, [(3,2),(4,0),(1,5),(0,7)], ()),
@@ -10,6 +10,17 @@ def _check(source, level):
         ('ignite', 1, [(3,),(1,),(4,),(0,)], ('light',)),
         ('count', 1, [(3,),(1,),(0,),(5,)], ('ping',))
     ][level]
+    scans = 1
+    if inputs is not None:
+        bounds = [[(1,3)],[(0,12),(0,12)],[(0,16)],[(0,8)],[(0,8)]][level]
+        if (type(inputs)!=list or len(inputs)!=len(bounds) or
+                any(type(v)!=int or not lo<=v<=hi for v,(lo,hi) in zip(inputs,bounds))):
+            raise ValueError('Choose a practice input within the displayed range.')
+        if level==0:
+            scans = inputs[0]
+        else:
+            first = tuple(inputs)
+            cases = [first]+[v for v in cases if v!=first]
     if len(source)>1500:
         raise ValueError('Keep this function within 1,500 characters.')
     tree = ast.parse(source, '<editor>')
@@ -73,7 +84,7 @@ def _check(source, level):
         ns = {'__builtins__':basics,'print':record,'_times':times}
         if level==0:
             ns.update(scan=lambda:emit('scan'),lock=lambda:emit('lock'),send=lambda:emit('send'))
-            want = list(tools)
+            want = ['scan']*scans+['lock','send']
         elif level==1:
             want = sum(values)
         elif level==2:
@@ -118,7 +129,7 @@ def _check(source, level):
     return {'rows':[test(v) for v in cases]}
 
 try:
-    _answer = _check(_student,_level)
+    _answer = _check(_student,_level,json.loads(_practice))
 except SyntaxError as _err:
     _answer = {'error':'Line '+str(_err.lineno)+'. '+_err.msg}
 except Exception as _err:
@@ -139,6 +150,7 @@ function orchidWorker(){
    self.postMessage({kind:'ready'});
    runtime.globals.set('_student',data.code);
    runtime.globals.set('_level',data.id);
+   runtime.globals.set('_practice',JSON.stringify(data.args??null));
    const result=runtime.runPython(orchidRunner);
    self.postMessage({kind:'done',...JSON.parse(result)})
   }catch(e){console.warn('Orchid Python',String(e).slice(-240));self.postMessage({kind:'error'})}

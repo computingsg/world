@@ -12,6 +12,20 @@ A quality checker for ComputingSG books, learning activities and assessment bank
 
 The mission saves the repair number and pilot badge under `atlas-rescue-v1` in this browser. It never saves typed code. Practising again starts at the radio and keeps the badge. Sound effects are opt-in. Reduced motion skips the animated flight, and a simple illustrated ship is available without WebGL.
 
+### Practise a single repair
+
+Select any system below the ship to practise without changing your rescue checkpoint or pilot badge. Choose the inputs, predict the result and run the program. The chosen case runs first, followed by the other checks. A passing solution unlocks a visual replay and a question to discuss. **New input** keeps the current solution. **Back to mission** returns to your last checkpoint. The separate **Practise again** command after launch restarts the full mission.
+
+| Try in class | Ask before running |
+| --- | --- |
+| [Antenna with three scans](https://computing.sg/world/#practice/antenna/3) | What must come immediately before the SOS? |
+| [Power with no spare cells](https://computing.sg/world/#practice/power/6,0) | Can this case distinguish addition from subtraction? |
+| [Shield at the threshold](https://computing.sg/world/#practice/shield/8) | What changes when you replace `>` with `>=`? |
+| [Engines with zero units](https://computing.sg/world/#practice/engines/0) | How many times will the loop run? |
+| [Countdown from four in Python](https://computing.sg/world/#practice/countdown/4/python) | How many calls are made, including the base case? |
+
+**Copy practice link** includes only the selected system, numbers and editor mode. Answers, drafts, badge and test results stay out of the URL. Try the voice commands “practise countdown”, “new input” and “back to mission”. In the radio exercise, choose one to three scans. Power accepts 0–12 per input, shield 0–16 and engines and countdown 0–8. The replay illustrates the expected behaviour for the chosen case after the checks pass.
+
 New visitors can select [Start here](https://computing.sg/world/#start) for a narrated two-minute walkthrough with English captions, chapter shortcuts and a transcript. The video loads on demand. **Open the five-stop trail** leads directly to Algorithms, Python basics, Decisions, Loops and Recursion. Opening this route leaves a previously saved custom trail in browser storage until the learner edits a trail.
 
 [Trace recursion](https://computing.sg/world/#trace) follows the walkthrough’s `count(3)` example. Predict the output, then press **Step** or **Play**. Each new call goes on top of the stack. A waiting call shows the addition it still has to do. At the base case, step back and forward to see where the first value comes from. Change the addition to 2, then try starting at 0. Use the left and right arrows outside the selectors, or try the voice commands “trace recursion”, “step”, “back” and “reset”. This is a simulation of the displayed Python function for six starting values and two increments. Predictions stay in the open activity and do not award quiz stars.
