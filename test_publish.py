@@ -1,0 +1,68 @@
+"""Privacy, coverage, caching and update tests for the public report."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+import publish as p
+
+HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
+
+class PublicChecks(unittest.TestCase):
+    def test_catalog(self):
+        for name in p.CATALOG:
+            self.assertRegex(name,p.NAME)
+            self.assertNotEqual('world',name)
+
+    def test_exclusions(self):
+        self.assertTrue(p.selected('ch01/index.html',100))
+        for filename in ['answer.pdf','_build/old.html','foo.docx','vendor/module.js','private.md']:
+            self.assertFalse(p.selected(filename,120))
+        self.assertFalse(p.selected('huge.js',500001))
+
+    def test_sanitised_summary(self):
+        with tempfile.TemporaryDirectory() as folder,patch.object(p,'CATALOG',['example']):
+            f=Path(folder)/'sample.html'
+            f.write_text('<html lang="en"><title>Private passage</title><a href="missing.html">Wrong</a></html>')
+            report=p.summarise({'example':HEAD},[('example','sample.html',f)],'demo')
+            self.assertEqual(report['projects'][0]['error'],1)
+            self.assertEqual(set(report['projects'][0]),{'sha','name','date','files','html','review','dynamic','error'})
+            p.publish(report,Path(folder)/'site')
+            self.assertEqual({x.name for x in (Path(folder)/'site').iterdir()},{'index.html','summary.json'})
+            for private in ['sample.html','missing.html','Private passage',str(folder)]:
+                self.assertNotIn(private,json.dumps(report))
+
+    def test_partial_report_refused(self):
+        with self.assertRaises(ValueError):
+            p.summarise({},[],'bad')
+
+    def test_update_fingerprint(self):
+        first=p.fingerprint({'example':HEAD},'one')
+        self.assertNotEqual(first,p.fingerprint({'example':dict(HEAD,sha='b'*40)},'one'))
+        self.assertNotEqual(first,p.fingerprint({'example':HEAD},'two'))
+
+    def test_reuse_and_refresh(self):
+        with tempfile.TemporaryDirectory() as folder,patch.object(p,'CACHE',Path(folder)):
+            def fake(name,sha,root):
+                root.mkdir()
+                src=b'<p>page</p>'
+                key=p.sources.gitid(src)
+                (root/key).write_bytes(src)
+                p.sources.dump(root/'files.json',[['index.html',key]])
+            with patch.object(p,'download',side_effect=fake) as get:
+                p.obtain(('example',HEAD))
+                p.obtain(('example',HEAD))
+                self.assertEqual(get.call_count,1)
+                p.obtain(('example',dict(HEAD,sha='c'*40)))
+                self.assertEqual(get.call_count,2)
+
+    def test_schedule_skips_identical_publication(self):
+        from io import BytesIO
+        import os
+        with tempfile.TemporaryDirectory() as folder,patch.object(p,'CATALOG',['example']),patch.object(p,'PLAN',Path(folder)/'plan.json'),patch.object(p,'public_head',return_value=HEAD):
+            dst=Path(folder)/'outputs'
+            old={'projects':[{}],'revision':p.fingerprint({'example':HEAD},'code')}
+            with patch.dict(os.environ,GITHUB_SHA='code',GITHUB_EVENT_NAME='schedule',GITHUB_OUTPUT=str(dst)):
+                with patch('urllib.request.urlopen',return_value=BytesIO(json.dumps(old).encode())):
+                    p.plan()
+                    self.assertIn('update=no',dst.read_text())

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computing.sg World · Resource checks</title>
+<meta name="description" content="Explore automated checks of selected public Computing.sg learning resources.">
+<meta name="color-scheme" content="light">
+<style>
+:root{--ink:#112b41;--gray:#51657a;--border:#dbe3eb;--blue:#154dae;--teal:#087963;--gold:#a7640b;--red:#b13d32;--paper:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}a{color:var(--blue);text-underline-offset:3px;text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #498bff;outline-offset:3px}
+.wrap{width:min(1150px,92%);margin:auto}header{display:flow-root;background:#0d263e;color:white}header .wrap,.flex,.legend,.filter,.brand,.tabs,.mark{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.flex,header .wrap{justify-content:space-between}header .wrap{min-height:70px}.brand{font-weight:720;letter-spacing:-.5px;font-size:18px}.mark{color:#81e6d8}.brand span{font-size:15px;font-weight:500;border-left:1px solid #627e96;padding-left:14px;letter-spacing:.1px}header a{color:#fff;font-size:14px}header a:hover{color:#a8f6e8}.tabs{gap:22px}
+main{padding:34px 0}h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,43px);letter-spacing:-1.7px;line-height:1.18;font-weight:740}h2{font-size:21px;letter-spacing:-.5px}.subtitle{color:var(--gray);margin:8px 0 0}.stamp{text-align:right;color:var(--gray);font-size:13px}.stamp b{display:block;color:var(--ink);font-size:14px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:25px 0 16px}
+.box,.metric{background:white;border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 4px #0d263e04}.metric{padding:17px 21px}.metric strong{font-weight:700;font-size:34px;letter-spacing:-1.2px;line-height:1.35;display:block;font-variant-numeric:tabular-nums}.metric span{font-size:13px;font-weight:600;color:var(--gray)}.metric:first-child{background:#154dae;color:white;border-color:#154dae}.metric:first-child span{color:#e4efff}.small,small{color:var(--gray);font-size:13px}.map{padding:21px 23px}.legend{gap:15px;font-size:13px;color:var(--gray)}.legend span{display:inline-flex;align-items:center;gap:6px}.key{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.clean{--c:#15927a;--tone:#036550;--bg:#def5ef}.review{--c:#e5a23c;--tone:#814800;--bg:#fff0d8}.error{--c:#d75748;--tone:#a53327;--bg:#ffe8e4}.empty{--c:#90a4b8;--tone:#385472;--bg:#edf2f7}
+#blocks{display:grid;grid-template-columns:repeat(var(--columns,25),1fr);gap:5px;margin:18px 0 12px}button,select,input{font:inherit;color:inherit}button,select,summary{cursor:pointer}#blocks button{border:0;height:26px;border-radius:4px;background:var(--c);transition:transform .12s}#blocks button:hover,#blocks button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px;transform:translateY(-1px)}.bartext{min-height:22px;color:var(--gray);font-size:13px}.section{margin-top:25px;padding:0 1px;overflow:hidden}.head{padding:20px}.filter{gap:9px}.filter>*{padding:9px 12px;border:1px solid #c3d0dc;border-radius:8px;background:#fff;font-size:14px}.filter input{min-width:240px}.filter button{color:var(--blue);font-weight:600}.filter button:hover{background:#f1f6ff}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:13px 18px;border-top:1px solid #e5ebf1}th{font-size:12px;font-weight:650;background:#f6f8fb;color:#415c72}td a{font-weight:650;overflow-wrap:anywhere}.num{text-align:right}tr:hover td{background:#f8fbff}.badge{background:var(--bg);color:var(--tone);font-size:12px;display:inline-block;padding:4px 10px;font-weight:650;border-radius:6px;white-space:nowrap}.num.zero{color:#72889e}#count{font-weight:400;font-size:14px;letter-spacing:0;color:var(--gray);padding-left:6px}
+details{margin:18px 0;padding:16px 20px}summary{font-weight:660}details p{margin-top:11px;color:var(--gray);max-width:90ch}.detail{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}.detail b{display:block;color:var(--ink);font-size:19px}.detail div{color:var(--gray);font-size:13px}.note{background:#fff3d9;border-radius:9px;padding:14px;margin-top:17px;color:#694200}.bottom{margin-top:18px;font-size:13px;color:var(--gray)}[hidden]{display:none!important}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.stamp{text-align:left}.filter{width:100%}.filter input{flex:1}th,td{padding:12px 9px}#blocks{grid-template-columns:repeat(min(10,var(--columns,10)),1fr)}.detail{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:690px){main{padding:22px 0}.wrap{width:92%}header .wrap{padding:14px 0;gap:10px}.brand{font-size:16px;gap:8px}.brand span{padding-left:9px}.tabs{gap:14px}.tabs a{font-size:13px}.cards{gap:9px;margin-top:18px}.metric{padding:12px}.metric strong{font-size:28px}.metric span{font-size:12px}.map,.head{padding:15px}.legend{gap:10px;font-size:12px}#blocks{gap:5px}.filter>*{min-width:0!important;flex:1 1 40%;width:100%}.filter input{flex-basis:100%}.filter button{flex-basis:24%}table,tbody,td{display:block}thead{display:none}tr{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;gap:9px 4px;border-top:1px solid var(--border);padding:13px 15px}td{border:none;padding:0;font-size:13px}td:first-child{grid-column:1/4;font-size:15px}td:nth-child(2){grid-column:1/5;grid-row:3;font-size:12px;color:var(--gray)}td:nth-child(2)::before{content:'Updated '}td:last-child{grid-column:4;grid-row:1;justify-self:end}.num{text-align:left}.num:before{display:block;content:attr(data-label);font-size:11px;color:var(--gray)}.badge{font-size:11px}.bartext{min-height:38px}h2{font-size:19px}}
+</style>
+</head><body>
+<header><div class="wrap"><div class="brand"><a class="mark" href="https://computing.sg/" aria-label="Computing.sg home"><svg width="27" height="27" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14" cy="14" r="12"/><ellipse cx="14" cy="14" rx="5" ry="12"/><path d="M3 10h22M3 18h22"/></svg>Computing.sg</a><span>World</span></div>
+<nav class="tabs"><a href="#scope">Method</a><a href="https://github.com/computingsg/world/actions/workflows/monitor.yml">Check history ↗</a></nav></div></header>
+<main class="wrap">
+<div class="flex"><div><h1>Resource checks</h1><p class="subtitle">Automated checks of selected Computing.sg learning resources.</p></div><div class="stamp">Last report · Singapore time<b id="date">Loading…</b></div></div>
+<div id="notice" class="note" role="status" hidden></div>
+<noscript>Enable JavaScript to explore this report or open <a href="summary.json">the summary data</a>.</noscript>
+<div id="content" hidden>
+<section class="cards" aria-label="Audit totals" id="totals"></section>
+<section class="box map"><div class="flex"><h2>Repository overview</h2><div class="legend" id="legend"></div></div>
+<div id="blocks" aria-label="Select a repository, in alphabetical order"></div><p id="hint" class="bartext" aria-live="polite"></p></section>
+<section class="box section"><div class="head flex"><h2>Repositories <span id="count" role="status"></span></h2>
+<div class="filter"><input type="search" id="q" aria-label="Search repositories" placeholder="Search repositories"><select id="status" aria-label="Finding status"><option value="">All statuses</option><option value="error">Source flags</option><option value="review">Review</option><option value="clean">No flags</option><option value="empty">No files</option></select><select id="sort" aria-label="Sort results"><option value="new">Recently updated</option><option value="name">Name A–Z</option><option value="flags">Most flags</option></select><button id="reset">Reset</button></div></div>
+<table aria-label="Public repository status"><thead><tr><th>Repository ↗</th><th>Latest commit · SGT</th><th class="num">Files read</th><th class="num">HTML</th><th class="num">Source flags</th><th class="num">Review</th><th>Status</th></tr></thead><tbody id="table"></tbody></table><p class="head" id="none" hidden>No repositories match. Try another name or reset the filters.</p></section>
+</div>
+<details id="scope" class="box"><summary>What the checks cover</summary>
+<p>Each square represents one public repository. Every 15 minutes, a GitHub Actions workflow checks the latest commit on each default branch. A change triggers a fresh report across the collection. Runs can be delayed. The report time stays the same when there are no changes.</p>
+<p><b>Source flags</b> indicate discrepancies such as a missing local target or a duplicate element ID. The published site may generate a different route. <b>Review</b> covers potential issues such as missing page language or a title. <b>No flags</b> applies only to the selected checks. A clean result cannot certify teaching quality or answer accuracy.</p>
+<p>Checks use selected public text files up to 500 KB, plus an inventory of asset paths. They cover links, markup, code syntax, selected assessment banks and approved examples. Private manuscripts and local PDF books are excluded. No student submissions are collected.</p>
+<div class="detail" id="metrics"></div><p id="dynamic"></p></details>
+<footer class="bottom flex"><span>Checks scheduled every 15 minutes · Times shown in Singapore</span><span><a href="summary.json">Summary data</a> &nbsp; · &nbsp; <a href="https://github.com/computingsg/world">Source code ↗</a></span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-SG');
+const when=s=>new Intl.DateTimeFormat('en-SG',{timeZone:'Asia/Singapore',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(s));
+const statusOf=p=>!p.files?'empty':p.error?'error':p.review?'review':'clean';
+const labels={clean:'No flags',review:'Review',error:'Source flags',empty:'No files'};
+const node=(tag,text,cls)=>{let e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const total=k=>rows.reduce((v,p)=>v+p[k],0);
+const hint='Select a square to filter the table. Each square represents one repository, ordered A–Z.';
+let rows=[],chosen='',revision='';
+function draw(){
+ const q=$('q').value.trim().toLowerCase(),status=$('status').value,sort=$('sort').value;
+ const a=rows.filter(p=>(chosen?p.name===chosen:p.name.toLowerCase().includes(q))&&(!status||statusOf(p)===status));
+ a.sort((x,y)=>(sort==='flags'?y.error-x.error||y.review-x.review:sort==='new'?Date.parse(y.date)-Date.parse(x.date):0)||x.name.localeCompare(y.name));
+ $('count').textContent=a.length+' of '+rows.length;$('table').replaceChildren();$('none').hidden=!!a.length;
+ for(const b of $('blocks').children)b.setAttribute('aria-pressed',String(b.dataset.name===chosen));
+ for(const p of a){
+  let tr=node('tr'),link=node('a',p.name);link.href='https://github.com/computingsg/'+encodeURIComponent(p.name);let cell=node('td');cell.append(link);
+  tr.append(cell,node('td',when(p.date)));
+  for(const [k,label] of [['files','Files read'],['html','HTML'],['error','Source flags'],['review','Review']]){
+   let c=node('td',fmt(p[k]),'num'+(p[k]?'':' zero'));c.dataset.label=label;tr.append(c)
+  }
+  const st=statusOf(p);let last=node('td');last.append(node('span',labels[st],'badge '+st));tr.append(last);$('table').append(tr)
+ }
+}
+function render(data){
+ if(data.schema!==1||!Array.isArray(data.projects)||!data.projects.length||data.projects.some(p=>!/^[-a-z0-9_.]+$/i.test(p.name)||!Number.isFinite(Date.parse(p.date))||['files','html','error','review','dynamic'].some(k=>!Number.isSafeInteger(p[k])||p[k]<0)))throw Error('Invalid data');
+ if(revision===data.revision)return;
+ rows=data.projects.slice().sort((a,b)=>a.name.localeCompare(b.name));
+ $('date').textContent=when(data.published);$('totals').replaceChildren();$('legend').replaceChildren();$('blocks').replaceChildren();$('metrics').replaceChildren();
+ for(const [title,n] of [['Repositories',rows.length],['Files read',total('files')],['HTML pages',total('html')],['Local links checked',data.checks.local_links_checked]]){
+   let card=node('div',null,'metric');card.append(node('span',title),node('strong',fmt(n)));$('totals').append(card)
+ }
+ for(const [key,text] of Object.entries(labels)){
+   let n=rows.filter(p=>statusOf(p)===key).length;
+   if(n||key!=='empty'){let item=node('span');item.append(node('i',null,'key '+key),n+' '+text.toLowerCase());$('legend').append(item)}
+ }
+ $('hint').textContent=hint;
+ $('blocks').style.setProperty('--columns',Math.ceil(rows.length/Math.ceil(rows.length/25)));
+ for(const p of rows){
+   const button=node('button',null,statusOf(p));button.dataset.name=p.name;
+   const desc=p.name+' · '+labels[statusOf(p)]+' · '+fmt(p.files)+' files read';
+   button.setAttribute('aria-label',desc);button.title=desc;
+   button.onfocus=button.onmouseenter=()=>$('hint').textContent=desc;
+   button.onblur=button.onmouseleave=()=>$('hint').textContent=chosen?'Showing '+chosen+' · Select it again to clear':hint;
+   button.onclick=()=>{chosen=chosen===p.name?'':p.name;$('q').value=chosen;$('status').value='';draw();button.onblur()};
+   $('blocks').append(button)
+ }
+ for(const [key,label] of Object.entries({python_files:'Python files',notebooks:'Notebooks',javascript_blocks:'JavaScript blocks',runtime_cases:'Runtime cases',assessment_items:'Assessment items',unchecked_links:'Links outside scope'})){
+   let div=node('div');div.append(node('b',fmt(data.checks[key])),label);$('metrics').append(div)
+ }
+ $('dynamic').textContent=fmt(total('dynamic'))+' fragment references need a browser check. They are excluded from the flag counts because JavaScript can create the destination.';
+ $('content').hidden=false;draw();revision=data.revision
+}
+async function load(){
+ try{
+  let r=await fetch('summary.json',{cache:'no-store'});if(!r.ok)throw Error('Unavailable');
+  render(await r.json());$('notice').hidden=true
+ }catch{
+  $('notice').hidden=false;$('notice').textContent=rows.length?'Refresh unavailable. Showing the last loaded report.':'The summary could not be loaded. Check the workflow history or reload this page.';
+  if(!rows.length)$('date').textContent='Unavailable'
+ }
+}
+$('q').oninput=$('status').onchange=()=>{chosen='';$('hint').textContent=hint;draw()};
+$('sort').onchange=draw;$('reset').onclick=()=>{chosen='';$('q').value=$('status').value='';$('sort').value='new';$('hint').textContent=hint;draw()};
+document.querySelector('a[href="#scope"]').onclick=()=>$('scope').open=true;
+load();setInterval(()=>{if(!document.hidden)load()},300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+</script></body></html>

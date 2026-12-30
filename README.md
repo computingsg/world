@@ -2,6 +2,16 @@
 
 A quality checker for Computing.sg books, learning activities and assessment banks. Run it before releasing a revised edition to find broken references, mismatched marks, incomplete solutions and changes in what was tested. The output is an offline dashboard with searchable evidence and CSV exports.
 
+## Public dashboard
+
+[Open the summary](https://computing.sg/world/) or [inspect the update history](https://github.com/computingsg/world/actions/workflows/monitor.yml). The public dashboard uses the explicit list in [public-projects.json](public-projects.json). The larger historical catalog in `projects.json` remains available for local scans.
+
+To change the public selection, edit the JSON array of repository names and commit to `main`. Use public projects under `computingsg` only. A change to this repository or a manual run triggers a refresh. The scheduled workflow checks the selected default branches at minutes 07, 22, 37 and 52 of each hour. Runs may start late. GitHub can disable schedules after 60 days of repository inactivity. If the checks stop, inspect the workflow history and re-enable the schedule in Actions.
+
+The workflow reads public commits and downloads changed source snapshots. It rechecks the collection together for cross-project links. It skips deployment if the set of revisions is unchanged. If a project cannot be verified the previous published report stays in place. The publication job receives only the interface and aggregate JSON. Neither the local book folders nor the full findings reports are part of this workflow. The report date records its last rebuild. Only scheduled checks appear in the run history when no sources change.
+
+To recover a failed update, inspect the failed step, correct any renamed or inaccessible repository in the list, then use **Actions → Public dashboard → Run workflow** on `main`. The Pages publishing source should remain GitHub Actions. No external API key is needed.
+
 ## Run a first check
 
 Use Python 3.11 or newer and Node.js 22 or newer. From the repository root, run the following commands in an environment of your choice.
