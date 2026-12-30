@@ -1,1 +1,81 @@
 # world
+
+A quality checker for Computing.sg books, learning activities and assessment banks. Run it before releasing a revised edition to find broken references, mismatched marks, incomplete solutions and changes in what was tested. The output is an offline dashboard with searchable evidence and CSV exports.
+
+## Run a first check
+
+Use Python 3.11 or newer and Node.js 22 or newer. From the repository root, run the following commands in an environment of your choice.
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest discover -v
+python inventory.py --latest --project h2book --out snapshot-h2.json
+python audit.py --lock snapshot-h2.json --restore --repos repos-h2
+python audit.py --scope sites --snapshot --lock snapshot-h2.json --repos repos-h2 --out run-h2
+```
+
+Open `run-h2/dashboard.html` in a browser. No server or spreadsheet software is required. For an offline test with local checkouts, point `--repos` at a parent containing one folder per GitHub Pages project, for example `repos/h2book/index.html`. Omit `--snapshot` and `--lock` when reading a full local checkout.
+
+## Choose the inputs
+
+| Task | Command |
+| --- | --- |
+| Local books only | `python audit.py --scope books --out run-books` |
+| Local sites only | `python audit.py --scope sites --repos repos --out run-sites` |
+| Build the pinned public inventory | `python inventory.py` |
+| Download the selected files into an empty directory | `python audit.py --restore --repos repos` |
+| Scan pinned sites and local books together | `python audit.py --snapshot --repos repos --out run` |
+| Render a saved report again | `python audit.py --render run/report.json --out run-copy` |
+| Compare the next book release | `python audit.py --scope books --baseline run-books/report.json --out run-next --gate` |
+
+The default book parent is the current user's Downloads folder. Override it with `--books PATH`. Put published PDFs directly under `SGComputing`, `G0CPBook`, `G3CPBook` and `H2CPBook`. The selector in `sources.py` also accepts the two standalone manuscript names ending in `-Standalone.docx`. It includes current print variants and covers, excludes filenames ending in `old.pdf`, and keeps only the 2027 syllabus among the 9569 reference PDFs. Keep student records outside these folders.
+
+The catalog in `projects.json` records 50 public Computing.sg projects and the selected files used in the initial audit. It excludes this checker. Each project has its own source revision. Add another project under the same account with its default-branch revision and selected text paths. Use `python inventory.py --latest --out snapshot-next.json` to refresh the existing list. This adds eligible source files up to 500,000 bytes, so selection counts can grow. To scan fewer projects, repeat `--project NAME`. Use a fresh destination for a new edition. Restore refuses to overwrite a differing file. It verifies Git blob IDs and uses only public GitHub endpoints. API limits, missing commits or transient network failures can interrupt downloads. Rerun the same restore to reuse verified files.
+
+The private release archive includes a ready-made snapshot and report. The public repository contains the tools and catalog only. Keep generated files out of commits. Dashboard and CSV exports contain filenames and short evidence strings.
+
+## Optional browser checks
+
+Install Playwright in the project and obtain Chromium once. Set `CHROME_BIN` if using an existing compatible headless shell. Use only with reviewed local projects. A page can execute JavaScript during these checks.
+
+```sh
+npm install --no-save --package-lock=false playwright@1.62.1
+npx playwright install chromium
+python audit.py --snapshot --browser --out run-browser
+```
+
+Use the full project set for browser checks. The harness serves local text files from an intercepted test origin, blocks other HTTP requests and checks the H2 chapter 5 recursion controls. It investigates unresolved HTML fragments by looking for generated elements, activity dialogs, scene transitions and distinct page responses. A distinct response is weaker evidence than a matching element. Inspect `browser.json` for details and `static.json` for the original findings. The harness does not test every answer, offline asset, keyboard path or remote dependency.
+
+`node test_dashboard.cjs baseline/dashboard.html` exercises the initial complete release dashboard, including the expected 18 ICAIC references, six views, CSV download, subject filtering, pagination and mobile overflow. It is a baseline acceptance test. Update fixture expectations when the underlying reference issues change.
+
+## Interpreting results
+
+- **Error** identifies a concrete discrepancy in the supplied sources. Inspect redirects and any generated site before declaring a URL broken in production.
+- **Review** calls for editorial or technical judgement. Examples include missing page language and scripts with unexpected syntax.
+- **Info** documents a limitation or intended exception, such as an explicitly faulty notebook exercise.
+- **Changes** compares stable finding fingerprints and SHA-256 file hashes. Edits that move a line can look like a removal and an addition. Missing inputs are unverified. Use matching scan options and scope when comparing two runs.
+
+With `--gate`, exit code 1 indicates new errors, missing sources or lower check counts. Without a baseline, all errors count. Inspect reduced counters before accepting a narrower release. A clean exit cannot establish pedagogical correctness. The default is to write results without failing on findings.
+
+## Data contract
+
+`report.json` uses version 1. Arrays have the same field names in the corresponding CSV exports. Paths are relative to the collection. PDF pages are one-based physical positions. In HUAT reference checks, the evidence may also cite a printed folio.
+
+| Object | Fields and meaning |
+| --- | --- |
+| collections | Collection name maps to source, total inventoried files, inventory completeness and optional Git revision returned by the tree endpoint. |
+| resources | collection, path, role, sha256, pages, topics. Topics map to numbered text units. A web page or manuscript uses unit 1. |
+| outcomes | book, id, syllabus, objectives, index. The last three fields locate a syllabus page, chapter objective pages and revision index pages. |
+| issues | id, collection, path, rule, severity, location, evidence, fix, state. IDs include location and evidence. |
+| stats | Counters for completed checks, unsupported cells, and links left unchecked. Counters overlap and must not be summed into an accuracy score. |
+| missing, browser, delta | Unavailable inputs, optional interactive evidence and optional changes since the baseline. |
+
+`topics.json` holds editable keyword groups. Topic mentions are discovery aids. The H2 crosswalk separately reads explicit codes from pages 6–13 of the 2027 syllabus and expands ranges within a single section. Test a new edition before trusting these layout-specific rules.
+
+## Scope and maintenance
+
+- Book checks depend on the current heading, font and mark badge conventions. G0, G3 and H2 item pairing and HUAT reference checks have different scopes. DOCX extraction covers main-body text only. No OCR or visual print approval is performed.
+- The checker parses Python, selected notebook cells, JavaScript and data files. Only the three hand-reviewed H2 files with the expected SHA-256 digests are executed. A change to one of them requires inspection and a deliberate update to `verify.py`. Notebook magics and non-Python code are skipped.
+- The 2027 specimen reader verifies item structure, keys, marks, selected displayed answers and classifier arithmetic. Legacy IJAIO files use another format. The engine cannot establish empirical provenance or validate every answer explanation.
+- A site inventory checks names and case for referenced assets. It does not prove that every image renders or that the deployed host has identical contents. External URLs remain unchecked.
+- The workflow definition runs unit tests on pushes to main and pull requests. Its manual input accepts one public project from the catalog. It uses read-only repository permissions and never pushes changes. If workflow installation is unavailable, use the local commands above.

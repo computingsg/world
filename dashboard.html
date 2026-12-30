@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computing.sg · Resource audit</title>
+<style>
+:root{--ink:#122f39;--teal:#00695d;--green:#b7efcc;--line:#dce5e2;--muted:#51676c;--paper:#f4f7f5}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,sans-serif;color:var(--ink);background:var(--paper)}
+header{background:#103740;color:white}.wrap{max-width:1220px;margin:auto;padding:0 4%}
+.brand,nav,.tools,.row,.pager{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.brand,.row,.pager{justify-content:space-between}
+.brand{padding:23px 0 22px}.mark{color:#97f3c8;font-weight:800;letter-spacing:-.5px;font-size:19px}.date{color:#d4f0e8;font-size:14px}
+nav{gap:0}button,select,input{font:inherit;color:inherit;border:1px solid #b8ccc6;border-radius:7px;background:white;padding:9px 13px;cursor:pointer;max-width:100%}button:hover{border-color:var(--teal);background:#e4f6ee}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3998e6;outline-offset:2px}nav button{background:transparent;color:#d5e9e4;border:0;border-bottom:4px solid transparent;border-radius:0;padding:11px 17px;font-weight:600}nav button[aria-current=true],nav button:hover{background:#184a50;border-color:#83e5b8;color:white}
+h1{font-size:clamp(26px,3.3vw,39px);letter-spacing:-1.3px;line-height:1.15;margin:30px 0 8px}h2{font-size:20px;margin:0 0 12px;letter-spacing:-.4px}p{margin:5px 0 15px;color:var(--muted)}main{padding-bottom:52px!important}small{font-size:13px;color:var(--muted)}.cards,.split{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);margin:23px 0 16px}.split{grid-template-columns:1.08fr 1fr;margin:16px 0}.card,article,.scroll{border:1px solid var(--line);background:white;border-radius:12px;overflow:hidden;min-width:0}.card,article{padding:20px}.card strong{display:block;font-size:36px;letter-spacing:-1.5px;line-height:1.3}.card:first-child{background:var(--teal);color:white}.card:first-child small{color:#d5f9ef}.card b{font-size:14px;font-weight:600}
+.action{background:var(--teal);color:white;border-color:var(--teal);font-weight:600}.action:hover{background:#094941}
+.line{display:flex;justify-content:space-between;gap:15px;border-top:1px solid var(--line);padding:10px 0}.line b{font-variant-numeric:tabular-nums}.rule{display:flex;text-align:left;width:100%;border:0;padding:8px 5px;justify-content:space-between;align-items:center;gap:9px}.rule span{flex:1}.rule b{font-weight:600}.track{height:6px;border-radius:8px;background:#ddeee8;width:28%}.bar{height:100%;background:#18917c;border-radius:8px}.flag{display:inline-block;font-size:12px;font-weight:700;border-radius:5px;padding:3px 7px;color:#80520c;background:#fff0cf}.error{color:#982e25;background:#ffe6df}.info{color:#23558c;background:#e7f3ff}
+.tools{margin:20px 0 12px}.tools input{flex:1;min-width:150px;cursor:text}.scroll{overflow:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}td,th{border-bottom:1px solid var(--line);padding:13px 15px;vertical-align:top;overflow-wrap:anywhere}td{min-width:112px}th{background:#e9f0ed;color:#39545c;font-size:12px;letter-spacing:.4px;text-transform:uppercase}tr:hover td{background:#f6fbfa}td p{font-size:13px;margin:4px 0}td b{font-weight:650}td:first-child{min-width:150px}tr:last-child td{border:0}
+a{color:var(--teal);text-underline-offset:3px}summary{cursor:pointer;color:var(--teal);font-weight:600}button:disabled{opacity:.45;cursor:default}.notice{padding:12px 17px;border-left:4px solid #ce8222;background:#fff5dd;margin:16px 0}.pager{margin-bottom:18px}code{overflow-wrap:anywhere}
+@media(max-width:810px){.cards{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.card,article{padding:15px}.card strong{font-size:28px}nav button{padding:10px;font-size:14px}.tools>*{flex:1 1 40%}.card small{display:block}td{padding:10px}}
+@media print{nav,.tools,.pager,button{display:none}.scroll{overflow:visible}body{font-size:11px}.card,article{break-inside:avoid}}
+</style></head><body>
+<header><div class="wrap"><div class="brand"><div class="mark">computing.sg <span style="color:#fff;font-weight:400"> / Resource audit</span></div><span class="date" id="date"></span></div><nav id="nav" aria-label="Audit views"></nav></div></header>
+<main class="wrap" id="main"></main>
+<script>
+'use strict';
+const D=/*DATA*/;
+const $=id=>document.getElementById(id),S=D.stats,F=D.issues,R=D.resources,C=D.collections;
+const fmt=x=>Number(x||0).toLocaleString('en-SG'),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tabs=['Overview','Findings','Resources','H2 outcomes','Checks','Changes'];
+let view=0,pg=0,filtered=[],columns=[],cells,exportRows;
+$('date').textContent=D.date+'   ·   Offline report';
+const distinct=a=>[...new Set(a)].sort(),errors=F.filter(x=>x.severity==='error'),reviews=F.filter(x=>x.severity==='review');
+const rules=distinct(F.map(x=>x.rule)).map(k=>[k,F.filter(x=>x.rule===k).length]).sort((a,b)=>b[1]-a[1]);
+const ruleNames={'WEB.ANCHOR':'Dynamic links to review','WEB.LANG':'Missing language','WEB.TITLE':'Missing title','WEB.TARGET':'Targets absent from source','CODE.cell':'Notebook cells','CODE.parse':'Source syntax','WEB.ALT':'Missing image descriptions','CODE.script':'JavaScript syntax'};
+function openView(i=0,preset={}){
+ view=i;pg=0;
+ $('nav').innerHTML=tabs.map((x,j)=>'<button data-view="'+j+'" aria-current="'+(i===j)+'">'+x+'</button>').join('');
+ const main=$('main');main.innerHTML='';
+ const head=(a,b)=>'<h1>'+esc(a)+'</h1><p>'+esc(b)+'</p>';
+ const card=(label,value,sub)=>'<section class="card"><b>'+esc(label)+'</b><strong>'+esc(value)+'</strong><small>'+esc(sub)+'</small></section>';
+ const line=(l,v)=>'<div class="line"><span>'+esc(l)+'</span><b>'+esc(v)+'</b></div>';
+ if(i===0){
+ const hard=distinct(errors.map(x=>x.evidence));
+ main.innerHTML=head('Publication checks','Review the source evidence, then decide what needs a correction or a classroom test.')+
+ (D.missing.length?'<div class="notice">'+fmt(D.missing.length)+' missing inputs or checks. See Checks before using this report.</div>':'')+
+ '<div class="cards">'+card('Files read',fmt(R.length),fmt(Object.keys(C).length)+' collections')+card('PDF pages',fmt(S.pdf_pages),fmt(S.pdf_files)+' documents')+card('HTML pages',fmt(S.html_files),fmt(S.local_links_checked)+' local references checked')+card('H2 references',fmt(S.h2_mapped)+' / '+D.outcomes.length,'Objectives and index')+'</div>'+
+ '<div class="split"><article><h2>First to investigate</h2>'+
+ (errors.length?'<p><b>'+fmt(errors.length)+' error locations</b> across '+fmt(hard.length)+' distinct messages. Repeated navigation links can share a single fix.</p>'+hard.slice(0,5).map(x=>line(x,fmt(errors.filter(y=>y.evidence===x).length))).join(''):'<p>No error-level findings within the completed checks.</p>')+
+ '<br><button class="action" data-view="1" data-filter="'+(errors.length?'error':'')+'">Open findings →</button></article>'+
+ '<article><h2>Findings by check</h2><p>'+fmt(reviews.length)+' need review. Select a row to inspect the evidence.</p>'+
+ rules.slice(0,7).map(([k,n])=>'<button class="rule" data-view="1" data-filter="'+esc(k)+'"><span>'+esc(ruleNames[k]||k)+'</span><div class="track"><div class="bar" style="width:'+Math.max(2,100*n/rules[0][1])+'%"></div></div><b>'+n+'</b></button>').join('')+'</article></div>'+
+ '<div class="split"><article><h2>Book and assessment checks</h2>'+[['Matched workbook items','paired_items'],['Mark allocations compared','marks_compared'],['HUAT page references','huat_references'],['Keyed assessment items','assessment_items'],['Python runtime cases','runtime_cases']].map(([k,v])=>line(k,fmt(S[v]))).join('')+'</article>'+
+ '<article><h2>How to read the results</h2><p>A matching identifier confirms a reference exists. Answer quality and depth of teaching still need a subject review.</p><p>Repository paths include assets checked by name only. External links, rendered print layout and most interactive behaviour remain outside these checks.</p><button data-view="4">Inspect check counts</button></article></div>';return
+ }
+ if(i===5){
+ let d=D.delta;
+ main.innerHTML=head('Changes since baseline',d?'Moved findings can appear as new. Check coverage before treating an absent finding as fixed.':'This report establishes a baseline. Run with --baseline to compare the next edition.');
+ if(d)main.innerHTML+='<article>'+line('New findings',F.filter(x=>x.state==='new').length)+Object.entries(d).map(([k,v])=>'<details><summary>'+esc(k.replaceAll('_',' '))+' ('+Object.keys(v).length+')</summary>'+Object.entries(v).map(([a,b])=>'<p>'+esc(typeof b==='string'?b:b.path?b.collection+'/'+b.path+' · '+b.evidence:a+' · '+b.join(' → '))+'</p>').join('')+'</details>').join('')+'</article>';return
+ }
+ const options=(id,l,arr)=>'<select aria-label="'+l+'" id="'+id+'"><option value="">'+l+'</option>'+arr.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select>';
+ const tools=extra=>'<div class="tools"><input id="q" type="search" placeholder="Search this view" aria-label="Search this view">'+extra+'<button id="clear">Reset</button><button id="export">Export CSV</button></div><div id="rows"></div>';
+ const collection=a=>options('collection','All collections',distinct(a.map(x=>x.collection)));
+ const file=x=>'<b>'+esc(x.collection)+'</b><p>'+esc(x.path)+'</p>';
+ if(i===1){
+ main.innerHTML=head('Findings','Each row identifies one location. For generated pages, confirm the deployed route before editing the source.')+tools(collection(F)+options('filter','All checks',['error','review','info',...rules.map(a=>a[0])]));
+ columns=['Resource','Check','Location','Evidence and action'];cells=x=>[file(x),'<span class="flag '+(x.severity==='error'?'error':x.severity==='info'?'info':'')+'">'+esc(x.severity)+'</span> '+esc(x.state==='new'?'New':'')+'<p>'+esc(x.rule)+'</p>',esc(x.location),esc(x.evidence)+'<p>'+esc(x.fix)+'</p>'];
+ } else if(i===2){
+ main.innerHTML=head('Resource index','Topic matches are search leads. Expand a match to see physical PDF pages. Web and manuscript text is indexed as one unit.')+tools(collection(R)+options('filter','All topics',distinct(R.flatMap(x=>Object.keys(x.topics))))+options('role','All roles',distinct(R.map(x=>x.role))));
+ columns=['Resource','Role','PDF pages','Topics found'];cells=x=>[file(x),esc(x.role),x.pages||'—',Object.keys(x.topics).sort().map(k=>'<details '+($('filter').value===k?'open':'')+'><summary>'+esc(k)+'</summary>'+esc(x.pages?'Pages '+x.topics[k].join(', '):'Text match')+'</details>').join('')||'—'];
+ }else if(i===3){
+ main.innerHTML=head('H2 Computing · 9569','Explicit outcome codes from the 2027 syllabus and the matching textbook. All references use physical PDF pages.')+tools(options('filter','All modules',distinct(D.outcomes.map(x=>'Module '+x.id[0]))));
+ columns=['Outcome','Syllabus','Chapter objectives','Revision index','Textbook'];cells=x=>[esc(x.id),x.syllabus||'—',esc(x.objectives.join(', ')||'—'),esc(x.index.join(', ')||'—'),esc(x.book)];
+ }else{
+ main.innerHTML=head('Verification scope','Read counts refer to file contents. An inventory can also contain assets and files used only for link resolution.')+
+ (D.missing.length?'<div class="notice">'+D.missing.map(esc).join(' · ')+'</div>':'')+
+ '<div class="split"><article><h2>Input coverage</h2>'+line('Repository paths',fmt(S.site_paths))+line('Repository files read',fmt(S.site_files))+line('PDF documents',fmt(S.pdf_files))+line('DOCX manuscripts',fmt(S.manuscripts))+line('Unverified links',fmt(S.unchecked_links))+'</article><article><h2>Browser evidence</h2><p>'+esc(D.browser?D.browser.test.name+' · '+(D.browser.test.passed?'Passed':'Review'):'Browser tests were not included in this run.')+'</p><p>Distinct responses to fragments show that navigation changed the display. They do not establish whether the correct lesson opened.</p></article></div>'+
+ '<article><details><summary>All check counters</summary>'+Object.entries(S).map(([k,v])=>line(k.replaceAll('_',' '),fmt(v))).join('')+'</details></article>'+tools('');
+ columns=['Collection','Source','Files read','Inventory','Tree identifier'];cells=x=>[esc(x.collection),esc(x.source),x.read,x.total,'<code>'+esc(x.tree||'Local')+'</code>'];
+ }
+ for(let k in preset)if($(k))$(k).value=preset[k];
+ document.querySelectorAll('.tools select,.tools input').forEach(x=>x.oninput=()=>{pg=0;filter()});
+ $('clear').onclick=()=>openView(view);$('export').onclick=download;filter()
+}
+function filter(){
+ const v=k=>$(k)?.value||'',f=v('filter'),q=v('q').toLowerCase();
+ let a=view===1?F:view===2?R:view===3?D.outcomes:Object.entries(C).map(([n,x])=>({...x,collection:n,read:R.filter(y=>y.collection===n).length}));
+ filtered=a.filter(x=>(!v('collection')||v('collection')===x.collection)&&(!v('role')||v('role')===x.role)&&(!f||f===x.rule||f===x.severity||f==='Module '+x.id?.[0]||Object.hasOwn(x.topics||{},f))&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
+ draw()
+}
+function draw(){
+ const count=filtered.length;
+ $('rows').innerHTML='<div class="pager"><small role="status">'+fmt(count)+' results · Page '+(pg+1)+' of '+Math.max(1,Math.ceil(count/25))+'</small><div><button id="prev" '+(!pg?'disabled':'')+'>Previous</button> <button id="next" '+((pg+1)*25>=count?'disabled':'')+'>Next</button></div></div><div class="scroll"><table><thead><tr>'+columns.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+filtered.slice(pg*25,pg*25+25).map(x=>'<tr>'+cells(x).map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ $('prev').onclick=()=>{pg--;draw()};$('next').onclick=()=>{pg++;draw()}
+}
+function download(){
+ if(!filtered.length)return;
+ const keys=Object.keys(filtered[0]), quote=x=>{let s=typeof x==='object'?JSON.stringify(x):String(x??'');if(/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ const csv=[keys,...filtered.map(x=>keys.map(k=>x[k]))].map(a=>a.map(quote).join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'})),a=document.createElement('a');a.href=url;a.download=tabs[view]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){openView(+b.dataset.view,{filter:b.dataset.filter||''});window.scrollTo(0,0)}});openView();
+</script></body></html>

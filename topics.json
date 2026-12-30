@@ -1,0 +1,139 @@
+{
+  "Algorithms": [
+    "algorithm",
+    "algorithms",
+    "pseudocode",
+    "decomposition"
+  ],
+  "Iteration": [
+    "iteration",
+    "loops",
+    "while loop",
+    "for loop"
+  ],
+  "Recursion": [
+    "recursion",
+    "recursive",
+    "base case"
+  ],
+  "Searching": [
+    "binary search",
+    "linear search",
+    "sequential search"
+  ],
+  "Sorting": [
+    "sorting",
+    "bubble sort",
+    "insertion sort",
+    "merge sort",
+    "quicksort",
+    "quick sort"
+  ],
+  "Linear structures": [
+    "linked list",
+    "linked lists",
+    "stack",
+    "stacks",
+    "queue",
+    "queues"
+  ],
+  "Trees & graphs": [
+    "binary tree",
+    "binary search tree",
+    "breadth-first",
+    "depth-first",
+    "tree traversal",
+    "adjacency matrix"
+  ],
+  "Hash tables": [
+    "hash table",
+    "hash tables",
+    "linear probing",
+    "hashing"
+  ],
+  "Object-oriented programming": [
+    "polymorphism",
+    "encapsulation",
+    "object-oriented",
+    "inheritance"
+  ],
+  "Databases": [
+    "sql",
+    "nosql",
+    "sqlite",
+    "database",
+    "databases",
+    "primary key"
+  ],
+  "Representation": [
+    "binary",
+    "hexadecimal",
+    "ascii",
+    "unicode",
+    "two's complement"
+  ],
+  "Networks": [
+    "packets",
+    "ip address",
+    "dns",
+    "tcp",
+    "client-server"
+  ],
+  "Web applications": [
+    "flask",
+    "html",
+    "css",
+    "web application"
+  ],
+  "Testing": [
+    "test cases",
+    "boundary data",
+    "validation",
+    "debugging",
+    "trace table"
+  ],
+  "Security & privacy": [
+    "phishing",
+    "encryption",
+    "malware",
+    "cybersecurity",
+    "privacy",
+    "pdpa"
+  ],
+  "AI literacy": [
+    "artificial intelligence",
+    "ai literacy",
+    "generative ai",
+    "hallucination",
+    "deepfake"
+  ],
+  "Machine learning": [
+    "machine learning",
+    "classification",
+    "training data",
+    "clustering",
+    "k-means",
+    "k-nearest",
+    "recall",
+    "precision"
+  ],
+  "Spreadsheets": [
+    "spreadsheet",
+    "spreadsheets",
+    "vlookup",
+    "excel",
+    "cell reference"
+  ],
+  "Ethics": [
+    "fairness",
+    "ethics",
+    "ethical",
+    "bias",
+    "copyright"
+  ],
+  "Quantum computing": [
+    "qubit",
+    "qubits",
+    "quantum computing"
+  ]
+}
