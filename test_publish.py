@@ -29,9 +29,16 @@ class PublicChecks(unittest.TestCase):
             self.assertEqual(set(report['projects'][0]),{'sha','name','date','files','html','review','dynamic','error'})
             p.publish(report,Path(folder)/'site')
             site=Path(folder)/'site'
-            self.assertEqual({x.name for x in site.iterdir()},{'index.html','dashboard.html','summary.json'})
+            self.assertEqual({x.name for x in site.iterdir()},
+                             {'index.html','dashboard.html','summary.json','python-to-recursion.mp4','trail-poster.jpg'})
             atlas=(site/'index.html').read_text(encoding='utf8')
             self.assertIn('const selectedProjects=["example"]',atlas)
+            for name in p.TOUR_ASSETS:
+                self.assertIn(name,atlas)
+                self.assertEqual((p.ROOT/name).read_bytes(),(site/name).read_bytes())
+            self.assertIn("video.preload='none'",atlas)
+            self.assertIn("media-src 'self'",atlas)
+            self.assertIn("if(route==='start')return startTour()",atlas)
             self.assertNotIn('dashboard.html',atlas)
             self.assertEqual((site/'dashboard.html').read_bytes(),(p.ROOT/'index.html').read_bytes())
             self.assertIn('href="./"',(site/'dashboard.html').read_text(encoding='utf8'))

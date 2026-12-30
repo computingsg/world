@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ComputingSG World · Atlas</title>
 <meta name="description" content="Explore six 3D realms, meet the guides, solve computing challenges and discover ComputingSG lessons.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; img-src data: blob:; connect-src https://raw.githubusercontent.com/dkaraush/tinyasr/; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; img-src 'self' data: blob:; media-src 'self'; connect-src https://raw.githubusercontent.com/dkaraush/tinyasr/; form-action 'none'; base-uri 'none'">
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.4 "Segoe UI",system-ui,sans-serif;color:#123047;background:#81e4fb}button,a,input{font:inherit;color:inherit}button,a{touch-action:manipulation;cursor:pointer;text-decoration:none;font-weight:700}button{border:0;background:transparent;padding:0;transition:transform .18s}button:hover,a.resource:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}:focus-visible{outline:3px solid #008aff;outline-offset:3px}
 #app,#scene,.shade{position:fixed;inset:0;width:100%;height:100%}#app{overflow:hidden;background:linear-gradient(#42c1f6,#fff8d8 48%,#3fcfc7 49%,#007d89 70%,#033658)}#scene{touch-action:none;cursor:grab}#scene:active{cursor:grabbing}.shade{pointer-events:none;background:linear-gradient(0deg,#041c39dc,transparent 34%),radial-gradient(ellipse 74% 48% at 0 94%,#052442bb,transparent)}
@@ -76,10 +76,59 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 @media(max-width:520px){.flightBar .row .cta{padding:0 9px;font-size:12px}.flightBar{left:1%;right:1%}}
 @media(max-width:365px){.flightBar .row .cta{padding:0 7px;font-size:11px}.flightBar .row{gap:3px}}
 
+
+#startHere{display:flex;align-items:center;gap:9px;position:absolute;left:4.3%;top:calc(4.3% + 66px);z-index:3;border-radius:28px;padding:10px 15px 10px 11px;font-size:15px;font-weight:800;color:#fff;background:#191448ef;border:1px solid #a9d7ffb8;box-shadow:0 5px 18px #08043244}
+#startHere svg{width:23px;height:23px;flex:none}
+#startHere small{color:#bfdeff;font-size:12px;font-weight:700}
+#startHere:hover,#startHere:focus-visible{background:#372e8c;border-color:#fff}
+.flying #startHere,.inTransit #startHere{display:none}
+#modal.touring{width:min(920px,94vw,calc((100dvh - 199px)*1.778));min-width:min(94vw,590px);margin:auto;max-height:95dvh;padding:20px;background:#100f33;color:#fffef6;border:1px solid #726da3;box-shadow:0 24px 74px #02031cab}
+#modal.touring::backdrop{background:#05032bc9}
+.touring #modalTitle{font-size:clamp(23px,3vw,30px);margin:5px 60px 15px 0}
+.touring #tag{color:#72fada;font-size:11px;letter-spacing:1.9px}
+.touring #mic2{display:none}
+.touring #close{background:#373364;color:white;top:17px;right:17px}
+.touring video{width:100%;aspect-ratio:16/9;display:block;border-radius:14px;background:#090821;max-height:62dvh}
+.tourLinks,.tourActions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tourLinks{margin:12px 0}
+.tourLinks button{font-size:13px;background:#292852;color:#eeefff;border:1px solid #484870;padding:7px 11px;border-radius:20px}
+.tourLinks button:hover,.tourLinks button[aria-current=true]{background:#c4faef;color:#0c3044}
+.tourActions{justify-content:space-between;gap:10px}
+.tourActions .cta{margin:0;min-height:44px;height:auto;line-height:1.3;padding:11px 18px;font-size:15px}
+.tourActions .cta.finished{outline:3px solid #67fbe0;outline-offset:3px}
+.touring details{margin-top:14px;line-height:1.5;font-size:15px;color:#eceeff}
+.touring summary{cursor:pointer;color:#c6cdfd;font-weight:650}
+.touring details h3{color:#80efde;margin:12px 0 3px}
+.touring details p{margin:0;font-size:16px}
+.tourHint{font-size:14px;color:#dedfff;flex:1;min-width:205px}
+.touring a{color:#97f6df}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #startHere{left:3%;top:calc(2.4% + 53px);font-size:13px;gap:6px;padding:7px 11px 7px 8px}
+ #startHere svg{width:20px;height:20px}#startHere small{display:none}
+}
+@media(max-width:600px){
+ #modal.touring{padding:14px;border-radius:22px}
+ .touring #modalTitle{margin:6px 36px 11px 0}
+ .touring #close{top:11px;right:10px}
+ .tourActions .cta{width:100%}.tourHint{flex-basis:100%}
+ .tourLinks button{font-size:12px;padding:8px 10px}
+}
+@media(max-height:575px) and (orientation:landscape){
+ #startHere{top:calc(3% + 50px);padding:6px 12px;font-size:13px}
+ #startHere small{display:none}
+ #modal.touring{width:96vw;max-height:98dvh;padding:12px}
+ .touring #inside{display:grid;grid-template-columns:minmax(0,1fr) 225px;gap:6px 14px}
+ .touring video{grid-row:1/4;max-height:calc(98dvh - 102px);align-self:start}
+ .tourLinks{margin:0}.tourLinks button{font-size:12px;padding:6px 9px}
+ .tourHint{font-size:13px}.touring details{margin:0;grid-column:1/-1}
+ .touring #modalTitle{margin:0 50px 8px 0;font-size:23px}
+}
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
 <header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>ComputingSG</small>Atlas</div></div>
 <div class="row"><button id="launch" class="pill" aria-label="Fly the bumboat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10 21 3l-7 18-3-8-8-3ZM11 13 21 3"/></svg>Fly</button><button id="mapBtn" aria-label="Knowledge map" title="Knowledge map" class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="16" r="3"/><circle cx="18" cy="17" r="3"/><circle cx="11" cy="6" r="3"/><path d="m7 13 3-5m3 0 4 6M8 16h7"/></svg><span>Topics</span></button><button id="mic" class="pill" aria-label="Voice commands" title="Voice commands"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg><span>Voice</span></button><button id="pause" class="pill"></button><button id="pass" class="pill" aria-label="My passport"><svg viewBox="0 0 24 24"><path fill="#ffbf35" stroke="#cd8624" stroke-width="1.3" d="m12 2 3 6.2 7 1-5.1 5 1.3 7-6.2-3.4L5.7 21l1.2-7L2 9l7-1Z"/></svg><span id="badge"></span></button><button id="all" class="pill navy" aria-label="Explore all realms"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2ZM8 3v15m8-12v15"/></svg><span>Explore all</span></button></div></header>
+<button id="startHere" aria-haspopup="dialog" aria-label="Start here. Python to Recursion video and learning trail">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#72fada"/><path d="M9 6.8 17 12l-8 5.2Z" fill="#11213c"/></svg>Start here <small>2:04</small></button>
 <div id="jump" hidden><small>IN TRANSIT</small><b id="jumpName" role="status"></b><button id="skipJump">Skip flight</button></div>
 <div id="flight" hidden><div id="markers"></div><div class="flightBar"><div class="flightReadout"><b id="starsLeft"></b><div id="flightStatus" role="status"></div></div><div class="row"><button class="cta" id="follow">Follow</button><button class="cta" id="paint">Repaint</button><button id="dock" class="cta gold">Visit</button><button class="cta" id="exitFlight">Exit flight</button></div></div></div>
 <p id="oops">3D is unavailable here. You can still meet the guides, try challenges and browse the resource shelves.</p><button id="secret" title="Look closer" aria-label="Discover a hidden Singapore detail"></button><button id="guide"><span id="who"></span></button>
@@ -173,7 +222,7 @@ function show(n){
   try{history.replaceState(null,'','#'+routeNames[current])}catch{}
  }
 }
-function panel(title,tag){finishTrip();
+function panel(title,tag){finishTrip();stopTour();
  haltBoat();
  $('modalTitle').textContent=title;$('tag').textContent=tag;$('inside').replaceChildren();$('modal').scrollTop=0;
  if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0;
@@ -257,6 +306,90 @@ function flipTopic(k){
  if(trail.includes(k))trail=trail.filter(x=>x!==k);else if(trail.length<8)trail.push(k);
  storeTrail()
 }
+const starter=['steps','python','decisions','loops','recursion'];
+const tourChapters=[
+ [
+  0,
+  "Start",
+  "Six islands, and no idea where to start? Come on, I'll show you my favourite shortcut. Scan this code, or open the Python to Recursion link. See those five stops? That's your learning trail. Tap Algorithms. Let's bake with Kopi!"
+ ],
+ [
+  19.5,
+  "Algorithms",
+  "Tap Example. Kopi's machine says, bake for a while. Hang on. How long is a while? Tap Quiz me. Say your answer out loud before you tap Reveal and explain. Twelve minutes! Now the machine knows when to stop. Tap Next in trail."
+ ],
+ [
+  40.5,
+  "Python",
+  "In Python basics, tap Example. We've got two treats. Add three, and we have five. Now tap Quiz me. Run just that second line again. How many treats now? Pause and guess. Eight! We start from five this time, and add three."
+ ],
+ [
+  60.5,
+  "Decisions",
+  "Keep going. In Decisions, six friends need six seats. Do they fit? Yep! Equal counts too."
+ ],
+ [
+  69.3,
+  "Loops",
+  "In Loops, start at one and double it three times. Two, four, eight! Ready for recursion?"
+ ],
+ [
+  80.5,
+  "Recursion",
+  "Tap Example. This function calls itself with a smaller number. Watch the calls. Three, two, one, zero. Zero's the base case. It gives us an answer straight away. Now each waiting call adds one. One, two, three! That's the way back up."
+ ],
+ [
+  102.5,
+  "Self-check",
+  "Try Quiz me. What if three keeps calling three? We never reach zero. Python stops with an error. Got it wrong? Try two instead. Draw the arrows. Tomorrow, teach a friend without peeking. That little moment when it clicks? That's my favourite bit."
+ ]
+];
+function stopTour(){
+ const video=$('tourVideo');
+ if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}
+ $('modal').classList.remove('touring')
+}
+function startTour(){
+ window.speechSynthesis?.cancel();
+ const p=panel('Python to Recursion','Start here  ·  2 min 04 sec');
+ $('modal').classList.add('touring');pinRoute('start');
+ const video=add(p,'video','');
+ video.id='tourVideo';video.playsInline=true;video.controls=true;video.preload='none';
+ video.poster='trail-poster.jpg';video.src='python-to-recursion.mp4';
+ video.setAttribute('aria-label','Python to Recursion walkthrough with narration and English captions');
+ const nav=add(p,'div','','tourLinks');
+ nav.setAttribute('role','group');nav.setAttribute('aria-label','Video chapters');
+ const actions=add(p,'div','','tourActions');
+ const hint=add(actions,'div','Press play or choose a chapter. You can start the trail at any time.','tourHint');
+ hint.setAttribute('role','status');
+ const go=button(actions,'Open the five-stop trail  →',()=>{
+  trail=starter.slice();trailPage();p.querySelector('.trailName').focus({preventScroll:true})
+ },'cta gold');
+ go.id='openTrail';
+ function playbackError(){
+  hint.textContent='Can’t play the video? Read the transcript, open the trail or ';
+  const a=add(hint,'a','download the MP4');a.href='python-to-recursion.mp4';a.download='ComputingSG-Python-to-Recursion.mp4'
+ }
+ video.onerror=playbackError;
+ const transcript=add(p,'details','');add(transcript,'summary','Read the transcript');
+ const links=tourChapters.map(([seconds,label,words])=>{
+  const chip=button(nav,label,()=>{
+   video.currentTime=seconds;
+   video.play().catch(err=>{if(err.name!=='AbortError'&&video.isConnected)playbackError()})
+  },'chapter');
+  const time=Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+  chip.title=time+' · '+label;
+  add(transcript,'h3',time+' · '+label);add(transcript,'p',words);return chip
+ });
+ video.ontimeupdate=()=>{
+  const now=video.currentTime;
+  links.forEach((link,i)=>link.setAttribute('aria-current',String(now>=tourChapters[i][0]&&(!links[i+1]||now<tourChapters[i+1][0]))))
+ };
+ video.onended=()=>{go.classList.add('finished');hint.textContent='Your turn! Open the trail and choose Algorithms to meet Kopi.'};
+ video.onplay=()=>{go.classList.remove('finished');hint.textContent='Pause to predict an answer, then check it with the guide.'};
+ $('modal').scrollTop=0;$('close').focus({preventScroll:true})
+}
+$('startHere').onclick=startTour;
 function trailPage(){
  const p=panel('Learning trail',trail.length+' / 8 topics');selectedTopic='';
  add(p,'p','Choose a topic to start. You can share this sequence with your class. Stamps and scores stay in this browser.');
@@ -271,11 +404,13 @@ function trailPage(){
   let line=add(p,'input','');line.readOnly=true;line.value=routeHref();line.setAttribute('aria-label','Trail link');line.onclick=()=>line.select();
   button(p,'Copy trail link',async function(){try{await navigator.clipboard.writeText(line.value);this.textContent='Link copied'}catch{line.select();this.textContent='Select and copy the link'}},'cta gold')
  }else{pinRoute('topics');button(p,'Try a beginner trail',()=>{trail=['steps','python','loops','order','search'];storeTrail();trailPage()},'choice')}
- button(p,'Choose topics  →',topicMap,'skip')
+ button(p,'Choose topics  →',topicMap,'skip');
+ if(trail.join(',')===starter.join(','))button(p,'▶  Watch the walkthrough · 2:04',startTour,'askPrompt')
 }
 function topicMap(){
  const p=panel('Knowledge map',topics.length+' topics · '+(selectedProjects?.length||26)+' projects');
  selectedTopic='';pinRoute('topics');
+ button(p,'▶  Start here · Python to Recursion',startTour,'askPrompt');
  button(p,'Learning trail · '+trail.length+' / 8   →',trailPage,'choice trailBtn');
  let input=add(p,'input','');input.type='search';input.placeholder='Find a topic, guide or resource';input.setAttribute('aria-label',input.placeholder);
  const out=add(p,'div','');
@@ -358,7 +493,7 @@ function askPanel(unknown=false){
 
 $('mapBtn').onclick=topicMap;
 $('modal').addEventListener('close',()=>{
- if(!$('modal').open){pinRoute(inFlight?'fly':routeNames[current]);selectedTopic='';if(readAloud)window.speechSynthesis?.cancel()}
+ if(!$('modal').open){stopTour();pinRoute(inFlight?'fly':routeNames[current]);selectedTopic='';if(readAloud)window.speechSynthesis?.cancel()}
 });
 function talk(){
  if(inFlight)landAt(current);wave();let [place,guide,cap,color,msg,opts,right,yes,hint,links]=islands[current];
@@ -419,6 +554,8 @@ $('field').onclick=lab;
 var routeReady=false;const routeNames=['parcel-moon','glowcap-forest','prism-peaks','sunken-keep','cloud-armada','starfall-spires'];
 function openRoute(){
  const route=location.hash.slice(1);
+ if(route==='start')return startTour();
+ if($('modal').classList.contains('touring')){$('modal').close();stopTour()}
  if(route==='fly')return fly();
  if(route==='topics')return topicMap();
  if(route.startsWith('topic/')&&Object.hasOwn(lookup,route.slice(6)))return lesson(route.slice(6));
@@ -667,6 +804,7 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if(/^(start here|show me around|walkthrough|watch the video|video guide)$/.test(word))return act(startTour);
  if(/^(fly|start flying|fly the boat|start flight|free flight)$/.test(word))return act(fly);
  if(/^(exit flight|land|stop flying)$/.test(word))return act(()=>landAt(current));
  if(/^(topic|topics|topic map|knowledge map|show topics)$/.test(word))return act(topicMap);
@@ -1257,7 +1395,7 @@ function update(delta){
  let pos=new V(target,current===2?4.08:3.81,0).project(cam),b=$('guide');b.style.left=(pos.x+1)*50+'%';b.style.top=Math.max(innerHeight<580?107:132,(1-pos.y)*innerHeight/2)+'px';b.hidden=sailing>.045;b.style.visibility=b.hidden?'hidden':'visible';
  drawView()
 }
-function tick(ts){if(ts-now<(cheap?97:20)){requestAnimationFrame(tick);return}let dt=Math.min(.19,(ts-now)*.001);now=ts;if(!document.hidden&&(!still||first||target!==x||drag||transit||(inFlight&&(dest||manual.size||velocity.lengthSq()>.001)))){if(transit)passageFrame(dt);else update(dt);first=false}requestAnimationFrame(tick)}
+function tick(ts){if(ts-now<(cheap?97:20)){requestAnimationFrame(tick);return}let dt=Math.min(.19,(ts-now)*.001);now=ts;if(!document.hidden&&!$('modal').classList.contains('touring')&&(!still||first||target!==x||drag||transit||(inFlight&&(dest||manual.size||velocity.lengthSq()>.001)))){if(transit)passageFrame(dt);else update(dt);first=false}requestAnimationFrame(tick)}
 finishTrip=endPassage;
 moveScene=(i,old)=>{
  const applyMove=()=>{

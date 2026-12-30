@@ -4,6 +4,8 @@ A quality checker for ComputingSG books, learning activities and assessment bank
 
 ## Atlas and the public dashboard
 
+New visitors can select [Start here](https://computing.sg/world/#start) for a narrated two-minute walkthrough with English captions, chapter shortcuts and a transcript. The video loads on demand. **Open the five-stop trail** leads directly to Algorithms, Python basics, Decisions, Loops and Recursion. Opening this route leaves a previously saved custom trail in browser storage until the learner edits a trail.
+
 [Enter Atlas](https://computing.sg/world/), [open the summary](https://computing.sg/world/dashboard.html) or [inspect the update history](https://github.com/computingsg/world/actions/workflows/monitor.yml). The public site uses the explicit list in [public-projects.json](public-projects.json). The historical catalog in `projects.json` remains available for local scans.
 
 Select **Fly** to pilot a bumboat between six ports. Select **Follow** to bring the camera in close, or **Overview** to see all the ports. Tap a guide to fly there, or steer with WASD or the arrow keys. Press E to visit a nearby guide. Escape skips a teleport or leaves flight. Use Pause or your device's reduced motion setting to bypass the star tunnel. Without WebGL, the realm controls, guides, missions and resources remain available.
