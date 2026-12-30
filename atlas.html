@@ -460,6 +460,42 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 }
 @media(max-width:375px){.xStages span{display:none}.xCases:before{content:"Case"}.xCases button{width:26px;height:28px}.xCard{font-size:13px}.xFoot{gap:8px}}
 
+.lfEntry{display:grid;gap:2px;text-align:left;border-radius:16px;padding:14px 15px;background:radial-gradient(ellipse at right bottom,#274a68,transparent 72%),#1a1944;color:white;width:100%;margin:8px 0 15px}
+.lfEntry b{font-size:17px}.lfEntry small,.lfBrief small,.lfHarbour small{font-size:11px;font-weight:800;letter-spacing:1.3px;color:#ffda76}.lfEntry span{font-size:13px;font-weight:500;color:#d7dfef}
+#modal:has(.lfChart){width:min(680px,96vw);max-width:96vw;max-height:96dvh;margin:auto;background:#100f2c;color:#f6f6ff;border:1px solid #7777ad;padding:22px}
+#modal:has(.lfChart)::backdrop{background:#07081cb0}
+#modal:has(.lfChart) #tag{color:#8af5e1;margin:0 62px 3px 0}
+#modal:has(.lfChart) #modalTitle{font-size:28px;margin:0 50px 16px 0}
+#modal:has(.lfChart) :is(#close,#mic2){background:#ffffff1c;color:white}
+.lfHarbour{text-align:center;border-radius:18px;background:radial-gradient(ellipse at 50% 105%,#dd777a 0,transparent 69%),linear-gradient(#111644,#48346a);padding:14px 0 0;overflow:hidden;border:1px solid #7e7fb78a}
+.lfHarbour.home{background:radial-gradient(ellipse at 50% 100%,#ffc47d,transparent 60%),linear-gradient(#23195a,#bb5978)}
+.lfHarbour small{color:#ffedc2}.lfShore svg{display:block;width:100%;height:clamp(64px,12vh,110px)}
+.lfRow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:10px 0 4px;padding:0 5px}
+.lfNode{min-width:0;display:grid;justify-items:center;gap:4px;position:relative;color:#fff;font-weight:700;font-size:13px}
+.lfNode i{display:grid;place-items:center;height:38px;width:31px;border:1px solid var(--glow);border-radius:48%;background:#241e44;color:var(--glow);font-size:16px;font-weight:800;font-style:normal;position:relative;margin:7px 0}
+.lfNode i:before,.lfNode i:after{content:"";position:absolute;background:#ffe398;top:-4px;height:4px;width:14px;border-radius:2px}
+.lfNode i:after{top:auto;bottom:-4px}.lfNode.lit i{background:var(--glow);color:#122341;box-shadow:0 0 20px var(--glow),inset 4px 0 0 #ffffff59,inset -4px 0 0 #0001}
+.lfNode.upNext i{outline:2px dashed #ffe8a1;outline-offset:4px}
+.lfHarbour .lfNode:before{content:"";position:absolute;width:100%;height:9px;border-bottom:1px solid #ffdd88a1;border-radius:50%;left:50%;top:-6px}
+.lfHarbour .lfNode:last-child:before{display:none}
+.lfBrief h3{font-size:23px;line-height:1.25;margin:4px 0 12px}.lfBrief p,.lfReflect{font-size:15px;margin:12px 0;color:#e2e5ff;line-height:1.45}
+.lfBrief .xRun{min-height:46px}.lfChart .xFoot{gap:8px 14px}.lfChart .xFoot span{font-size:12px;color:#c8cbe0}
+.lfStatus{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#ffe598;font-size:14px;margin-bottom:8px;padding:4px 12px;background:#07091f;border-radius:14px}
+.lfStatus button{min-height:34px;color:#95f1ef}
+#modal:has(.lfStatus) #modalTitle{margin-bottom:8px}
+#modal:has(.lfStatus) :is(.rStrip,.drillHead,.drillBox,.xTools,.xStages,.xDetail){display:none}
+#modal:has(.lfStatus) .lfNode i{width:24px;height:29px;font-size:14px}
+#modal:has(.lfStatus) .lfNode{font-size:11px}
+#modal:has(.lfStatus) .rScreen{min-height:315px}
+@keyframes lanternDrift{from{transform:translate(-28px,-2px)}to{transform:translate(28px,1px)}}
+@media(prefers-reduced-motion:no-preference){.lfHarbour:not(.quiet) .lfBoat{animation:lanternDrift 6s ease-in-out infinite alternate}}
+@media(max-width:790px),(max-aspect-ratio:1/1){
+ #modal:has(.lfStatus) :is(.xWindow,.rScreen){min-height:0;flex:none;height:clamp(120px,21dvh,200px)}
+ #modal:has(.lfChart){padding:14px}.lfNode,.lfStatus{font-size:12px}.lfHarbour small{font-size:10px}
+ .lfNode i{width:25px;height:32px}.lfBrief p,.lfReflect{font-size:14px}
+ #modal:has(.lfChart) #modalTitle{font-size:23px;margin-bottom:10px}
+ .lfChart .xFoot{gap:2px 14px}.lfStatus{margin-bottom:6px;padding:0 9px}
+}
 
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
@@ -566,7 +602,7 @@ function show(n){
  }
 }
 function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopMission();
- if(location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
+ if(location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#lumi')pinRoute(inFlight?'fly':routeNames[current]);
@@ -901,6 +937,7 @@ function startTour(){
   trail=starter.slice();trailPage();p.querySelector('.trailName').focus({preventScroll:true})
  },'cta gold');
  go.id='openTrail';
+ button(actions,'First flight · Try all six realms',lanternMap,'cta');
  function playbackError(){
   hint.textContent='Can’t play the video? Read the transcript, open the trail or ';
   const a=add(hint,'a','download the MP4');a.href='python-to-recursion.mp4';a.download='ComputingSG-Python-to-Recursion.mp4'
@@ -1290,10 +1327,11 @@ function rescueLink(p){
  add(b,'small','Debug five Python programs and launch the ship')
 }
 $('sos').onclick=()=>current?allMissions():rescue();
-function rescue(pythonFirst=false,drill=null){
+function rescue(pythonFirst=false,drill=null,short=false){
  if(current!==0||inFlight)show(0);
  const runtime=pythonEngine(),drafts=[];let pythonMode=pythonFirst===true;
  const modal=$('modal'),p=panel('Rescue the Orchid','ComputingSG   /   Python mission');
+ if(short)lightHeader(p,0);
  pinRoute(route());modal.classList.add('rescuing');window.speechSynthesis?.cancel();
  const deck=add(p,'div','','rDeck'),view=add(deck,'section','','rView'),screen=add(view,'div','','rScreen');
  const canvas=add(screen,'canvas','');canvas.setAttribute('aria-label','Orchid spacecraft on the Parcel Moon');canvas.setAttribute('role','img');
@@ -1312,7 +1350,7 @@ function rescue(pythonFirst=false,drill=null){
  if(drill)practiceArgs[drill.id]=drill.args.slice();
  let solved=false,waiting=false;
  function route(){
-  return drill?drillRoute(drill.id,drill.args,pythonMode):pythonMode?'python':'rescue'
+  return short?flightPath(0,pythonMode):drill?drillRoute(drill.id,drill.args,pythonMode):pythonMode?'python':'rescue'
  }
  function switchTo(next){
   if(airborne)return;
@@ -1321,6 +1359,7 @@ function rescue(pythonFirst=false,drill=null){
   pinRoute(route());challenge()
  }
  function practise(id){
+  if(short)return;
   if(id<0||id>=repairs.length)return;
   switchTo({id,args:practiceArgs[id].slice()})
  }
@@ -1330,7 +1369,7 @@ function rescue(pythonFirst=false,drill=null){
   navTitle.textContent=drill?'Practice only':'Choose a system to practise';
   returnBtn.textContent=drill?(rescueLevel===5?'Back to launch →':'Back to mission →'):'';
   returnBtn.hidden=!drill;
-  if(!drill)return;
+  if(!drill||short)return;
   const {id,args}=drill;
   const row=add(box,'div','','drillRow');
   add(row,'code',id?repairs[id].code[0].slice(4).split('(')[0]+'('+args.join(', ')+')':'radio()','drillCall');
@@ -1401,7 +1440,8 @@ function rescue(pythonFirst=false,drill=null){
 
  const body=add(deck,'section','','rBody'),foot=add(p,'div','','rFoot');
  const memoryText=add(foot,'span','');
- const note=()=>memoryText.textContent=drill?'Mission progress unchanged':rescueStored?'Repairs saved in this browser':'Repairs last for this page only';
+ const note=()=>memoryText.textContent=short?'First flight · Baya':drill?'Mission progress unchanged':rescueStored?'Repairs saved in this browser':'Repairs last for this page only';
+ if(short)button(foot,'All missions',allMissions,'');
  const sound=button(foot,'Sound off',toggleSound,'rSound');sound.setAttribute('aria-pressed','false');
  const motionBtn=button(foot,'',null, 'rMotion');
  let machine,frame=0,prev=0,time=0,elapsed=0,airborne=false,settled=false,paused=still,dirty=true,audio=null;
@@ -1444,7 +1484,7 @@ function rescue(pythonFirst=false,drill=null){
    el.setAttribute('aria-current',String(drill?j===drill.id:j===rescueLevel))
   });
   if(drill){
-   flag.textContent=solved?'TEST PASSED':'PRACTICE   /   0'+(drill.id+1);
+   flag.textContent=solved?'TEST PASSED':short?'FIRST FLIGHT':'PRACTICE   /   0'+(drill.id+1);
    caption.textContent=repairs[drill.id].part+' · Test flight';
    screen.dataset.level=drill.id+Number(solved);screen.classList.remove('inOrbit');
    canvas.setAttribute('aria-label','Practice flight. '+repairs[drill.id].part+(solved?' ready.':' under test.'));
@@ -1492,11 +1532,13 @@ function rescue(pythonFirst=false,drill=null){
  }
  function go(text,fn){action=button(body,text,fn,'rGo');return action}
  function challenge(){
+  if(short)solved=false;
   page();
   if(!drill&&rescueLevel===5)return ready();
   const id=drill?drill.id:rescueLevel,spec=drill?drillSpec(id,drill.args):repairs[id],
     codeDrafts=drill?practiceDrafts:drafts,choicesSaved=drill?practiceChoices:guidedDrafts,fmt=s=>s.replaceAll('|',' → ');
-  heading((drill?'Practice 0':'Repair 0')+(id+1)+' / 05   ·   '+lookup[spec.topic][2],spec.title,spec.goal);
+  if(short)heading('Baya  /  Sequence',flightStops[0][1],spec.goal+(pythonMode?'':' Choose an order below and run the tests.'));
+  else heading((drill?'Practice 0':'Repair 0')+(id+1)+' / 05   ·   '+lookup[spec.topic][2],spec.title,spec.goal);
   const modes=add(body,'div','','pyModes');
   for(const [i,title] of ['Guided','Edit Python'].entries()){
    const b=button(modes,title,()=>{
@@ -1605,6 +1647,10 @@ function rescue(pythonFirst=false,drill=null){
   function finishRepair(rows){
    if(drill){
     solved=true;ping();page();replaySignals();
+    if(short){
+     heading('Lantern lit',flightStops[0][3],spec.why);
+     lightWin(body,0,go,pythonMode);button(body,'Try again',challenge,'rReview');return
+    }
     heading('Practice complete   ·   '+spec.part,'All checks passed',spec.why);
     const log=add(body,'div','','rLog');
     rows.forEach(r=>add(log,'div','✓  '+r.name+'   →   '+r.got));
@@ -1657,7 +1703,11 @@ function rescue(pythonFirst=false,drill=null){
  }
  function again(){drafts.length=guidedDrafts.length=0;rescueLevel=0;settled=false;saveRescue();challenge()}
  rescueAction=word=>{
-  if(!airborne){
+  if(short&&['edit python','guided'].includes(word)){
+   const tab=body.querySelector(word==='guided'?'.pyModes button':'.pyModes button:last-child');
+   if(tab){dismissVoice();tab.click();return true}
+  }
+  if(!airborne&&!short){
    const i=drillNames.indexOf(word.replace(/^(practice|practise) /,''));
    if(i>=0&&/^(practice|practise) /.test(word)){dismissVoice();practise(i);return true}
    if(drill&&['back to mission','resume mission','back to launch','new input'].includes(word)){
@@ -1665,7 +1715,7 @@ function rescue(pythonFirst=false,drill=null){
    }
   }
   const opt=word.match(/^(?:option|choice) (.+)$/);
-  const target=opt?picks[parseNumber(opt[1])-1]:['test','run','run tests','run python','check'].includes(word)?check:
+  const target=opt?picks[parseNumber(opt[1])-1]:['test','run','run tests','run python','check','check answer'].includes(word)?check:
    ['next','next repair','continue','launch','lift off'].includes(word)?action:
    word==='skip launch'?skip:null;
   if(!target)return false;
@@ -1963,6 +2013,10 @@ var routeReady=false,routeReadyForLumi=false;const routeNames=['parcel-moon','gl
 function openRoute(){
  const route=location.hash.slice(1);
  if(route==='missions')return allMissions();
+ if(route.startsWith('first-flight')){
+  const match=/^first-flight\/([1-6])(\/python)?$/.exec(route);
+  return match?visitLight(Number(match[1])-1,!!match[2]):lanternMap()
+ }
  if(route.startsWith('mission/')){
   const step=readExpedition(route);
   return step?expedition(step.i,step.k,step.s,step.python):allMissions()
@@ -1987,7 +2041,7 @@ function openRoute(){
  }
 
  const index=routeNames.indexOf(location.hash.slice(1));
- if(index>=0){if($('modal').matches('.tracing,.rescuing,.expedition')||$('modal').querySelector('.xIndex'))$('modal').close();if(inFlight)landAt(index);else show(index)}
+ if(index>=0){if($('modal').matches('.tracing,.rescuing,.expedition')||$('modal').querySelector('.xIndex,.lfChart'))$('modal').close();if(inFlight)landAt(index);else show(index)}
 }
 window.addEventListener('hashchange',openRoute);
 const clues=[
@@ -2224,7 +2278,111 @@ try{
 }catch{journeyStored=false}
 function journeyCount(i){return i?[...journey[i].toString(2)].filter(x=>x==='1').length:rescued?5:rescueLevel}
 function missionLabel(i){return i?expeditions[i][0]:'Rescue the Orchid'}
+// First flight uses fixed practice cases, independent of full mission checkpoints.
+const flightStops=[
+ [0,'Send the signal','Put the radio instructions in order.','Baya sees the first light over the river.','What has to happen before you can lock on?'],
+ [2,'Bake for the crew','Use Undo to change the last step.','Kopi packs the warm cakes for the crossing.','What would happen if the gifts went into the oven first?'],
+ [1,'Find three neighbours','Tap three fruits. Tap again to change a choice.','Pip picks the fruit for the crew.','How can a smaller reading be closer to the target?'],
+ [2,'Check the messages','Select every message that breaks the rule.','Taro sends the crew a clear signal.','Would a message with just one warning sign still count?'],
+ [1,'Bring everyone aboard','Slide the dial or tap +1 to add a crossing.','Nori waves as the last passenger boards.','How many empty seats are on the last crossing?'],
+ [2,'Test the landing gate','Tap again to undo a choice.','Lux opens the landing gate.','Which test would catch a gate that rejects the upper limit?']
+];
+const lightKey='atlas-lanterns-v1';
+let litStops=0,lightStored=true;
+function readLights(value){return /^(?:[1-9]|[1-5]\d|6[0-3])$/.test(value)?Number(value):0}
+try{litStops=readLights(localStorage.getItem(lightKey))}catch{lightStored=false}
+function lit(i){return !!(litStops&(1<<i))}
+function lightCount(){return flightStops.filter((_,i)=>lit(i)).length}
+function nextLight(){return flightStops.findIndex((_,i)=>!lit(i))}
+function lightStop(i){
+ litStops|=1<<i;
+ try{
+  litStops|=readLights(localStorage.getItem(lightKey));
+  localStorage.setItem(lightKey,String(litStops));lightStored=true
+ }catch{lightStored=false}
+}
+function flightPath(i,python=false){return 'first-flight/'+(i+1)+(python?'/python':'')}
+function flightEntry(p){
+ const complete=nextLight()<0;
+ const b=button(p,'',lanternMap,'lfEntry');
+ add(b,'small',complete?'SIX LANTERNS LIT':litStops?'CONTINUE  ·  '+lightCount()+' / 6 LIT':'NEW HERE?');
+ add(b,'b',complete?'First flight  ·  See your lights →':'First flight  ·  Light six lanterns →');
+ add(b,'span','One short task in each realm. No coding needed.')
+}
+function lanternRow(p,interactive){
+ const row=add(p,'div','','lfRow');
+ for(const [i,[,title]] of flightStops.entries()){
+  const place=islands[i][1],done=lit(i);
+  const el=interactive?button(row,'',()=>visitLight(i),'lfNode'):add(row,'span','','lfNode');
+  el.style.setProperty('--glow',islands[i][3]);
+  el.classList.toggle('lit',done);
+  if(i===nextLight())el.classList.add('upNext');
+  const label=place+' · '+title+' · '+(done?'lit':i===nextLight()?'next':'unlit');
+  el.title=label;
+  if(interactive)el.setAttribute('aria-label',label);
+  add(el,'i',done?'✓':i+1);add(el,'span',place)
+ }
+ if(!interactive)row.setAttribute('aria-hidden','true')
+}
+function lanternMap(){
+ const next=nextLight(),complete=next<0;
+ const p=panel(complete?'Welcome home!':'First flight','ComputingSG  /  '+lightCount()+' of 6 lanterns');
+ pinRoute('first-flight');
+ const chart=add(p,'div','','lfChart');
+ const deck=add(chart,'div','','lfHarbour');
+ deck.classList.toggle('home',complete);
+ add(deck,'small','SINGAPORE RIVER   ·   NIGHT CROSSING');
+ lanternRow(deck,true);
+ const shore=add(deck,'div','','lfShore');
+ shore.setAttribute('aria-hidden','true');
+ shore.innerHTML=`<svg viewBox="0 0 640 110" preserveAspectRatio="none">
+ <defs><pattern id="lfWindows" width="12" height="14" patternUnits="userSpaceOnUse"><rect width="12" height="14" fill="#292750"/><rect x="4" y="4" width="4" height="5" fill="#ffdb80" opacity=".64"/></pattern></defs>
+ <path fill="url(#lfWindows)" d="M0 84V52H30V27H67V55H89V35H118V8H146V52H171V39H186V67H221V55H260V74H364V58H398V41H427V62H472V77H543V48H566V23H595V43H615V27H640V84Z"/>
+ <g stroke="#988bd9" fill="none" stroke-width="3"><path d="M455 80L462 22H475L481 80M486 80L493 22H506L512 80M517 80L524 22H537L543 80"/><path fill="#b9a5ff" d="M446 13Q499 20 558 7L550 18 457 22Z"/></g>
+ <path fill="#152242" d="M0 81H640V110H0Z"/><path stroke="#7ee0ea" d="M0 83H640M30 91H98M118 96H154M209 91H278M390 96H468M477 88H552M564 99H640"/>
+ <g class="lfBoat"><path stroke="#ffc972" stroke-width="3" d="M322 72V39L342 47H322"/><path fill="#ffe9ae" d="M285 78V61H350V78Z"/><path fill="#924053" d="M275 62L290 54H345L358 62Z"/><path stroke="#433666" stroke-width="6" d="M294 66H303M312 66H321M330 66H340"/><path fill="#f57458" d="M263 71Q313 80 380 69L359 87H278Z"/><circle cx="358" cy="78" r="4" fill="#fff8d8"/><circle cx="359" cy="78" r="2" fill="#25264e"/><path d="M275 91H360M288 96H332" stroke="#f9c073" stroke-width="2"/></g></svg>`;
+ if(still)deck.classList.add('quiet');
+ const detail=add(chart,'div','','lfBrief');
+ add(detail,'p',complete?'Six lanterns shine above the river. Pick a guide to try the full mission, or tap a lantern to revisit a stop.':'The last bumboat needs six lights to find its way home. Help each guide with one task. Start with Guided or switch to Python.');
+ if(!complete){
+  add(detail,'small','NEXT  /  '+islands[next][0].toUpperCase());
+  add(detail,'h3',flightStops[next][1]);
+  button(detail,(litStops?'Continue with ':'Start with ')+islands[next][1]+' →',()=>visitLight(next),'xRun lfGo')
+ }else{
+  const i=islands.findIndex((_,k)=>k?journey[k]!==31:!rescued);
+  add(detail,'small','TELL A FRIEND');
+  add(detail,'p','How would you test a ferry that seats six? Think of a full boat, one extra passenger and an empty queue.');
+  button(detail,i<0?'See all six badges →':'Try '+missionLabel(i)+' →',i<0?passport:()=>travelToMission(i),'xRun lfGo')
+ }
+ const bar=add(chart,'div','','xFoot');
+ button(bar,'All missions',allMissions,'');button(bar,'Watch the guide',startTour,'');
+ add(bar,'span',lightStored?'Lanterns stay in this browser. Badges are separate.':'Lanterns last for this visit only.');
+ detail.querySelector('.lfGo').focus({preventScroll:true})
+}
+function visitLight(i,python=false){
+ const k=flightStops[i][0];
+ travelToMission(i,()=>i?expedition(i,k,0,python,true):rescue(python,{id:k,args:[1]},true));
+ if(!$('jump').hidden)pinRoute(flightPath(i,python))
+}
+function lightHeader(p,i){
+ const bar=add(p,'div','','lfStatus');
+ button(bar,'‹  First flight',lanternMap,'');
+ add(bar,'span','Stop '+(i+1)+' / 6   ·   '+lightCount()+' lit');
+ p.prepend(bar)
+}
+function lightWin(p,i,makeButton,python){
+ lightStop(i);
+ const next=nextLight(),bar=$('inside').querySelector('.lfStatus span');
+ if(bar)bar.textContent='Stop '+(i+1)+' / 6   ·   '+lightCount()+' lit';
+ lanternRow(p,false);
+ add(p,'p',flightStops[i][4],'lfReflect');
+ makeButton(next<0?'See the harbour →':'Fly to '+islands[next][1]+' →',next<0?lanternMap:()=>visitLight(next,python)).classList.add('lfGo');
+ if(!lightStored)add(p,'small','Progress lasts for this visit only.','rTip')
+}
+
+
 function missionList(p){
+ flightEntry(p);
  const n=journey.slice(1).filter(mask=>mask===31).length+Number(rescued);
  add(p,'div','Realm missions · '+n+' / 6 badges','mapLabel');
  const grid=add(p,'div','','xIndex');
@@ -2237,16 +2395,16 @@ function missionList(p){
 }
 function allMissions(){
  const p=panel('Choose a mission','ComputingSG  ·  Six realms');pinRoute('missions');
- add(p,'p','Solve five stages with each guide. Try the interactive controls or edit Python. You can revisit any stage for practice.');
+ add(p,'p','Try a short flight or earn a badge by solving all five stages with one guide.');
  missionList(p);
  button(p,'Quick challenge · Baya’s lockers →',()=>{if(current!==0||inFlight)show(0);lockerGame()},'askPrompt');
  button(p,'My passport →',passport,'askPrompt')
 }
-function travelToMission(i){
- if(i===current&&!inFlight)return i?expedition(i):rescue();
+function travelToMission(i,arrive=()=>i?expedition(i):rescue()){
+ if(i===current&&!inFlight)return arrive();
  if($('modal').open){stopMission();stopRescue();stopTrace();stopTour();$('modal').close()}
  show(i);
- const open=()=>{if(i===current&&!inFlight&&!$('modal').open)(i?expedition(i):rescue())};
+ const open=()=>{if(i===current&&!inFlight&&!$('modal').open)arrive()};
  if($('jump').hidden)open();
  else{
   const watch=new MutationObserver(()=>{if($('jump').hidden){watch.disconnect();open()}});
@@ -2258,11 +2416,12 @@ function missionLink(p,i){
  const b=button(p,missionLabel(i)+'  →',()=>expedition(i),'traceLink');
  add(b,'small',islands[i][1]+' · '+journeyCount(i)+' / 5 stages · Guided or Python')
 }
-function expedition(i,start=-1,sample=0,python=false){
+function expedition(i,start=-1,sample=0,python=false,short=false){
  if(!voyages[i])return;
  if(current!==i||inFlight)show(i);
  const [title,badge,ending,symbol,accent,ink,topic]=expeditions[i],tasks=voyages[i],guide=islands[i][1];
  const modal=$('modal'),p=panel(title,guide+'   /   '+islands[i][0]);
+ if(short)lightHeader(p,i);
  modal.classList.add('expedition');modal.style.setProperty('--x',accent);modal.style.setProperty('--ink',ink);
  let practice=start>=0,stage=practice?start:nextStage(),won=false,paused=still,beat=0,selected=0,interval=0;
  const drafts=new Map(),edits=new Map(),engine=pythonEngine();
@@ -2304,14 +2463,14 @@ function expedition(i,start=-1,sample=0,python=false){
   stopMission=()=>{};missionCommand=()=>false
  };
  function refresh(){
-  pinRoute(expeditionRoute(i,practice?stage:-1,sample,python));
+  pinRoute(short?flightPath(i,python):expeditionRoute(i,practice?stage:-1,sample,python));
   pips.forEach((b,k)=>{
    const done=!!(journey[i]&(1<<k));
    b.classList.toggle('xLit',done);b.firstChild.textContent=done?'✓':'0'+(k+1);
    b.setAttribute('aria-current',stage===k?'step':'false')
   });
   cases.forEach((el,j)=>{el.setAttribute('aria-pressed',sample===j);el.setAttribute('aria-label','Practice case '+(j+1))});
-  sceneTag.textContent=practice?'PRACTICE  /  '+(sample+1):'MISSION  /  '+journeyCount(i)+' OF 5';
+  sceneTag.textContent=short?'FIRST FLIGHT':practice?'PRACTICE  /  '+(sample+1):'MISSION  /  '+journeyCount(i)+' OF 5';
   status.textContent=practice?'Progress unchanged':journeyStored?'Saved on this browser':'This visit only';
   resume.hidden=!practice;motion.textContent=paused?'Enable motion':'Reduce motion';
   share.textContent='Copy practice link';copyField.hidden=true
@@ -2360,6 +2519,15 @@ function expedition(i,start=-1,sample=0,python=false){
   }
   lastRun=!python&&['flag','allow','spare','panel','valid','edges','defect','load'].includes(t.name)?[t.focus,proof]:t.trace(v);
   reset();replay();
+  if(short){
+   heading(flightStops[i][3],guide+'  ·  Lantern lit',t.why);
+   const log=add(main,'div','','xLog');
+   if(rows)for(const r of rows)add(log,'div','✓  '+r.name+' → '+r.got);
+   else add(log,'div','✓  '+proof);
+   lightWin(main,i,hero,python);
+   button(main,'Try again',()=>{edits.clear();jump(stage,0,true)},'xText');
+   return
+  }
   heading(practice?'Practice complete':'Stage '+(stage+1)+' complete',guide+'  ·  '+t.title,t.why);
   const log=add(main,'div','','xLog');
   if(rows){for(const r of rows)add(log,'div','✓  '+r.name+' → '+r.got);pythonOutput(log,rows)}
@@ -2378,7 +2546,9 @@ function expedition(i,start=-1,sample=0,python=false){
   const format=x=>typeof x==='boolean'?x?'True':'False':String(x);
   const call=t.name+'('+v.join(', ')+')';
   banner.textContent=guide+'  ·  '+t.focus;
-  heading(t.title,(practice?'Practice':'Stage')+' 0'+(stage+1)+' / 05   ·   '+t.focus,python?(pythonBrief[t.name]||t.goal+' Return the answer as an integer.'):t.goal);
+  const goal=python?(pythonBrief[t.name]||t.goal+' Return the answer as an integer.'):t.goal;
+  if(short)heading(flightStops[i][1],guide+'  /  '+t.focus,python?goal:goal+' '+flightStops[i][2]);
+  else heading(t.title,(practice?'Practice':'Stage')+' 0'+(stage+1)+' / 05   ·   '+t.focus,goal);
   const tabs=add(main,'div','','pyModes');
   for(const [j,name] of ['Guided','Edit Python'].entries()){
    const tab=button(tabs,name,()=>{if(!!j!==python){python=!!j;jump(stage,sample,practice)}},'');
@@ -2501,7 +2671,8 @@ function expedition(i,start=-1,sample=0,python=false){
  }
  missionCommand=word=>{
   const opt=word.match(/^(?:option|choice) (.+)$/),idx=word.match(/^stage (.+)$/);
-  if(idx&&pips[parseNumber(idx[1])-1]){dismissVoice();pips[parseNumber(idx[1])-1].click();return true}
+  if(!short&&idx&&pips[parseNumber(idx[1])-1]){dismissVoice();pips[parseNumber(idx[1])-1].click();return true}
+  if(short&&['new input','resume mission'].includes(word))return false;
   const hit=word==='new input'?cases[(sample+1)%4]:word==='resume mission'?resume:
    word==='edit python'?main.querySelector('.pyModes button:last-child'):word==='guided'?main.querySelector('.pyModes button'):
    ['next','next stage','continue','collect badge'].includes(word)?advance:
@@ -2746,6 +2917,11 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if(/^(first flight|lanterns|lantern map)$/.test(word))return act(lanternMap);
+ if($('modal').open&&['next stop','continue flight','start first flight','next lantern'].includes(word)){
+  const next=$('modal').querySelector('.lfGo');
+  if(next){dismissVoice();next.click();return true}
+ }
  if($('modal').open&&missionCommand(word))return true;
  if(/^(all missions|missions|realm missions)$/.test(word))return act(allMissions);
  const destMission=islands.findIndex(([place,name],i)=>[normal(name)+' mission',normal(place)+' mission',normal(missionLabel(i))].includes(word));

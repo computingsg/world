@@ -11,6 +11,42 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_first_flight(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const expeditions='):page.index('const missionKey=')]
+        flight=page[page.index('const flightStops='):page.index('function flightEntry(')]
+        script=model+"""
+const assert=require('node:assert/strict');
+const db=new Map(),localStorage={getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)};
+"""+flight+"""
+assert.equal(flightStops.length,6);
+assert.equal(nextLight(),0);
+assert.equal(flightStops[0][0],0);
+assert.deepEqual(flightStops.slice(1).map(([k],i)=>voyages[i+1][k].name),
+                 ['bake','near','flag','trips','edges']);
+for(let mask=0;mask<64;mask++){
+ litStops=readLights(String(mask));
+ const left=Array.from({length:6},(_,i)=>i).filter(i=>!(mask&(1<<i)));
+ assert.equal(nextLight(),left[0]??-1);
+ assert.equal(lightCount(),6-left.length);
+}
+for(const invalid of [null,'','-1','64','x','2.2','[1]'])assert.equal(readLights(invalid),0);
+litStops=0;
+for(const i of [3,3,0,4,1,5,2]){
+ lightStop(i);
+ assert.equal(flightPath(i,true),'first-flight/'+(i+1)+'/python');
+ assert.equal(flightPath(i),'first-flight/'+(i+1));
+ assert.equal(readLights(db.get(lightKey)),litStops);
+}
+assert.equal(nextLight(),-1);
+assert.deepEqual([...db.keys()],['atlas-lanterns-v1']);
+localStorage.getItem=()=>{throw Error('storage blocked')};
+litStops=0;lightStop(0);
+assert.equal(nextLight(),1);
+assert.equal(lightStored,false);
+"""
+        subprocess.run(['node'],input=script.encode('utf8'),check=True)
+
     def test_realm_expeditions(self):
         """Exercise every practice case, both engines and the actual Python starters."""
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')

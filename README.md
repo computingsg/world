@@ -4,6 +4,14 @@ A quality checker for ComputingSG books, learning activities and assessment bank
 
 ## Atlas and the public dashboard
 
+### [First flight](https://computing.sg/world/#first-flight)
+
+Take the last bumboat home. Light one lantern in each realm by solving a short task. Try **Guided** or **Edit Python**. After a successful attempt, explain the result before flying on. The next stop keeps the mode you just used. Choose **First flight** in Missions, the passport or the video guide to return to the harbour. Select any lantern to revisit its task. The main button leads to the first unlit lantern.
+
+For a class, try [Baya’s signal](https://computing.sg/world/#first-flight/1), [Kopi’s oven](https://computing.sg/world/#first-flight/2), [Pip’s neighbours](https://computing.sg/world/#first-flight/3), [Taro’s message check](https://computing.sg/world/#first-flight/4), [Nori’s ferry](https://computing.sg/world/#first-flight/5) or [Lux’s landing gate](https://computing.sg/world/#first-flight/6). Append `/python` to a stop link to open the editor. Voice commands include “first flight”, “start first flight” on the map and “next stop” after a solution.
+
+The six lights use a separate browser key, `atlas-lanterns-v1`. Solving a stop leaves full mission checkpoints and badges unchanged. With browser storage blocked, lights last for the open page. A shared link carries no progress, answers or identity.
+
 ### [Six realm missions](https://computing.sg/world/#missions)
 
 Choose **Missions** from the Parcel Moon or the passport. Each guide has a five-stage mission. Select **Mission** in the other realms to start or resume that guide’s journey. The original shorter activities are available under **Quick challenge**. The Parcel Moon still has its **Rescue** shortcut.
