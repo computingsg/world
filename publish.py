@@ -217,11 +217,11 @@ def learning_pages(inputs):
         rows.append([route,title,label('h1')])
     return sorted(rows)
 
-TOUR_ASSETS = ('python-to-recursion.mp4', 'trail-poster.jpg')
+PUBLIC_ASSETS = ('python-to-recursion.mp4', 'trail-poster.jpg', 'orchid-worker.js')
 
 def publish(report,destination,inputs=()):
     destination.mkdir(parents=True,exist_ok=True)
-    if set(p.name for p in destination.iterdir())-{'summary.json','index.html','dashboard.html',*TOUR_ASSETS}:
+    if set(p.name for p in destination.iterdir())-{'summary.json','index.html','dashboard.html',*PUBLIC_ASSETS}:
         raise ValueError('Unexpected files in output folder')
     if any(p.is_symlink() for p in destination.iterdir()):
         raise ValueError('Refusing linked output files')
@@ -240,10 +240,10 @@ def publish(report,destination,inputs=()):
     sources.dump(destination/'summary.json',report)
     # The source dashboard.html is the offline audit template. Keep it private.
     shutil.copyfile(ROOT/'index.html',destination/'dashboard.html')
-    for name in TOUR_ASSETS:
+    for name in PUBLIC_ASSETS:
         asset=ROOT/name
         if asset.is_symlink() or not asset.is_file():
-            raise ValueError('Missing or linked walkthrough asset')
+            raise ValueError('Missing or linked public asset')
         shutil.copyfile(asset,destination/name)
 
 def build():

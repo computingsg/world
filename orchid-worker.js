@@ -1,0 +1,148 @@
+const orchidRunner=String.raw`
+import ast
+import json
+
+def _check(source, level):
+    name, arity, cases, tools = [
+        ('radio', 0, [()], ('scan','lock','send')),
+        ('charge', 2, [(3,2),(4,0),(1,5),(0,7)], ()),
+        ('ready', 1, [(7,),(8,),(9,),(0,)], ()),
+        ('ignite', 1, [(3,),(1,),(4,),(0,)], ('light',)),
+        ('count', 1, [(3,),(1,),(0,),(5,)], ('ping',))
+    ][level]
+    if len(source)>1500:
+        raise ValueError('Keep this function within 1,500 characters.')
+    tree = ast.parse(source, '<editor>')
+    if len(tree.body)!=1 or not isinstance(tree.body[0], ast.FunctionDef):
+        raise ValueError('Write one function. The ship calls it for you.')
+    fn = tree.body[0]
+    if fn.name!=name or len(fn.args.args)!=arity:
+        raise ValueError('Keep the original function name and parameters. Reset restores the starter.')
+    args = fn.args
+    if (args.defaults or args.kwonlyargs or args.posonlyargs or args.vararg or args.kwarg
+            or fn.decorator_list or fn.returns or getattr(fn, 'type_params', [])
+            or any(a.annotation or a.arg.startswith('_') for a in args.args)):
+        raise ValueError('Use a simple function header like the starter.')
+    allowed = (ast.Module,ast.arguments,ast.arg,ast.Expr,ast.Name,ast.Load,ast.Store,
+               ast.Constant,ast.Call,ast.Return,ast.Assign,ast.AugAssign,ast.If,ast.IfExp,
+               ast.For,ast.While,ast.Break,ast.Continue,ast.Pass,ast.Compare,ast.BoolOp,
+               ast.And,ast.Or,ast.Eq,ast.NotEq,ast.Lt,ast.Gt,ast.LtE,ast.GtE,
+               ast.UnaryOp,ast.USub,ast.UAdd,ast.Not,ast.BinOp,ast.Add,ast.Sub,
+               ast.Mult,ast.FloorDiv,ast.Mod)
+    basics = {'range':range,'min':min,'max':max,'abs':abs,'len':len}
+    calls = [name,*tools,*basics,'print']
+    for node in ast.walk(tree):
+        if node is fn:
+            continue
+        prefix = 'Line '+str(getattr(node,'lineno',1))+'. '
+        if not isinstance(node,allowed):
+            raise ValueError(prefix+'Use simple arithmetic, variables, conditions, loops and function calls here.')
+        if isinstance(node,ast.Name) and node.id.startswith('_'):
+            raise ValueError(prefix+'Start names with a letter.')
+        if isinstance(node,ast.Constant) and (type(node.value) not in (int,bool) or abs(node.value)>10000):
+            raise ValueError(prefix+'Use True, False or whole numbers up to 10,000. Try print(n) to trace n.')
+        if isinstance(node,ast.Call) and (not isinstance(node.func,ast.Name) or node.func.id not in calls):
+            raise ValueError(prefix+'Available calls are '+', '.join(calls)+'.')
+    # Bound intermediate products even when an accidental loop squares its counter.
+    class Products(ast.NodeTransformer):
+        def visit_BinOp(self, node):
+            self.generic_visit(node)
+            if isinstance(node.op,ast.Mult):
+                return ast.copy_location(ast.Call(ast.Name('_times',ast.Load()),[node.left,node.right],[]),node)
+            return node
+        def visit_AugAssign(self, node):
+            if isinstance(node.op,ast.Mult):
+                raise ValueError('Use x = x * y in place of x *= y.')
+            return self.generic_visit(node)
+    def times(a,b):
+        if type(a)!=int or type(b)!=int or abs(a*b)>1000000:
+            raise ValueError('Keep products within a million.')
+        return a*b
+    program = compile(ast.fix_missing_locations(Products().visit(tree)), '<editor>', 'exec')
+    def test(values):
+        output, signals, calls = [], [], []
+        def record(*items):
+            if len(output)<8:
+                output.append(' '.join(str(x)[:60] for x in items)[:100])
+        def emit(x):
+            if len(signals)>=10:
+                raise ValueError('Too many signals. Check when to stop.')
+            if level>=3 and type(x)!=int:
+                raise ValueError('Send a whole number.')
+            signals.append(x)
+        ns = {'__builtins__':basics,'print':record,'_times':times}
+        if level==0:
+            ns.update(scan=lambda:emit('scan'),lock=lambda:emit('lock'),send=lambda:emit('send'))
+            want = list(tools)
+        elif level==1:
+            want = sum(values)
+        elif level==2:
+            want = values[0]>=8
+        elif level==3:
+            ns['light'] = emit
+            want = list(range(values[0]))
+        else:
+            ns['ping'] = emit
+            want = list(range(values[0],-1,-1))
+        def display(value):
+            if isinstance(value,list):
+                return ' → '.join(map(str,value)) or 'no signals'
+            return str(value)[:100]
+        ok = False
+        try:
+            exec(program,ns)
+            original = ns[name]
+            if level==4:
+                def countdown(n):
+                    if type(n)!=int or n<0 or (calls and n>=calls[-1]):
+                        raise ValueError('Each call must move closer to zero without skipping past it.')
+                    calls.append(n)
+                    return original(n)
+                ns[name] = countdown
+            result = ns[name](*values)
+            actual = result if level in (1,2) else signals
+            got = display(actual)
+            ok = type(actual)==type(want) and actual==want
+            if level==4 and ok and calls!=want:
+                ok,got = False,'Use count to call itself for each smaller number.'
+            elif actual is None:
+                got = 'None. Did you return a value?'
+        except Exception as exc:
+            tb = exc.__traceback__
+            while tb.tb_next:
+                tb = tb.tb_next
+            line = 'Line '+str(tb.tb_lineno)+'. ' if tb.tb_frame.f_code.co_filename=='<editor>' else ''
+            got = line+str(exc)[:160]
+        return {'name':name+'('+', '.join(map(str,values))+')','expected':display(want),
+                'got':got,'pass':ok,'output':'\n'.join(output)}
+    return {'rows':[test(v) for v in cases]}
+
+try:
+    _answer = _check(_student,_level)
+except SyntaxError as _err:
+    _answer = {'error':'Line '+str(_err.lineno)+'. '+_err.msg}
+except Exception as _err:
+    _answer = {'error':str(_err)[:200]}
+_result = json.dumps(_answer)
+_result
+
+`;
+function orchidWorker(){
+ let runtime;
+ self.onmessage=async({data})=>{
+  try{
+   if(!runtime){
+    const base='https://computing.sg/bettercomputing/lib/pyodide/';
+    importScripts(base+'pyodide.js');
+    runtime=await loadPyodide({indexURL:base})
+   }
+   self.postMessage({kind:'ready'});
+   runtime.globals.set('_student',data.code);
+   runtime.globals.set('_level',data.id);
+   const result=runtime.runPython(orchidRunner);
+   self.postMessage({kind:'done',...JSON.parse(result)})
+  }catch(e){console.warn('Orchid Python',String(e).slice(-240));self.postMessage({kind:'error'})}
+ }
+}
+
+orchidWorker();

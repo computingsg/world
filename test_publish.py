@@ -11,6 +11,37 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_orchid_python(self):
+        page=(p.ROOT/'orchid-worker.js').read_text(encoding='utf8')
+        runner=page.split('const orchidRunner=String.raw`',1)[1].split('`;',1)[0]
+        def run(level, source):
+            scope={'_level':level,'_student':source}
+            exec(runner,scope)
+            return json.loads(scope['_result'])
+        solutions=[
+            'def radio():\n    scan()\n    lock()\n    send()',
+            'def charge(stored, cells):\n    units = cells + stored\n    return units',
+            'def ready(power):\n    return not power < 8',
+            'def ignite(total):\n    i = 0\n    while i < total:\n        light(i)\n        i += 1',
+            'def count(n):\n    print(n)\n    ping(n)\n    if n:\n        count(n-1)'
+        ]
+        for level, source in enumerate(solutions):
+            rows=run(level,source)['rows']
+            self.assertTrue(rows and all(r['pass'] for r in rows),rows)
+        self.assertEqual(rows[0]['output'],'3\n2\n1\n0')
+        for level,source in enumerate([
+            'def radio():\n    lock()\n    scan()\n    send()',
+            'def charge(a,b): print(a+b)',
+            'def ready(p): return p > 8',
+            'def ignite(n):\n    for i in range(n+1): light(i)',
+            'def count(n):\n    ping(n)\n    count(n)'
+        ]):
+            rows=run(level,source)['rows']
+            self.assertFalse(all(r['pass'] for r in rows))
+        for bad in ['import js','return scan.__class__','open(1)','def radio( pass','while']:
+            self.assertIn('error',run(0,'def radio(): '+bad))
+        self.assertIn('Line 1',run(0,'def radio() scan()')['error'])
+
     def test_orchid_repairs(self):
         """Check that exactly one preset repairs each system and equivalent expressions work."""
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
@@ -123,10 +154,10 @@ for(const pair of labHints)assert.equal(new Set(pair).size,2);
             p.publish(report,Path(folder)/'site')
             site=Path(folder)/'site'
             self.assertEqual({x.name for x in site.iterdir()},
-                             {'index.html','dashboard.html','summary.json','python-to-recursion.mp4','trail-poster.jpg'})
+                             {'index.html','dashboard.html','summary.json','python-to-recursion.mp4','trail-poster.jpg','orchid-worker.js'})
             atlas=(site/'index.html').read_text(encoding='utf8')
             self.assertIn('const selectedProjects=["example"]',atlas)
-            for name in p.TOUR_ASSETS:
+            for name in p.PUBLIC_ASSETS:
                 self.assertIn(name,atlas)
                 self.assertEqual((p.ROOT/name).read_bytes(),(site/name).read_bytes())
             self.assertIn("video.preload='none'",atlas)

@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ComputingSG World · Atlas</title>
 <meta name="description" content="Explore six 3D realms, meet the guides, solve computing challenges and discover ComputingSG lessons.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; img-src 'self' data: blob:; media-src 'self'; connect-src https://raw.githubusercontent.com/dkaraush/tinyasr/; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob: 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src https://raw.githubusercontent.com/dkaraush/tinyasr/; form-action 'none'; base-uri 'none'">
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.4 "Segoe UI",system-ui,sans-serif;color:#123047;background:#81e4fb}button,a,input{font:inherit;color:inherit}button,a{touch-action:manipulation;cursor:pointer;text-decoration:none;font-weight:700}button{border:0;background:transparent;padding:0;transition:transform .18s}button:hover,a.resource:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}:focus-visible{outline:3px solid #008aff;outline-offset:3px}
 #app,#scene,.shade{position:fixed;inset:0;width:100%;height:100%}#app{overflow:hidden;background:linear-gradient(#42c1f6,#fff8d8 48%,#3fcfc7 49%,#007d89 70%,#033658)}#scene{touch-action:none;cursor:grab}#scene:active{cursor:grabbing}.shade{pointer-events:none;background:linear-gradient(0deg,#041c39dc,transparent 34%),radial-gradient(ellipse 74% 48% at 0 94%,#052442bb,transparent)}
@@ -331,6 +331,18 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 @media(min-width:500px) and (max-width:760px){#sos{left:calc(3% + 125px);transform:none}}
 @media(max-width:499px) and (orientation:portrait){#guide{min-height:28px;padding-block:4px}}
 
+.rescuing button:hover{transform:none}
+.pyModes{display:flex;gap:3px;border-radius:26px;padding:3px;background:#090b26;margin:0 0 10px}
+.pyModes button{flex:1;border-radius:20px;background:none;color:#bbc4ed;font-size:14px;padding:7px}
+.pyModes button[aria-pressed=true]{background:#323961;color:#9affec;box-shadow:inset 0 0 0 1px #6efbda77}
+.pyBar{display:flex;align-items:center;justify-content:space-between;background:#25274a;border-radius:12px 12px 0 0;padding:0 5px 0 14px;color:#a6ffe7;font:14px Consolas,monospace}
+.pyBar button{font-size:13px;background:none;color:#ffdf86;padding:8px 10px}
+.pySource{display:block;resize:vertical;border:1px solid #494f79;background:#080b23;color:#ebf4ff;font:16px/1.45 Consolas,monospace;tab-size:4;width:100%;border-radius:0 0 12px 12px;margin:0;padding:10px 12px;white-space:pre;overflow:auto;box-sizing:border-box}
+.pySource:focus-visible{outline:2px solid #89efdc}
+.pyPrint,.pyOK,.pyBad{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.45 Consolas,monospace;margin:5px 0}
+.pyPrint{background:#0b0e28;color:#eaf1ff;padding:8px 11px;border-radius:10px;max-height:110px;overflow:auto}
+.pyOK{color:#9affec}.pyBad{color:#ffdfaa}
+
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
 <header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>ComputingSG</small>Atlas</div></div>
@@ -433,7 +445,7 @@ function show(n){
  }
 }
 function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();
- if(location.hash==='#rescue')pinRoute(inFlight?'fly':routeNames[current]);
+ if(['#rescue','#python'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#lumi')pinRoute(inFlight?'fly':routeNames[current]);
  haltBoat();
@@ -1088,14 +1100,48 @@ function saveRescue(){
  try{localStorage.setItem(rescueKey,JSON.stringify({level:rescueLevel,launched:rescued}));rescueStored=true}
  catch{rescueStored=false}
 }
+function pythonEngine(){
+ let worker,timer;
+ function stop(){clearTimeout(timer);worker?.terminate();worker=null}
+ function run(id,code,status,finish){
+  function fail(message){stop();finish({error:message})}
+  const unavailable='Python could not load. Retry when connected or switch to Guided to keep playing.';
+  try{
+   if(!worker){
+    worker=new Worker('./orchid-worker.js');
+    status('Loading Python for the first time…')
+   }else status('Checking the function…');
+   const current=worker;
+   timer=setTimeout(()=>fail(unavailable),60000);
+   worker.onerror=e=>{e.preventDefault();if(worker===current)fail(unavailable)};
+   worker.onmessage=({data})=>{
+    if(worker!==current)return;
+    clearTimeout(timer);
+    if(data.kind==='ready'){
+     status('Running tests…');
+     timer=setTimeout(()=>fail('Stopped after four seconds. Check your loop or base case.'),4000)
+    }else if(data.kind==='done')finish(data);
+    else fail(unavailable)
+   };
+   worker.postMessage({id,code})
+  }catch{fail(unavailable)}
+ }
+ return {run,stop}
+}
+function pythonOutput(p,rows){
+ for(const r of rows)if(r.output)add(p,'pre',r.name+'  /  print\n'+r.output,'pyPrint')
+}
+
+
 function rescueLink(p){
  const b=button(p,rescued?'✦  Rescue complete · Fly again →':rescueLevel?'Resume the rescue · '+rescueLevel+' / 5 →':'Rescue Baya’s spacecraft →',rescue,'traceLink rescueLink');
  add(b,'small','Debug five Python programs and launch the ship')
 }
 $('sos').onclick=rescue;
-function rescue(){
+function rescue(pythonFirst=false){
+ const runtime=pythonEngine(),drafts=[];let pythonMode=pythonFirst===true;
  const modal=$('modal'),p=panel('Rescue the Orchid','ComputingSG   /   Python mission');
- pinRoute('rescue');modal.classList.add('rescuing');window.speechSynthesis?.cancel();
+ pinRoute(pythonMode?'python':'rescue');modal.classList.add('rescuing');window.speechSynthesis?.cancel();
  const deck=add(p,'div','','rDeck'),view=add(deck,'section','','rView'),screen=add(view,'div','','rScreen');
  const canvas=add(screen,'canvas','');canvas.setAttribute('aria-label','Orchid spacecraft on the Parcel Moon');canvas.setAttribute('role','img');
  const flag=add(screen,'span','SOS   /   01','rFlag');
@@ -1173,7 +1219,7 @@ function rescue(){
  }
  const observer=new ResizeObserver(()=>dirty=true);observer.observe(screen);
  stopRescue=()=>{
-  cancelAnimationFrame(frame);observer.disconnect();machine?.dispose();audio?.close();
+  runtime.stop();cancelAnimationFrame(frame);observer.disconnect();machine?.dispose();audio?.close();
   modal.classList.remove('rescuing','rFlight');stopRescue=()=>{};rescueAction=()=>false
  };
  function page(){
@@ -1190,6 +1236,66 @@ function rescue(){
   if(rescueLevel===5)return ready();
   const id=rescueLevel,spec=repairs[id],fmt=s=>s.replaceAll('|',' → ');
   heading('Repair 0'+(id+1)+' / 05   ·   '+lookup[spec.topic][2],spec.title,spec.goal);
+  const modes=add(body,'div','','pyModes');
+  for(const [i,title] of ['Guided','Edit Python'].entries()){
+   const b=button(modes,title,()=>{
+    if(pythonMode===!!i)return;
+    runtime.stop();pythonMode=!!i;pinRoute(pythonMode?'python':'rescue');challenge()
+   },'');
+   b.setAttribute('aria-pressed',pythonMode===!!i)
+  }
+  if(pythonMode){
+   const starter=spec.code.join('\n').replace('@',spec.picks[0].replaceAll('|','\n    '));
+   const bar=add(body,'div','','pyBar');
+   add(bar,'span',['radio','charge','ready','ignite','count'][id]+'.py');
+   const reset=button(bar,'Reset',()=>{source.value=starter;edit();source.focus()},'');
+   const source=add(body,'textarea','','pySource');
+   source.setAttribute('aria-label','Python function');source.maxLength=1500;
+   source.spellcheck=false;source.autocapitalize='off';source.autocomplete='off';source.setAttribute('autocorrect','off');
+   source.rows=Math.max(5,spec.code.length+1);source.value=drafts[id]??starter;
+   const note=add(body,'small','Whole numbers, booleans, loops and print() · Ctrl + Enter to run','rTip');
+   const results=add(body,'div','','rResult');results.setAttribute('role','status');
+   let busy=false;
+   function edit(){drafts[id]=source.value;results.replaceChildren()}
+   source.oninput=edit;
+   source.onkeydown=e=>{
+    if(busy||e.isComposing||e.key!=='Enter')return;
+    e.preventDefault();
+    if(e.ctrlKey||e.metaKey){check.click();return}
+    const line=source.value.slice(0,source.selectionStart).split('\n').pop();
+    source.setRangeText('\n'+line.match(/^ */)[0]+(line.trimEnd().endsWith(':')?'    ':''),source.selectionStart,source.selectionEnd,'end');edit()
+   };
+   function pending(state){
+    busy=state;source.readOnly=reset.disabled=state;
+    check.textContent=state?'Stop Python':'Run Python  →'
+   }
+   function message(text){results.textContent=text}
+   function run(){
+    if(busy){runtime.stop();pending(false);message('Stopped. Your code is still here.');return}
+    pending(true);
+    runtime.run(id,source.value,message,({rows,error})=>{
+     pending(false);results.replaceChildren();
+     if(error){message(error);say(error)}
+     else if(rows.every(r=>r.pass)){finishRepair(rows);return}
+     else{
+      const fails=rows.filter(r=>!r.pass);
+      add(results,'b',(rows.length-fails.length)+' / '+rows.length+' checks passed');
+      for(const r of rows){
+       add(results,'div',(r.pass?'✓  ':'×  ')+r.name+' → '+r.got+(r.pass?'':'  ·  expected '+r.expected),r.pass?'pyOK':'pyBad')
+      }
+      pythonOutput(results,rows);
+      hints?.classList.add('offer');say('Check '+fails[0].name+'. Expected '+fails[0].expected+'.')
+     }
+     results.scrollIntoView({block:'nearest'})
+    })
+   }
+   check=button(body,'Run Python  →',run,'rGo rCheck');
+   add(body,'small','First run downloads Python (about 12 MB). Your code runs in this tab.','rTip');
+   const hints=clueBox(body,...spec.hints);
+   button(body,'Review '+lookup[spec.topic][2]+' →',()=>lesson(spec.topic),'rReview');
+   return
+  }
+
   const code=add(body,'pre','','rCode');
   const choices=add(body,'div','','rChoices');
   const note=add(body,'small','Choose a replacement for the highlighted code.','rTip');
@@ -1231,10 +1337,14 @@ function rescue(){
     add(result,'p',why);say(why);hints?.classList.add('offer');result.scrollIntoView({block:'nearest'});return
    }
 
+   finishRepair(rows)
+  }
+  function finishRepair(rows){
    rescueLevel++;saveRescue();ping();page();
    heading('Repair 0'+rescueLevel+' complete',spec.part+' online',spec.why);
    const log=add(body,'div','','rLog');
    rows.forEach(r=>add(log,'div','✓  '+r.name+'   →   '+r.got));
+   if(pythonMode)pythonOutput(log,rows);
    if(!resting)celebrate(body,id===4?'The countdown reached zero. Let’s get Baya home!':'That fixed it! '+(5-rescueLevel)+' more '+(rescueLevel===4?'repair':'repairs')+' to go.');
    go(rescueLevel===5?'Check launch systems →':'Next repair  →',challenge);
    if(!resting)body.lastChild.focus({preventScroll:true})
@@ -1267,7 +1377,7 @@ function rescue(){
  function again(){rescueLevel=0;settled=false;saveRescue();challenge()}
  rescueAction=word=>{
   const opt=word.match(/^(?:option|choice) (.+)$/);
-  const target=opt?picks[parseNumber(opt[1])-1]:['test','run','run tests','check'].includes(word)?check:
+  const target=opt?picks[parseNumber(opt[1])-1]:['test','run','run tests','run python','check'].includes(word)?check:
    ['next','next repair','continue','launch','lift off'].includes(word)?action:
    word==='skip launch'?skip:null;
   if(!target)return false;
@@ -1563,6 +1673,7 @@ $('field').onclick=lab;
 var routeReady=false,routeReadyForLumi=false;const routeNames=['parcel-moon','glowcap-forest','prism-peaks','sunken-keep','cloud-armada','starfall-spires'];
 function openRoute(){
  const route=location.hash.slice(1);
+ if(route==='python')return rescue(true);
  if(route==='rescue')return rescue();
  if(route==='trace')return stackLab();
  if(route==='lumi')return companion();
