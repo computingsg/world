@@ -123,12 +123,56 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
  .tourHint{font-size:13px}.touring details{margin:0;grid-column:1/-1}
  .touring #modalTitle{margin:0 50px 8px 0;font-size:23px}
 }
+/* Lumi */
+#lumi{position:absolute;top:calc(4.3% + 66px);right:4.3%;display:flex;z-index:3;align-items:center;color:#fff8c5;background:linear-gradient(110deg,#25235bfa,#100d37f2);border:1px solid #ffd586bd;border-radius:32px;font-size:15px;padding:3px 16px 3px 6px;gap:5px;box-shadow:0 6px 19px #11072e66}
+#lumi:hover,#lumi:focus-visible{background:#443184}
+.inTransit #lumi,.flying #lumi{display:none}
+.lumiFace{display:inline-block;position:relative;font-size:38px;width:1.14em;height:1em;flex:none;isolation:isolate;filter:drop-shadow(0 0 .16em #ffd9514a)}
+.lumiFace i,.lumiFace b,.lumiFace em,.lumiFace :before,.lumiFace :after{position:absolute;content:'';display:block}
+.lumiFace i{width:48%;height:55%;border-radius:55%;left:26%;bottom:1%;background:radial-gradient(#fffcd1 14%,#ffdf47 64%,#ff9b1f);box-shadow:0 0 .27em #ffbb30}
+.lumiFace i:before,.lumiFace i:after{width:88%;height:52%;border-radius:90% 14% 84% 20%;background:linear-gradient(45deg,#3ed2d7,#dcffed);top:-3%;left:-63%;transform:rotate(53deg)}
+.lumiFace i:after{left:75%;transform:scaleX(-1) rotate(53deg)}
+.lumiFace b{left:16%;top:6%;width:68%;height:66%;background:linear-gradient(#875bd2,#473682);border-radius:56% 56% 45% 45%}
+.lumiFace b:before{inset:17% 7% 8%;border-radius:50% 50% 44% 44%;background:#131438}
+.lumiFace b:after{width:13%;height:32%;top:37%;left:26%;border-radius:50%;background:#86fff0;box-shadow:.26em 0 #86fff0}
+.lumiFace em{background:#ffdf55;width:10%;height:12%;left:45%;top:1%;transform:rotate(45deg)}
+.asleep .lumiFace b:after{height:7%;top:52%}.asleep .lumiFace{filter:grayscale(.65)}
+.lumiCard{display:flex;align-items:center;gap:13px;background:linear-gradient(115deg,#171746,#382576);color:#fff;border-radius:18px;padding:16px;margin:10px 0;position:relative;overflow:hidden;font-size:15px;line-height:1.4}
+.lumiCopy{flex:1;min-width:0}.lumiCopy>b{color:#ffdf72;display:block;font-size:16px;margin-bottom:3px}
+.lumiCard.hero .lumiFace{font-size:62px}.hero .lumiGo{margin-top:12px;display:block;border-radius:19px;background:#ffda6c;color:#211941;padding:9px 14px;font-size:14px}
+.lumiText,.lumiHint{color:#34508b;font-size:14px;display:block;padding:9px 0;text-align:left}
+.lumiChart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0}
+.lumiStar{display:flex;align-items:center;text-align:left;gap:6px;background:#e5eaf6;color:#313960;font-size:13px;border-radius:11px;min-height:40px;padding:6px 8px;line-height:1.25;overflow-wrap:anywhere}
+.lumiStar span:first-child{font-size:20px;color:#50428d}
+.lumiStar.lit{background:#292358;color:white}.lumiStar.lit span:first-child{color:#ffde71}.lumiStar.retry{box-shadow:inset 0 0 0 2px #9d65da}
+.lumiHelp{display:block;margin:10px 0;color:#446177;line-height:1.5}
+.lumiLog summary{cursor:pointer;font-weight:700;margin:10px 0}
+.predictions{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.prediction{flex:1 0 auto;max-width:100%;background:#fff;border:1.5px solid #bdcfdc;border-radius:13px;padding:10px 13px;font-size:15px}
+.prediction:hover{background:#dcf7ef}.prediction:disabled{opacity:.46;text-decoration:line-through}
+.practiceNote{font-size:14px;color:#67500f}.clueBox{margin:6px 0}
+.lumiHint{display:inline-block;border-radius:22px;padding:9px 14px;background:#eeeaff;color:#452488}
+.offer .lumiHint{background:#ffe49c;color:#513316}
+.clueBox>div:not(:empty){font-size:15px;background:#edeaff;color:#35246d;padding:11px 13px;border-radius:12px;margin:8px 0}
+.clueBox>div:not(:empty):before{content:'Lumi  ✦  ';font-weight:800}
+.lumiSpark{font-size:13px;color:#ffe56d;position:absolute;left:34px;top:38%;animation:lumiSpark .95s ease-out both;pointer-events:none}
+@keyframes lumiSpark{from{transform:rotate(var(--ray)) translateX(13px) scale(.3)}40%{opacity:1}to{opacity:0;transform:rotate(var(--ray)) translateX(62px) scale(1.4)}}
+#modal:has(.lumiChart){max-height:91dvh;margin-block:auto}#modal:has(.practice){max-height:88dvh;margin-block:auto}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #lumi{right:3%;top:calc(2.4% + 53px);font-size:13px;padding:2px 10px 2px 5px}#lumi .lumiFace{font-size:31px}
+ .lumiCard.hero .lumiFace{font-size:44px}.lumiCard{padding:12px;gap:9px}
+}
+@media(max-height:575px) and (orientation:landscape){
+ #lumi{top:calc(3% + 50px);font-size:13px;padding:2px 12px 2px 5px}#lumi .lumiFace{font-size:29px}
+}
+
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
 <header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>ComputingSG</small>Atlas</div></div>
 <div class="row"><button id="launch" class="pill" aria-label="Fly the bumboat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10 21 3l-7 18-3-8-8-3ZM11 13 21 3"/></svg>Fly</button><button id="mapBtn" aria-label="Knowledge map" title="Knowledge map" class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="16" r="3"/><circle cx="18" cy="17" r="3"/><circle cx="11" cy="6" r="3"/><path d="m7 13 3-5m3 0 4 6M8 16h7"/></svg><span>Topics</span></button><button id="mic" class="pill" aria-label="Voice commands" title="Voice commands"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg><span>Voice</span></button><button id="pause" class="pill"></button><button id="pass" class="pill" aria-label="My passport"><svg viewBox="0 0 24 24"><path fill="#ffbf35" stroke="#cd8624" stroke-width="1.3" d="m12 2 3 6.2 7 1-5.1 5 1.3 7-6.2-3.4L5.7 21l1.2-7L2 9l7-1Z"/></svg><span id="badge"></span></button><button id="all" class="pill navy" aria-label="Explore all realms"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2ZM8 3v15m8-12v15"/></svg><span>Explore all</span></button></div></header>
 <button id="startHere" aria-haspopup="dialog" aria-label="Start here. Python to Recursion video and learning trail">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#72fada"/><path d="M9 6.8 17 12l-8 5.2Z" fill="#11213c"/></svg>Start here <small>2:04</small></button>
+<button id="lumi" aria-haspopup="dialog"><span id="lumiLabel">Lumi</span></button>
 <div id="jump" hidden><small>IN TRANSIT</small><b id="jumpName" role="status"></b><button id="skipJump">Skip flight</button></div>
 <div id="flight" hidden><div id="markers"></div><div class="flightBar"><div class="flightReadout"><b id="starsLeft"></b><div id="flightStatus" role="status"></div></div><div class="row"><button class="cta" id="follow">Follow</button><button class="cta" id="paint">Repaint</button><button id="dock" class="cta gold">Visit</button><button class="cta" id="exitFlight">Exit flight</button></div></div></div>
 <p id="oops">3D is unavailable here. You can still meet the guides, try challenges and browse the resource shelves.</p><button id="secret" title="Look closer" aria-label="Discover a hidden Singapore detail"></button><button id="guide"><span id="who"></span></button>
@@ -223,6 +267,7 @@ function show(n){
  }
 }
 function panel(title,tag){finishTrip();stopTour();
+ if(location.hash==='#lumi')pinRoute(inFlight?'fly':routeNames[current]);
  haltBoat();
  $('modalTitle').textContent=title;$('tag').textContent=tag;$('inside').replaceChildren();$('modal').scrollTop=0;
  if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0;
@@ -307,6 +352,192 @@ function flipTopic(k){
  storeTrail()
 }
 const starter=['steps','python','decisions','loops','recursion'];
+// Lumi keeps only topic keys and preferences in this browser.
+const lumiKey='atlas-lumi-v1';
+const topicKey=k=>typeof k==='string'&&Object.hasOwn(lookup,k);
+const keysOnly=list=>Array.isArray(list)?[...new Set(list.filter(topicKey))]:[];
+let memory={},localOnly=false,refreshLumi=()=>{};
+try{memory=JSON.parse(localStorage.getItem(lumiKey))||{}}catch{localOnly=true}
+const solved=new Set(keysOnly(memory.solved)),again=new Set(keysOnly(memory.again));
+let lastTopic=topicKey(memory.last)?memory.last:'',lastPath=keysOnly(memory.path).slice(0,8);
+let resting=memory.resting===true;
+function remember(){
+ try{localStorage.setItem(lumiKey,JSON.stringify({solved:[...solved],again:[...again],last:lastTopic,path:lastPath,resting}));localOnly=false}
+ catch{localOnly=true}
+ syncLumi()
+}
+function syncLumi(){
+ $('lumiLabel').textContent=resting?'Wake Lumi':'Lumi';
+ $('lumi').classList.toggle('asleep',resting);
+ $('lumi').setAttribute('aria-label',resting?'Wake Lumi':'Lumi, your learning companion. '+solved.size+' topics solved');
+ refreshLumi()
+}
+function portrait(parent){
+ const face=add(parent,'span','','lumiFace');face.setAttribute('aria-hidden','true');
+ add(face,'i','');add(face,'b','');add(face,'em','');return face
+}
+portrait($('lumi'));syncLumi();
+$('lumi').onclick=companion;
+function lumiCard(p,text,kind=''){
+ const box=add(p,'div','','lumiCard '+kind);
+ portrait(box);const copy=add(box,'div','','lumiCopy');
+ add(copy,'b',kind==='shine'?'Lumi  ✦':'Lumi');add(copy,'span',text);return box
+}
+function celebrate(p,text){
+ if(resting)return;
+ const box=lumiCard(p,text,'shine');box.setAttribute('role','status');
+ if(!still)for(let i=0;i<8;i++){
+  const spark=add(box,'i','✦','lumiSpark');spark.setAttribute('aria-hidden','true');
+  spark.style.setProperty('--ray',i*45+'deg')
+ }
+ return box
+}
+function clueBox(p,first,second){
+ if(resting)return;
+ const box=add(p,'div','','clueBox');
+ let step=0;
+ const msg=add(box,'div','');msg.setAttribute('role','status');
+ const hint=button(box,'✦  Ask Lumi for a hint',()=>{
+  const s=step++===0?first:second;msg.textContent=typeof s==='function'?s():s;
+  hint.textContent='One more clue';if(step>=2)hint.remove();say(msg.textContent)
+ },'lumiHint');
+ return box
+}
+function companion(){
+ const p=panel(resting?'Wake Lumi':'Meet Lumi','Your companion');pinRoute('lumi');
+ const home=lastPath.length?lastPath:trail.length?trail:starter;
+ const k=lastTopic;
+ const unfinished=k&&(!solved.has(k)||again.has(k));
+ const next=unfinished?k:home.find(id=>!solved.has(id))||[...again][0]||topics.find(t=>!solved.has(t[0]))?.[0];
+ const intro=resting?'I’m resting. Wake me to bring back my hints and track new quiz answers.':
+  !k&&!solved.size?'I’m a firefly from Singapore’s mangroves. I’ll fly with you. Try a question, then ask me for a clue if you get stuck.':
+  next?(again.has(next)?'Let’s take another look at '+lookup[next][2]+'. Try explaining one step aloud before you answer.':
+  unfinished?'We left off at '+lookup[k][2]+'. Ready to give it a go?':
+  'You solved '+lookup[k||[...solved][0]][2]+'. Shall we try '+lookup[next][2]+'?'):
+  'Every topic has a star! Pick a question and teach the answer to a friend.';
+ const hero=lumiCard(p,intro,'hero');
+ if(resting)button(hero.lastChild,'Wake up',()=>{resting=false;remember();companion()},'lumiGo');
+ else if(next)button(hero.lastChild,(unfinished?'Resume ':'Try ')+lookup[next][2]+' →',()=>{
+  if(home.includes(next))trail=home.slice();
+  lesson(next,again.has(next)?'quiz':'idea')
+ },'lumiGo');
+ else button(hero.lastChild,'Explore topics →',topicMap,'lumiGo');
+ if(!resting&&lastPath.length)button(p,'Reopen my last trail ('+lastPath.length+') →',()=>{trail=lastPath.slice();trailPage()},'lumiText');
+ add(p,'div','My stars  ·  '+solved.size+' / '+topics.length+' topics solved','mapLabel');
+ const chart=add(p,'div','','lumiChart');
+ function star(parent,id){
+  const title=lookup[id][2],b=button(parent,'',()=>{
+   if(home.includes(id))trail=home.slice();
+   lesson(id,'quiz')
+  },'lumiStar');
+  add(b,'span',solved.has(id)?'★':again.has(id)?'↻':'☆');add(b,'span',title);
+  b.title=title+(solved.has(id)?' · Solved':'')+(again.has(id)?' · Retry':'');b.setAttribute('aria-label',b.title);
+  b.classList.toggle('lit',solved.has(id));b.classList.toggle('retry',again.has(id))
+ }
+ for(const id of home)star(chart,id);
+ const log=add(p,'details','','lumiLog');add(log,'summary','More topics ('+(topics.length-home.length)+')');
+ const rest=add(log,'div','','lumiChart');
+ for(const [id] of topics)if(!home.includes(id))star(rest,id);
+ add(p,'small',resting?'Wake me to earn stars again.':'Tap a topic to practise. A correct answer lights up its star.','lumiHelp');
+ if(again.size){
+  add(p,'div','Try again','mapLabel');
+  const row=add(p,'div','','nodeButtons');
+  for(const id of again)button(row,'↻ '+lookup[id][2],()=>lesson(id,'quiz'),'chip')
+ }
+ const here=primary[current];
+ add(p,'div',islands[current][0],'mapLabel');
+ button(p,(marks.has(current)?'✓  ':'')+'Talk to '+islands[current][1],talk,'choice');
+ button(p,(medals.has(current)?'✓  ':'')+missions[current],lab,'choice');
+ button(p,'Explore '+lookup[here][2]+' →',()=>lesson(here),'lumiText');
+ add(p,'small',localOnly?'Storage is unavailable. New progress lasts for this page only.':'Your progress stays in this browser. On a shared device, others using this profile can see it.','lumiHelp');
+ const tools=add(p,'div','','nodeButtons');
+ if(!resting)button(tools,'Let Lumi rest',()=>{resting=true;remember();companion()},'chip');
+ button(tools,'Clear Lumi’s memory',()=>{
+  tools.replaceChildren();add(tools,'p','Clear Lumi’s stars, retries and resume point? Your saved trail, passport and revealed answers will stay.');
+  button(tools,'Keep my stars',companion,'chip');
+  button(tools,'Clear memory',()=>{solved.clear();again.clear();lastTopic='';lastPath=[];remember();companion()},'chip')
+ },'chip')
+}
+// For each guide question, supply the correct choice first, two distractors and a pair of clues.
+const checks={
+ steps:['Bake for 12 minutes','Bake until nice','Bake for a bit','Could two cooks follow the same instruction and stop at different times?','Look for something a timer could measure.'],
+ python:['8','5','3','The second line changes the starting value.','Write the new value of treats, then add three once more.'],
+ decisions:['Yes','No','Only with a spare seat afterwards','Try putting 6 on both sides of the comparison.','Read <= aloud as “less than or equal to”.'],
+ loops:['It keeps running','It runs once','It stops after three passes','What does the loop check before the next pass?','Imagine arriving at the same true condition again and again.'],
+ recursion:['It repeats the same call for positive n','It returns zero straight away','It counts down twice as fast','Try count(3). What argument goes into the next call?','Write count(3) → count(3). How could that reach zero?'],
+ search:['9 to 11','9 to 12','1 to 11','Keep both clues. The first guess was too low.','The parcel is above 8 and below 12. Exclude both guesses.'],
+ order:['9, then 5','2, then 5','Only 9','Start from the right end of the sorted part.','Make a gap for 4 by shifting each value larger than 4.'],
+ structures:['A stack','A queue','A list sorted by name','Which edit should disappear first?','Imagine lifting the top plate off a pile.'],
+ graphs:['No','Yes','Only when there is a direct ferry','Hops measure how many edges you travel.','Compare one 30-minute trip with two 5-minute trips.'],
+ numbers:['4','5','6','Count in groups of six.','If the final group fits exactly, nobody is waiting.'],
+ sheets:['=A3*$D$1','=A2*$D$2','=A3*$D$2','Look at which row numbers have a dollar sign.','Only the unfixed row moves down one place.'],
+ data:['The mean','The median','They change equally','Put the three times in order again.','The middle time stays the same. What happens to the sum?'],
+ ai:['No','Yes','Only if the wording changes','Can one mistake be repeated twice?','Look for evidence outside the original model.'],
+ knn:['Mango','Pear','A tie','Count all five neighbours this time.','Make two tallies, one per fruit.'],
+ evaluation:['40%','80%','50%','Recall starts with all the parcels that really were lost.','Of the 20 lost parcels, 8 were found. Write that as a fraction.'],
+ networks:['No','Yes','Only if the name is short','Finding an address is different from planning each turn.','Which devices decide where to forward a packet?'],
+ safety:['No','Yes, if it is urgent','Yes, if the sender has a logo','What could the other person do with the code?','Use a contact method you already trust to check the request.'],
+ privacy:['Passenger names','The hour of each trip','Passenger counts by hour','What would you need to draw a graph of the crowd each hour?','Would the busiest hour change if everyone swapped names?'],
+ testing:['Check the largest allowed group','Both inputs should fail','Both inputs should pass','Find the upper end of the permitted range.','A program using < instead of <= behaves differently right at the boundary.'],
+ design:['See where a new user gets stuck','Guarantee a fast time','Avoid needing to watch anyone','Who has never seen the controls before?','Experienced users may already know shortcuts that hide a problem.'],
+ sql:['No','Yes','Only on the first row','Substitute zero into the WHERE condition.','Compare > with >=. Does the query allow equality?'],
+ web:['No','Yes','Only if both browsers are open','Where is the score stored?','Think about what a second device can read without any synchronisation.']
+};
+function practise(k,p,opts,answer){
+ const data=checks[k],options=data.slice(0,3);
+ for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]]}
+ const area=add(p,'div','','practice'),choices=add(area,'div','','predictions');
+ const feedback=add(area,'div','','practiceNote');feedback.setAttribute('role','status');
+ const clues=clueBox(area,data[3],data[4]);
+ let missed=false;
+ function finish(correct){
+  area.replaceChildren();visited.add(k);
+  try{localStorage.setItem('atlas-learn-v2',JSON.stringify([...visited]))}catch{}
+  if(!resting){
+   const retry=missed||again.has(k),first=!solved.has(k);
+   if(correct){solved.add(k);again.delete(k)}else if(first)again.add(k);
+   remember();
+   if(correct)celebrate(area,(retry?'You tried again and worked it out! ':first?'You earned a star! ':'You remembered! ')+
+    (trail.includes(k)&&trail.every(id=>solved.has(id))?'Every stop on this trail has a star.':lookup[k][2]+' · '+solved.size+' of '+topics.length+' stars.'))
+  }
+  if(correct)cheer();
+  add(area,'p',(correct?'Correct! ':'')+answer,'answer');say((correct?'Correct! ':'')+answer);
+  if(!correct)button(area,'Try it myself',()=>lesson(k,'quiz'),'chip');
+  const pos=trail.indexOf(k);
+  if(pos>=0&&pos+1<trail.length)button(opts,'Next in trail →',()=>lesson(trail[pos+1]),'chip');
+  else if(pos>=0)button(opts,'See my trail →',trailPage,'chip');
+  if(!resting)button(area,'See my stars →',companion,'lumiText');
+  area.tabIndex=-1;area.focus({preventScroll:true});area.scrollIntoView({block:'nearest'})
+ }
+ for(const value of options)button(choices,value,function(){
+  if(value===data[0])return finish(true);
+  this.disabled=true;missed=true;
+  if(!resting){again.add(k);remember()}
+  const line=resting||!clues?.querySelector('.lumiHint')?'Try another answer.':'Try another answer, or ask me for a clue.';
+  feedback.textContent=line;say(line);
+  if(clues)clues.classList.add('offer')
+ },'prediction');
+ button(area,'Reveal and explain',()=>finish(false),'skip reveal')
+}
+const miniHints=[
+ 'Count the lockers on both sides of each guess. Which guess makes those counts equal?',
+ 'Make three boxes. Write 2 in the first, then double the previous box twice.',
+ 'Give the first and last fruit one tally each. Are they the same fruit?',
+ 'Ignore the message for a moment. How would you normally check your pass?',
+ 'Sketch four rows of six seats. Where would passenger 25 sit?',
+ 'Whose first experience are you trying to understand?'
+];
+const labHints=[
+ ['Try splitting the lockers still open into two equal groups.','Add the lowest and highest remaining numbers, then halve the sum and round down.'],
+ ['Try working backwards from the target.','For an odd target, undo Add one. For an even target, undo Double. Reverse your steps to play.'],
+ ['The nearest three are not all the samples.','Count the two furthest samples too. Which fruit gains both votes?'],
+ ['Look for a demand to give away information or use a supplied link.','Does the message let you use your own app without sharing anything?'],
+ ['Count how many people still need a seat.','Remove one trip in your head. If everyone still fits, you can use fewer trips.'],
+ ['Compare the group counts after every choice.','Split four people equally. Tap a selected person again to free their place.']
+];
+const insights=['You narrowed the search.','You planned a sequence of steps.','You counted the votes.','You checked who to trust.','You allowed for every passenger.','You thought about who was missing.'];
+
+
 const tourChapters=[
  [
   0,
@@ -392,10 +623,10 @@ function startTour(){
 $('startHere').onclick=startTour;
 function trailPage(){
  const p=panel('Learning trail',trail.length+' / 8 topics');selectedTopic='';
- add(p,'p','Choose a topic to start. You can share this sequence with your class. Stamps and scores stay in this browser.');
+ add(p,'p','Choose a topic to start. You can share this sequence with your class. ★ means solved and ✓ means answer viewed. Progress stays in this browser.');
  trail.forEach((k,i)=>{
   let row=add(p,'div','','trailRow');
-  button(row,(i+1)+'. '+lookup[k][2]+(visited.has(k)?' ✓':''),()=>lesson(k),'trailName');
+  button(row,(i+1)+'. '+lookup[k][2]+(solved.has(k)?' ★':visited.has(k)?' ✓':''),()=>lesson(k),'trailName');
   if(i)button(row,'↑',()=>{[trail[i-1],trail[i]]=[k,trail[i-1]];storeTrail();trailPage()},'mini').setAttribute('aria-label','Move '+lookup[k][2]+' up');
   button(row,'×',()=>{flipTopic(k);trailPage()},'mini').setAttribute('aria-label','Remove '+lookup[k][2])
  });
@@ -440,6 +671,8 @@ function branch(p,title,ids){
 }
 function lesson(k,mode='idea'){
  const t=lookup[k];if(!t)return topicMap();selectedTopic=k;
+ if(!resting&&lastTopic===k&&lastPath.includes(k)&&!routeReadyForLumi)trail=lastPath.slice();
+ if(!resting){lastTopic=k;lastPath=trail.includes(k)?trail.slice():[];remember()}
  const [,i,title,before,,idea,example,question,answer]=t;
  if(inFlight)landAt(i);else if(i!==current)show(i);
  const who=islands[i][1],p=panel(title,who+' · Topic guide');pinRoute('topic/'+k);wave();
@@ -449,11 +682,8 @@ function lesson(k,mode='idea'){
  for(let [id,label] of [['idea','Explain'],['example','Example'],['quiz','Quiz me']]){
   let b=button(opts,label,()=>lesson(k,id),'chip');b.setAttribute('aria-pressed',id===mode)
  }
- if(mode==='quiz')button(p,'Reveal and explain',function(){
-  this.remove();add(body,'p',answer,'answer');say(answer);visited.add(k);
-  try{localStorage.setItem('atlas-learn-v2',JSON.stringify([...visited]))}catch{}
-  if(trail.includes(k)&&trail.indexOf(k)+1<trail.length)button(opts,'Next in trail →',()=>lesson(trail[trail.indexOf(k)+1]),'chip')
- },'choice reveal');
+ if(mode==='quiz')practise(k,p,opts,answer);
+ else if(!resting)button(p,solved.has(k)?'★  Solved · Practise again':again.has(k)?'✦  Try again with Lumi':'✦  Earn a star with Lumi',()=>lesson(k,'quiz'),'lumiText');
  say(line);
  const graph=add(p,'div','','pathGraph');
  branch(graph,'Build on',before);
@@ -498,10 +728,15 @@ $('modal').addEventListener('close',()=>{
 function talk(){
  if(inFlight)landAt(current);wave();let [place,guide,cap,color,msg,opts,right,yes,hint,links]=islands[current];
  let p=panel(guide,place+'   /   Mini challenge');button(p,'Ask '+guide+' a question  →',()=>askPanel(),'askPrompt');add(p,'p',msg,'message');say(msg+' '+opts.join('. '));
- let choices=add(p,'div',''),feedback=add(p,'div','','feedback');feedback.setAttribute('role','status');
+ let choices=add(p,'div',''),feedback=add(p,'div','','feedback');
+ let missed=false;const tips=clueBox(p,hint,miniHints[current]);feedback.setAttribute('role','status');
  opts.forEach((s,i)=>button(choices,s,function(){
- if(i!==right){this.disabled=true;feedback.textContent=hint;say(hint);return}
+ if(i!==right){this.disabled=true;missed=true;
+  if(tips){tips.classList.add('offer');feedback.textContent='Try again or ask Lumi for a clue.'}
+  else feedback.textContent=hint;
+  say(feedback.textContent);return}
  choices.replaceChildren();feedback.classList.add('win');feedback.textContent=(marks.has(current)?'Correct! ':'Stamp earned! ')+yes;
+ tips?.remove();if(!marks.has(current)||missed)celebrate(p,(missed?'You found another way! ':'')+insights[current]);
  marks.add(current);$('badge').textContent=marks.size+' / 6';try{localStorage.setItem('atlas-v1',JSON.stringify([...marks]))}catch{}
  say(yes);cheer();button(p,missions[current]+'  →',lab,'choice');if(links.length){add(p,'div',guide+' recommends','label');resource(p,links[0])}button(p,marks.size===6?'See your passport  →':'Visit the next realm  →',()=>{if(marks.size===6)passport();else{let n=current+1;while(marks.has(n%6))n++;$('modal').close();show(n)}},'cta gold');
  }));
@@ -511,9 +746,11 @@ function lockerGame(){
  let p=panel('Find the parcel','Baya   /   Search lab'),secret=1+Math.floor(Math.random()*15),n=0,lo=1,hi=15;
  let status=add(p,'p','Can you find it in four guesses? I’ll rule out lockers as you go.','message');status.setAttribute('role','status');
  let grid=add(p,'div','','lockers');
+ const clue=clueBox(p,labHints[0][0],()=>labHints[0][1]+' Try it with '+lo+' and '+hi+'.');
  for(let j=1;j<=15;j++)button(grid,String(j),function(){
  n++;
- if(j===secret){this.classList.add('found');status.textContent='Found it in '+n+(n===1?' guess!':' guesses!')+(n<=4?' Nicely done.':' Try picking the middle each time to finish in four or fewer.');for(let b of grid.children)b.disabled=true;award();say(status.textContent);return}
+ if(j===secret){clue?.remove();this.classList.add('found');status.textContent='Found it in '+n+(n===1?' guess!':' guesses!')+(n<=4?' Nicely done.':' Try picking the middle each time to finish in four or fewer.');for(let b of grid.children)b.disabled=true;award();say(status.textContent);return}
+ if(n>=2)clue?.classList.add('offer');
  if(j<secret)lo=j+1;else hi=j-1;
  [...grid.children].forEach((b,k)=>b.disabled=k+1<lo||k+1>hi);
  status.textContent='Guess '+n+' · Go '+(j<secret?'higher':'lower')+'! '+(lo===hi?'One locker left.':'Try a number from '+lo+' to '+hi+'.')
@@ -524,6 +761,7 @@ function passport(){
  let p=panel('My passport',marks.size+' of 6 stamps');add(p,'p',marks.size===6?'You’ve explored every realm. Try a guide’s recommended activity next.':'Solve a guide’s challenge to collect a stamp. Progress stays in this browser when storage is available.');
  let lights=0;try{lights=new Set(JSON.parse(localStorage.getItem('atlas-flight-v2')||'[]')).size}catch{}
  add(p,'p','Flight lights · '+lights+' / 6. Tap Fly to steer the bumboat between ports.');
+ button(p,'✦  Lumi · '+solved.size+' stars →',companion,'askPrompt');
  button(p,'Knowledge map · '+visited.size+' self-checks revealed   →',topicMap,'askPrompt');
  add(p,'p','Field missions · '+medals.size+' / 6. Tap a realm below to visit its guide. A diamond marks each completed mission.');add(p,'p','Hidden Singapore · '+found.size+' / 6. Look for a gold sparkle near each guide. Tap the object below it.');islands.forEach(([title,guide,,color],i)=>{let b=button(p,(marks.has(i)?'✓  ':'○  ')+title+'   ·   '+guide+(medals.has(i)?'  ◆':''),()=>{$('modal').close();show(i)},'choice');b.style.borderLeft='7px solid '+color});
 }
@@ -551,9 +789,10 @@ $('pause').onclick=()=>{still=!still;motion()};function motion(){$('pause').text
 motion();
 
 $('field').onclick=lab;
-var routeReady=false;const routeNames=['parcel-moon','glowcap-forest','prism-peaks','sunken-keep','cloud-armada','starfall-spires'];
+var routeReady=false,routeReadyForLumi=false;const routeNames=['parcel-moon','glowcap-forest','prism-peaks','sunken-keep','cloud-armada','starfall-spires'];
 function openRoute(){
  const route=location.hash.slice(1);
+ if(route==='lumi')return companion();
  if(route==='start')return startTour();
  if($('modal').classList.contains('touring')){$('modal').close();stopTour()}
  if(route==='fly')return fly();
@@ -588,6 +827,8 @@ const missions=['Try all 15 lockers','Program the mooncake machine','Tune the fr
 const medals=new Set();
 try{JSON.parse(localStorage.getItem('atlas-labs-v1')||'[]').forEach(n=>{if(islands[n])medals.add(n)})}catch{}
 function award(){
+ const p=$('inside');p.querySelector('.clueBox')?.remove();
+ if(!medals.has(current))celebrate(p,'Mission complete! '+insights[current]);
  medals.add(current);try{localStorage.setItem('atlas-labs-v1',JSON.stringify([...medals]))}catch{}
  cheer()
 }
@@ -597,8 +838,9 @@ function lab(){
  const p=panel(missions[current],islands[current][1]+'   /   Field mission');
  const goal=add(p,'p','','message'),stage=add(p,'div','','stage'),note=add(p,'div','','feedback'),pad=add(p,'div','','pad');
  note.setAttribute('role','status');stage.setAttribute('aria-live','polite');
+ const clue=clueBox(p,...labHints[current]);
  const act=(label,fn)=>button(pad,label,fn,'action');
- const explain=text=>{note.textContent=text;say(text)};
+ const explain=text=>{note.textContent=text;clue?.classList.add('offer');say(text)};
  const win=text=>{
   award();note.classList.add('win');explain(text);
   pad.replaceChildren();act('Play again',lab);act('Passport',passport);
@@ -615,7 +857,7 @@ function lab(){
    const locked=ops.length>limit||n>target;
    for(let b of [times,plus])b.disabled=locked;
    undo.disabled=ops.length===1;
-   note.textContent=locked?'Try Undo. Work backwards from the target by halving even numbers.':'Steps left · '+(limit+1-ops.length);
+   clue?.classList.toggle('offer',locked);note.textContent=locked?'Try Undo. Work backwards from the target by halving even numbers.':'Steps left · '+(limit+1-ops.length);
   }
   const times=act('Double',()=>{ops.push(ops.at(-1)*2);draw()}),plus=act('Add one',()=>{ops.push(ops.at(-1)+1);draw()}),undo=act('Undo',()=>{ops.pop();draw()});draw()
  }else if(current===2){
@@ -790,6 +1032,8 @@ listen.onclick=()=>{if(!ready)prepare();else if(recording)stopListening();else s
 function voicePanel(){haltBoat();
  window.speechSynthesis?.cancel();updateVoices();heard.value='';$('tips').textContent=$('modal').open&&document.querySelector('.door')?'Try “locker eight” or “close”.':document.querySelector('.choice')&&$('modal').open&&document.querySelector('.message')?'Try “option two”, “repeat” or “close”.':'Try “fly”, “explain recursion”, “find Python” or “learning trail”.';
  if($('modal').open&&document.querySelector('.pad'))$('tips').textContent='Say a button name, or “option one”, “option two” and so on.';
+ if($('modal').open&&document.querySelector('.prediction'))$('tips').textContent='Try “option two”, “hint” or “reveal”.';
+ else if(!$('modal').open)$('tips').textContent+=' Say “companion” to meet Lumi.';
  voice.showModal()
 }
 $('mic').onclick=$('mic2').onclick=voicePanel;
@@ -804,6 +1048,12 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if(/^(lumi|lumie|loomy|loomi|companion|my companion|meet lumi|my stars)$/.test(word))return act(companion);
+ if($('modal').open&&document.querySelector('.prediction')){
+  const n=parseNumber(word.replace(/^(option|answer|choice|number) /,''));
+  const target=word==='reveal'?document.querySelector('.reveal'):document.querySelectorAll('.prediction')[n-1];
+  if(target&&!target.disabled){dismissVoice();target.click();return true}
+ }
  if(/^(start here|show me around|walkthrough|watch the video|video guide)$/.test(word))return act(startTour);
  if(/^(fly|start flying|fly the boat|start flight|free flight)$/.test(word))return act(fly);
  if(/^(exit flight|land|stop flying)$/.test(word))return act(()=>landAt(current));
@@ -825,6 +1075,8 @@ function execute(text){
  if(/^(mission|field mission|play mission|start mission|start the mission)$/.test(word))return act(lab);
  if(/^(hint|help|give me a hint)$/.test(word)){
   if(!$('modal').open)talk();
+  const hint=document.querySelector('.lumiHint');
+  if(hint){dismissVoice();hint.click();hint.scrollIntoView({block:'nearest'});return true}
   const f=document.querySelector('#inside .feedback:not(.win)');
   if(f&&!document.querySelector('.stage')){dismissVoice();f.textContent=islands[current][8];say(f.textContent);return true}
   if(document.querySelector('.door')){dismissVoice();let m=document.querySelector('#inside .message');m.textContent='Pick the middle of the remaining lockers.';say(m.textContent);return true}
@@ -1262,7 +1514,7 @@ function flightFrame(dt){
  }
  if(beacons.size===6)for(let f of flame)f.material.color.setHex(0xffcf26);
  boat.scale.setScalar(near>=0?.66:1);boat.position.y+=near>=0?1.22:0;
- drawView();
+ animateBug(flightTime,true);drawView();
  boat.position.y-=near>=0?1.22:0
 }
 
@@ -1364,6 +1616,44 @@ function drawView(){
 
 function resize(){aspect=cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,cheap?.62:1.45));renderer.setSize(innerWidth,innerHeight,false);first=true}
 window.addEventListener('resize',resize);resize();
+// A hovering firefly. Keep its position relative to the guide when orbiting.
+const bug=g(scene),face=g(bug),bugEyes=g(face,0,.08,.275);
+ball(face,0x754bcc,0,.1,0,.34,.30,.29);
+ball(face,0x150f3b,0,.075,.117,.301,.234,.204);
+const wings=[];
+for(const side of [-1,1]){
+ low(bugEyes,radiant(0x80fff2),.115*side,.013,.035,.047,.091,.025);
+ low(face,radiant(0xff93ad),.196*side,-.016,.27,.039,.02,.018);
+ pole(face,0x583491,[.11*side,.31,0],[.21*side,.5,.005],.018);
+ low(face,radiant(0xffdb76),.21*side,.5,.005,.045);
+ const wing=g(bug,.17*side,-.075,-.055);
+ low(wing,0x6ff5e2,.292*side,.083,0,.318,.142,.074);
+ low(wing,0x43c4df,.222*side,-.105,0,.23,.105,.061);wings.push(wing)
+}
+part(face,new T.OctahedronGeometry(.071),radiant(0xffd649),0,.323,.198);
+ball(bug,0x4f358e,0,-.144,-.033,.211,.19,.212);
+ball(bug,radiant(0xffe16a),0,-.264,-.025,.18,.19,.18);
+glow(bug,0xffb129,0,-.305,-.036,1.44,.7);
+function animateBug(time,flight,aBug=0,radius=0){
+ bug.visible=!resting;if(resting)return;
+ const u=still?0:time,blink=still?1:Math.min(1,Math.abs((u+.44)%3.6-1.1)*16+.048);
+ bugEyes.scale.y=blink;
+ wings[0].rotation.z=-(.42+.30*sin(u*17));wings[1].rotation.z=-wings[0].rotation.z;
+ bug.quaternion.copy(cam.quaternion);bug.rotateY(-.31+.14*sin(u*1.9));bug.rotateZ(.13*sin(u*2.7));
+ if(flight){
+  bug.position.copy(boat.position);bug.position.x+=1.03+.18*sin(u);bug.position.y+=.83+.13*sin(u*3.7);
+  bug.position.z+=.42;bug.scale.setScalar(.77)
+ }else{
+  const side=Math.min(2.11,radius*aspect*.217);
+  const sweep=side+.08*sin(u*1.7);
+  const height=aspect<.7?2.99:2.4;
+  bug.position.set(x+sweep*cos(aBug)+.91*sin(aBug),height+.14*sin(u*2.53),.91*cos(aBug)-sweep*sin(aBug));
+  bug.scale.setScalar(aspect<.7?.70:1)
+ }
+}
+
+
+refreshLumi=()=>{first=true};
 function update(delta){
  if(inFlight){flightFrame(delta);return}
  let mobile=aspect<=1||innerWidth<=760&&innerHeight>575;
@@ -1374,6 +1664,7 @@ function update(delta){
  let bias=(mobile?0:Math.min(1.72,aspect*.75))*zoom;
  orbit.set(x-bias*cos(a),height,bias*sin(a));
  cam.position.set(orbit.x+r*sin(a),height+r*Math.tan(tilt),orbit.z+r*cos(a));cam.lookAt(orbit);cam.updateMatrixWorld();
+ animateBug(t,false,a,r);
  sky.position.copy(cam.position);sun.position.set(x-5,10,6);sun.target.position.x=x;
  background.position.set(x,0,0);background.rotation.y=a*.73;moon.position.z=-16.8;
  sky.material.uniforms.clock.value=t;
@@ -1414,9 +1705,9 @@ wave=()=>{waving=still?0:1.57};cheer=()=>{if(!still){party=t;wave()}};
 canvas.onpointerdown=e=>{if(inFlight){canvas.setPointerCapture(e.pointerId);pressPoint=e.pointerId;point(e);return}canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,angle,pitch}};
 canvas.onpointermove=e=>{if(inFlight){if(pressPoint===e.pointerId)point(e);return}if(!drag)return;angle=Math.max(-1.19,Math.min(1.19,drag.angle+(drag.x-e.clientX)*.006));pitch=Math.max(-.64,Math.min(1.49,drag.pitch+(e.clientY-drag.y)*.007));first=true};
 canvas.onpointercancel=()=>{pressPoint=drag=null};
-canvas.onpointerup=e=>{if(inFlight){pressPoint=null;return}if(!drag)return;let tap=Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<9;drag=null;if(tap&&Math.abs(x-target)<.5){let ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);if(ray.intersectObject(chars[current].model,true).length)talk();else if(ray.intersectObject(secrets[current],true).length)discover()}};
+canvas.onpointerup=e=>{if(inFlight){pressPoint=null;return}if(!drag)return;let tap=Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<9;drag=null;if(tap&&Math.abs(x-target)<.5){let ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);if(bug.visible&&ray.intersectObject(bug,true).length)companion();else if(ray.intersectObject(chars[current].model,true).length)talk();else if(ray.intersectObject(secrets[current],true).length)discover()}};
 canvas.addEventListener('wheel',e=>{e.preventDefault();if(inFlight)return;zoom=Math.max(.76,Math.min(1.6,zoom+e.deltaY*.00094));first=true},{passive:false});
 show(0);update(.016);requestAnimationFrame(tick)
 }
 
-if(!$('name').textContent)show(0);routeReady=true;openRoute();</script></html>
+if(!$('name').textContent)show(0);routeReady=true;openRoute();routeReadyForLumi=true;</script></html>

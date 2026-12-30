@@ -1,5 +1,7 @@
 """Privacy, coverage, caching and update tests for the public report."""
 import json
+import re
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,6 +11,27 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_companion_coverage(self):
+        """Each topic has distinct choices and two clues. Each realm has two kinds of support."""
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        data=[]
+        for name in ['topics','checks','miniHints','labHints','insights']:
+            declaration=re.search(r'^const '+name+r'=.*?;\s*$',page,re.M|re.S)
+            self.assertIsNotNone(declaration,name)
+            data.append(declaration.group())
+        script='\n'.join(data)+"""
+const assert=require('node:assert/strict');
+assert.deepEqual(Object.keys(checks).sort(),topics.map(t=>t[0]).sort());
+for(const [key,choices] of Object.entries(checks)){
+  assert.equal(choices.length,5,key);
+  assert.equal(new Set(choices).size,5,key);
+  assert(choices.every(s=>typeof s==='string'&&s.trim()),key);
+}
+for(const list of [miniHints,labHints,insights])assert.equal(list.length,6);
+for(const pair of labHints)assert.equal(new Set(pair).size,2);
+"""
+        subprocess.run(['node'],input=script.encode('utf8'),check=True)
+
     def test_catalog(self):
         for name in p.CATALOG:
             self.assertRegex(name,p.NAME)
