@@ -24,7 +24,7 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 #tag{margin-right:75px}#mic{background:#ffcf53}#stateText{font-size:14px}#voice input{margin:0}#commands{margin-top:21px;font-weight:600;font-size:14px}#commands .row{margin-top:6px}#speak{width:18px;height:18px}.reply{display:flex;align-items:center;gap:8px;font-size:14px;margin:16px 0}#listen:disabled{opacity:.6}
 @media(max-width:850px){#mic span{display:none}#mic{width:38px;height:38px;padding:0}}
 @media(max-width:380px){header{left:2%;right:2%}.brand .logo{display:none}#pass{padding:0 8px}}
-@media(max-width:1200px) and (min-width:901px){#modal{max-width:42vw}}
+@media(max-width:1200px) and (min-width:901px){#modal:where(:not(.expedition,.rescuing,.touring,.tracing)){max-width:42vw}}
 #field{background:#edf7ff;color:#142544}
 .stage{padding:16px;background:linear-gradient(110deg,#17113f,#392776);color:white;border-radius:17px;text-align:center;margin-bottom:14px}
 .stage strong{display:block;font-size:20px;color:#ffdc70}.stage small{display:block;margin:6px auto 0;font-size:15px}
@@ -371,6 +371,96 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .rLog{overflow-wrap:anywhere}
 @media(max-width:760px){.rescuing:has(.drillBox:not([hidden])) .rScreen{height:clamp(100px,17dvh,160px)}.drillHead{margin-top:1px;font-size:12px}.drillBox{padding:7px 10px 3px;margin-top:3px}.drillControls{gap:6px}.drillRow{margin-bottom:4px}.drillControls select{padding:3px 5px}.drillCall{font-size:14px}.drillHead button,.drillBox button{padding:6px 0}.rescuing:has(.drillBox:not([hidden])) .rFallback{zoom:.52}}
 
+#modal.expedition{width:min(1110px,97vw);margin:auto;max-height:97dvh;padding:22px 24px 15px;border:1px solid #7877a7;background:radial-gradient(ellipse at 0 0,var(--ink),transparent 58%),#100f2c;color:#fcfaff;box-shadow:0 30px 85px #03041bbd}
+.expedition::backdrop{background:#07081cca}
+.expedition #tag,.xKicker{color:var(--x);font-size:12px;text-transform:uppercase;letter-spacing:1.4px;font-weight:800}
+.expedition #modalTitle{font-size:28px;margin:3px 60px 15px 0}
+.expedition :focus-visible:not(h3){outline:3px solid var(--x);outline-offset:2px}
+.expedition #close,.expedition #mic2{background:#ffffff1c;color:white}
+.expedition button:hover{transform:none;filter:brightness(1.18)}
+.xDeck{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
+.xLeft,.xMain{min-width:0}
+.xLeft{display:flex;flex-direction:column}
+.xWindow{flex:1;position:relative;isolation:isolate;min-height:335px;overflow:hidden;border-radius:21px;background:radial-gradient(ellipse at 50% 75%,var(--ink),transparent),linear-gradient(145deg,#262762,#100e36);border:1px solid #c4c2ff44}
+.xWindow #scene{position:absolute;width:100%;height:100%;cursor:default;touch-action:pan-y}
+.xIcon:not([hidden]){position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(74px,11vw,154px);color:var(--x);text-shadow:0 0 60px var(--x)}
+.xIcon:after,.xIcon:before{content:"";position:absolute;height:66%;aspect-ratio:1;border:2px dotted var(--x);border-radius:50%;opacity:.5;transform:scaleX(1.22) rotate(-20deg)}
+.xIcon:before{transform:rotate(45deg) scaleY(.5)}
+.xChip,.xBanner{position:absolute;color:white;border:1px solid #cbdbff47;background:#0b0928d9;box-shadow:0 3px 18px #0a102744;pointer-events:none}
+.xChip{top:12px;left:12px;color:var(--x);font-size:11px;letter-spacing:1px;padding:7px 12px;border-radius:30px}
+.xBanner{bottom:12px;left:50%;transform:translateX(-50%);font-size:15px;font-weight:750;padding:8px 16px;max-width:96%;white-space:nowrap;border-radius:18px}
+.xStages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:8px 0}
+.xStages button{min-width:0;min-height:57px;background:#ffffff12;color:#cdcdeb;border-radius:12px;padding:6px 3px;font-size:11px;line-height:1.15;overflow-wrap:anywhere}
+.xStages b{display:block;font-size:14px;margin-bottom:4px}
+.xStages .xLit{background:#124953;color:#9bffe3}
+.xStages [aria-current=step]{background:var(--ink);color:white;box-shadow:inset 0 0 0 2px var(--x)}
+.xTools,.xDetail,.xFoot,.xTiles,.xCases{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.xTools,.xDetail{justify-content:space-between}
+.xCases{gap:4px}.xCases:before{content:"Practice";font-size:13px;margin-right:4px}
+.xCases button{width:32px;height:32px;background:#ffffff14;border-radius:50%;font-size:13px}
+.xCases [aria-pressed=true]{background:var(--x);color:#120f2b}
+.xShare,.xFoot button,.xDetail button,.xText,.expedition .lumiHint{color:var(--x);padding:8px 0;font-size:14px;background:none}
+.xDetail{font-size:12px;color:#c0c5e0;margin-top:7px}
+.xFoot{border-top:1px solid #ffffff21;margin-top:12px;gap:18px}
+.xFoot button{color:#d2daf3}.xFoot button:last-child{margin-left:auto}
+.xMain{align-self:center;padding:8px 0;overflow-wrap:anywhere}
+.xMain h3{outline:none;font-size:26px;letter-spacing:-.65px;line-height:1.1;margin:6px 0}
+.xIntro{font-size:16px;line-height:1.45;color:#e1e6fd;margin:9px 0 14px}
+.xLab,.xLog,.xAward{background:#070920a8;border:1px solid #8987c85c;border-radius:16px;padding:15px;margin:10px 0}
+.xData{color:var(--x);font-weight:700;font-size:15px}
+.xRead{font:700 18px/1.4 Consolas,monospace;margin:8px 0;color:#ffde87}
+.xDial{width:100%;accent-color:var(--x);margin:10px 0 0;padding:0;height:30px;cursor:pointer}
+.xOption,.xUndo{flex:1 1 auto;padding:10px 13px;border-radius:12px;background:#242649;border:1px solid #615f90;color:#f4f5ff;font-size:15px;min-width:43px}
+.xUndo{color:#ffe3a6;background:none}.xOption[aria-pressed=true]{background:var(--ink);border-color:var(--x);color:var(--x);box-shadow:inset 0 0 0 1px var(--x)}
+.xOption[aria-pressed=true]:before{content:"✓  "}.xOption:disabled,.xUndo:disabled{opacity:.5}
+.xFeedback:not(:empty){background:#482241;color:#ffe2cd;border-radius:12px;margin:8px 0;font-size:14px;padding:10px 13px}
+.xRun{display:block;width:100%;border-radius:22px;padding:12px 16px;background:#ffda76;color:#17102b;font-weight:800;font-size:16px;margin:8px 0 4px}
+.xText,.expedition .lumiHint{margin-right:16px}.xText{color:#d9e2ff}
+.xMain .clueBox{display:inline-block}.xMain .clueBox>div:not(:empty){padding:10px 13px;background:#32325b;color:#edf1ff;border-radius:10px}
+.xLog{font:15px/1.65 Consolas,monospace;color:#96ffe3}.xLog small,.xMuted{display:block;font:13px/1.4 "Segoe UI",sans-serif;color:#c9cef0;margin-top:8px}
+.xAward{background:var(--ink);color:var(--x);font-weight:800}
+.xLink{width:100%;font-size:14px;background:#111433;color:white}
+.xLink[hidden]{display:none!important}
+.xWindow .xBanner{left:10px;bottom:9px;transform:none;font-size:13px;padding:6px 12px}
+.xWindow .xBanner:empty{display:none}
+.xIcon:not([hidden]){background:radial-gradient(circle at 17% 22%,#fff 1px,transparent 2px) 0 0/79px 101px,radial-gradient(circle at 69% 48%,#fff9 1px,transparent 2px) 0 0/126px 84px}
+.xVisual{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 3px;align-items:center}
+.xVisual i{width:20px;height:13px;border:1px solid #b6c7f755;border-radius:5px;background:#252747}
+.xVisual i.on{background:var(--x);box-shadow:0 0 7px #8beeef49}
+.xVisual i.extra{background:#ff9875}
+.xVisual i.cake{border-radius:50%;height:18px;background:#503656;border:2px solid #c38154}
+.xVisual i.cake.on{background:radial-gradient(#fbe780 21%,#ce6324 22% 39%,#ffae46 40%);border-color:#ffcb65}
+.xVisual span{font-size:12px;color:#c8d7ff;margin:0 5px}
+.xVisual i:nth-child(5n){margin-right:3px}
+.xVisual:empty{display:none}
+.xSignal{height:5px;border-radius:4px;background:#3b3361;flex:1;position:relative;margin:13px 8px}
+.xSignal b{position:absolute;transform:translate(-50%,-50%);color:var(--x);background:var(--ink);border:1px solid var(--x);display:grid;place-items:center;border-radius:50%;width:25px;height:25px;font-size:13px}
+.xSignal b.target{color:#180c2f;background:#ffda76;border-color:#ffda76}
+.xStages [aria-current=step]{position:relative}
+.xCases button{border:1px solid #ffffff40}
+@media(max-width:790px){.xWindow .xBanner{font-size:11px;bottom:6px;left:6px;padding:5px 9px}.xStages span{display:none}.xStages button{min-height:37px}.xStages b{margin:0}.xVisual i{width:14px;height:11px}.xVisual i.cake{height:14px}}
+.xMain .resource{color:#163052;background:#f2f0ff}
+.xIndex{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0 14px}
+.xCard{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;border-left:4px solid var(--x);background:#1c2042;border-radius:14px;padding:11px;color:white;line-height:1.21;font-size:15px}
+.xCard small,.xCard span{font-size:12px;color:var(--x)}.xCard span{margin-top:auto}
+@media(max-width:790px),(max-aspect-ratio:1/1){
+ #modal.expedition{width:min(97vw,610px);padding:14px}
+ .expedition #modalTitle{font-size:22px;margin:4px 53px 10px 0}
+ .expedition #tag,.xKicker{font-size:10px;letter-spacing:1px}
+ .expedition #mic2,.expedition #close{top:9px;width:31px;height:31px}.expedition #mic2{right:47px}.expedition #close{right:9px}
+ .xDeck{grid-template-columns:minmax(0,1fr);gap:8px}
+ .xWindow{flex:none;height:clamp(155px,25dvh,265px);min-height:0}
+ .xBanner{bottom:6px;font-size:12px;padding:5px 11px}.xChip{top:6px;left:6px;font-size:10px;padding:5px 9px}
+ .xStages{gap:3px;margin:5px 0}.xStages button{font-size:10px;min-height:42px;padding:5px 2px}.xStages b{font-size:12px;margin-bottom:2px}
+ .xMain{padding:0}.xMain h3{font-size:21px;margin:4px 0}.xIntro{font-size:14px;margin:6px 0 9px}
+ .xCases button{width:29px;height:29px}.xCases:before,.xShare,.xDetail button{font-size:12px}
+ .xTools{gap:4px}.xDetail{margin-top:0;font-size:11px}.xFoot{gap:10px}.xFoot button,.xText,.expedition .lumiHint{font-size:13px}
+ .xLab,.xLog,.xAward{padding:10px;margin:7px 0}.xData{font-size:14px}.xOption,.xUndo{font-size:14px;padding:8px 10px}
+ .xRead{font-size:16px;margin:5px 0}.xDial{height:22px;margin-top:6px}
+}
+@media(max-width:375px){.xStages span{display:none}.xCases:before{content:"Case"}.xCases button{width:26px;height:28px}.xCard{font-size:13px}.xFoot{gap:8px}}
+
+
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
 <header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>ComputingSG</small>Atlas</div></div>
@@ -465,6 +555,9 @@ function show(n){
  let prev=current;current=(n+islands.length)%islands.length;
  const [title,guide,caption,color]=islands[current];
  $('name').textContent=title;$('who').textContent=guide;$('text').textContent=caption;$('field').title=missions[current];$('talk').textContent='Talk to '+guide+'  →';
+ $('sos').replaceChildren();add($('sos'),'span',current?'✦':'SOS');$('sos').append(current?' Missions':' Rescue');
+ $('sos').setAttribute('aria-label',current?'All realm missions':'Rescue Baya’s spacecraft');
+ $('field').textContent=current?'Mission':'Missions';$('field').title=current?missionLabel(current):'All six realm missions';
  $('isle').textContent='REALM  0'+(current+1)+'  /  06';$('badge').textContent=marks.size+' / 6';
  $('dots').replaceChildren(...islands.map((item,i)=>{let b=document.createElement('button');b.title=item[0];b.setAttribute('aria-label',item[0]);b.setAttribute('aria-pressed',i===current);b.onclick=()=>show(i);return b}));
  moveScene(current,prev);
@@ -472,7 +565,8 @@ function show(n){
   try{history.replaceState(null,'','#'+routeNames[current])}catch{}
  }
 }
-function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();
+function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopMission();
+ if(location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#lumi')pinRoute(inFlight?'fly':routeNames[current]);
@@ -652,11 +746,11 @@ function companion(){
   const row=add(p,'div','','nodeButtons');
   for(const id of again)button(row,'↻ '+lookup[id][2],()=>lesson(id,'quiz'),'chip')
  }
- rescueLink(p);
+ missionLink(p,current);
  const here=primary[current];
  add(p,'div',islands[current][0],'mapLabel');
  button(p,(marks.has(current)?'✓  ':'')+'Talk to '+islands[current][1],talk,'choice');
- button(p,(medals.has(current)?'✓  ':'')+missions[current],lab,'choice');
+ button(p,(medals.has(current)?'✓  ':'')+missions[current],quickLab,'choice');
  button(p,'Explore '+lookup[here][2]+' →',()=>lesson(here),'lumiText');
  add(p,'small',localOnly?'Storage is unavailable. New progress lasts for this page only.':'Your progress stays in this browser. On a shared device, others using this profile can see it.','lumiHelp');
  const tools=add(p,'div','','nodeButtons');
@@ -1166,7 +1260,7 @@ function pythonEngine(){
   const unavailable='Python could not load. Retry when connected or switch to Guided to keep playing.';
   try{
    if(!worker){
-    worker=new Worker('./orchid-worker.js?v=2');
+    worker=new Worker('./orchid-worker.js?v=3');
     status('Loading Python for the first time…')
    }else status('Checking the function…');
    const current=worker;
@@ -1195,8 +1289,9 @@ function rescueLink(p){
  const b=button(p,rescued?'✦  Rescue complete · Fly again →':rescueLevel?'Resume the rescue · '+rescueLevel+' / 5 →':'Rescue Baya’s spacecraft →',rescue,'traceLink rescueLink');
  add(b,'small','Debug five Python programs and launch the ship')
 }
-$('sos').onclick=rescue;
+$('sos').onclick=()=>current?allMissions():rescue();
 function rescue(pythonFirst=false,drill=null){
+ if(current!==0||inFlight)show(0);
  const runtime=pythonEngine(),drafts=[];let pythonMode=pythonFirst===true;
  const modal=$('modal'),p=panel('Rescue the Orchid','ComputingSG   /   Python mission');
  pinRoute(route());modal.classList.add('rescuing');window.speechSynthesis?.cancel();
@@ -1539,7 +1634,8 @@ function rescue(pythonFirst=false,drill=null){
   page();heading('Five systems online','Ready for liftoff','Baya has sent the all-clear. Launch the Orchid to bring our pilot home.');
   const log=add(body,'div','','rLog');for(const r of repairs)add(log,'div','✓  '+r.part+'   /   '+lookup[r.topic][2]);
   go(rescued?'Launch again →':'Launch the Orchid →',launch);
-  if(rescued)button(body,'Practise the repairs again',again,'rReview')
+  if(rescued)button(body,'Practise the repairs again',again,'rReview');
+  button(body,'All missions →',allMissions,'rReview')
  }
  function launch(){
   airborne=true;settled=false;elapsed=0;page();
@@ -1557,7 +1653,7 @@ function rescue(pythonFirst=false,drill=null){
   add(body,'p','One last challenge. Why would subtracting 2 from 3 skip the base case? Trace 3, 1, −1 and explain it to a friend.','rInfo');
   go('Explore recursion →',stackLab);
   button(body,'Replay launch',launch,'rReview');button(body,'Practise again',again,'rReview');
-  button(body,'My passport',passport,'rReview')
+  button(body,'My passport',passport,'rReview');button(body,'All missions →',allMissions,'rReview')
  }
  function again(){drafts.length=guidedDrafts.length=0;rescueLevel=0;settled=false;saveRescue();challenge()}
  rescueAction=word=>{
@@ -1795,7 +1891,7 @@ function askPanel(unknown=false){
 
 $('mapBtn').onclick=topicMap;
 $('modal').addEventListener('close',()=>{
- if(!$('modal').open){stopRescue();stopTrace();stopTour();pinRoute(inFlight?'fly':routeNames[current]);selectedTopic='';if(readAloud)window.speechSynthesis?.cancel()}
+ if(!$('modal').open){stopMission();stopRescue();stopTrace();stopTour();pinRoute(inFlight?'fly':routeNames[current]);selectedTopic='';if(readAloud)window.speechSynthesis?.cancel()}
 });
 function talk(){
  if(inFlight)landAt(current);wave();let [place,guide,cap,color,msg,opts,right,yes,hint,links]=islands[current];
@@ -1810,7 +1906,7 @@ function talk(){
  choices.replaceChildren();feedback.classList.add('win');feedback.textContent=(marks.has(current)?'Correct! ':'Stamp earned! ')+yes;
  tips?.remove();if(!marks.has(current)||missed)celebrate(p,(missed?'You found another way! ':'')+insights[current]);
  marks.add(current);$('badge').textContent=marks.size+' / 6';try{localStorage.setItem('atlas-v1',JSON.stringify([...marks]))}catch{}
- say(yes);cheer();button(p,missions[current]+'  →',lab,'choice');if(links.length){add(p,'div',guide+' recommends','label');resource(p,links[0])}button(p,marks.size===6?'See your passport  →':'Visit the next realm  →',()=>{if(marks.size===6)passport();else{let n=current+1;while(marks.has(n%6))n++;$('modal').close();show(n)}},'cta gold');
+ say(yes);cheer();missionLink(p,current);button(p,missions[current]+'  →',quickLab,'choice');if(links.length){add(p,'div',guide+' recommends','label');resource(p,links[0])}button(p,marks.size===6?'See your passport  →':'Visit the next realm  →',()=>{if(marks.size===6)passport();else{let n=current+1;while(marks.has(n%6))n++;$('modal').close();show(n)}},'cta gold');
  }));
  button(p,'Browse '+place+' resources  →',()=>directory(true),'skip')
 }
@@ -1834,7 +1930,7 @@ function passport(){
  let lights=0;try{lights=new Set(JSON.parse(localStorage.getItem('atlas-flight-v2')||'[]')).size}catch{}
  add(p,'p','Flight lights · '+lights+' / 6. Tap Fly to steer the bumboat between ports.');
  if(rescued)add(p,'div','✦   Orchid Rescue   ·   Pilot badge','rBadge');
- rescueLink(p);
+ missionList(p);
  button(p,'✦  Lumi · '+solved.size+' stars →',companion,'askPrompt');
  button(p,'Knowledge map · '+visited.size+' self-checks revealed   →',topicMap,'askPrompt');
  add(p,'p','Field missions · '+medals.size+' / 6. Tap a realm below to visit its guide. A diamond marks each completed mission.');add(p,'p','Hidden Singapore · '+found.size+' / 6. Look for a gold sparkle near each guide. Tap the object below it.');islands.forEach(([title,guide,,color],i)=>{let b=button(p,(marks.has(i)?'✓  ':'○  ')+title+'   ·   '+guide+(medals.has(i)?'  ◆':''),()=>{$('modal').close();show(i)},'choice');b.style.borderLeft='7px solid '+color});
@@ -1862,10 +1958,15 @@ window.addEventListener('keydown',e=>{if(inFlight||$('modal').open||$('voice').o
 $('pause').onclick=()=>{still=!still;motion()};function motion(){$('pause').textContent=still?'▶':'Ⅱ';$('pause').title=still?'Resume motion':'Pause motion';$('pause').setAttribute('aria-label',$('pause').title)}
 motion();
 
-$('field').onclick=lab;
+$('field').onclick=()=>current?lab():allMissions();
 var routeReady=false,routeReadyForLumi=false;const routeNames=['parcel-moon','glowcap-forest','prism-peaks','sunken-keep','cloud-armada','starfall-spires'];
 function openRoute(){
  const route=location.hash.slice(1);
+ if(route==='missions')return allMissions();
+ if(route.startsWith('mission/')){
+  const step=readExpedition(route);
+  return step?expedition(step.i,step.k,step.s,step.python):allMissions()
+ }
  if(route.startsWith('practice/')){
   const drill=readDrill(route);
   if(drill)return rescue(drill.python,drill);
@@ -1886,7 +1987,7 @@ function openRoute(){
  }
 
  const index=routeNames.indexOf(location.hash.slice(1));
- if(index>=0){if($('modal').matches('.tracing,.rescuing'))$('modal').close();if(inFlight)landAt(index);else show(index)}
+ if(index>=0){if($('modal').matches('.tracing,.rescuing,.expedition')||$('modal').querySelector('.xIndex'))$('modal').close();if(inFlight)landAt(index);else show(index)}
 }
 window.addEventListener('hashchange',openRoute);
 const clues=[
@@ -1905,6 +2006,514 @@ function discover(){
 }
 $('secret').onclick=discover;
 
+// Realm expeditions. Numbers in a link select a published example, never executable text.
+const expeditions=[null,
+ ['Mooncake Express','Midnight baker','Kopi lights the lanterns along the forest path. Every table has a mooncake!','✿','#91f7bd','#134847','loops'],
+ ['The Crystal Harvest','Harvest analyst','Pip sends the verified harvest report down the mountain. The market is open!','◇','#cdb6ff','#423378','knn'],
+ ['The Coral Watch','Reef guardian','Taro reconnects the reef stations. The crew can check every signal from the keep.','⚓','#79eaff','#094769','safety'],
+ ['The Last Sky Ferry','Fleet navigator','Nori brings the last passenger home. A trail of lanterns lights the cloud sea.','✈','#ffbb93','#662840','numbers'],
+ ['The Starlight Trial','Star architect','Lux opens the observatory. The new explorers can follow the stars on their first visit.','✦','#ffacd9','#512961','testing']
+];
+// A numeric task adjusts a physical quantity. A selection task uses one bit per item.
+// In the Python editor, selections become a count or a decision on one item.
+function task(name,title,focus,goal,vars,cases,target,starter,hint,why,unit,trace){
+ return {name,title,focus,goal,vars:vars.split(' '),cases,target,starter,hint,why,unit,trace}
+}
+const voyages=[null,[
+ task('mix','Stock the bakery','Variables','Kopi needs one scoop per cake. Combine both jars and set the scoop counter.',
+ 'jade gold',[[4,3],[2,7],[6,0],[1,4]],(a,b)=>a+b,'jade - gold','Move all the scoops into one bowl. What happens if a jar is empty?','Addition combines the two quantities. An empty jar contributes zero.','scoops',([a,b])=>[a+' jade',b+' gold',(a+b)+' scoops']),
+ task('grow','Wake the glow yeast','Loops','Each bell doubles the dough. Start with the pieces shown and find the quantity after all the bells.',
+ 'pieces bells',[[2,3],[3,2],[1,4],[4,0]],(n,b)=>n*2**b,'pieces + bells','Double the current value at every bell. In Python, try a for loop over range(bells).','The next step uses the updated value. With zero bells the starting batch stays unchanged.','pieces',([n,b])=>Array.from({length:b+1},(_,i)=>n*2**i+' pieces')),
+ task('bake','Program the oven','Sequence','Build a program that doubles the tray at every bell, then adds the gift cakes once. Tap the steps in order.',
+ 'tray bells gifts',[[2,2,1],[3,1,2],[1,3,3],[5,0,1]],(a,b,c)=>a*2**b+c,'(tray + gifts) * 2','Repeat the doubling first. Gifts must never go through the oven.','A gift added early doubles with the tray. Moving a step outside a loop changes the result.','cakes',([n,b,c])=>[...Array.from({length:b+1},(_,i)=>n*2**i+' on tray'),'+'+c+' gifts',n*2**b+c+' cakes']),
+ task('pack','Fill the lantern boxes','Integer division','Each lantern box must be full. Set how many full boxes Kopi can seal.',
+ 'cakes capacity',[[17,4],[14,3],[9,5],[3,6]],(n,c)=>Math.floor(n/c),'cakes % capacity','Fit as many complete groups as possible. In Python, // gives the integer quotient.','Whole boxes use the quotient. Leftover cakes cannot make another full box.','boxes',([n,c])=>[n+' cakes',c+' per box',Math.floor(n/c)+' full',n%c+' left']),
+ task('share','Share the last cakes','Remainders','Share the cakes equally among the tables. Put only the leftovers on Kopi’s tasting plate.',
+ 'cakes tables',[[23,5],[16,4],[20,7],[3,4]],(n,c)=>n%c,'cakes // tables','Subtract all complete rounds of sharing. In Python, % gives the remainder.','The leftover count must be smaller than the number of tables. Otherwise another round is possible.','left over',([n,c])=>[n+' cakes',Math.floor(n/c)+' each',n%c+' left'])
+],[
+ task('distance','Calibrate the scanner','Distance','Pip measures sweetness on one scale. Find the distance between the new fruit and a sample. Distance cannot be negative.',
+ 'fruit sample',[[3,8],[9,3],[5,5],[2,9]],(a,b)=>Math.abs(a-b),'fruit - sample','Count the gaps on the ruler. In Python, abs removes the sign of a difference.','Absolute difference measures distance on one axis, regardless of which reading is larger.','units',([a,b])=>['Fruit '+a,'Sample '+b,Math.abs(a-b)+' apart']),
+ task('near','Pick the closest fruit','Nearest neighbours','Select the three closest samples by sweetness. Use the distance from the target, even when a sample lies below it.',
+ 'target a b c d e',[[5,9,4,2,10,7],[6,7,1,9,2,4],[4,1,8,2,9,5],[3,5,7,4,8,6]],(x,...v)=>v.map(n=>Math.abs(x-n)).sort((a,b)=>a-b)[2],'min(a, b, c, d, e)','Sort the five distances from small to large. The third is the radius that includes three samples.','The nearest three fit inside the smallest radius that covers three points. All five distances here are distinct.','radius',([x,...v])=>v.map(n=>Math.abs(x-n)).sort((a,b)=>a-b).slice(0,3).map(n=>'Distance '+n)),
+ task('mango','Cast the deciding vote','Majority vote','M is mango and P is pear. Choose the fruit that wins the vote from the nearest samples. Each neighbour has one vote.',
+ 'mangoes pears',[[2,3],[4,1],[3,0],[1,2]],(a,b)=>a>b,'mangoes < pears','Compare the two counts. For the Python rule, True means mango.','The majority label is a prediction. Only checking the fruit can tell us whether it was correct.','mango wins',([a,b])=>[a+' mango',b+' pear',a>b?'Mango wins':'Pear wins']),
+ task('correct','Audit the harvest','Model evaluation','Pip predicted mango for every fruit in this crate. Select the predictions that match the inspected labels.',
+ 'total errors',[[6,2],[5,1],[6,3],[4,0]],(a,b)=>a-b,'total + errors','Each pear is an error. Subtract the errors from all predictions.','A correct prediction matches the inspected label. Check a separate sample before trusting the sorter on the next harvest.','correct',([n,e])=>[n+' inspected',e+' errors',n-e+' correct']),
+ task('accuracy','Send the market report','Accuracy','Set the accuracy as a whole percentage. Every example here has an exact whole-number answer.',
+ 'correct total',[[8,10],[3,4],[9,20],[0,5]],(a,b)=>100*a/b,'correct // total','Count correct predictions out of all inspected fruit. Multiply by 100 before dividing.','Accuracy counts all correct predictions. It can still hide poor results for a rare fruit.','percent',([a,b])=>[a+' correct',b+' checked',100*a/b+'% accuracy'])
+],[
+ task('route','Reconnect the reef','Packet order','Tap the packet numbers in ascending order to reconstruct a sonar message. The first packet is numbered 1.',
+ 'first last',[[1,4],[1,5],[1,6],[1,1]],(a,b)=>b-a+1,'last - first','Start with packet 1. When counting a range, include both endpoints.','Sequence numbers let a receiver place packets back in order even when they arrive out of order.','packets',([a,b])=>Array.from({length:b-a+1},(_,i)=>'Packet '+(a+i))),
+ task('gap','Find the lost ping','Missing data','One numbered packet is missing. Select its number so Taro can request just that packet again.',
+ 'expected_sum received_sum',[[15,12],[21,16],[28,26],[10,9]],(a,b)=>a-b,'received_sum - expected_sum','Compare the complete sequence with what arrived. Exactly one number is absent and none repeat.','With one missing item and no duplicates, the difference between the two sums gives its number.','missing',([a,b])=>['Expected '+a,'Received '+b,'Request '+(a-b)]),
+ task('flag','Guard the dive pass','Boolean OR','Use Taro’s screening rule. Flag every message that asks for a login code OR a sign-in through a supplied link. The messages are fictional.',
+ 'asks_code login_link',[[1,0],[0,1],[1,1],[0,0]],(a,b)=>!!(a||b),'asks_code == 1 and login_link == 1','Either signal is enough to flag a request. A message with neither signal can still need checking.','The rule flags either warning sign. A flag calls for review. It does not prove who sent the message.','flag',([a,b])=>['Code '+a,'Link '+b,a||b?'Flag':'No flag']),
+ task('allow','Check the tide gate','Boolean AND','Open each gate only if both checks pass. The crew must be on the roster AND the dive must be cleared.',
+ 'roster cleared',[[1,1],[0,1],[1,0],[0,0]],(a,b)=>!!(a&&b),'roster == 1 or cleared == 1','Check both columns. If either check fails, the gate stays shut.','AND requires both conditions. One positive result alone cannot open the gate.','open',([a,b])=>['Roster '+a,'Clearance '+b,a&&b?'Gate open':'Gate closed']),
+ task('spare','Trim the crew manifest','Data minimisation','The public board needs only a route and the number of available seats. Select the two fields to publish.',
+ 'seats booked',[[12,5],[9,9],[8,3],[10,0]],(a,b)=>a-b,'seats + booked','You can show remaining capacity without displaying any passenger details.','A public total can serve the task without publishing names or contact details.','free seats',([a,b])=>[a+' seats',b+' booked',a-b+' free'])
+],[
+ task('seats','Ready the fleet','Multiplication','All sky ferries have the same capacity. Set the total number of seats available for the first crossing.',
+ 'ferries size',[[3,5],[4,4],[2,6],[1,5]],(a,b)=>a*b,'ferries + size','Add one group of seats per ferry.','Multiplication counts equal groups in a single operation.','seats',([a,b])=>Array.from({length:a},(_,i)=>(i+1)*b+' seats')),
+ task('trips','Plan the crossings','Ceiling division','Choose the fewest crossings for everyone. Each ferry can make another trip. A partly full crossing still counts.',
+ 'people seats',[[25,6],[18,6],[29,4],[0,5]],(a,b)=>Math.ceil(a/b),'people // seats','Check for a remainder after the full loads. A nonzero remainder needs another trip.','Rounding up covers the last passenger. An exact multiple needs no extra crossing.','trips',([a,b])=>a?Array.from({length:Math.ceil(a/b)},(_,i)=>Math.min((i+1)*b,a)+' aboard'):['No trips']),
+ task('load','Balance the cargo','Combinations','Select crates that exactly fill the cargo limit. Each crate can travel only once.',
+ 'limit used',[[10,4],[12,7],[11,3],[9,9]],(a,b)=>a-b,'used - limit','Try a large crate and look for a second crate equal to the space left.','Subtract each weight from the remaining limit. Zero means the hold is exactly full.','space left',([a,b])=>[a+' capacity',b+' loaded',a-b+' spare']),
+ task('fast','Chart the fastest route','Path costs','Choose the faster two-leg route. Add both legs in minutes before comparing the routes.',
+ 'a1 a2 b1 b2',[[2,9,5,4],[4,3,2,7],[6,3,5,2],[4,4,6,3]],(a,b,c,d)=>a+b<c+d,'a1 < b1','A fast first leg may lead to a long second leg. In Python return True for route A.','A route’s cost is the sum of its legs. Choosing the cheapest first edge can miss a faster route.','A faster',([a,b,c,d])=>['A · '+(a+b)+' min','B · '+(c+d)+' min',a+b<c+d?'Route A':'Route B']),
+ task('wait','Read the delay board','Median','Find the median delay in minutes. Put all five times in order and choose the middle value.',
+ 'a b c d e',[[2,15,4,3,6],[9,1,2,20,7],[8,4,12,6,3],[1,2,3,4,5]],(...v)=>v.sort((a,b)=>a-b)[2],'(a+b+c+d+e) // 5','Two readings belong below the median and two above it.','An extreme delay can pull up the mean. The median depends on the middle position.','minutes',v=>v.slice().sort((a,b)=>a-b).map(x=>x+' min'))
+],[
+ task('panel','Recruit a test crew','Sampling','Select four explorers, with two beginners and two experienced players. Lux needs feedback from both groups.',
+ 'beginners experts',[[2,2],[1,3],[3,1],[2,1]],(a,b)=>a===2&&b===2,'beginners + experts == 4','Check each group separately. Four people can all have the same experience.','Both groups have a voice in this trial. Four people still cannot represent every future visitor.','balanced',([a,b])=>[a+' new',b+' expert',a===2&&b===2?'Balanced':'Rebalance']),
+ task('valid','Test the turnstile','Input validation','Select every group size accepted by the lift. The valid range is 1 through the displayed limit, inclusive.',
+ 'group limit',[[1,6],[6,6],[0,4],[7,6],[3,4]],(n,l)=>n>=1&&n<=l,'group < limit','Include the smallest and largest valid groups. Exclude zero and any group above capacity.','The lower and upper bounds are inclusive. Test values on both sides of each boundary.','valid',([n,l])=>['Size '+n,'Limit '+l,n>=1&&n<=l?'Accept':'Reject']),
+ task('edges','Probe both boundaries','Boundary tests','Select exactly four tests. At each end of the valid range choose the endpoint and the first value just outside.',
+ 'value low high',[[2,2,6],[8,3,7],[5,2,8],[0,1,5],[6,2,6]],(x,a,b)=>[a-1,a,b,b+1].includes(x),'low <= value <= high','At the lower edge choose low − 1 and low. At the upper edge choose high and high + 1.','The two adjacent pairs reveal off-by-one mistakes that an ordinary middle value may miss.','edge test',([x,a,b])=>['Lower '+a,'Upper '+b,'Test '+x]),
+ task('defect','Find the faulty lamp','Debugging','The light should turn on at the threshold or higher. Select every reading where the observed light contradicts that rule.',
+ 'reading threshold lit',[[5,5,0],[8,6,1],[2,4,1],[3,5,0]],(x,t,l)=>(x>=t)!==!!l,'reading > threshold','For each reading predict the light first, then compare your prediction with the observed state.','A failing test records an expected result and a different observed result. Equality is an important case.','mismatch',([x,t,l])=>[x>=t?'Expect on':'Expect off',l?'Saw on':'Saw off',(x>=t)!==!!l?'Mismatch':'Match']),
+ task('improved','Open the observatory','Usability testing','Both trials used the same number of beginners. Set how many more finished unaided after Lux added labels to the star map.',
+ 'before after',[[3,8],[4,6],[1,7],[5,5]],(a,b)=>b-a,'before + after','Compare the new count with the old count. An unchanged result gives zero.','This trial shows a change in completions. More trials would help check whether the labels caused it.','more finished',([a,b])=>['Before '+a,'After '+b,'Gain '+(b-a)])
+]];
+
+function expeditionGame(t,v,sample){
+ const [a,b,c,d]=v,answer=t.target(...v);
+ const dial=(max=24)=>({kind:'dial',max,answer});
+ const tiles=(labels,ids,summary='')=>({kind:'tiles',labels,answer:ids,summary});
+ const choice=(labels,index,summary='')=>({kind:'choice',labels,answer:index,summary});
+ const seq=(labels,steps,summary)=>({kind:'sequence',labels,answer:steps,summary});
+ const ids=flags=>flags.flatMap((f,i)=>f?[i]:[]);
+ const rotate=list=>list.slice(sample%list.length).concat(list.slice(0,sample%list.length));
+ const range=n=>Array.from({length:n},(_,i)=>i+1);
+ switch(t.name){
+  case 'bake':return seq(['Add gifts','Double'],[...Array(b).fill(1),0],'Tray · '+a+'   /   Bells · '+b+'   /   Gifts · '+c);
+  case 'near':{
+   const values=v.slice(1);
+   return tiles(values.map(x=>'Fruit '+x),ids(values.map(n=>Math.abs(n-a)<=answer)),'Target sweetness · '+a)
+  }
+  case 'mango':return choice(['Mango','Pear'],answer?0:1,rotate([...Array(a).fill('M'),...Array(b).fill('P')]).join('  ·  '));
+  case 'correct':{
+   const fruit=rotate(range(a).map(n=>n<=b?'Pear':'Mango'));
+   return tiles(fruit.map((f,i)=>(i+1)+' · '+f),ids(fruit.map(f=>f==='Mango')),'Inspected labels')
+  }
+  case 'accuracy':return dial(100);
+  case 'route':{
+   const pkts=rotate(range(b).reverse());
+   return seq(pkts.map(x=>'#'+x),range(b).map(n=>pkts.indexOf(n)),'Arrival order')
+  }
+  case 'gap':{
+   const n=Math.round((Math.sqrt(1+8*a)-1)/2);
+   return choice(range(n).map(x=>'#'+x),answer-1,'Received · '+rotate(range(n).filter(x=>x!==answer).reverse()).join('   '))
+  }
+  case 'flag':{
+   const signals=rotate([
+    [['Send your login code to renew.',1],['Dive time changed. Check the harbour board.',0],['Sign in through this link for free gear.',1],['The tide is rising. Return to the dock.',0]],
+    [['New permit. Sign in at this link.',1],['Check the schedule in your usual app.',0],['Meet at the jetty at noon.',0],['The red boat is late.',0]],
+    [['Share your login code to collect a prize.',1],['Use this link to sign in and send your code.',1],['The aquarium is closed.',0],['Sign in with the link in this message.',1]],
+    [['The tide is low.',0],['Check the life jackets.',0],['Reply with your login code.',1],['Read the map at the pier.',0]]
+   ][sample]);
+   return tiles(signals.map(x=>x[0]),ids(signals.map(x=>x[1])),'Dive channel · select all flags')
+  }
+  case 'allow':{
+   const gates=rotate([[0,1],[1,1],[1,0],sample%2?[1,1]:[0,0]]);
+   return tiles(gates.map(([r,q],i)=>String.fromCharCode(65+i)+' · '+(r?'Yes':'No')+' / '+(q?'Yes':'No')),ids(gates.map(([r,q])=>r&&q)),'Roster / dive cleared')
+  }
+  case 'spare':{
+   const fields=rotate([['Crew name','Home address','Birth date','Cabin number'][sample],'Route','Phone number','Free seats','Pass ID']);
+   return tiles(fields,ids(fields.map(f=>f==='Route'||f==='Free seats')),'Public board · '+a+' seats, '+b+' booked')
+  }
+  case 'trips':return dial(10);
+  case 'load':{
+   const weights=rotate([[4,7,6,2],[7,4,5,6],[3,5,8,7],[5,9,3,2]][sample]);
+   return {kind:'load',labels:weights.map(x=>x+' kg'),weights,answer:a,summary:'Cargo limit · '+a+' kg'}
+  }
+  case 'fast':return choice(['A · '+a+' + '+b+' min','B · '+c+' + '+d+' min'],answer?0:1,'Two possible routes');
+  case 'wait':return choice(v.map(x=>x+' min'),v.indexOf(answer),'Delay board');
+  case 'panel':{
+   const people=rotate(['Mei · New','Ari · Expert','Sam · Expert','Li · New','Jo · New','Zee · Expert']);
+   return {kind:'panel',labels:people,answer:2,summary:'Choose a balanced crew'}
+  }
+  case 'valid':{
+   const sizes=rotate([0,b,1,b+1,b-1]);
+   return tiles(sizes.map(String),ids(sizes.map(n=>n>=1&&n<=b)),'Lift capacity · '+b)
+  }
+  case 'edges':{
+   const tests=rotate([b,c-1,b-1,c+1,b+1,c]);
+   return tiles(tests.map(String),ids(tests.map(x=>t.target(x,b,c))),'Valid range · '+b+' to '+c)
+  }
+  case 'defect':{
+   const obs=rotate([[b-2,sample%2],[b-1,1],[b,sample===2?1:0],[b+1,sample===1?0:1]]);
+   return tiles(obs.map(([n,on])=>n+' · '+(on?'On':'Off')),ids(obs.map(([n,l])=>t.target(n,b,l))),'Threshold · '+b)
+  }
+  default:return dial()
+ }
+}
+function expeditionScore(t,v,game,values){
+ const {kind,answer,labels}=game;
+ if(kind==='dial'||kind==='choice'){
+  if(!values.length)return [false,'Choose an answer first.'];
+  const got=values[0];
+  if(kind==='choice')return got===answer?[true,labels[got]]:[false,'Check '+labels[got]+' again. '+t.hint];
+  const high=got>answer;
+  const why=t.name==='trips'?(high?'A whole crossing could be removed.':(v[0]-got*v[1])+' passengers still need a seat.'):
+   t.name==='pack'?(high?'There aren’t enough cakes to fill those boxes.':'Another full box will fit.'):
+   t.name==='accuracy'?'How many out of 100 would that be?':t.hint;
+  return got===answer?[true,got+' '+t.unit]:[false,got+' is too '+(high?'high. ':'low. ')+why]
+ }
+ if(kind==='load'){
+  const mass=values.reduce((n,i)=>n+game.weights[i],0);
+  return [mass===answer,mass===answer?mass+' kg · full hold':Math.abs(answer-mass)+(mass>answer?' kg over the limit. Remove a crate.':' kg of space left. Try another combination.')]
+ }
+ if(kind==='panel'){
+  const n=values.filter(i=>labels[i].endsWith('New')).length;
+  const ok=n===2&&values.length===4;
+  return [ok,n+' new · '+(values.length-n)+' experienced'+(ok?'':'. Aim for two of each.')]
+ }
+ if(kind==='sequence'){
+  const j=values.findIndex((x,i)=>x!==answer[i]);
+  if(j>=0)return [false,'Step '+(j+1)+' needs another look. '+t.hint];
+  if(values.length<answer.length)return [false,'Your sequence needs '+(answer.length-values.length)+' more step(s).'];
+  return [true,values.map(k=>labels[k]).join(' → ')]
+ }
+ const extra=values.find(i=>!answer.includes(i));
+ if(extra!==undefined)return [false,'Recheck “'+labels[extra]+'”. '+t.hint];
+ if(values.length<answer.length)return [false,'Find '+(answer.length-values.length)+' more. '+t.hint];
+ return [true,answer.map(i=>labels[i]).join(' · ')]
+}
+function expeditionStarter(t){
+ const signature='def '+t.name+'('+t.vars.join(', ')+'):\n    ';
+ if(t.name==='grow')return signature+'for i in range(bells):\n        pieces = pieces + 2\n    return pieces';
+ if(t.name==='bake')return signature+'for i in range(bells):\n        tray = tray * 2 + gifts\n    return tray';
+ if(t.name==='near')return signature+'distances = middle(a, b, c, d, e)\n    return distances';
+ if(t.name==='wait')return signature+'return min(a, b, c, d, e)';
+ return signature+'return '+t.starter
+}
+const pythonBrief={
+ bake:'Double the tray once per bell. Return the total after adding the gifts just once.',
+ near:'Return the third smallest absolute distance from target. Use abs for each difference. The helper middle(a, b, c, d, e) returns the middle of five sorted values.',
+ mango:'Return True only when mangoes outnumber pears.',
+ correct:'Return how many predictions matched the inspected labels.',
+ route:'Return how many numbered packets there are from first through last, including both.',
+ gap:'Given the full and received sums, return the missing packet number.',
+ flag:'Return True when either warning is present. Each input is 1 for yes and 0 for no.',
+ allow:'Return True only when both checks pass. Each input is 1 for yes and 0 for no.',
+ spare:'Return the number of free seats. The public board needs no personal details.',
+ load:'Return the remaining cargo capacity after the used weight is loaded.',
+ fast:'Return True if the two legs of route A take less time in total than route B.',
+ wait:'Return the median of the five delays. The helper middle(a, b, c, d, e) sorts five values and returns the middle one.',
+ panel:'Return True only if there are two beginners and two experts.',
+ valid:'Return True for group sizes from 1 to limit inclusive, otherwise False.',
+ edges:'Return True at either endpoint or one step outside either endpoint. Return False everywhere else.',
+ defect:'Return True if the lamp is wrong. It should be lit at or above threshold. The lit input is 1 for on, 0 for off.'
+};
+function expeditionRoute(i,k=-1,s=0,python=false){
+ return 'mission/'+routeNames[i]+(k<0?'':'/'+(k+1)+'/'+(s+1)+(python?'/python':''))
+}
+function readExpedition(route){
+ const match=/^mission\/([a-z-]+)(?:\/([1-5])\/([1-4])(\/python)?)?$/.exec(route);
+ if(!match)return null;
+ const i=routeNames.indexOf(match[1]);
+ return i>0?{i,k:match[2]?Number(match[2])-1:-1,s:Number(match[3]||1)-1,python:!!match[4]}:null
+}
+
+const missionKey='atlas-expeditions-v1',journey=[0,0,0,0,0,0];
+let journeyStored=true,stopMission=()=>{},missionCommand=()=>false,missionCamera=null;
+try{
+ const saved=JSON.parse(localStorage.getItem(missionKey));
+ for(let i=1;i<6;i++)if(Number.isInteger(saved?.[i])&&saved[i]>=0&&saved[i]<=31)journey[i]=saved[i]
+}catch{journeyStored=false}
+function journeyCount(i){return i?[...journey[i].toString(2)].filter(x=>x==='1').length:rescued?5:rescueLevel}
+function missionLabel(i){return i?expeditions[i][0]:'Rescue the Orchid'}
+function missionList(p){
+ const n=journey.slice(1).filter(mask=>mask===31).length+Number(rescued);
+ add(p,'div','Realm missions · '+n+' / 6 badges','mapLabel');
+ const grid=add(p,'div','','xIndex');
+ islands.forEach(([place,guide],i)=>{
+  const b=button(grid,'',()=>travelToMission(i),'xCard');
+  b.style.setProperty('--x',islands[i][3]);
+  add(b,'small',guide+'  /  '+place);add(b,'b',missionLabel(i));
+  add(b,'span',(i?journey[i]===31:rescued)?'✦  '+(i?expeditions[i][1]:'Orchid pilot'):journeyCount(i)+' / 5 stages  →')
+ })
+}
+function allMissions(){
+ const p=panel('Choose a mission','ComputingSG  ·  Six realms');pinRoute('missions');
+ add(p,'p','Solve five stages with each guide. Try the interactive controls or edit Python. You can revisit any stage for practice.');
+ missionList(p);
+ button(p,'Quick challenge · Baya’s lockers →',()=>{if(current!==0||inFlight)show(0);lockerGame()},'askPrompt');
+ button(p,'My passport →',passport,'askPrompt')
+}
+function travelToMission(i){
+ if(i===current&&!inFlight)return i?expedition(i):rescue();
+ if($('modal').open){stopMission();stopRescue();stopTrace();stopTour();$('modal').close()}
+ show(i);
+ const open=()=>{if(i===current&&!inFlight&&!$('modal').open)(i?expedition(i):rescue())};
+ if($('jump').hidden)open();
+ else{
+  const watch=new MutationObserver(()=>{if($('jump').hidden){watch.disconnect();open()}});
+  watch.observe($('jump'),{attributes:true,attributeFilter:['hidden']})
+ }
+}
+function missionLink(p,i){
+ if(!i)return rescueLink(p);
+ const b=button(p,missionLabel(i)+'  →',()=>expedition(i),'traceLink');
+ add(b,'small',islands[i][1]+' · '+journeyCount(i)+' / 5 stages · Guided or Python')
+}
+function expedition(i,start=-1,sample=0,python=false){
+ if(!voyages[i])return;
+ if(current!==i||inFlight)show(i);
+ const [title,badge,ending,symbol,accent,ink,topic]=expeditions[i],tasks=voyages[i],guide=islands[i][1];
+ const modal=$('modal'),p=panel(title,guide+'   /   '+islands[i][0]);
+ modal.classList.add('expedition');modal.style.setProperty('--x',accent);modal.style.setProperty('--ink',ink);
+ let practice=start>=0,stage=practice?start:nextStage(),won=false,paused=still,beat=0,selected=0,interval=0;
+ const drafts=new Map(),edits=new Map(),engine=pythonEngine();
+ let busy=false,advance,submit,actions=[],inputs=[],lastRun=[],activeStage=0;
+ function nextStage(){const j=tasks.findIndex((_,k)=>!(journey[i]&(1<<k)));return j<0?4:j}
+ const deck=add(p,'div','','xDeck'),left=add(deck,'section','','xLeft'),sceneBox=add(left,'div','','xWindow');
+ const fallback=add(sceneBox,'div',symbol,'xIcon');fallback.setAttribute('aria-hidden','true');
+ const sceneTag=add(sceneBox,'b','','xChip'),banner=add(sceneBox,'div','','xBanner');
+ const nav=add(left,'div','','xStages'),pips=tasks.map((t,k)=>{
+  const b=button(nav,'',()=>jump(k,0,true),'');
+  b.setAttribute('aria-label','Practise stage '+(k+1)+' · '+t.title);b.title=t.title;
+  add(b,'b',k+1);add(b,'span',t.focus);return b
+ });
+ const tools=add(left,'div','','xTools');
+ const range=add(tools,'div','','xCases');range.setAttribute('role','group');range.setAttribute('aria-label','Practice cases');
+ const cases=Array.from({length:4},(_,j)=>button(range,j+1,()=>jump(stage,j,true),''));
+ const share=button(tools,'Copy practice link',async()=>{
+  const url=routeBase+'#'+expeditionRoute(i,stage,sample,python);
+  try{await navigator.clipboard.writeText(url);share.textContent='Link copied ✓'}
+  catch{copyField.hidden=false;copyField.value=url;copyField.focus();copyField.select()}
+ },'xShare');
+ const copyField=add(left,'input','','xLink');copyField.readOnly=true;copyField.hidden=true;copyField.setAttribute('aria-label','Practice link');
+ const detail=add(left,'div','','xDetail'),resume=button(detail,'Resume mission →',()=>jump(nextStage(),0,false),'');
+ const status=add(detail,'span','');
+ const main=add(deck,'section','','xMain');
+ const foot=add(p,'div','','xFoot');
+ button(foot,'All missions',allMissions,'');button(foot,'Quick challenge',quickLab,'');
+ button(foot,'Resources',()=>directory(true),'');
+ const motion=button(foot,'',()=>{paused=!paused;refresh();if(won)replay()},'');
+ const unmount=!$('app').classList.contains('fallback')&&missionCamera?.(sceneBox,i,()=>({paused,stage,done:journey[i],won,selected,beat}));
+ if(unmount)fallback.hidden=true;
+ function cancel(){
+  clearInterval(interval);
+  if(busy)engine.stop();busy=false
+ }
+ stopMission=()=>{
+  cancel();engine.stop();if(unmount)unmount();modal.classList.remove('expedition');
+  modal.style.removeProperty('--x');modal.style.removeProperty('--ink');
+  stopMission=()=>{};missionCommand=()=>false
+ };
+ function refresh(){
+  pinRoute(expeditionRoute(i,practice?stage:-1,sample,python));
+  pips.forEach((b,k)=>{
+   const done=!!(journey[i]&(1<<k));
+   b.classList.toggle('xLit',done);b.firstChild.textContent=done?'✓':'0'+(k+1);
+   b.setAttribute('aria-current',stage===k?'step':'false')
+  });
+  cases.forEach((el,j)=>{el.setAttribute('aria-pressed',sample===j);el.setAttribute('aria-label','Practice case '+(j+1))});
+  sceneTag.textContent=practice?'PRACTICE  /  '+(sample+1):'MISSION  /  '+journeyCount(i)+' OF 5';
+  status.textContent=practice?'Progress unchanged':journeyStored?'Saved on this browser':'This visit only';
+  resume.hidden=!practice;motion.textContent=paused?'Enable motion':'Reduce motion';
+  share.textContent='Copy practice link';copyField.hidden=true
+ }
+ function jump(k,j,pr){
+  cancel();stage=k;sample=j;practice=pr;won=false;selected=0;lastRun=[];
+  if(!practice&&journey[i]===31)return finish();
+  draw()
+ }
+ function heading(title,tag,info){
+  add(main,'small',tag,'xKicker');const h=add(main,'h3',title);h.tabIndex=-1;h.focus({preventScroll:true});
+  add(main,'p',info,'xIntro');say(info)
+ }
+ function reset(){
+  main.replaceChildren();banner.replaceChildren();modal.scrollTop=0;
+  advance=submit=null;actions=[];inputs=[];activeStage++;refresh()
+ }
+ function hero(text,fn){return advance=button(main,text,fn,'xRun')}
+ function replay(){
+  clearInterval(interval);
+  const seq=lastRun.length?lastRun:[badge];
+  const frame=text=>text.length>28?'✓  '+tasks[stage].focus:text;
+  let n=0;banner.textContent=frame(paused?seq.at(-1):seq[0]);
+  if(!paused&&seq.length>1)interval=setInterval(()=>{
+   banner.textContent=frame(seq[++n]);if(n>=seq.length-1)clearInterval(interval)
+  },760)
+ }
+ function finish(){
+  won=true;beat=performance.now();reset();banner.textContent=badge;
+  heading(badge+' earned','ALL FIVE STAGES COMPLETE',ending);
+  add(main,'div',symbol+'   '+title+'   ·   5 / 5','xAward');
+  const count=journey.slice(1).filter(mask=>mask===31).length+Number(rescued);
+  add(main,'p',count===6?'You collected every realm badge. Pick one idea and teach it to a friend.':'Your passport now holds '+count+' of 6 realm badges.','xIntro');
+  const next=[1,2,3,4,5,6].map(d=>(i+d)%6).find(k=>k?journey[k]!==31:!rescued);
+  if(next===undefined)hero('My passport →',passport);
+  else hero('Next · '+missionLabel(next)+' →',()=>travelToMission(next));
+  button(main,'Practise again',()=>jump(0,0,true),'xText');
+  button(main,'View passport',passport,'xText');button(main,'Meet '+guide,talk,'xText');
+  const link=islands[i][9][0];if(link)resource(main,link)
+ }
+ function pass(t,v,proof,rows){
+  won=true;beat=performance.now();
+  if(!practice){
+   journey[i]|=1<<stage;
+   try{localStorage.setItem(missionKey,JSON.stringify(journey));journeyStored=true}catch{journeyStored=false}
+  }
+  lastRun=!python&&['flag','allow','spare','panel','valid','edges','defect','load'].includes(t.name)?[t.focus,proof]:t.trace(v);
+  reset();replay();
+  heading(practice?'Practice complete':'Stage '+(stage+1)+' complete',guide+'  ·  '+t.title,t.why);
+  const log=add(main,'div','','xLog');
+  if(rows){for(const r of rows)add(log,'div','✓  '+r.name+' → '+r.got);pythonOutput(log,rows)}
+  else add(log,'div','✓  '+proof);
+  add(log,'small','Example  ·  '+lastRun.join(' → '));
+  if(practice)hero('Try another case →',()=>jump(stage,(sample+1)%4,true));
+  else hero(journey[i]===31?'Collect badge →':'Next stage →',()=>jump(nextStage(),0,false));
+  if(!paused)button(main,'Replay',()=>{modal.scrollTop=0;beat=performance.now();replay()},'xText');
+  button(main,'Review this stage',()=>jump(stage,sample,practice),'xText');
+  if(practice)button(main,'Resume mission',()=>jump(nextStage(),0,false),'xText');
+  else button(main,'New input',()=>jump(stage,1,true),'xText')
+ }
+ function draw(){
+  reset();
+  const t=tasks[stage],v=t.cases[sample],game=expeditionGame(t,v,sample),key=[practice,stage,sample].join('/'),draftKey=[practice,stage].join('/');
+  const format=x=>typeof x==='boolean'?x?'True':'False':String(x);
+  const call=t.name+'('+v.join(', ')+')';
+  banner.textContent=guide+'  ·  '+t.focus;
+  heading(t.title,(practice?'Practice':'Stage')+' 0'+(stage+1)+' / 05   ·   '+t.focus,python?(pythonBrief[t.name]||t.goal+' Return the answer as an integer.'):t.goal);
+  const tabs=add(main,'div','','pyModes');
+  for(const [j,name] of ['Guided','Edit Python'].entries()){
+   const tab=button(tabs,name,()=>{if(!!j!==python){python=!!j;jump(stage,sample,practice)}},'');
+   tab.setAttribute('aria-pressed',!!j===python)
+  }
+  const lab=add(main,'div','','xLab');
+  const feedback=add(main,'div','','xFeedback');feedback.setAttribute('role','status');
+  function explain(s){feedback.textContent=s;hints?.classList.add('offer');say(s);feedback.scrollIntoView({block:'nearest'})}
+  if(python){
+   const bar=add(lab,'div','','pyBar');add(bar,'span',call);
+   const restore=button(bar,'Reset',()=>{code.value=expeditionStarter(t);code.oninput();code.focus()},'');
+   const code=add(lab,'textarea','','pySource');code.setAttribute('aria-label','Python function');
+   code.value=drafts.get(draftKey)??expeditionStarter(t);code.rows=Math.max(5,code.value.split('\n').length+1);
+   code.maxLength=1500;code.spellcheck=false;code.autocapitalize='off';code.autocomplete='off';code.setAttribute('autocorrect','off');
+   code.oninput=()=>{drafts.set(draftKey,code.value);feedback.replaceChildren()};
+   code.onkeydown=e=>{
+    if(e.key!=='Enter'||e.isComposing||busy)return;
+    e.preventDefault();if(e.ctrlKey||e.metaKey){submit.click();return}
+    const line=code.value.slice(0,code.selectionStart).split('\n').pop();
+    code.setRangeText('\n'+line.match(/^ */)[0]+(line.trimEnd().endsWith(':')?'    ':''),code.selectionStart,code.selectionEnd,'end');code.oninput()
+   };
+   add(lab,'small','Ctrl + Enter to run · Python loads on demand (~12 MB)','xMuted');
+   const pending=b=>{busy=code.readOnly=restore.disabled=b;submit.textContent=b?'Stop Python':'Run Python →'};
+   submit=button(main,'Run Python →',()=>{
+    if(busy){engine.stop();pending(false);feedback.textContent='Stopped. Your code is still here.';return}
+    pending(true);
+    const stamp=activeStage;
+    const tests=[v,...t.cases.filter(x=>x!==v)].map(args=>[args,t.target(...args)]);
+    engine.run(5,code.value,{name:t.name,tests},msg=>feedback.textContent=msg,({rows,error})=>{
+     if(stamp!==activeStage)return;
+     pending(false);feedback.replaceChildren();
+     if(error){explain(error);return}
+     const failed=rows.filter(r=>!r.pass);
+     if(!failed.length)return pass(t,v,null,rows);
+     explain((rows.length-failed.length)+' / '+rows.length+' checks passed. Check '+failed[0].name+'.');
+     for(const r of rows)add(feedback,'div',(r.pass?'✓ ':'× ')+r.name+' → '+r.got+(r.pass?'':' · expected '+r.expected),r.pass?'pyOK':'pyBad');
+     pythonOutput(feedback,rows)
+    })
+   },'xRun')
+  }else{
+   const {kind,labels,summary}=game;
+   inputs=edits.get(key)?.slice()||[];
+   add(lab,'div',summary||t.vars.map((n,j)=>n+' = '+v[j]).join('   ·   '),'xData');
+   const visual=add(lab,'div','','xVisual');visual.setAttribute('aria-hidden','true');
+   const row=add(lab,'div','','xRack'),readout=add(lab,'div','','xRead');
+   readout.setAttribute('role','status');
+   const pad=add(lab,'div','','xTiles');
+   if(kind==='dial'){
+    const range=add(row,'input','','xDial');range.type='range';range.min=0;range.max=game.max;range.value=inputs[0]??0;range.setAttribute('aria-label',t.unit);
+    if(!inputs.length)inputs.push(0);
+    range.oninput=()=>{inputs[0]=+range.value;render()};
+    for(let n of game.max===100?[-10,-1,1,10]:[-1,1]){
+     const b=button(pad,(n>0?'+':'−')+Math.abs(n),()=>{range.value=inputs[0]+n;range.oninput()},'xOption');
+     b.dataset.change=n;actions.push(b)
+    }
+   }else{
+    labels.forEach((x,j)=>{
+     const b=button(pad,x,()=>{
+      if(kind==='choice')inputs=[j];
+      else if(kind==='sequence')inputs.push(j);
+      else if(inputs.includes(j))inputs=inputs.filter(k=>k!==j);
+      else inputs.push(j);
+      render()
+     },'xOption');
+     actions.push(b)
+    });
+    if(kind==='sequence')button(pad,'Undo',()=>{inputs.pop();render()},'xUndo')
+   }
+   function visualise(){
+    visual.replaceChildren();
+    const n=inputs[0]||0,tiles=(size,lit,extra=0)=>{
+     for(let j=0;j<size;j++)add(visual,'i','',(i===1?'cake ':'')+(j<lit?'on':j<lit+extra?'extra':''))
+    };
+    if(kind==='dial'){
+     if(t.name==='trips'){
+      tiles(Math.max(v[0],n*v[1]),Math.min(n*v[1],v[0]),Math.max(0,n*v[1]-v[0]));
+      add(visual,'span',n*v[1]+' seats')
+     }else if(t.name==='accuracy'){
+      tiles(v[1],v[0]);add(visual,'span',v[0]+' of '+v[1])
+     }else if(t.name==='distance'){
+      const axis=add(visual,'div','','xSignal');
+      v.forEach((x,j)=>{const dot=add(axis,'b',v[0]===v[1]?'=':x,j?'':'target');dot.style.left=x*10+'%'})
+     }else tiles(game.max,n)
+    }else if(t.name==='bake'){
+     const tray=inputs.reduce((n,k)=>k?n*2:n+v[2],v[0]);tiles(tray,tray);add(visual,'span',tray+' on tray')
+    }else if(kind==='load'){
+     const total=inputs.reduce((n,j)=>n+game.weights[j],0);tiles(Math.max(total,v[0]),Math.min(v[0],total),total-v[0])
+    }
+   }
+   function render(){
+    visualise();
+    edits.set(key,inputs.slice());feedback.replaceChildren();selected=inputs.reduce((n,x)=>x+n+1,0);
+    if(kind==='dial'){
+     readout.textContent=inputs[0]+' '+t.unit;
+     for(const b of actions)b.disabled=b.dataset.change<0?inputs[0]===0:inputs[0]===game.max
+    }else{
+     for(const [j,b] of actions.entries()){
+      if(kind==='sequence')b.disabled=inputs.length===game.answer.length||(t.name==='route'&&inputs.includes(j));
+      else b.setAttribute('aria-pressed',inputs.includes(j))
+     }
+     if(kind==='sequence'){
+      readout.textContent=inputs.length?inputs.map(k=>labels[k]).join(' → '):'Choose the first step';
+      pad.querySelector('.xUndo').disabled=!inputs.length
+     }else if(kind==='load')readout.textContent=inputs.reduce((n,j)=>n+game.weights[j],0)+' / '+v[0]+' kg';
+     else if(kind==='panel')readout.textContent=inputs.length+' / 4 chosen';
+     else readout.textContent=kind==='choice'?(labels[inputs[0]]||'Choose one'):inputs.length+' selected'
+    }
+   }
+   render();
+   submit=button(main,'Check answer →',()=>{
+    const [ok,msg]=expeditionScore(t,v,game,inputs);
+    if(ok)pass(t,v,msg);else explain(msg)
+   },'xRun')
+  }
+  const hints=clueBox(main,t.hint,()=>python?call+' should return '+format(t.target(...v))+'. Check another case too.':t.why);
+  const related=[null,['python','loops','steps','numbers','numbers'],['knn','knn','knn','evaluation','evaluation'],
+   ['networks','networks','safety','decisions','privacy'],['numbers','numbers','numbers','graphs','data'],
+   ['design','testing','testing','testing','design']][i][stage]||topic;
+  button(main,'Review '+lookup[related][2],()=>lesson(related),'xText')
+ }
+ missionCommand=word=>{
+  const opt=word.match(/^(?:option|choice) (.+)$/),idx=word.match(/^stage (.+)$/);
+  if(idx&&pips[parseNumber(idx[1])-1]){dismissVoice();pips[parseNumber(idx[1])-1].click();return true}
+  const hit=word==='new input'?cases[(sample+1)%4]:word==='resume mission'?resume:
+   word==='edit python'?main.querySelector('.pyModes button:last-child'):word==='guided'?main.querySelector('.pyModes button'):
+   ['next','next stage','continue','collect badge'].includes(word)?advance:
+   (busy?word==='stop python':['run','run python','check','check answer','run tests'].includes(word))?submit:
+   opt?actions[parseNumber(opt[1])-1]:word==='undo'?main.querySelector('.xUndo'):null;
+  if(!hit||hit.hidden||hit.disabled)return false;
+  dismissVoice();hit.click();return true
+ };
+ jump(stage,sample,practice)
+}
+
+
 const missions=['Try all 15 lockers','Program the mooncake machine','Tune the fruit sorter','Sort the incoming messages','Dispatch the airships','Run a flight test'];
 const medals=new Set();
 try{JSON.parse(localStorage.getItem('atlas-labs-v1')||'[]').forEach(n=>{if(islands[n])medals.add(n)})}catch{}
@@ -1914,7 +2523,8 @@ function award(){
  medals.add(current);try{localStorage.setItem('atlas-labs-v1',JSON.stringify([...medals]))}catch{}
  cheer()
 }
-function lab(){
+function lab(){if(current)expedition(current);else quickLab()}
+function quickLab(){
  if(inFlight)landAt(current);
  if(!current){lockerGame();return}
  const p=panel(missions[current],islands[current][1]+'   /   Field mission');
@@ -1925,7 +2535,7 @@ function lab(){
  const explain=text=>{note.textContent=text;clue?.classList.add('offer');say(text)};
  const win=text=>{
   award();note.classList.add('win');explain(text);
-  pad.replaceChildren();act('Play again',lab);act('Passport',passport);
+  pad.replaceChildren();act('Play again',quickLab);act('Passport',passport);missionLink(p,current);
   add(p,'div','Explore further','label');resource(p,islands[current][9][0])
  };
  const view=(a,b)=>{stage.replaceChildren();add(stage,'strong',a);add(stage,'small',b)};
@@ -2121,6 +2731,7 @@ function voicePanel(){haltBoat();
   $('tips').textContent='Try “step”, “back”, “play”, “reset”, “hint” or “option two”.'
  }
  if($('modal').classList.contains('rescuing'))$('tips').textContent='Try “option two”, “run tests”, “hint”, “next repair” or “launch”.';
+ if($('modal').classList.contains('expedition'))$('tips').textContent='Try “stage three”, “option two”, “check answer”, “hint”, “next stage” or “new input”.';
  voice.showModal()
 }
 $('mic').onclick=$('mic2').onclick=voicePanel;
@@ -2135,6 +2746,10 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if($('modal').open&&missionCommand(word))return true;
+ if(/^(all missions|missions|realm missions)$/.test(word))return act(allMissions);
+ const destMission=islands.findIndex(([place,name],i)=>[normal(name)+' mission',normal(place)+' mission',normal(missionLabel(i))].includes(word));
+ if(destMission>=0)return act(()=>destMission?expedition(destMission):rescue());
  if(/^(rescue|rescue mission|rescue baya|space rescue)$/.test(word))return act(rescue);
  if($('modal').open&&$('modal').classList.contains('rescuing')&&rescueAction(word))return true;
  const practiceMatch=word.match(/^(?:practice|practise) (antenna|power|shield|engines|countdown)$/);
@@ -2171,7 +2786,8 @@ function execute(text){
  if(/^(resources|show resources|open resources)$/.test(word))return act(()=>directory(true));
  if(/^(all|explore all|map|directory)$/.test(word))return act(()=>directory());
  if(/^(play lockers|play the locker game|locker game)$/.test(word))return act(()=>{show(0);lockerGame()});
- if(/^(mission|field mission|play mission|start mission|start the mission)$/.test(word))return act(lab);
+ if(/^(mission|play mission|start mission|start the mission)$/.test(word))return act(lab);
+ if(/^(field mission|quick challenge)$/.test(word))return act(quickLab);
  if(/^(hint|help|give me a hint)$/.test(word)){
   if(!$('modal').open)talk();
   const hint=document.querySelector('.lumiHint');
@@ -2713,7 +3329,118 @@ function drawView(){
  renderer.render(scene,cam);cam.fov=original;cam.updateProjectionMatrix()
 }
 
-function resize(){aspect=cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,cheap?.62:1.45));renderer.setSize(innerWidth,innerHeight,false);first=true}
+// Reuse the world camera, characters and renderer while a mission is open.
+const exhibit=g(scene),models=[];
+exhibit.visible=false;
+function exhibitModel(i){
+ const tray=g(exhibit);
+ const plates=[];
+ for(let j=0;j<5;j++){
+  const item=g(tray),base=g(item);
+  const color=palettes[i][3];
+  cyl(base,0x16275e,0,0,0,.38,.33,.11,24);
+  ring(base,radiant(color),0,.04,0,.372,.014);
+  const token=g(item,0,.09,0);
+  if(i===1){
+   cyl(token,0xf4972f,0,.12,0,.281,.281,.23,16);
+   for(let k=0;k<10;k++)low(token,0xffaa36,cos(k*ta/10)*.245,.12,sin(k*ta/10)*.245,.073,.126,.073);
+   ring(token,0xf9661b,0,.239,0,.18,.014);
+   for(let k=0;k<5;k++)low(token,0xffdc6d,.089*cos(k*ta/5),.245,.089*sin(k*ta/5),.051,.017,.053)
+  }else if(i===2){
+   const pear=j%2;
+   ball(token,pear?0x82eb40:0xff9934,0,.236,0,.249,.256,pear?.228:.19);
+   ball(token,pear?0xbcf43c:0xffba24,.042,.4,0,pear?.149:.213,.199,.158);
+   pole(token,brown,[.04,.54,0],[.075,.676,0],.021);
+   low(token,0x008e64,.168,.613,0,.161,.047,.081).rotation.z=.38
+  }else if(i===3){
+   const letter=g(token,0,.32,0);letter.rotation.y=-.12;
+   cube(letter,cream,0,0,0,.567,.38,.098);
+   for(const d of [-1,1])pole(letter,0x3776a8,[d*.272,.177,.057],[0,-.04,.057],.02);
+   ball(letter,coral,0,-.038,.064,.067,.067,.03);
+   for(let k=0;k<2;k++)low(token,0x88ffff,.23+k*.08,.61+k*.18,-.04,.044+k*.012)
+  }else if(i===4){
+   low(token,0xc04644,0,.117,0,.237,.116,.133);
+   for(const d of [-1,1])pole(token,brown,[d*.136,.15,0],[d*.26,.55,0],.015);
+   low(token,j%2?0x57fbd6:0xffbf42,0,.576,0,.413,.218,.22);
+   for(let k=-1;k<2;k++)ring(token,0xfff4cc,k*.146,.576,0,k?.207:.221,.014).rotation.z=pi/2
+  }else{
+   pole(token,0x708ba9,[0,0,0],[0,.476,0],.057);
+   ring(token,0xffb724,0,.421,0,.128,.039);
+   part(token,stone,0xffce4a,0,.536,0,.187,.187,.187);
+   spark(token,0,.556,.155,.21,0xfff7aa)
+  }
+  const halo=glow(item,color,0,.4,0,1.55,.65);
+  plates.push({item,token,halo})
+ }
+ return {tray,plates}
+}
+let exhibitData=null;
+missionCamera=(host,i,read)=>{
+ const original=canvas.nextSibling,previous=canvas.getAttribute('aria-label');
+ host.prepend(canvas);canvas.setAttribute('aria-label',islands[i][1]+' in '+islands[i][0]);
+ exhibitData={host,read,objects:models[i]??=exhibitModel(i),start:performance.now()};
+ exhibit.visible=true;exhibit.position.x=target;
+ exhibitData.objects.tray.visible=true;angle=0;zoom=1;pitch=0;drag=null;x=target;
+ const observer=new ResizeObserver(resize);observer.observe(host);resize();
+ return ()=>{
+  observer.disconnect();exhibitData.objects.tray.visible=false;exhibitData=null;
+  exhibit.visible=false;secrets[i].visible=true;canvas.setAttribute('aria-label',previous);$('app').insertBefore(canvas,original);
+  cam.fov=38;cam.updateProjectionMatrix();resize()
+ }
+};
+function exhibitFrame(){
+ const {objects,read,start}=exhibitData,{paused,done,stage,won,selected,beat}=read();
+ const time=paused?0:(performance.now()-start)*.001;
+ const entry=paused?1:ease(time/1.12);
+ const spin=paused?0:sin(time*.49)*.12;
+ const actor=chars[current],r=Math.max(7.9,9.35/aspect)+3.4*(1-entry);
+ const goal=(stage-2)*.087;
+ const last=exhibitData.facing??goal;
+ exhibitData.facing=paused?goal:last+(goal-last)*.085;
+ const facing=exhibitData.facing+spin+.47*(1-entry);
+ const up=2.06;
+ cam.position.set(target+sin(facing)*r,up+r*(.22+.13*(1-entry)),cos(facing)*r);
+ cam.lookAt(target,up,0);cam.updateMatrixWorld();
+ sky.position.copy(cam.position);sky.material.uniforms.clock.value=time;
+ background.position.x=target;sun.position.set(target-5,10,6);sun.target.position.x=target;
+ moon.position.set(-6.4,4.6,-16.8);moon.scale.setScalar(.64);
+ lands.forEach((o,j)=>o.visible=current===j);
+ secrets[current].visible=false;bug.visible=false;
+ fireflies.position.x=target;
+ actor.model.rotation.y=facing;actor.eyes.scale.y=paused?1:Math.max(.06,Math.min(1,Math.abs(time%4-2)*12));
+ actor.model.position.y=.34+(won?.10:0)+.032*sin(time*3);
+ actor.head.rotation.z=.056*cos(time*2);actor.body.position.y=.033*sin(time*2.25);
+ actor.wing.rotation.z=won?-2+.39*sin(time*9):-.61-.19*sin(time*3);
+ actor.other.rotation.z=selected?.95+.17*cos(time*5):.5;
+ objects.plates.forEach(({item,token,halo},j)=>{
+  const k=j-2,lit=!!(done&(1<<j)),active=j===stage;
+  const h=won?.185*sin(time*3-j):0;
+  item.position.set(k*.936,.39+Math.abs(k)*.20+h,2.03-k*k*.173);
+  item.rotation.y=facing;item.scale.setScalar(active?1.14:.93);
+  token.scale.setScalar(lit||active?1:.56);
+  token.rotation.y=won?time*1.8+stage*.1:sin(time+j)*.19;
+  token.position.y=.079+(active?.17:0)+.044*sin(time*3+j)+((selected+j)%5===0&&selected?.13:0);
+  halo.visible=lit||active;halo.material.opacity=active?.58+.24*sin(time*4):.36
+ });
+ if(won&&!paused){
+  const elapsed=(performance.now()-beat)*.001;
+  confetti.forEach((o,j)=>{
+   o.visible=elapsed<2.3;
+   const v=2.9+(j%7)*.44;
+   o.position.set(target+sin(j*23)*v*elapsed,1.58+(v+1.97)*elapsed-4.5*elapsed*elapsed,cos(j*23)*elapsed*2.75);
+   o.rotation.set(time*7+j,time*4,j+time*6)
+  })
+ }else confetti.forEach(o=>o.visible=false);
+ renderer.render(scene,cam)
+}
+
+
+function resize(){
+ const width=exhibitData?Math.max(1,exhibitData.host.clientWidth):innerWidth;
+ const height=exhibitData?Math.max(1,exhibitData.host.clientHeight):innerHeight;
+ aspect=cam.aspect=width/height;cam.updateProjectionMatrix();
+ renderer.setPixelRatio(Math.min(devicePixelRatio,cheap?(exhibitData?.92:.62):1.45));renderer.setSize(width,height,false);first=true
+}
 window.addEventListener('resize',resize);resize();
 // A hovering firefly. Keep its position relative to the guide when orbiting.
 const bug=g(scene),face=g(bug),bugEyes=g(face,0,.08,.275);
@@ -2785,7 +3512,13 @@ function update(delta){
  let pos=new V(target,current===2?4.08:3.81,0).project(cam),b=$('guide');b.style.left=(pos.x+1)*50+'%';b.style.top=Math.max(innerWidth<500&&innerHeight>=innerWidth?Math.ceil(innerHeight*.024)+127:innerHeight<580?107:132,(1-pos.y)*innerHeight/2)+'px';b.hidden=sailing>.045;b.style.visibility=b.hidden?'hidden':'visible';
  drawView()
 }
-function tick(ts){if(ts-now<(cheap?97:20)){requestAnimationFrame(tick);return}let dt=Math.min(.19,(ts-now)*.001);now=ts;if(!document.hidden&&!$('modal').matches('.touring,.rescuing')&&(!still||first||target!==x||drag||transit||(inFlight&&(dest||manual.size||velocity.lengthSq()>.001)))){if(transit)passageFrame(dt);else update(dt);first=false}requestAnimationFrame(tick)}
+function tick(ts){if(ts-now<(cheap?97:20)){requestAnimationFrame(tick);return}let dt=Math.min(.19,(ts-now)*.001);now=ts;if(exhibitData){
+ if(!document.hidden&&(!exhibitData.read().paused||first||exhibitData.last!==JSON.stringify(exhibitData.read()))){
+  exhibitData.last=JSON.stringify(exhibitData.read());exhibitFrame();first=false
+ }
+ requestAnimationFrame(tick);return
+}
+if(!document.hidden&&!$('modal').matches('.touring,.rescuing')&&(!still||first||target!==x||drag||transit||(inFlight&&(dest||manual.size||velocity.lengthSq()>.001)))){if(transit)passageFrame(dt);else update(dt);first=false}requestAnimationFrame(tick)}
 finishTrip=endPassage;
 moveScene=(i,old)=>{
  const applyMove=()=>{
@@ -2801,11 +3534,11 @@ moveScene=(i,old)=>{
  depart(islands[i][0],islands[i][3],applyMove)
 };
 wave=()=>{waving=still?0:1.57};cheer=()=>{if(!still){party=t;wave()}};
-canvas.onpointerdown=e=>{if(inFlight){canvas.setPointerCapture(e.pointerId);pressPoint=e.pointerId;point(e);return}canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,angle,pitch}};
+canvas.onpointerdown=e=>{if(exhibitData)return;if(inFlight){canvas.setPointerCapture(e.pointerId);pressPoint=e.pointerId;point(e);return}canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,angle,pitch}};
 canvas.onpointermove=e=>{if(inFlight){if(pressPoint===e.pointerId)point(e);return}if(!drag)return;angle=Math.max(-1.19,Math.min(1.19,drag.angle+(drag.x-e.clientX)*.006));pitch=Math.max(-.64,Math.min(1.49,drag.pitch+(e.clientY-drag.y)*.007));first=true};
 canvas.onpointercancel=()=>{pressPoint=drag=null};
 canvas.onpointerup=e=>{if(inFlight){pressPoint=null;return}if(!drag)return;let tap=Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<9;drag=null;if(tap&&Math.abs(x-target)<.5){let ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);if(bug.visible&&ray.intersectObject(bug,true).length)companion();else if(ray.intersectObject(chars[current].model,true).length)talk();else if(ray.intersectObject(secrets[current],true).length)discover()}};
-canvas.addEventListener('wheel',e=>{e.preventDefault();if(inFlight)return;zoom=Math.max(.76,Math.min(1.6,zoom+e.deltaY*.00094));first=true},{passive:false});
+canvas.addEventListener('wheel',e=>{if(exhibitData)return;e.preventDefault();if(inFlight)return;zoom=Math.max(.76,Math.min(1.6,zoom+e.deltaY*.00094));first=true},{passive:false});
 show(0);update(.016);requestAnimationFrame(tick)
 }
 

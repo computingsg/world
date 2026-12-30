@@ -11,6 +11,72 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_realm_expeditions(self):
+        """Exercise every practice case, both engines and the actual Python starters."""
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const expeditions='):page.index('const missionKey=')]
+        routes=re.search(r'const routeNames=\[.*?\];',page).group()
+        script=routes+model+"""
+const assert=require('node:assert/strict');
+const results=[];
+for(let i=1;i<=5;i++){
+ assert.equal(voyages[i].length,5);
+ for(const [j,t] of voyages[i].entries()){
+  assert(t.cases.length>=4);
+  for(let s=0;s<4;s++){
+   const v=t.cases[s],g=expeditionGame(t,v,s);
+   const {kind,answer,labels}=g;
+   assert.deepEqual(readExpedition(expeditionRoute(i,j,s,true)),{i,k:j,s,python:true});
+   assert(t.trace(v).length);
+   let candidates=[];
+   if(kind==='dial')candidates=Array.from({length:g.max+1},(_,k)=>[k]);
+   else if(kind==='choice')candidates=labels.map((_,k)=>[k]);
+   else if(kind==='sequence'){
+    assert(answer.every(k=>labels[k]));
+    candidates=[[],answer];
+   }else{
+    for(let mask=0;mask<2**labels.length;mask++)candidates.push(labels.flatMap((_,k)=>mask&(1<<k)?[k]:[]));
+   }
+   const matches=candidates.filter(x=>expeditionScore(t,v,g,x)[0]);
+   assert(matches.length&&matches.length<candidates.length,t.name+' sample '+s);
+  }
+  results.push({name:t.name,starter:expeditionStarter(t),tests:t.cases.map(v=>[v,t.target(...v)])});
+ }
+}
+for(const route of ['mission/parcel-moon','mission/starfall-spires/0/1','mission/cloud-armada/1/7','mission/nope','mission/sunken-keep/4/1/other'])assert.equal(readExpedition(route),null);
+console.log(JSON.stringify(results));
+"""
+        exercises=json.loads(subprocess.check_output(['node'],input=script.encode('utf8')))
+        self.assertEqual(len(exercises),25)
+        worker=(p.ROOT/'orchid-worker.js').read_text(encoding='utf8')
+        runner=worker.split('const orchidRunner=String.raw`',1)[1].split('`;',1)[0]
+        solutions=[
+            'jade + gold','pieces',
+            'tray + gifts','cakes // capacity','cakes % tables',
+            'abs(fruit - sample)','middle(abs(target-a),abs(target-b),abs(target-c),abs(target-d),abs(target-e))',
+            'mangoes > pears','total-errors','100*correct // total',
+            'last-first+1','expected_sum-received_sum','asks_code==1 or login_link==1',
+            'roster==1 and cleared==1','seats-booked',
+            'ferries*size','(people+seats-1)//seats','limit-used','a1+a2<b1+b2','middle(a,b,c,d,e)',
+            'beginners==2 and experts==2','1<=group<=limit',
+            'value==low-1 or value==low or value==high or value==high+1',
+            '(reading>=threshold)!=(lit==1)','after-before'
+        ]
+        for spec,answer in zip(exercises,solutions,strict=True):
+            starter=spec.pop('starter')
+            code=starter.splitlines()[0]+'\n    return '+answer
+            if spec['name']=='grow':
+                code=starter.replace('pieces + 2','pieces * 2')
+            if spec['name']=='bake':
+                code=starter.replace('2 + gifts','2').replace('return tray','return tray + gifts')
+            for program,expected in [(starter,False),(code,True)]:
+                scope={'_level':5,'_student':program,'_practice':json.dumps(spec)}
+                exec(runner,scope)
+                result=json.loads(scope['_result'])
+                self.assertIn('rows',result,(program,result))
+                self.assertEqual(all(row['pass'] for row in result['rows']),expected,program)
+
+
     def test_orchid_python(self):
         page=(p.ROOT/'orchid-worker.js').read_text(encoding='utf8')
         runner=page.split('const orchidRunner=String.raw`',1)[1].split('`;',1)[0]

@@ -4,6 +4,25 @@ A quality checker for ComputingSG books, learning activities and assessment bank
 
 ## Atlas and the public dashboard
 
+### [Six realm missions](https://computing.sg/world/#missions)
+
+Choose **Missions** from the Parcel Moon or the passport. Each guide has a five-stage mission. Select **Mission** in the other realms to start or resume that guide’s journey. The original shorter activities are available under **Quick challenge**. The Parcel Moon still has its **Rescue** shortcut.
+
+| Realm and guide | Mission | Try it with a class |
+| --- | --- | --- |
+| Parcel Moon · Baya | [Rescue the Orchid](https://computing.sg/world/#rescue) | [Trace a countdown](https://computing.sg/world/#practice/countdown/4/python) and explain the base case. |
+| Glowcap Forest · Kopi | [Mooncake Express](https://computing.sg/world/#mission/glowcap-forest) | [Program the oven](https://computing.sg/world/#mission/glowcap-forest/3/1) and compare adding gifts before and after the loop. |
+| Prism Peaks · Pip | [The Crystal Harvest](https://computing.sg/world/#mission/prism-peaks) | [Choose three neighbours](https://computing.sg/world/#mission/prism-peaks/2/1) by distance, then discuss majority votes and accuracy. |
+| The Sunken Keep · Taro | [The Coral Watch](https://computing.sg/world/#mission/sunken-keep) | [Inspect four fictional messages](https://computing.sg/world/#mission/sunken-keep/3/1) using a Boolean rule. What could the rule miss? |
+| Cloud Armada · Nori | [The Last Sky Ferry](https://computing.sg/world/#mission/cloud-armada) | [Find the fewest crossings](https://computing.sg/world/#mission/cloud-armada/2/1/python) and test an empty queue. |
+| Starfall Spires · Lux | [The Starlight Trial](https://computing.sg/world/#mission/starfall-spires) | [Test both boundaries](https://computing.sg/world/#mission/starfall-spires/3/1) and explain why a middle value might miss a fault. |
+
+Each new mission offers **Guided** controls and **Edit Python**. The Python task turns the same idea into a function and checks it against several inputs. The two exercises involving a median supply a helper named `middle` that returns the middle of five values when sorted. The examples are teaching checks, so passing them does not establish correctness for all possible inputs.
+
+The five new badges track completed stages on this browser under `atlas-expeditions-v1`. Select a stage or one of its four numbered cases to practise without changing mission progress. **Copy practice link** shares the realm, stage, case and mode. Drafts stay in memory while that mission is open. **Resume mission** returns to the next unfinished stage. Try the voice commands “all missions”, “Kopi mission”, “stage three”, “option two”, “check answer”, “edit Python”, “run Python”, “hint” and “next stage”. Use the same commands by typing them in Voice controls.
+
+### Parcel Moon
+
 [Rescue the Orchid](https://computing.sg/world/#rescue) is the five-stop Python trail’s final mission. Baya is stranded on the Parcel Moon. Fix the radio sequence, recharge the spacecraft, check the shield threshold, ignite the engines and make a recursive countdown reach zero. **Run tests** compares the current program with example cases. Ask Lumi for a clue or review the related topic and return through **Rescue**. Try “rescue”, “option three”, “run tests”, “next repair” and “launch” in the voice controls.
 
 **Guided** offers three sequences for the first repair. The remaining four also accept short expressions using the displayed names, integers from 0 to 99, parentheses, addition, subtraction, multiplication and a single comparison. A bounded simulator checks these expressions locally. Passing the examples does not prove that a solution works for every input.

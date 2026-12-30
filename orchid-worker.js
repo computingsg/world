@@ -3,29 +3,42 @@ import ast
 import json
 
 def _check(source, level, inputs):
-    name, arity, cases, tools = [
-        ('radio', 0, [()], ('scan','lock','send')),
-        ('charge', 2, [(3,2),(4,0),(1,5),(0,7)], ()),
-        ('ready', 1, [(7,),(8,),(9,),(0,)], ()),
-        ('ignite', 1, [(3,),(1,),(4,),(0,)], ('light',)),
-        ('count', 1, [(3,),(1,),(0,),(5,)], ('ping',))
-    ][level]
-    scans = 1
-    if inputs is not None:
-        bounds = [[(1,3)],[(0,12),(0,12)],[(0,16)],[(0,8)],[(0,8)]][level]
-        if (type(inputs)!=list or len(inputs)!=len(bounds) or
-                any(type(v)!=int or not lo<=v<=hi for v,(lo,hi) in zip(inputs,bounds))):
-            raise ValueError('Choose a practice input within the displayed range.')
-        if level==0:
-            scans = inputs[0]
-        else:
-            first = tuple(inputs)
-            cases = [first]+[v for v in cases if v!=first]
+    custom = level==5
+    if custom:
+        name = inputs['name']
+        pairs = inputs['tests']
+        if not (name.isalpha() and 1<=len(pairs)<=6):
+            raise ValueError('Unknown exercise.')
+        cases = [tuple(row[0]) for row in pairs]
+        arity = len(cases[0])
+        if not 1<=arity<=6 or any(len(row)!=arity or any(type(x)!=int or abs(x)>1000 for x in row) for row in cases):
+            raise ValueError('Invalid exercise inputs.')
+        answers = {tuple(args):answer for args,answer in pairs}
+        tools = ()
+    else:
+        name, arity, cases, tools = [
+            ('radio', 0, [()], ('scan','lock','send')),
+            ('charge', 2, [(3,2),(4,0),(1,5),(0,7)], ()),
+            ('ready', 1, [(7,),(8,),(9,),(0,)], ()),
+            ('ignite', 1, [(3,),(1,),(4,),(0,)], ('light',)),
+            ('count', 1, [(3,),(1,),(0,),(5,)], ('ping',))
+        ][level]
+        scans = 1
+        if inputs is not None:
+            bounds = [[(1,3)],[(0,12),(0,12)],[(0,16)],[(0,8)],[(0,8)]][level]
+            if (type(inputs)!=list or len(inputs)!=len(bounds) or
+                    any(type(v)!=int or not lo<=v<=hi for v,(lo,hi) in zip(inputs,bounds))):
+                raise ValueError('Choose a practice input within the displayed range.')
+            if level==0:
+                scans = inputs[0]
+            else:
+                first = tuple(inputs)
+                cases = [first]+[v for v in cases if v!=first]
     if len(source)>1500:
         raise ValueError('Keep this function within 1,500 characters.')
     tree = ast.parse(source, '<editor>')
     if len(tree.body)!=1 or not isinstance(tree.body[0], ast.FunctionDef):
-        raise ValueError('Write one function. The ship calls it for you.')
+        raise ValueError('Write one function. The tests call it for you.')
     fn = tree.body[0]
     if fn.name!=name or len(fn.args.args)!=arity:
         raise ValueError('Keep the original function name and parameters. Reset restores the starter.')
@@ -41,6 +54,8 @@ def _check(source, level, inputs):
                ast.UnaryOp,ast.USub,ast.UAdd,ast.Not,ast.BinOp,ast.Add,ast.Sub,
                ast.Mult,ast.FloorDiv,ast.Mod)
     basics = {'range':range,'min':min,'max':max,'abs':abs,'len':len}
+    if custom and name in ('near','wait'):
+        basics['middle'] = lambda a,b,c,d,e: sorted([a,b,c,d,e])[2]
     calls = [name,*tools,*basics,'print']
     for node in ast.walk(tree):
         if node is fn:
@@ -82,7 +97,9 @@ def _check(source, level, inputs):
                 raise ValueError('Send a whole number.')
             signals.append(x)
         ns = {'__builtins__':basics,'print':record,'_times':times}
-        if level==0:
+        if custom:
+            want = answers[values]
+        elif level==0:
             ns.update(scan=lambda:emit('scan'),lock=lambda:emit('lock'),send=lambda:emit('send'))
             want = ['scan']*scans+['lock','send']
         elif level==1:
@@ -111,7 +128,7 @@ def _check(source, level, inputs):
                     return original(n)
                 ns[name] = countdown
             result = ns[name](*values)
-            actual = result if level in (1,2) else signals
+            actual = result if custom or level in (1,2) else signals
             got = display(actual)
             ok = type(actual)==type(want) and actual==want
             if level==4 and ok and calls!=want:
