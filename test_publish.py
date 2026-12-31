@@ -11,6 +11,31 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_release_waits_for_both_snapshots(self):
+        smoke=(p.ROOT/'world-smoke.cjs').read_text(encoding='utf8')
+        probe=smoke[smoke.index('async function waitForRelease'):smoke.index('async function live()')]
+        script="""const assert=require('node:assert/strict'),home='https://computing.sg/world/';
+"""+probe+"""
+(async()=>{
+ const expected='a'.repeat(64);
+ let tick=0,disposed=0;
+ const browser={waitForTimeout:async()=>{tick++;assert(tick<4)},request:{
+  async get(url){
+   return {
+    ok:()=>true,dispose:async()=>disposed++,
+    json:async()=>({revision:tick===1?'old':expected}),
+    text:async()=>'<meta name="world-revision" content="'+(tick===0?'old':expected)+'">'
+   }
+  }
+ }};
+ const url=await waitForRelease(browser,expected);
+ assert.equal(url,home+'?release='+expected+'&probe=2');
+ assert.equal(disposed,6);
+ await assert.rejects(waitForRelease(browser,'invalid'))
+})().catch(err=>{console.error(err);process.exitCode=1})
+"""
+        subprocess.run(['node'],input=script.encode('utf8'),check=True,timeout=10)
+
     def test_world_navigation(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         site=page[page.index('const islands='):page.index('const marks=')]
@@ -868,6 +893,7 @@ for(const pair of labHints)assert.equal(new Set(pair).size,2);
             self.assertEqual({x.name for x in site.iterdir()},
                              {'index.html','dashboard.html','summary.json','python-to-recursion.mp4','trail-poster.jpg','orchid-worker.js'})
             atlas=(site/'index.html').read_text(encoding='utf8')
+            self.assertIn('<meta name="world-revision" content="demo">',atlas)
             self.assertIn('const selectedProjects=["example"]',atlas)
             for name in p.PUBLIC_ASSETS:
                 self.assertIn(name,atlas)

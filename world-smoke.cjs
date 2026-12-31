@@ -198,6 +198,28 @@ async function checkLinks(p){
   ['### ComputingSG resource check',message,...bad.map(([path,why])=>'- '+(path||'/')+' · '+why),''].join('\n'));
  assert.equal(bad.length+queue.length,0,'Resource links failed or not checked')
 }
+// Pages updates and CDN edges do not all change at once. Require both
+// public snapshots, then verify what the dashboard actually rendered.
+async function waitForRelease(p,expected){
+ assert.match(expected,/^[0-9a-f]{64}$/);
+ const until=Date.now()+150000;
+ for(let attempt=0;Date.now()<until;attempt++){
+  const url=home+'?release='+expected+'&probe='+attempt;
+  try{
+   const [site,summary]=await Promise.all([url,home+'summary.json?release='+expected+'&probe='+attempt].map(uri=>
+    p.request.get(uri,{timeout:12000,headers:{'cache-control':'no-cache'}})));
+   try{
+    if(site.ok()&&summary.ok()&&(await summary.json()).revision===expected&&
+       (await site.text()).includes('<meta name="world-revision" content="'+expected+'">')){
+     console.log('Production snapshots matched on probe',attempt+1);
+     return url
+    }
+   }finally{await Promise.all([site.dispose(),summary.dispose()])}
+  }catch(e){console.warn('Release probe failed',e.message.slice(0,100))}
+  await p.waitForTimeout(6000)
+ }
+ throw Error('Production did not serve both snapshots for '+expected)
+}
 async function live(){
  const b=await chromium.launch({channel:'chrome',args:['--disable-webgl','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+process.cwd()+'/command.wav']});
  try{
@@ -205,10 +227,12 @@ async function live(){
   p.on('requestfailed',r=>console.log('Failed request',r.url().slice(0,160),r.failure()?.errorText));
   p.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url().slice(0,150))});
   p.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.log(m.text().slice(0,160))});
-  const response=await p.goto(home+'?release='+process.env.GITHUB_SHA+'#world-map');
+  const release=await waitForRelease(p,process.env.REVISION);
+  const response=await p.goto(release+'#world-map');
   console.log('Production',p.url(),response.status(),await p.title());
   assert(response.ok());
-  const dashboard=await p.goto(home+'dashboard.html?release='+process.env.GITHUB_SHA);
+  assert.equal(await p.locator('meta[name=world-revision]').getAttribute('content'),process.env.REVISION);
+  const dashboard=await p.goto(home+'dashboard.html?release='+process.env.REVISION);
   console.log('Dashboard HTTP',dashboard.status(),await p.title());
   await p.waitForSelector('#blocks button');
   assert.equal(await p.locator('#blocks button').count(),projects.length);
@@ -231,14 +255,14 @@ async function live(){
   },process.env.REVISION);
   console.log('Published report',report);
 
-  await p.goto(home+'?release='+process.env.GITHUB_SHA+'#world-map');
+  await p.goto(release+'#world-map');
   await p.waitForSelector('.wmNext');
   console.log('Production library',await p.evaluate(()=>[selectedProjects.length,pageIndex.length,catalogue.length]));
   await p.click('#close');await p.click('#startHere');
   await p.locator('video').evaluate(v=>{v.muted=true;v.play().catch(()=>{})});
   await p.waitForFunction(()=>document.querySelector('video')?.currentTime>0.3,null,{timeout:30000});
   console.log('Video playback OK, duration',await p.locator('video').evaluate(v=>v.duration));
-  await p.goto(home+'?release='+process.env.GITHUB_SHA+'#orchid-relay/python');await p.waitForSelector('.dpDeck');
+  await p.goto(release+'#orchid-relay/python');await p.waitForSelector('.dpDeck');
   const code=p.locator('.dpDeck textarea');
   await code.fill((await code.inputValue()).replace('n // c','(n + c - 1) // c').replace('max(reef, sky)','min(reef, sky)').replace(' < t:', ' <= t:'));
   await p.locator('.dpDeck button').filter({hasText:'Run Python'}).first().click();
@@ -254,7 +278,7 @@ async function live(){
   assert.match(heard,/find python/i);await p.click('#go');
   await p.waitForSelector('.libRow');assert.equal(await p.inputValue('#inside input'),'python');
   assert.deepEqual(report,[process.env.REVISION,projects.length]);
-  await p.goto(home+'?release='+process.env.GITHUB_SHA+'#classroom');
+  await p.goto(release+'#classroom');
   await p.waitForSelector('.classReport');
   assert.equal(await p.evaluate(()=>signalMax),66);
   await p.locator('.classRow').filter({hasText:'Recursion'}).first().click();

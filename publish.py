@@ -246,6 +246,11 @@ def publish(report,destination,inputs=()):
         raise ValueError('Missing learning page marker')
     pages=json.dumps(learning_pages(inputs),ensure_ascii=True).replace('<',r'\u003c')
     page=page.replace(marker,json.dumps(names)).replace('/*ATLAS_INDEX*/[]',pages)
+    # The public digest binds the rendered catalogue to the dashboard snapshot.
+    revision=report.get('revision','')
+    if revision:
+        stamp='<meta name="world-revision" content="'+html.escape(revision,quote=True)+'">'
+        page=page.replace('<meta charset="utf-8">','<meta charset="utf-8">'+stamp,1)
     (destination/'index.html').write_text(page,encoding='utf8')
     sources.dump(destination/'summary.json',report)
     # The source dashboard.html is the offline audit template. Keep it private.
