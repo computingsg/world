@@ -583,6 +583,47 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
  .nmPad,.nmControls{gap:5px;margin:6px 0}.nmPad button,.nmControls button{padding:5px 3px;font-size:14px}
  .nmNote{padding:7px 10px;min-height:52px;font-size:14px}.nmHeading{font-size:13px}
 }
+.sigList .choice{display:flex;align-items:center;gap:10px}
+.sigList .choice>span{background:#e1f5ef;color:#11665c;padding:7px;border-radius:9px}
+.sigList small{display:block;font-size:12px;margin-top:3px;color:#346078;font-weight:500}
+.sigList .choice>b{margin-left:auto;text-align:right;white-space:nowrap;color:#10726a}
+.sigStages{grid-template-columns:repeat(3,1fr)}
+.sigStages button{min-height:42px;font-size:14px}
+.sigData{font:600 16px/1.55 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--x)}
+.sigTiles{display:grid;gap:7px}
+.sigTiles button{display:flex;align-items:center;text-align:left;gap:10px;min-height:46px}
+.sigTiles button small{color:#dadbf9;font-size:12px}
+.sigTiles button[aria-pressed=true]:before{content:none}
+.sigTiles button[aria-pressed=true] small{color:var(--x)}
+.sigTiles button[aria-pressed=true]:after{content:'✓';margin-left:auto}
+.sigTiles button:disabled{opacity:.82}
+.sigKeys,.sigFormula{grid-template-columns:repeat(7,1fr);gap:4px}
+.sigFormula{grid-template-columns:repeat(5,1fr)}
+.sigTiles:is(.sigKeys,.sigFormula) button{display:grid;justify-items:center;padding:5px;min-width:0;gap:2px}
+.sigTiles:is(.sigKeys,.sigFormula) button[aria-pressed=true]:after{content:none}
+.sigTiles:is(.sigKeys,.sigFormula) button[aria-pressed=true]{background:var(--x);color:#111834}
+.sigTiles:is(.sigKeys,.sigFormula) button[aria-pressed=true] small{color:#111834}
+.sigTable b{font:600 16px Consolas,monospace;white-space:pre}
+.sigPick{color:#ffdf91;font-size:15px;font-weight:650;line-height:1.4;margin:9px 0}
+.sigDeck .xTools{display:grid;grid-template-columns:auto auto 1fr;gap:10px}
+.sigDeck .xRun{margin:0;min-height:45px;padding:9px 12px}
+.sigDeck .xRun:disabled{opacity:.56}
+.sigDeck .xText{margin:0;padding:10px}
+.sigDeck .xTools:empty{display:none}
+.sigDeck .xMain h3{font-size:23px;line-height:1.22}
+@media(max-width:790px),(max-aspect-ratio:1/1){
+ .sigList .choice{padding:10px;gap:6px;font-size:14px}
+ .sigDeck .xWindow{height:clamp(110px,18dvh,180px)}
+ .sigStages{margin:5px 0 0}
+ .sigStages button{min-height:35px;font-size:12px}
+ .sigDeck .xMain h3{font-size:18px}
+ .sigData{font-size:14px;line-height:1.38;padding:10px;margin:7px 0}
+ .sigTiles button{padding:8px;font-size:14px;min-height:42px}
+ .sigDeck .xTools{gap:5px}
+ .sigDeck .xRun{font-size:14px}
+ .sigTable b{font-size:14px}
+}
+
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
 <header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>ComputingSG</small>Atlas</div></div>
@@ -688,7 +729,7 @@ function show(n){
  }
 }
 function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopMission();
- if(location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
+ if(location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#lumi')pinRoute(inFlight?'fly':routeNames[current]);
@@ -776,7 +817,152 @@ function flipTopic(k){
  storeTrail()
 }
 const starter=['steps','python','decisions','loops','recursion'];
-// Lumi keeps only topic keys and preferences in this browser.
+// Signal Run uses a teaching model, never eval or a remote database.
+// Each board has three checkpoints. Tokens are indexed so the marker and
+// replay agree even when two values on the board happen to be equal.
+const signalKeys=['order','search','structures','sheets','sql','web','ai'];
+const signalTitles=['Jade carousel','Lost transmission','Dockside dispatch','Cloud canteen','Star manifest','Beacon relay','Orchid observatory'];
+const signalDay=86400000;
+function signalRecord(raw){
+ const valid=n=>Number.isSafeInteger(n)&&n>=0;
+ return {bits:valid(raw?.bits)?raw.bits&7:0,retry:valid(raw?.retry)?raw.retry&7:0,
+  turn:valid(raw?.turn)&&raw.turn<3000?raw.turn:0,
+  level:valid(raw?.level)&&raw.level<=3?raw.level:0,
+  due:valid(raw?.due)&&raw.due<8640000000000000?raw.due:0}
+}
+function markSignal(old,j,clean,now){
+ const r=signalRecord(old),bit=1<<j;
+ // A hint or miss needs a fresh, independent attempt, even after a correction.
+ if(!clean){
+  if(!(r.retry&bit))r.turn=(r.turn+1)%3000;
+  r.retry|=bit;r.level=0;r.due=0;return r
+ }
+ const review=r.bits===7&&!r.retry&&r.due>0&&r.due<=now;
+ r.bits|=bit;r.retry&=~bit;
+ if(r.bits===7&&!r.retry&&(!r.due||review)){
+  r.turn=(r.turn+1)%3000;
+  r.level=review?Math.min(3,r.level+1):1;
+  r.due=now+[0,1,3,7][r.level]*signalDay
+ }
+ return r
+}
+function signalPlan(book,now){
+ const entries=signalKeys.map(k=>[k,signalRecord(book[k])]);
+ const first=mask=>[0,1,2].find(j=>mask&(1<<j));
+ for(const [k,r] of entries)if(r.retry)return [k,first(r.retry),'retry'];
+ const due=entries.filter(([,r])=>r.bits===7&&r.due&&r.due<=now).sort((a,b)=>a[1].due-b[1].due);
+ if(due.length){const [k,r]=due[0];return [k,r.turn%3,'review']}
+ for(const [k,r] of entries)if(r.bits&&r.bits!==7)return [k,first(~r.bits),'resume'];
+ for(const [k,r] of entries)if(!r.bits)return [k,0,'start'];
+ return null
+}
+function signalTask(key,j,turn){
+ const v=turn%3,n=turn%7;
+ // One tap, ordered taps, or a set of matching rows.
+ function task(prompt,data,tiles,answer,hint,why,mode='one'){
+  return {prompt,data,tiles:tiles.map(String),answer,mode,hint,why}
+ }
+ if(key==='order'){
+  const a=[[6,2,7,4],[8,3,5,1],[4,7,1,9]][v].map(x=>x+n);
+  const trace=[],b=a.slice();
+  for(let i=0;i<3;i++){
+   const swap=b[i]>b[i+1];
+   if(swap)[b[i],b[i+1]]=[b[i+1],b[i]];
+   trace.push({swap,after:b.slice()})
+  }
+  const row=j?trace[j-1].after:a,t=trace[j];
+  return task('Bubble sort the jade crates. Which way should this pair go?',
+   'Smallest first · pass 1\n'+row.map((x,i)=>i===j||i===j+1?'['+x+']':x).join('   '),
+   ['Swap the bracketed pair','Keep this pair in place'],[t.swap?0:1],
+   'Only swap if the left crate is heavier than the right one.',
+   row[j]+(t.swap?' > ':' < ')+row[j+1]+'. '+(t.swap?'Swap':'Keep')+' → '+t.after.join('  ')+
+   (j===2?'. The largest crate is now at the right end. Other crates may still need sorting.':'. Slide one place right.'))
+ }
+ if(key==='search'){
+  const a=Array.from({length:7},(_,i)=>3+2*i+n),goal=a[[4,2,6][v]];
+  let lo=0,hi=6;
+  for(let s=0;s<j;s++){const mid=(lo+hi)>>1;if(goal<a[mid])hi=mid-1;else lo=mid+1}
+  const m=(lo+hi)>>1;
+  return task('Which beacon should Baya probe next?', 'Find '+goal+' · binary search\n'+
+   a.map((x,i)=>i<lo||i>hi?'×':x).join('  '),a,[m],
+   'Ignore crossed-out beacons. Choose the middle of the remaining range, even if you can see the target.',
+   a[m]===goal?'Found '+goal+' on probe '+(j+1)+'. Each miss cut the remaining range in half.':
+   a[m]+(a[m]<goal?' < ':' > ')+goal+'. The beacons are sorted. Keep only those to the '+(a[m]<goal?'right.':'left.'))
+ }
+ if(key==='structures'){
+  const a=[['Kay','Min','Jay','Dee'],['Ira','Bo','Lea','Zed'],['Kim','Ash','Ren','Jo']][v];
+  const seq=[[0,1],[2,1],[1,3]][j];
+  return task(['A ferry takes two. Tap the first two passengers in boarding order.',
+    'Unload two parcels. Tap their labels in removal order.',
+    'One boards, then '+a[3]+' joins the back. Tap the new front, then the new back.'][j],
+   (j===1?'Stack · bottom to top':'Queue · front to back')+'\n'+a.slice(0,3).join('  →  '),
+   j===2?a:a.slice(0,3),seq,j===1?'The last parcel placed on top leaves first.':'The first arrival leaves first. New passengers join the back.',
+   seq.map(i=>a[i]).join(' → ')+(j===1?'. A stack is last in, first out.':'. A queue is first in, first out.'),'sequence')
+ }
+ if(key==='sheets'){
+  const a=2+n,b=3+v,c=6+n;
+  const grid='     A       B      C\n1  Trays   Price   Cost\n2    '+a+'       '+b+'      ?\n3    '+c+'       2      ?';
+  if(!j)return task('Build the formula for C2. Tap three pieces in order.',grid,['B2','+','*','A2','B3'],[3,2,0],
+    'Start with the number of trays in A2, then multiply by the price in the same row.',
+    '=A2*B2 gives '+a*b+'. Multiplication works in either order.','formula');
+  if(j===1)return task('Copy =A2*B2 from C2 down to C3. Which formula appears?',grid,
+   ['=A2*B2','=A3*B3','=B2*C2'],[1],'Moving down changes the row of each relative reference.',
+   'Both references move down one row. '+c+' × 2 gives '+(c*2)+'.');
+  return task('D1 holds a fixed discount rate. Which formula for the discount on C2 can be filled down?',grid+'\nD1 = '+(5+n)+'%',
+   ['=C2*D1','=$C$2*D1','=C2*$D$1'],[2],'Keep the rate in D1 while the cost row changes.',
+   'The dollar signs keep D1 fixed. The next formula becomes =C3*$D$1.')
+ }
+ if(key==='sql'){
+  const limit=3+n,rows=['Ibis','Kite','Myna','Dove'].map((name,i)=>[name,[limit,limit+2,limit-1,limit+1][i],i===1?'W':'E']);
+  rows.push(...rows.splice(0,v));
+  const where=['seats >= '+limit,'seats > '+limit+" AND pier = 'E'","pier = 'E' ORDER BY seats"][j];
+  const ids=rows.map((_,i)=>i).filter(i=>[rows[i][1]>=limit,rows[i][1]>limit&&rows[i][2]==='E',rows[i][2]==='E'][j]);
+  if(j===2)ids.sort((a,b)=>rows[a][1]-rows[b][1]);
+  const labels=rows.map(([name,seats,pier])=>name.padEnd(6)+'  '+String(seats).padStart(2)+'    '+pier);
+  return task(j===2?'Tap the returned ships in query order.':'Select every ship the query returns.',
+   'SELECT ship FROM fleet\nWHERE '+where+'\n\nship   seats  pier',labels,ids,
+   ['Equality counts with >=.','Both conditions must hold. Check the pier first.','Filter first. ORDER BY defaults to ascending order.'][j],
+   ids.map(i=>rows[i][0]).join(j===2?' → ':', ')+'. '+['The ship with exactly '+limit+' seats also qualifies.','A large ship at W fails the pier test.','Sort the E ships by seats, smallest first.'][j],j===2?'sequence':'set')
+ }
+ if(key==='web'){
+  const item=['tide','wind','rain'][v],url='/'+item;
+  if(!j)return task('Put the three events in order after Lux taps Refresh.', 'Beacon feed · '+item+'\nBrowser  ⇄  Server',
+   ['Server returns readings','Browser draws the chart','Browser requests '+url],[2,0,1],
+   'Who asks for the new readings? The chart needs the response before it can redraw.',
+   'The browser sends a request, receives the response and renders the new chart.','sequence');
+  if(j===1)return task('Which route matches this request exactly?', 'GET '+url+'?pier='+n+'\nThe query passes a pier number.',
+   ['POST '+url,'GET '+url,'GET /pier'],[1],'Look for the HTTP method and the path before the question mark.',
+   'GET reads the feed at '+url+'. The query identifies pier '+n+'.');
+  return task('Why is the new reading missing on the second tablet?', 'Tablet A · saved in localStorage\nTablet B · same site, separate device',
+   ['The site has no CSS','The chart needs a new colour','The data stayed on tablet A'],[2],
+   'Which device received a copy of the reading?','Browser storage is local. Sharing the reading would require a transfer, such as syncing with a server.')
+ }
+ if(key==='ai'){
+  const plant=['orchid','fern','palm'][v];
+  if(!j)return task('Which record can check the model’s claim about this plant?',
+    'AI · “The '+plant+' bloomed on '+(10+n)+' May.”',
+    ['A second fluent AI answer','A dated field photo of this plant','The confidence of the wording'],[1],
+    'Look for evidence collected independently at the observatory.',
+    'Check the photo, plant identity and date. Confident wording alone cannot verify the claim.');
+  if(j===1)return task('Which test best checks whether the model recognises plants at night?',
+    'Training · '+(80+n)+' daylight photos\nDeployment · night garden',
+    ['Labelled night photos held out from training','The same daylight photos','Cropped copies of the training photos'],[0],
+    'A good test uses unseen examples from the conditions where the model will run.',
+    'Independent night photos test the lighting change. Reusing training images can hide mistakes.');
+  const total=10+n;
+  return task('The model calls every plant healthy. How many sick plants did it find?',
+   'Healthy · '+(total-2)+'    Sick · 2\nPredicted sick · 0',[total-2,2,0],[2],
+   'Count true positives for the sick group. Did it ever predict sick?',
+   'It missed both sick plants. Overall accuracy of '+(total-2)+'/'+total+' hides zero recall for that group.')
+ }
+}
+function signalMatches(t,picks){
+ const same=seq=>seq.length===picks.length&&seq.every((v,i)=>v===picks[i]);
+ if(t.mode==='set')return picks.length===t.answer.length&&t.answer.every(v=>picks.includes(v));
+ return same(t.answer)||(t.mode==='formula'&&same([...t.answer].reverse()))
+}
+
+// Lumi stores quiz and Signal Run progress locally.
 const lumiKey='atlas-lumi-v1';
 const topicKey=k=>typeof k==='string'&&Object.hasOwn(lookup,k);
 const keysOnly=list=>Array.isArray(list)?[...new Set(list.filter(topicKey))]:[];
@@ -786,7 +972,7 @@ const solved=new Set(keysOnly(memory.solved)),again=new Set(keysOnly(memory.agai
 let lastTopic=topicKey(memory.last)?memory.last:'',lastPath=keysOnly(memory.path).slice(0,8);
 let resting=memory.resting===true;
 function remember(){
- try{localStorage.setItem(lumiKey,JSON.stringify({solved:[...solved],again:[...again],last:lastTopic,path:lastPath,resting}));localOnly=false}
+ try{localStorage.setItem(lumiKey,JSON.stringify({solved:[...solved],again:[...again],last:lastTopic,path:lastPath,resting,signals:signalBook}));localOnly=false}
  catch{localOnly=true}
  syncLumi()
 }
@@ -846,6 +1032,7 @@ function companion(){
   lesson(next,again.has(next)?'quiz':'idea')
  },'lumiGo');
  else button(hero.lastChild,'Explore topics →',topicMap,'lumiGo');
+ if(!resting)signalEntry(p,true);
  if(!resting&&lastPath.length)button(p,'Reopen my last trail ('+lastPath.length+') →',()=>{trail=lastPath.slice();trailPage()},'lumiText');
  add(p,'div','My stars  ·  '+solved.size+' / '+topics.length+' topics solved','mapLabel');
  const chart=add(p,'div','','lumiChart');
@@ -878,9 +1065,9 @@ function companion(){
  const tools=add(p,'div','','nodeButtons');
  if(!resting)button(tools,'Let Lumi rest',()=>{resting=true;remember();companion()},'chip');
  button(tools,'Clear Lumi’s memory',()=>{
-  tools.replaceChildren();add(tools,'p','Clear Lumi’s stars, retries and resume point? Your saved trail, passport and revealed answers will stay.');
+  tools.replaceChildren();add(tools,'p','Clear Lumi’s stars, retries, Signal Run progress and resume point? Your saved trail, passport and revealed answers will stay.');
   button(tools,'Keep my stars',companion,'chip');
-  button(tools,'Clear memory',()=>{solved.clear();again.clear();lastTopic='';lastPath=[];remember();companion()},'chip')
+  button(tools,'Clear memory',()=>{solved.clear();again.clear();signalBook=readSignals();lastTopic='';lastPath=[];remember();companion()},'chip')
  },'chip')
 }
 // For each guide question, supply the correct choice first, two distractors and a pair of clues.
@@ -1985,6 +2172,7 @@ function lesson(k,mode='idea'){
  for(let [id,label] of [['idea','Explain'],['example','Example'],['quiz','Quiz me']]){
   let b=button(opts,label,()=>lesson(k,id),'chip');b.setAttribute('aria-pressed',id===mode)
  }
+ if(signalKeys.includes(k))button(p,'Signal Run · '+signalTitles[signalKeys.indexOf(k)]+' →',()=>signalOpen(k),'askPrompt');
  if(k==='recursion'&&mode!=='quiz'){traceLink(p);rescueLink(p)}
  if(mode==='quiz')practise(k,p,opts,answer);
  else if(!resting)button(p,solved.has(k)?'★  Solved · Practise again':again.has(k)?'✦  Try again with Lumi':'✦  Earn a star with Lumi',()=>lesson(k,'quiz'),'lumiText');
@@ -2098,6 +2286,9 @@ $('field').onclick=()=>current?lab():allMissions();
 var routeReady=false,routeReadyForLumi=false;const routeNames=['parcel-moon','glowcap-forest','prism-peaks','sunken-keep','cloud-armada','starfall-spires'];
 function openRoute(){
  const route=location.hash.slice(1);
+ if(route==='signals')return signalHub();
+ const sig=/^signals\/([a-z]+)(?:\/([1-3]))?$/.exec(route);
+ if(sig&&signalKeys.includes(sig[1]))return signalOpen(sig[1],sig[2]?Number(sig[2])-1:undefined);
  if(route==='echo-strait')return echoStrait();
  if(route==='reef-radar')return reefRadar();
  if(route==='changing-tides')return changingTides();
@@ -2133,7 +2324,7 @@ function openRoute(){
  }
 
  const index=routeNames.indexOf(location.hash.slice(1));
- if(index>=0){if($('modal').matches('.tracing,.rescuing,.expedition')||$('modal').querySelector('.xIndex,.lfChart'))$('modal').close();if(inFlight)landAt(index);else show(index)}
+ if(index>=0){if($('modal').matches('.tracing,.rescuing,.expedition')||$('modal').querySelector('.xIndex,.lfChart,.sigList'))$('modal').close();if(inFlight)landAt(index);else show(index)}
 }
 window.addEventListener('hashchange',openRoute);
 const clues=[
@@ -2572,12 +2763,12 @@ function returnFlight(){
  travelToMission(i,()=>returnStop(i));
  if(!$('jump').hidden)pinRoute('return-flight')
 }
-function returnShell(title,tag,i){
+function returnShell(title,tag,i,path='return-flight'){
  const modal=$('modal'),p=panel(title,tag);
  modal.classList.add('expedition');
  modal.style.setProperty('--x',i?expeditions[i][4]:'#78f5df');
  modal.style.setProperty('--ink',i?expeditions[i][5]:'#124353');
- pinRoute('return-flight');
+ pinRoute(path);
  return p
 }
 function returnFooter(p){
@@ -3284,8 +3475,174 @@ function mailBoard(i,python=false,game=null){
  rewind();say(name+'. '+brief)
 }
 
+// Keep Signal Run in Lumi's existing browser-only memory and honour its rest switch.
+let signalBook=readSignals(memory?.signals);
+function readSignals(raw){
+ return Object.fromEntries(signalKeys.map(k=>[k,signalRecord(raw?.[k])]))
+}
+function signalCount(bits){return [1,2,4].filter(bit=>bits&bit).length}
+function signalLabel(plan){
+ if(!plan)return 'All clear · Practise any signal';
+ const [k,j,reason]=plan;
+ return ({retry:'Try again',review:'Review due',resume:'Continue',start:'Next'})[reason]+' · '+lookup[k][2]+' · '+(j+1)+'/3'
+}
+function signalEntry(p,lumi=false){
+ const plan=resting?null:signalPlan(signalBook,Date.now());
+ const b=button(p,'',()=>lumi&&plan?signalOpen(plan[0],plan[1]):signalHub(),'rfEntry sigEntry');
+ add(b,'b',lumi?'✦  '+signalLabel(plan)+' →':'Signal Run  →');
+ const reason=plan?.[2];
+ add(b,'span',lumi?(reason==='retry'?'You used a clue or missed a check. Try a fresh round on your own.':
+  reason==='review'?'Time for a quick memory check.':reason==='resume'?'Pick up the next unfinished checkpoint.':'Seven short missions across the islands.'):
+  resting?'7 missions · Practice only':signalTotal()+' / 21 solved · '+signalLabel(plan))
+}
+function signalTotal(){return signalKeys.reduce((n,k)=>n+signalCount(signalBook[k].bits),0)}
+function signalStatus(){
+ return resting?'Lumi is resting · Practice only':localOnly?'Progress lasts for this visit':'Saved in this browser'
+}
+function signalHub(){
+ const p=panel('Signal Run','ComputingSG  /  Seven missions');pinRoute('signals');
+ const plan=!resting&&signalPlan(signalBook,Date.now());
+ add(p,'p',resting?'Try any signal. Wake Lumi to save progress.':signalTotal()+' of 21 checkpoints solved. Each guide has three tasks per signal.','message');
+ if(plan)signalEntry(p,true);
+ const list=add(p,'div','','sigList');
+ signalKeys.forEach((k,i)=>{
+  const t=lookup[k],r=signalBook[k],b=button(list,'',()=>signalOpen(k),'choice');
+  add(b,'span',String(i+1).padStart(2,'0'));
+  const name=add(b,'div','');add(name,'b',t[2]);
+  add(name,'small',islands[t[1]][1]+' · '+signalTitles[i]);
+  if(!resting){
+   const count=add(b,'b',signalCount(r.bits)+'/3');
+   if(r.retry)add(count,'small','Retry');
+   else if(r.due)add(count,'small',r.due<=Date.now()?'Due now':'Review '+new Date(r.due).toLocaleDateString('en-SG',{day:'numeric',month:'short'}))
+  }
+ });
+ if(!resting)add(p,'small','After an independent round, revisit the topic in 1 day, then 3, then 7. A hint or a missed check brings it back sooner.','lumiHelp');
+ add(p,'small',signalStatus(),'lumiHelp');
+ button(p,'Meet Lumi',companion,'lumiText');button(p,'All missions',allMissions,'skip');
+ missionCommand=word=>{
+  const m=word.match(/^(?:signal|option) (.+)$/);
+  const k=m&&signalKeys[parseNumber(m[1])-1];if(!k)return false;
+  dismissVoice();signalOpen(k);return true
+ };
+ stopMission=()=>{stopMission=()=>{};missionCommand=()=>false}
+}
+function signalOpen(k,j){
+ if(!signalKeys.includes(k))return signalHub();
+ const r=signalBook[k],i=lookup[k][1];
+ if(j===undefined)j=resting?0:([0,1,2].find(x=>r.retry&(1<<x))??[0,1,2].find(x=>!(r.bits&(1<<x)))??r.turn%3);
+ const path='signals/'+k+'/'+(j+1);
+ travelToMission(i,()=>signalBoard(k,j,i,path));
+ if(!$('jump').hidden)pinRoute(path)
+}
+function signalBoard(k,j,i,path){
+ const r=signalBook[k],title=signalTitles[signalKeys.indexOf(k)],turn=resting?0:r.turn;
+ const t=signalTask(k,j,turn),p=returnShell(title,islands[i][1]+'  /  Signal Run  /  '+lookup[k][2],i,path);
+ const deck=add(p,'div','','xDeck sigDeck'),left=add(deck,'div','','xLeft'),host=add(left,'div','','xWindow');
+ const icon=add(host,'div',i?expeditions[i][3]:'✦','xIcon');icon.setAttribute('aria-hidden','true');
+ add(host,'span','CHECKPOINT  0'+(j+1)+' / 03','xChip');
+ const banner=add(host,'span',islands[i][0],'xBanner');
+ const state={paused:still,done:resting?0:r.bits,stage:j,won:false,selected:0,beat:0};
+ const unmount=!$('app').classList.contains('fallback')&&missionCamera?.(host,i,()=>state);
+ if(unmount)icon.hidden=true;
+ stopReturn(unmount);
+ const stations=add(left,'div','','xStages sigStages');
+ const tabs=[0,1,2].map(x=>{
+  const b=button(stations,'',()=>signalOpen(k,x),'');
+  b.setAttribute('aria-current',x===j?'step':'false');
+  return b
+ });
+ function labels(){
+  tabs.forEach((b,x)=>{
+   const done=state.done&(1<<x);
+   b.textContent=(done?'✓ ':'')+'Stage '+(x+1)+(!resting&&r.retry&(1<<x)?' ↻':'');
+   b.classList.toggle('xLit',!!done)
+  })
+ }
+ labels();
+ const main=add(deck,'section','','xMain'),head=add(main,'h3',t.prompt);
+ head.tabIndex=-1;head.focus({preventScroll:true});
+ add(main,'pre',t.data,'xLab sigData');
+ const multi=t.mode!=='one',formula=t.mode==='formula',set=t.mode==='set';
+ const order=t.tiles.map((_,x)=>x);
+ // Rotate textual answers on new rounds. Physical rows and sorted keys stay in place.
+ if(k==='ai'||k==='web'||(k==='sheets'&&j))order.push(...order.splice(0,(turn+j)%order.length));
+ const tiles=add(main,'div','','sigTiles'+(k==='search'?' sigKeys':k==='sql'?' sigTable':formula?' sigFormula':''));
+ const pick=add(main,'div','','sigPick'),actions=add(main,'div','','xTools');
+ const feedback=add(main,'div','','rfFeedback');feedback.setAttribute('role','status');
+ const nextRow=add(main,'div',''),picks=[];
+ const bar=add(p,'div','','xFoot');
+ button(bar,'All signals',signalHub,'');button(bar,'Topic guide',()=>lesson(k),'');
+ const saved=add(bar,'span',signalStatus(),'xMuted');
+ if(unmount)button(bar,still?'Enable motion':'Reduce motion',function(){state.paused=!state.paused;this.textContent=state.paused?'Enable motion':'Reduce motion'},'');
+ let helped=false,next=null;
+ const choices=order.map((id,x)=>{
+  const b=button(tiles,'',()=>{
+   if(state.won)return;
+   const idx=picks.indexOf(id);
+   if(idx>=0)picks.splice(idx,1);
+   else{if(!multi)picks.length=0;picks.push(id)}
+   state.selected=picks.length;feedback.replaceChildren();refresh()
+  },'xOption');
+  add(b,'small',x+1);add(b,'b',t.tiles[id]);return b
+ });
+ const clear=button(actions,'Reset',()=>{picks.length=0;state.selected=0;feedback.replaceChildren();refresh()},'xUndo');
+ function support(){
+  if(!resting&&!helped){
+   Object.assign(r,markSignal(r,j,false,Date.now()));remember();labels();saved.textContent=signalStatus()
+  }
+  helped=true
+ }
+ const hint=button(actions,'Hint',()=>{
+  support();feedback.textContent=t.hint;say(t.hint)
+ },'xText');
+ const check=button(actions,'Check answer',answer,'xRun');
+ function refresh(){
+  choices.forEach((b,x)=>b.setAttribute('aria-pressed',picks.includes(order[x])));
+  pick.textContent=picks.length&&multi?(formula?'=':'')+picks.map(x=>k==='sql'?t.tiles[x].split(' ')[0]:t.tiles[x]).join(formula?'':set?' + ':' → '):
+   multi?(set?'Select all matches. Tap again to remove.':'Tap in order. Tap again to remove.'):'';
+  clear.disabled=!picks.length;check.disabled=!picks.length
+ }
+ refresh();
+ function answer(){
+  if(state.won||!picks.length)return;
+  if(!signalMatches(t,picks)){
+   support();feedback.replaceChildren();add(feedback,'b','Try again','rfMiss');add(feedback,'p',t.hint);say(t.hint);
+   return
+  }
+  const now=Date.now(),due=r.due&&r.due<=now;
+  if(!resting){
+   if(helped){
+    r.bits|=1<<j;
+    if(r.turn===turn)r.turn=(turn+1)%3000
+   }else Object.assign(r,markSignal(r,j,true,now));
+   remember();saved.textContent=signalStatus()
+  }
+  state.won=true;state.beat=performance.now();state.done|=1<<j;labels();cheer();
+  banner.textContent=helped?'Signal restored with help':'Signal restored';
+  choices.forEach(b=>b.disabled=true);actions.replaceChildren();
+  feedback.replaceChildren();add(feedback,'b',banner.textContent+' ✓');add(feedback,'p',t.why);
+  if(!resting&&helped)add(feedback,'small','Lumi saved this for another try without clues.');
+  if(!resting&&r.due>now)add(feedback,'small','Next review · '+new Date(r.due).toLocaleDateString('en-SG',{day:'numeric',month:'short'}));
+  const plan=resting?null:signalPlan(signalBook,now);
+  if(helped&&!resting)next=button(nextRow,'Try without a hint →',()=>signalOpen(k,j),'xRun');
+  else if(j<2&&(!due||resting)&&(resting||!(r.bits&(1<<(j+1)))))next=button(nextRow,'Next stage →',()=>signalOpen(k,j+1),'xRun');
+  else if(plan)next=button(nextRow,signalLabel(plan)+' →',()=>signalOpen(plan[0],plan[1]),'xRun');
+  else next=button(nextRow,'All signals →',signalHub,'xRun');
+  next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'});say(t.why)
+ }
+ missionCommand=word=>{
+  const m=word.match(/^(option|stage) (.+)$/);
+  const b=m?(m[1]==='stage'?tabs:choices)[parseNumber(m[2])-1]:
+   ['next','next stage','continue'].includes(word)?next:
+   !state.won?({'check answer':check,check,hint,reset:clear})[word]:null;
+  if(!b||typeof b.click!=='function')return false;
+  dismissVoice();b.click();return true
+ };
+ say(t.prompt+' '+t.data+'. '+order.map((id,x)=>'Option '+(x+1)+'. '+t.tiles[id]).join('. '))
+}
+
 function missionList(p){
- flightEntry(p);
+ flightEntry(p);signalEntry(p);
  const n=journey.slice(1).filter(mask=>mask===31).length+Number(rescued);
  add(p,'div','Realm missions · '+n+' / 6 badges','mapLabel');
  const grid=add(p,'div','','xIndex');
@@ -3810,6 +4167,8 @@ function voicePanel(){haltBoat();
  if($('modal').open&&document.querySelector('.nmDeck'))$('tips').textContent='Try “up”, “right”, “down”, “left”, “arrow two” to edit, “undo”, “step”, “run”, “rewind”, “hint” or “next route”.';
  if($('modal').open&&document.querySelector('.nmPython'))$('tips').textContent='Try “run Python”, “step”, “rewind”, “hint”, “arrows” or “next route”.';
  if($('modal').open&&document.querySelector('.rfChoices'))$('tips').textContent='Try “option two” or “next stop”.';
+ if($('modal').open&&document.querySelector('.sigDeck'))$('tips').textContent='Try “option two”, “check answer”, “reset”, “hint”, “next stage” or “all signals”.';
+ if($('modal').open&&document.querySelector('.sigList'))$('tips').textContent='Try “signal one” through “signal seven”.';
  voice.showModal()
 }
 $('mic').onclick=$('mic2').onclick=voicePanel;
@@ -3824,6 +4183,7 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if(/^(signal run|all signals|signals)$/.test(word))return act(signalHub);
  if(/^(echo strait|echo straight|echo straits)$/.test(word))return act(echoStrait);
  if(/^(reef radar|reef ray dar)$/.test(word))return act(reefRadar);
  if(/^(changing tides|changing tide)$/.test(word))return act(changingTides);

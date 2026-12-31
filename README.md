@@ -65,6 +65,26 @@ Try **Test all** with the starter. The boat reaches the dock on map 1, yet the r
 
 Use **New reefs** to try another set with the same code. The Echo keeper badge stays in this browser. Reloading restores the starter. Try “echo strait”, “test all”, “map five”, “step”, “back” and “hint” in Voice controls.
 
+### [Signal Run](https://computing.sg/world/#signals)
+
+Choose **Signal Run** in Missions, My passport or a related topic guide. Each signal has three checkpoints. Tap choices in order, or select every matching row when prompted. Tap a choice again to remove it. **Reset** clears your selection. **Check answer** gives feedback. Choose **Topic guide** for an explanation and related resources.
+
+| Signal | Classroom question |
+| --- | --- |
+| [Jade carousel](https://computing.sg/world/#signals/order/1) | Which crate is guaranteed to be in position after one bubble sort pass? |
+| [Lost transmission](https://computing.sg/world/#signals/search/1) | Why does binary search probe the middle even when you can see the target? |
+| [Dockside dispatch](https://computing.sg/world/#signals/structures/1) | How does removal order differ between a queue and a stack? |
+| [Cloud canteen](https://computing.sg/world/#signals/sheets/1) | Which references should move when a formula is copied down? |
+| [Star manifest](https://computing.sg/world/#signals/sql/1) | What happens to the ship right on the seat limit? |
+| [Beacon relay](https://computing.sg/world/#signals/web/1) | Where does a browser request end and a response begin? |
+| [Orchid observatory](https://computing.sg/world/#signals/ai/1) | Can high accuracy hide a model that misses every sick plant? |
+
+Change the final number in a link to 2 or 3 to practise that checkpoint. Links identify the task. Practice data can vary by browser and round. The spreadsheet and SQL tasks use worked examples with predefined operations. Voice controls accept “signal run”, “signal three” on the list, “option two”, “check answer”, “hint”, “next stage” and “all signals”.
+
+Lumi recommends retries first, then due reviews, unfinished signals and new topics. Solving with a hint or after a miss counts towards the 21 checkpoints and leaves a retry marker until you solve it independently. Once all three are clear, Lumi suggests one checkpoint after a day. A successful due review moves the interval to three days, then seven days. Early practice does not postpone a review. There are no notifications.
+
+Progress, practice variants and due dates stay in this browser with Lumi’s memory. **Let Lumi rest** pauses tracking and opens practice mode. **Clear Lumi’s memory** clears these records along with Lumi’s stars. Realm badges are separate.
+
 ### [Six realm missions](https://computing.sg/world/#missions)
 
 Choose **Missions** from the Parcel Moon or the passport. Each guide has a five-stage mission. Select **Mission** in the other realms to start or resume that guide’s journey. The original shorter activities are available under **Quick challenge**. The Parcel Moon still has its **Rescue** shortcut.

@@ -11,6 +11,53 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_signal_run(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const signalKeys='):page.index('// Lumi stores quiz')]
+        tests="""
+const assert=require('node:assert/strict');
+assert.equal(signalKeys.length,7);
+for(let turn=0;turn<21;turn++)for(const k of signalKeys)for(let j=0;j<3;j++){
+ const t=signalTask(k,j,turn);
+ assert(t.hint&&t.why&&t.prompt&&t.data);
+ assert(t.answer.length&&t.answer.every(i=>i>=0&&i<t.tiles.length));
+ assert.equal(new Set(t.tiles).size,t.tiles.length);
+ assert(signalMatches(t,t.answer));
+ assert(!signalMatches(t,t.answer.slice(1)));
+ if(t.answer.length>1)assert.equal(signalMatches(t,[...t.answer].reverse()),['formula','set'].includes(t.mode));
+ if(k==='sql'){
+  const rows=t.tiles.map(row=>row.trim().split(/ +/));
+  const ships=t.answer.map(i=>rows[i][0]);
+  assert.deepEqual(ships.sort(),[['Dove','Ibis','Kite'],['Dove'],['Dove','Ibis','Myna']][j]);
+  if(j===2)assert.deepEqual(t.answer.map(i=>rows[i][0]),['Myna','Ibis','Dove']);
+ }
+ if(k==='search'&&j===2)assert.equal(t.tiles[t.answer[0]],t.data.split(' ')[1]);
+}
+const now=1000000,book={};
+assert.deepEqual(signalPlan(book,now),['order',0,'start']);
+book.web=markSignal(null,0,true,now);
+assert.deepEqual(signalPlan(book,now),['web',1,'resume']);
+for(const j of [0,1,2])book.sql=markSignal(book.sql,j,true,now);
+assert.equal(book.sql.due,now+signalDay);
+assert.equal(signalPlan(book,now+signalDay-1)[2],'resume');
+assert.equal(signalPlan(book,now+signalDay)[2],'review');
+book.web=markSignal(book.web,1,false,now);
+assert.deepEqual(signalPlan(book,now+signalDay),['web',1,'retry']);
+book.web=markSignal(book.web,1,true,now);
+assert.equal(book.web.retry,0);
+let r=book.sql;
+for(const days of [3,7,7]){
+ const at=r.due;
+ r=markSignal(r,0,true,at-1);
+ assert.equal(r.due,at);
+ r=markSignal(r,0,true,at);
+ assert.equal(r.due,at+days*signalDay);
+}
+assert.equal(markSignal(r,1,false,now).due,0);
+assert.deepEqual(signalRecord({turn:-1,level:99,due:'4',bits:[],retry:null}),signalRecord(null));
+"""
+        subprocess.run(['node'],input=(model+tests).encode('utf8'),check=True)
+
     def test_echo_strait(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         model=page[page.index('const mailKey='):page.index('let mailCamera=')]
