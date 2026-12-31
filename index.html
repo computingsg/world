@@ -23,6 +23,7 @@ details{margin:18px 0;padding:16px 20px}summary{font-weight:660}details p{margin
 #activity[data-state=current] i{background:#007e70}#activity[data-state=late] i{background:#d48300}#activity[data-state=failed] i{background:#bd3b2b}
 #activity button{border:1px solid #bbcad3;border-radius:18px;padding:6px 12px;background:white;font-size:13px}
 #activity a{font-weight:600}
+.commit{font-weight:500;font-variant-numeric:tabular-nums}
 </style>
 </head><body>
 <header><div class="wrap"><div class="brand"><a class="mark" href="https://computing.sg/" aria-label="ComputingSG home"><svg width="27" height="27" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14" cy="14" r="12"/><ellipse cx="14" cy="14" rx="5" ry="12"/><path d="M3 10h22M3 18h22"/></svg>ComputingSG</a><span>World</span></div>
@@ -66,7 +67,11 @@ function draw(){
  for(const b of $('blocks').children)b.setAttribute('aria-pressed',String(b.dataset.name===chosen));
  for(const p of a){
   let tr=node('tr'),link=node('a',p.name);link.href='https://github.com/computingsg/'+encodeURIComponent(p.name);let cell=node('td');cell.append(link);
-  tr.append(cell,node('td',when(p.date)));
+  const commit=node('a',when(p.date)+' · '+p.sha.slice(0,7),'commit');
+  commit.href=link.href+'/commit/'+p.sha;
+  commit.title='View the exact revision checked for '+p.name;
+  const dateCell=node('td');dateCell.append(commit);
+  tr.append(cell,dateCell);
   for(const [k,label] of [['files','Files read'],['html','HTML'],['error','Source flags'],['review','Review']]){
    let c=node('td',fmt(p[k]),'num'+(p[k]?'':' zero'));c.dataset.label=label;tr.append(c)
   }
@@ -75,8 +80,9 @@ function draw(){
 }
 function render(data){
  if(data.schema!==1||!Array.isArray(data.projects)||!data.projects.length||data.projects.some(p=>!/^[-a-z0-9_.]+$/i.test(p.name)||!Number.isFinite(Date.parse(p.date))||['files','html','error','review','dynamic'].some(k=>!Number.isSafeInteger(p[k])||p[k]<0)))throw Error('Invalid data');
+ if(data.projects.some(p=>typeof p.sha!=='string'||!/^[a-f0-9]{40}$/.test(p.sha)))throw Error('Invalid commit');
  publishedAt=Date.parse(data.published)||0;
- if(revision===data.revision)return;
+ if(revision===data.revision&&$('date').textContent===when(data.published))return;
  rows=data.projects.slice().sort((a,b)=>a.name.localeCompare(b.name));
  $('date').textContent=when(data.published);$('totals').replaceChildren();$('legend').replaceChildren();$('blocks').replaceChildren();$('metrics').replaceChildren();
  for(const [title,n] of [['Repositories',rows.length],['Files read',total('files')],['HTML pages',total('html')],['Local links checked',data.checks.local_links_checked]]){

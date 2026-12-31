@@ -70,7 +70,14 @@ def plan():
                 'Accept':'application/json','Cache-Control':'no-cache'})
             with urllib.request.urlopen(request,timeout=15) as response:
                 prev = json.loads(response.read(250000))
-                same = prev['revision']==key and len(prev['projects'])==len(heads)
+                # Verify the published rows as well as the report identifier.
+                # A partial or stale row must not suppress a repair build.
+                rows=prev['projects']
+                published={r['name']:{k:r[k] for k in ('sha','date')} for r in rows}
+                same = prev['revision']==key and len(rows)==len(heads) and published==heads
+                changed=sorted(n for n in heads if published.get(n)!=heads[n])
+                if changed:
+                    print('Changed public projects:',', '.join(changed))
         except (OSError,ValueError,TypeError,KeyError) as exc:
             print('Published summary unavailable, rebuilding:',type(exc).__name__,getattr(exc,'code',''))
     sources.dump(PLAN,{'heads':heads,'revision':key})

@@ -81,6 +81,10 @@ async function check(browser,width,height){
  });
  await p.goto(home+'dashboard.html');await p.waitForSelector('#blocks button');
  await count('#blocks button',projects.length);
+ await count('#table a.commit',projects.length);
+ const refs=await p.locator('#table a.commit').evaluateAll(links=>links.map(a=>a.href).sort());
+ const expected=JSON.parse(fs.readFileSync('_site/summary.json')).projects.map(r=>'https://github.com/computingsg/'+r.name+'/commit/'+r.sha).sort();
+ assert.deepEqual(refs,expected);
  await p.fill('#q','h2book');await p.click('#reset');await p.waitForFunction(()=>!document.querySelector('#reload').disabled);
  assert.match(await p.textContent('#checkTime'),/Published report/);
  await p.click('#reload');await p.waitForFunction(()=>!document.querySelector('#reload').disabled);
@@ -126,7 +130,12 @@ async function live(){
     const r=await fetch('summary.json?version='+expected+'&n='+i,{cache:'no-store'});
     if(!r.ok)throw Error('Summary HTTP '+r.status);
     const d=await r.json();
-    if(d.revision===expected)return [d.revision,d.projects.length];
+    if(d.revision===expected){
+     const actual=Array.from(document.querySelectorAll('#table a.commit'),a=>a.href).sort();
+     const wanted=d.projects.map(r=>'https://github.com/computingsg/'+r.name+'/commit/'+r.sha).sort();
+     if(JSON.stringify(actual)===JSON.stringify(wanted))return [d.revision,d.projects.length];
+     document.querySelector('#reload').click()
+    }
     console.warn('Summary pending, found '+d.revision+' '+d.published);await new Promise(f=>setTimeout(f,5000))
    }
    return []

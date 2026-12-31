@@ -887,7 +887,7 @@ for(const pair of labHints)assert.equal(new Set(pair).size,2);
         import os
         with tempfile.TemporaryDirectory() as folder,patch.object(p,'CATALOG',['example']),patch.object(p,'PLAN',Path(folder)/'plan.json'),patch.object(p,'public_head',return_value=HEAD):
             dst=Path(folder)/'outputs'
-            old={'projects':[{}],'revision':p.fingerprint({'example':HEAD},'code')}
+            old={'projects':[dict(HEAD,name='example')],'revision':p.fingerprint({'example':HEAD},'code')}
             with patch.dict(os.environ,GITHUB_SHA='code',GITHUB_EVENT_NAME='schedule',GITHUB_OUTPUT=str(dst)):
                 with patch('urllib.request.urlopen',return_value=BytesIO(json.dumps(old).encode())):
                     p.plan()
@@ -898,7 +898,7 @@ for(const pair of labHints)assert.equal(new Set(pair).size,2);
         import os
         with tempfile.TemporaryDirectory() as folder,patch.object(p,'CATALOG',['example']),patch.object(p,'PLAN',Path(folder)/'plan.json'),patch.object(p,'public_head',return_value=HEAD):
             dst=Path(folder)/'outputs'
-            old={'projects':[{}],'revision':p.fingerprint({'example':HEAD},'code')}
+            old={'projects':[dict(HEAD,name='example')],'revision':p.fingerprint({'example':HEAD},'code')}
             for timer,summary,update in [('true',old,'no'),('true',dict(old,revision='stale'),'yes'),('true',{},'yes'),('false',old,'yes')]:
                 with self.subTest(timer=timer,update=update),patch.dict(os.environ,GITHUB_SHA='code',GITHUB_EVENT_NAME='workflow_dispatch',WORLD_TIMER=timer,GITHUB_OUTPUT=str(dst)):
                     dst.write_text('')
@@ -906,6 +906,31 @@ for(const pair of labHints)assert.equal(new Set(pair).size,2);
                         p.plan()
                         self.assertEqual(read.called,timer=='true')
                         self.assertIn('update='+update,dst.read_text().splitlines())
+
+    def test_timer_replays_real_ibcs_change_and_repairs_inconsistent_report(self):
+        from io import BytesIO
+        import os
+        before={'sha':'591752e13b790fb1c8193c306ad4221f7af18f88','date':'2026-12-31T05:08:52+00:00'}
+        after={'sha':'3c3d42489c1e0565945b1aae3193d0fedda99d7f','date':'2026-12-31T07:50:09+00:00'}
+        heads={'ibcs':before,'other':HEAD}
+        with tempfile.TemporaryDirectory() as folder,patch.object(p,'CATALOG',list(heads)),patch.object(p,'PLAN',Path(folder)/'plan.json'),patch.object(p,'public_head',side_effect=heads.get):
+            dst=Path(folder)/'outputs'
+            def snapshot():
+                return {'projects':[dict(v,name=k) for k,v in heads.items()],'revision':p.fingerprint(heads,'code')}
+            def check(report,expected):
+                dst.write_text('')
+                with patch.dict(os.environ,GITHUB_SHA='code',GITHUB_EVENT_NAME='workflow_dispatch',WORLD_TIMER='true',GITHUB_OUTPUT=str(dst)),patch('urllib.request.urlopen',return_value=BytesIO(json.dumps(report).encode())):
+                    p.plan()
+                self.assertIn('update='+expected,dst.read_text().splitlines())
+                self.assertEqual(json.loads(p.PLAN.read_text())['heads'],heads)
+            old=snapshot()
+            check(old,'no')
+            heads['ibcs']=after
+            check(old,'yes')
+            current=snapshot()
+            check(current,'no')
+            check(dict(current,projects=old['projects']),'yes')
+            check(dict(current,projects=[current['projects'][0]]*2),'yes')
 
     def test_timer_guard_and_recovery(self):
         timer=(p.ROOT/'.github/workflows/world-timer.yml').read_text(encoding='utf8')
