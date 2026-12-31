@@ -545,9 +545,18 @@ async function teacherCheck(browser,url,real){
  try{
   await t.click('#demo');await fit(t);
   assert.equal(await t.locator('#supportList .supportCard').count(),3);
+  await t.click('#practiceTitle');await fit(t);
+  const group=t.locator('#practiceList .supportCard');
+  assert.equal(await group.count(),1);
+  assert.match(await group.textContent(),/Integer division.*2 students.*ReteachSeat 4.*Check inSeat 1.*17 cakes/);
+  assert.equal(await group.locator('a').count(),2);
+  await group.locator('button').first().click();
+  assert.match(await t.textContent('#seatPlan .supportCard'),/Integer division/);
+  await t.click('#dismiss');
   const first=t.locator('#supportList .supportCard').first();
   assert.match(await first.textContent(),/Seat 4.*Reteach.*Integer division.*2 days.*17 cakes/);
   await t.selectOption('#supportFilter','access');
+  assert(!await t.isVisible('#practiceGroups'));
   assert.equal(await t.locator('#supportList .supportPrompt').count(),0);
   await t.selectOption('#supportFilter','check');
   assert.match(await first.textContent(),/Seat 7.*Loops/);
@@ -561,7 +570,14 @@ async function teacherCheck(browser,url,real){
    const cases=reviewKeys.flatMap((l,i)=>l.map((k,j)=>'fs'+i+j));
    for(const key of followKeys)for(let j=0;j<3;j++)cases.push(followCode({kind:'retry',key,j}),followCode({kind:'quiz',key,j}));
    const plan=checks=>supportPlan(checks,today);
-   return cases.every(c=>interventionPrompt(run(c,[21001])[0])?.length>20)&&
+   const group=(a,b,duplicate=false)=>{
+    const students=[{seat:1},{seat:2}];
+    return sharedPractice([{r:students[0],plan:plan(a)},{r:students[1],plan:plan(b)}],
+      duplicate?[...students,{seat:2}]:students).length
+   };
+   return group([...one,...same],same)===1&&group(one,other)===0&&group(one,same,true)===0&&
+    group(one,run('m1',[]))===0&&group(one,run('m1',[21001],{p1_21003:token}))===0&&
+    cases.every(c=>interventionPrompt(run(c,[21001])[0])?.length>20)&&
     plan([...one,...same]).length===1&&plan([...one,...same])[0].band==='check'&&
     plan([...one,...other]).length===2&&plan(run('fs11',[21001,21002]))[0].band==='repeat'&&
     plan(run('fs11',[21001,21002],{p1_21003:token})).length===0&&
@@ -577,12 +593,13 @@ async function teacherCheck(browser,url,real){
   assert.match(await t.textContent('#profile p'),/30 \/ 30 stages.*66 \/ 66/);
   await t.click('#dismiss');await t.locator('#body button').nth(1).click();await t.waitForSelector('#seatPlan .seatStep');await fit(t);
   await t.locator('#seatPlan .seatStep button').first().click();await t.waitForSelector('.followHistory [data-code]');await fit(t);
-  await t.click('#dismiss');assert.equal(await t.locator('#followRows tr').count(),1);
+  await t.click('#dismiss');assert.equal(await t.locator('#followRows tr').count(),2);
   await t.selectOption('#realm','1');await t.selectOption('#filter','retry');
   assert((await t.locator('#body tr').count())<8);
   await t.click('#reset');await t.fill('#search','8');assert.equal(await t.locator('#body tr').count(),1);
   await t.click('#exit');assert.equal(await t.locator('#body tr').count(),0);
   assert.equal(await t.locator('#supportList .supportCard').count(),0);
+  assert.equal(await t.locator('#practiceList button').count(),0);
   if(!real){console.log('Teacher dashboard sample OK, phone layout, filters, six realms and 22 lessons');return}
   await t.click('#newClass');const key=await t.inputValue('#secret');
   await t.click('#create');await t.waitForSelector('#desk');created=true;

@@ -30,6 +30,10 @@ The teacher dashboard shows a prioritised list by seat with dated evidence, a sh
 
 Overlapping assignments for a skill count once per date. A pass clears the corresponding pending check. Other unresolved checks remain visible. The first card per student shows their highest priority. Filters include secondary recommendations. Teachers decide how to respond. No new student data is collected and no intervention is sent automatically.
 
+Open **Practise together** in Retention support to find two or more students working on the same pending skill. In the sample class, seats 1 and 4 both need integer division practice. Choose a seat to inspect the evidence, or use **Try together** to model an example. Change the inputs and ask each student to try independently. Keep the seat list private.
+
+Groups follow the current retention filter and include secondary recommendations. They exclude duplicate seats and access checks. Each seat appears once per skill. A group disappears when fewer than two distinct seats qualify. The dashboard builds these groups locally without creating assignments or saving a group roster.
+
 ### Automatic memory checks
 
 After a class assignment earns a badge or a teacher-assigned follow-up passes independently, the next student sync starts a schedule. Previously completed work starts on first sync with this release. Students see due checks first in **My assignments** and **My revision**. The schedule is in-app only. Keep World open until results sync.
@@ -388,4 +392,4 @@ With `--gate`, exit code 1 indicates new errors, missing sources or lower check 
 
 ### Singapore New Year celebration
 
-Open [the countdown](https://computing.sg/world/#countdown) and tap Preview countdown. With the World tab visible, the show starts at 23:59:50 Singapore time on 31 December 2026 using the device clock. Late arrivals join the current second through 00:00:10. Tap Enable sound before the show if the browser restricts autoplay. Replay runs on its own timer. Remove the `nyLaunch` div in atlas.html to retire both home buttons while preserving the direct link.
+Open [the countdown](https://computing.sg/world/#countdown) and tap Preview countdown. With the World tab visible, the show starts at 23:59:50 Singapore time on 31 December 2026 using the device clock. Late arrivals join the current second through 00:00:10. A tap, click or keypress on the page prepares the sound silently. If a browser blocks playback, interact during the show to join at the current second. Mute stays in effect for replay until you unmute or reload. Fireworks appear above your current realm, with Parcel Moon artwork when the 3D scene is unavailable. Replay runs on its own timer. Remove the `nyLaunch` div in atlas.html to retire both home buttons while preserving the direct link.

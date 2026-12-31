@@ -77,6 +77,11 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 .memoryHistory{background:#f3f0ff;margin-top:12px;border-radius:10px;padding:12px}
 .memoryHistory p{margin:8px 0}
 #supportSummary{margin:8px 0 0;color:#38586c}
+#practiceGroups{margin:12px 0;padding:10px 14px;border:1px solid #a2c9c6;border-radius:12px}
+#practiceGroups summary{font-weight:700;color:#075d59;cursor:pointer}
+#practiceList{display:grid;gap:10px;max-height:26rem;overflow:auto}
+#practiceList .row{margin-top:6px}
+#practiceGroups small{display:block;margin:8px 0}
 #supportList{display:grid;gap:10px;margin-top:12px;max-height:32rem;overflow:auto}
 #supportList:empty{display:none}
 #supportInfo{margin:8px 0 0}#supportInfo summary{font-size:14px;color:#05615e}
@@ -129,6 +134,11 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <select class="end" id="supportFilter" aria-label="Filter retention support">
 <option value="">All recommendations</option><option value="repeat">Reteach</option><option value="check">Check in</option><option value="access">Check access</option></select></div>
 <p id="supportSummary" role="status"></p>
+<details id="practiceGroups" hidden>
+<summary id="practiceTitle">Practise together</summary>
+<small>Use these groups privately. They follow the filter above and exclude duplicate seat numbers and access checks. After the example, change the inputs and ask each student to try independently.</small>
+<div id="practiceList"></div>
+</details>
 <div id="supportList"></div>
 <details id="supportInfo"><summary>How recommendations work</summary>
 <p>One day with a hint or incorrect check prompts a check-in. Two or more separate days on the same pending skill prompt reteaching. An independent pass clears that check. After three days overdue without an attempt, check access first.</p>
@@ -502,7 +512,7 @@ function supportPlan(checks,today=recallToday()){
    if(today-x.due>=3)late.push(x);
    continue
   }
-  const id=x.stage?'stage'+x.stage.join('-'):x.key+'-'+x.j;
+  const id=supportSkill(x);
   if(!groups.has(id))groups.set(id,{x,dates:new Set()});
   const group=groups.get(id);
   if(x.due<group.x.due)group.x=x;
@@ -515,11 +525,58 @@ function supportPlan(checks,today=recallToday()){
  return plan
 }
 const supportBands={repeat:'Reteach',check:'Check in',access:'Check access'};
+function supportSkill(x){
+ return x.stage?'stage'+x.stage.join('-'):x.key+'-'+x.j
+}
+function supportName(x,r){
+ return x.stage?revisionSkills[x.stage[0]][x.stage[1]]:followFocus(x,r.records.find(t=>t.key===x.key).name)
+}
+function supportLinks(parent,x){
+ const links=el(parent,'div','','row');
+ for(const [label,route] of [['Open lesson','classroom/'+x.key],['Try together',x.stage?revisionPath(...x.stage):'signals/'+x.key+'/'+(x.j+1)]]){
+  const link=el(links,'a',label+' ↗');link.href='./#'+route;link.target='_blank';link.rel='noopener'
+ }
+}
+// Use the filtered recommendations, but check duplicate seat numbers against the whole class.
+function sharedPractice(list,roster){
+ const counts=new Map(),groups=new Map();
+ for(const r of roster)counts.set(r.seat,(counts.get(r.seat)||0)+1);
+ for(const {r,plan} of list){
+  if(counts.get(r.seat)!==1)continue;
+  for(const {x,band} of plan){
+   if(band==='access')continue;
+   const key=supportSkill(x);
+   if(!groups.has(key))groups.set(key,{x,seats:new Map()});
+   groups.get(key).seats.set(r.seat,{r,band})
+  }
+ }
+ return [...groups.values()].filter(g=>g.seats.size>=2).sort((a,b)=>b.seats.size-a.seats.size)
+}
+function renderPracticeGroups(list){
+ const panel=$('practiceGroups'),body=$('practiceList'),groups=sharedPractice(list,rows);
+ body.replaceChildren();panel.hidden=!groups.length;
+ if(!groups.length){panel.open=false;return}
+ $('practiceTitle').textContent='Practise together · '+groups.length+(groups.length===1?' shared skill':' shared skills');
+ for(const {x,seats} of groups){
+  const members=[...seats.values()].sort((a,b)=>a.r.seat-b.r.seat);
+  const card=el(body,'div','','supportCard');
+  el(card,'h3',supportName(x,members[0].r)+' · '+members.length+' students');
+  for(const type of ['repeat','check']){
+   const matched=members.filter(m=>m.band===type);
+   if(!matched.length)continue;
+   const row=el(card,'div','','row');
+   el(row,'span',supportBands[type],'tag '+(type==='repeat'?'warn':'done'));
+   for(const {r} of matched)el(row,'button','Seat '+r.seat).onclick=()=>detail(r)
+  }
+  el(card,'p',interventionPrompt(x),'supportPrompt');
+  supportLinks(card,x)
+ }
+}
 function supportAction(parent,r,{x,days,band,late}){
  const block=el(parent,'div','','supportAction');
  block.dataset.band=band;block.dataset.code=x.code;
  const access=band==='access',repeat=band==='repeat';
- const name=x.stage?revisionSkills[x.stage[0]][x.stage[1]]:followFocus(x,r.records.find(t=>t.key===x.key).name);
+ const name=supportName(x,r);
  const head=el(block,'div','','row');
  el(head,'span',supportBands[band],'tag '+(access?'doing':repeat?'warn':'done'));
  el(head,'b',name);
@@ -533,10 +590,7 @@ function supportAction(parent,r,{x,days,band,late}){
  el(block,'p',repeat?'Model one example aloud. Then change the inputs and ask the student to explain each step unaided.':'Ask the student to think aloud before giving a clue. Find the first step they are unsure of.');
  el(block,'p',interventionPrompt(x),'supportPrompt');
  el(block,'small',(x.realm>=0?missionNames[x.realm]:'Assigned follow-up')+' · Check '+x.step+' · '+(x.ready?'Retry available since ':'Retry on ')+recallDate(x.due)+'. Look for a correct first check without hints.');
- const links=el(block,'div','','row');
- for(const [label,route] of [['Open lesson','classroom/'+x.key],['Try together',x.stage?revisionPath(...x.stage):'signals/'+x.key+'/'+(x.j+1)]]){
-  const link=el(links,'a',label+' ↗');link.href='./#'+route;link.target='_blank';link.rel='noopener'
- }
+ supportLinks(block,x)
 }
 function supportCard(parent,r,plan,individual=false){
  const card=el(parent,'div','','supportCard');
@@ -566,7 +620,7 @@ function renderSupport(){
  $('supportSummary').textContent=summary;
  const signature=JSON.stringify([filter,list.map(({r,plan})=>[r.id,r.seat,plan,rows.some(other=>other!==r&&other.seat===r.seat)])]);
  if(host.view===signature)return;
- host.view=signature;host.replaceChildren();
+ host.view=signature;host.replaceChildren();renderPracticeGroups(list);
  for(const {r,plan} of list)supportCard(host,r,plan)
 }
 $('supportFilter').onchange=renderSupport;
@@ -782,6 +836,10 @@ function taskSample(s){
   for(const key of Object.keys(flags))if(key.includes('_'))delete flags[key];
   for(const [name,ago] of events)flags[name+'_'+(recallToday()-ago)]=s.tasks.all[mission]
  }
+ // The sample pairs an assigned follow-up with another seat's mission check.
+ const day=recallToday(),id=rows[0].id;
+ s.tasks[id]={fs13:token};
+ s.evidence[id].fs13={pass:token,['base_'+(day-2)]:token,['h1_'+day]:token};
  $('jobSelect').dataset.prefer='m1-'+token
 }
 function jobLabel(job){
