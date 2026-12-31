@@ -368,6 +368,13 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
  .peFilters select,.peFilters label{width:100%;margin:0}
  .peFilters{margin-bottom:12px}
 }
+#thresholdList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}
+#thresholdList>div{padding:14px;background:#f3f7fa;border-radius:12px}
+#thresholdList p{margin:5px 0 10px;color:#075e59;font-weight:600}
+#thresholdList small{display:block;margin-top:7px}
+#thresholds{margin:8px 0 16px}
+#thresholds p{font-size:14px}
+#thresholdNote{display:block;margin:8px 0}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
@@ -427,15 +434,16 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <summary>Predictive Early Warning System <small id="ewSummary"></small></summary>
 <p>Plan a short check-in before the next memory check. These rule-based signals use shared results and need teacher judgement.</p>
 <div class="row ewTools">
-<label>Warning<select id="ewKind"><option value="">All signals</option><option value="slip">First lapse</option><option value="gap">After a retry</option><option value="link">Check readiness</option></select></label>
+<label>Warning<select id="ewKind"><option value="">All signals</option><option value="slip">First lapse</option><option value="gap">After a retry</option><option value="space">Longer interval</option><option value="link">Check readiness</option></select></label>
 <label>Student<select id="ewSeat"></select></label>
 <span id="ewCount" role="status"></span><button class="end" id="ewCSV">Export warnings</button>
 </div>
 <p id="ewNotice" class="notice"></p>
 <div id="ewList"></div>
 <details id="ewRules"><summary>When does a warning appear or clear?</summary>
-<p><b>First lapse.</b> After independent recall, the student used a hint or missed a check on the same skill. Check in privately. A second difficult day moves the case to existing support reports. A first lapse expires after seven days.</p>
-<p><b>After a retry.</b> The student recovered and faces a gap at least as long as the one before the lapse. Plan a brief recall task halfway through that earlier interval. Keep the scheduled check independent. This reminder ends when the check is due or a new result replaces it.</p>
+<p><b>First lapse.</b> After independent recall, the student used a hint or missed a check on the same skill. Check in privately. A second difficult day moves the case to existing support reports. A first lapse expires after seven days. The class threshold can limit warnings to shorter gaps after a pass. This does not cancel a retry.</p>
+<p><b>After a retry.</b> By default, the student recovered and faces a gap at least as long as the one before the lapse. The class threshold can adjust that ratio. Plan a brief recall task halfway through that earlier interval. Keep the scheduled check independent. This reminder ends when the check is due or a new result replaces it.</p>
+<p><b>Longer interval.</b> When previous class results show missed difficulties after clean passes, an upcoming long gap can trigger an extra reminder. This rule starts off. Open Intervention effectiveness → Automatic threshold review to see which settings apply.</p>
 <p><b>Check readiness.</b> A directly connected skill is due in two to seven days and an earlier skill has a first lapse. Verify the connection before teaching. There is no evidence here that the student will miss the upcoming check.</p>
 <p>Results on one Singapore date count once per seat and skill. Help takes precedence. New support or a recovery review starts a fresh comparison. Private practice, duplicate seats and missing attempts cannot trigger a warning. No student is contacted or assigned work automatically. Keep seat-level exports private.</p>
 </details>
@@ -445,11 +453,21 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <p>Record what you did after a warning. Check whether the student recalled the skill independently at the next spaced check.</p>
 <div class="row"><button id="peStart" class="primary">Start tracking on this browser</button><span id="peSave" role="status"></span><button class="end" id="peDelete">Stop and erase history</button></div>
 <p class="muted" id="pePrivacy">On a private device, save encrypted forecasts and decisions for this class using your teacher key. Tracking runs while the dashboard is open. Use one tab at a time. Reopen in this browser to match later shared results. Clearing site data removes history.</p>
+<small id="thresholdNote"></small>
 <div id="peReport">
+<details id="thresholds"><summary>Automatic threshold review <small id="thresholdSummary"></small></summary>
+<p>These settings apply to the whole class, regardless of filters. Each issued forecast keeps its original decision. Scheduled checks and support remain available.</p>
+<div id="thresholdList"></div>
+<details id="thresholdGuide"><summary>How does the dashboard decide?</summary>
+<p>Each rule uses up to 120 scored checks from the previous 180 days. It needs at least 18 checks across four seats. Records from before threshold review lack the saved inputs and stay in the original report. The dashboard compares candidate thresholds on older results, then tests the best candidate on at least six newer checks from separate dates.</p>
+<p>Both groups must gain at least two correct predictions across at least two affected seats with no increase in missed difficulties. If that evidence fades, new forecasts return to the default. These comparisons replay past results and cannot guarantee gains in future classes.</p>
+<p>Only recorded, untreated outcomes with their original prediction inputs qualify. Unknown responses, interventions, readiness prompts, duplicate seats, ambiguous timing and results from today stay out. The sample uses fictional outcomes.</p>
+</details>
+</details>
 <div class="row peFilters">
 <label>Student<select id="peSeat"></select></label>
 <label>Skill<select id="peSkill"></select></label>
-<label>Signal<select id="peKind"><option value="">All signals and comparisons</option><option value="slip">First lapse</option><option value="gap">After a retry</option><option value="link">Check readiness</option><option value="clear">No warning</option></select></label>
+<label>Signal<select id="peKind"><option value="">All signals and comparisons</option><option value="slip">First lapse</option><option value="gap">After a retry</option><option value="space">Longer interval</option><option value="link">Check readiness</option><option value="clear">No warning</option></select></label>
 <button class="end" id="peCSV">Export history</button>
 </div>
 <div id="peMetrics"></div>
@@ -457,7 +475,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <details id="peInfo"><summary>How to interpret these results</summary>
 <p><b>Action.</b> Log only an intervention you have delivered. Confirm “No intervention” when appropriate. A blank record stays unknown. Same-skill support recorded here links automatically to a pending warning. An action and result on the same Singapore day cannot be reliably ordered.</p>
 <p><b>Retention.</b> A retry measures recovery. For a first lapse we also look for the first spaced check after a successful retry, if one is scheduled. For other signals we use the scheduled check itself. When support replaces a check, we show the first spaced result on the new schedule and exclude the original prediction. Each delayed result counts once per group of filtered records. A hint or miss means help was needed. These comparisons cannot establish what caused a change.</p>
-<p><b>Accuracy.</b> First lapse predicts help on the next retry. After a retry predicts help on the next spaced check. A false alarm requires a confirmed absence of intervention and an independent result. The false alarm percentage is the share of scored warnings that were false. A no-warning comparison needs a prior same-skill pass and an upcoming check. It is correct if independent and a miss if help was needed. Accuracy divides correct warnings plus correct clears by all four scored groups.</p>
+<p><b>Accuracy.</b> First lapse predicts help on the next retry. After a retry and Longer interval predict help on the next spaced check. A false alarm requires a confirmed absence of intervention and an independent result. The false alarm percentage is the share of scored warnings that were false. A no-warning comparison needs a prior same-skill pass and an upcoming check. It is correct if independent and a miss if help was needed. Accuracy divides correct warnings plus correct clears by all four scored groups.</p>
 <p>Readiness prompts are for planning only. Actions, unknown responses, changed series, ambiguous dates and missing results stay outside prediction scoring. Only checks captured while tracking are represented. Small samples and an uneven mix of warnings and clears can distort percentages.</p>
 </details>
 <div class="row peFilters"><label>Show records<select id="peView"><option value="">Warnings</option><option value="all">All checks</option><option value="unknown">Response missing</option><option value="action">Acted on</option><option value="false">False alarms</option><option value="miss">Missed difficulties</option><option value="pending">Awaiting result</option></select></label>
@@ -2593,26 +2611,114 @@ function warningHistories(checks,today){
  }
  return [...histories].map(([skill,h])=>({...h,skill,events:[...h.events.values()].sort((a,b)=>a.day-b.day)}))
 }
-// Use only observations available today. A first lapse needs a clean baseline.
-// A pass on retry changes the decision to prevention, never an unresolved miss.
-function retentionWarnings(checks,today){
- const histories=warningHistories(checks,today),flags=new Map();
+// Thresholds are teaching rules, not estimated probabilities. Null means
+// unrestricted for a first lapse and disabled for a clean interval.
+const adaptiveRules={
+ slip:{name:'First lapse',cuts:[null,30,23,7]},
+ gap:{name:'After a retry',cuts:[100,125,75,150]},
+ space:{name:'Longer interval',cuts:[null,30,23,6]}
+};
+function thresholdText(rule,cut){
+ if(rule==='slip')return cut===null?'Any gap':'Gap ≤ '+cut+' days';
+ if(rule==='gap')return 'Next gap ≥ '+cut+'% of earlier gap';
+ return cut===null?'Off':'Next gap ≥ '+cut+' days'
+}
+function thresholdMatch(rule,value,cut){
+ return rule==='slip'?cut===null||value<=cut:cut!==null&&value>=cut
+}
+function thresholdScore(set,cut){
+ let falseAlarms=0,misses=0;
+ const affected=new Set();
+ for(const e of set){
+  const flag=thresholdMatch(e.rule,e.value,cut);
+  if(flag&&!e.help)falseAlarms++;
+  if(!flag&&e.help)misses++;
+  if(flag!==thresholdMatch(e.rule,e.value,adaptiveRules[e.rule].cuts[0]))affected.add(e.id)
+ }
+ return {n:set.length,correct:set.length-falseAlarms-misses,falseAlarms,misses,affected:affected.size}
+}
+function thresholdReview(rule,observations){
+ const [base,...options]=adaptiveRules[rule].cuts;
+ const result={rule,base,cut:base,n:observations.length,seats:new Set(observations.map(e=>e.id)).size};
+ if(result.n<18||result.seats<4)return {...result,reason:'Collecting evidence'};
+ // Hold back whole dates. Never split a day's checks between the two sets.
+ const days=[...new Set(observations.map(e=>e.day))];
+ const candidates=days.map(day=>({day,size:observations.filter(e=>e.day<day).length}))
+  .filter(x=>x.size>=12&&result.n-x.size>=6)
+  .sort((a,b)=>Math.abs(a.size-result.n*2/3)-Math.abs(b.size-result.n*2/3));
+ if(!candidates.length)return {...result,reason:'Waiting for separate result dates'};
+ const split=candidates[0].day,older=observations.filter(e=>e.day<split),recent=observations.filter(e=>e.day>=split);
+ const baseline=thresholdScore(older,base);
+ // Pick exactly one challenger before looking at outcomes in the newer set.
+ const better=(a,b)=>a.correct>=b.correct+2&&a.misses<=b.misses&&a.affected>=2;
+ const choice=options.map(cut=>({cut,score:thresholdScore(older,cut)}))
+  .filter(x=>better(x.score,baseline))
+  .sort((a,b)=>b.score.correct-a.score.correct||a.score.misses-b.score.misses)[0];
+ if(!choice)return {...result,reason:'No safer improvement on earlier checks'};
+ const before=thresholdScore(recent,base),after=thresholdScore(recent,choice.cut);
+ const accepted=better(after,before);
+ return {...result,split,before,after,trial:choice.cut,cut:accepted?choice.cut:base,
+  reason:accepted?'Adjusted':'Kept default after validation'}
+}
+function refineWarnings(items,today){
+ // Only resolved, untreated, prospectively logged cases with recorded inputs.
+ // Same-day outcomes can still acquire a hint. Wait until the next SGT day.
+ const groups={slip:[],gap:[],space:[]},seen=new Set();
+ const usable=items.filter(e=>Object.hasOwn(groups,e.rule)&&Number.isFinite(e.value)&&e.value>0&&
+  e.day>e.seen&&e.day<today&&e.day>=today-180&&typeof e.help==='boolean'&&
+  (e.kind==='clear'&&!e.method&&['clear','miss'].includes(e.status)||
+   e.kind===e.rule&&e.method==='watch'&&e.date<today&&['hit','false'].includes(e.status)))
+  .sort((a,b)=>b.day-a.day||a.seen-b.seen);
+ for(const e of usable){
+  const key=JSON.stringify([e.id,e.skill,e.day]);
+  if(seen.has(key))continue;
+  seen.add(key);
+  if(groups[e.rule].length<120)groups[e.rule].push(e)
+ }
+ return Object.fromEntries(Object.entries(groups).map(([rule,set])=>[rule,thresholdReview(rule,set)]))
+}
+function forecastKey(r,h){
+ return JSON.stringify([r.id,r.seat,h.skill,peScope(h.stream),h.step,h.due])
+}
+// A first lapse needs a clean baseline. A successful retry is a separate forecast.
+function retentionWarnings(checks,today,context={}){
+ const histories=warningHistories(checks,today),flags=new Map(),lapses=new Map();
  for(const h of histories){
   if(!h.due)continue;
   const {skill,events,due,step,source}=h;
   const last=events.at(-1);
   if(!last)continue;
+  const existing=context.log?.get(forecastKey(context.row,h));
+  function predict(rule,value){
+   const base=adaptiveRules[rule].cuts[0];
+   // Freeze each issued comparison, including no-warning forecasts and
+   // records from before calibration. Never change a result in hindsight.
+   const cut=existing?(existing.rule===rule?existing.cut:base):
+    context.profile?.[rule]?.cut??base;
+   context.inputs?.set(skill,{rule,value,cut});
+   return existing?existing.kind===rule:thresholdMatch(rule,value,cut)
+  }
   const slip=last.help?events.length-1:events.length-2;
-  if(slip<1||!events[slip].help||events[slip-1].help||events[slip-2]?.help)continue;
+  if(slip<1||!events[slip].help||events[slip-1].help||events[slip-2]?.help){
+   if(!last.help&&!h.retry&&due>last.day&&due>today&&!events[slip]?.help&&predict('space',due-last.day)){
+    flags.set(skill,{skill,due,step,source,pass:last.day,practice:skill,kind:'space',
+     act:last.day+Math.floor((due-last.day)/2),
+     reason:'Independent last time. This '+(due-last.day)+'-day interval reaches the class threshold for a preventive check.',
+     action:'Ask for one short example from memory before the next check. Keep the scheduled attempt independent.'})
+   }
+   continue
+  }
   const pass=events[slip-1].day,help=events[slip].day,gap=help-pass;
   const common={skill,due,step,source,pass,help,gap,practice:skill};
   if(last.help){
    if(!h.retry||today-help>7)continue;
+   lapses.set(skill,common);
+   if(!predict('slip',gap))continue;
    flags.set(skill,{...common,kind:'slip',act:today,
     reason:'Needed help '+gap+' day'+(gap===1?'':'s')+' after an independent pass.',
     action:'Ask which step felt uncertain without giving a clue. Let the student retry independently, then compare two fresh examples.'})
-  }else if(!h.retry&&due>today&&due-last.day>=gap){
-   const act=last.day+Math.max(1,Math.floor(gap/2));
+  }else if(!h.retry&&due>today&&predict('gap',100*(due-last.day)/gap)){
+   const act=last.day+Math.max(1,Math.floor(Math.min(gap,due-last.day)/2));
    flags.set(skill,{...common,kind:'gap',recovered:last.day,act,
     reason:'Recovered on retry. The next gap is '+(due-last.day)+' days. Help was needed after '+gap+' day'+(gap===1?'':'s')+' last time.',
     action:'Ask for a brief explanation from memory with fresh inputs. Give feedback afterwards and leave the scheduled check unprompted.'})
@@ -2622,8 +2728,8 @@ function retentionWarnings(checks,today){
  // of failure on the next skill. Do not propagate through a chain of links.
  for(const h of histories){
   if(flags.has(h.skill)||h.retry||h.due<today+2||h.due>today+7)continue;
-  const linked=teachingEdges.filter(([from,to])=>to===h.skill&&flags.get(from)?.kind==='slip')
-   .map(([from,,why])=>({flag:flags.get(from),why})).sort((a,b)=>b.flag.help-a.flag.help);
+  const linked=teachingEdges.filter(([from,to])=>to===h.skill&&lapses.has(from))
+   .map(([from,,why])=>({flag:lapses.get(from),why})).sort((a,b)=>b.flag.help-a.flag.help);
   const link=linked[0];
   if(!link||h.events.at(-1)?.day>=link.flag.help)continue;
   const {pass,help,skill}=link.flag;
@@ -2633,14 +2739,17 @@ function retentionWarnings(checks,today){
  }
  return [...flags.values()]
 }
-const warningNames={slip:'First lapse',gap:'After a retry',link:'Check readiness'};
-function earlyReport(roster,today){
- const counts=new Map(),list=[],duplicates=[];
+const warningNames={slip:'First lapse',gap:'After a retry',space:'Longer interval',link:'Check readiness'};
+function duplicateSeats(roster){
+ const counts=new Map();
  for(const r of roster)counts.set(r.seat,(counts.get(r.seat)||0)+1);
- for(const [seat,n] of counts)if(n>1)duplicates.push(seat);
+ return [...counts].filter(([,n])=>n>1).map(([seat])=>seat)
+}
+function earlyReport(roster,today,s,duplicates=duplicateSeats(roster)){
+ const list=[];
  for(const r of roster){
-  if(counts.get(r.seat)!==1)continue;
-  for(const warning of retentionWarnings(seatChecks(r),today))list.push({...warning,seat:r.seat})
+  if(duplicates.includes(r.seat))continue;
+  for(const warning of retentionWarnings(seatChecks(r),today,{row:r,profile:s?.pe?s.profile:null,log:s?.pe}))list.push({...warning,seat:r.seat})
  }
  list.sort((a,b)=>a.act-b.act||a.due-b.due||a.seat-b.seat||a.skill.localeCompare(b.skill));
  return {list,duplicates}
@@ -2651,7 +2760,7 @@ function warningWhen(e,today){
  return e.act<=today?'Check in today':'Plan for '+recallDate(e.act)
 }
 function warningPrompt(e,today){
- if(e.kind==='gap'&&e.due===today+1)return 'Keep tomorrow’s check independent. Save this example for a separate practice session.';
+ if((e.kind==='gap'||e.kind==='space')&&e.due===today+1)return 'Keep tomorrow’s check independent. Save this example for a separate practice session.';
  return e.action
 }
 // One prospective observation per seat, skill and scheduled attempt. The
@@ -2662,19 +2771,21 @@ const peLabels={hit:'Correct warning',false:'False alarm',miss:'Missed difficult
 function peScope(x){
  return JSON.stringify([x.code,x.token,x.partnerToken,x.start])
 }
-function peObserve(log,r,checks,today){
+function peObserve(log,r,checks,today,profile){
  let changed=false;
- const flags=new Map(retentionWarnings(checks,today).map(w=>[w.skill,w]));
+ const inputs=new Map();
+ const flags=new Map(retentionWarnings(checks,today,{row:r,profile,log,inputs}).map(w=>[w.skill,w]));
  for(const h of warningHistories(checks,today)){
   const w=flags.get(h.skill),last=h.events.at(-1);
-  if(!h.due||!w&&(!last||last.help||h.retry||h.due<=today))continue;
-  const key=JSON.stringify([r.id,r.seat,h.skill,peScope(h.stream),h.step,h.due]);
+  const input=inputs.get(h.skill);
+  if(!h.due||!w&&!input&&(!last||last.help||h.retry||h.due<=today))continue;
+  const key=forecastKey(r,h);
   // A linked readiness reminder may appear after a clear snapshot. Remove
   // that comparison before any outcome, without creating two trials.
   if(log.has(key)&&(!w||log.get(key).kind!=='clear'))continue;
   changed=true;
   log.set(key,{id:r.id,seat:r.seat,skill:h.skill,scope:peScope(h.stream),step:h.step,due:h.due,
-   kind:w?.kind||'clear',practice:w?.practice||h.skill,seen:today,method:'',date:0})
+   kind:w?.kind||'clear',...(w?.kind==='link'?{}:input),practice:w?.practice||h.skill,seen:today,method:'',date:0})
  }
  return changed
 }
@@ -2705,7 +2816,7 @@ function peResult(entry,checks,today){
   return {...entry,status:'support',delayed}
  }
  const e={...entry},x=checks.flatMap(c=>[c,c.original,c.path]).find(c=>c&&peScope(c)===e.scope);
- const round=x?.rounds[e.step-1],retry=e.kind==='slip';
+ const round=x?.rounds[e.step-1],retry=e.kind==='slip'||e.rule==='slip';
  const replacement=checks.filter(c=>c.support&&togetherCode(c)===e.skill&&(c.path||c)!==x)
   .map(c=>(c.path||c).start).filter(day=>day>=e.seen).sort((a,b)=>a-b)[0];
  if(!round||retentionSkill(x,e.step)!==e.skill)return {...e,status:'changed'};
@@ -2859,19 +2970,49 @@ function peDecision(card,e){
 function peTrack(s,today,duplicates){
  const roster=new Map(rows.map(r=>[r.id,r])),plans=new Map(),items=[];
  let dirty=false;
- for(const r of rows){
-  if(duplicates.includes(r.seat))continue;
-  const checks=seatChecks(r);
-  plans.set(r.id,checks);
-  if(peObserve(s.pe,r,checks,today))dirty=true
- }
+ for(const r of rows)if(!duplicates.includes(r.seat))plans.set(r.id,seatChecks(r));
+ // Evaluate the old ledger first, independently of seat order and filters.
  for(const [key,a] of s.pe){
   if(roster.get(a.id)?.seat!==a.seat){s.pe.delete(key);dirty=true;continue}
-  if(!plans.has(a.id))continue;
-  items.push({...peResult(a,plans.get(a.id),today),key})
+  if(plans.has(a.id))items.push({...peResult(a,plans.get(a.id),today),key})
+ }
+ s.profile=refineWarnings(peAdjust(items),today);
+ const known=new Map(items.map(e=>[e.key,e]));
+ for(const r of rows)if(plans.has(r.id)&&peObserve(s.pe,r,plans.get(r.id),today,s.profile))dirty=true;
+ // Only a new observation or a readiness prompt replacing a clear is new.
+ for(const [key,a] of s.pe){
+  if(!plans.has(a.id)||known.get(key)?.kind===a.kind)continue;
+  known.set(key,{...peResult(a,plans.get(a.id),today),key})
  }
  if(dirty||s.peChanged){s.peChanged=false;peSave(s)}
- return peAdjust(items).sort((a,b)=>b.seen-a.seen||a.seat-b.seat||a.skill.localeCompare(b.skill))
+ return peAdjust([...known.values()]).sort((a,b)=>b.seen-a.seen||a.seat-b.seat||a.skill.localeCompare(b.skill))
+}
+function showThresholds(s){
+ const host=$('thresholdList'),summary=$('thresholdSummary');
+ host.replaceChildren();
+ if(!s?.pe){
+  summary.textContent='';
+  $('thresholds').open=false;
+  $('thresholdNote').textContent=s?'Default thresholds. Start tracking under Intervention effectiveness to enable automatic refinement.':'';
+  return
+ }
+ const reports=Object.values(s.profile);
+ const n=reports.filter(x=>x.cut!==x.base).length;
+ summary.textContent=n?' · '+n+' adjusted':' · Defaults in use';
+ $('thresholdNote').textContent=n?'Using '+n+' adjusted threshold'+(n===1?'':'s')+' for new forecasts.':'Using default thresholds for new forecasts.';
+ for(const x of reports){
+  const tile=el(host,'div');
+  el(tile,'b',adaptiveRules[x.rule].name);
+  el(tile,'p',thresholdText(x.rule,x.cut));
+  el(tile,'span',x.reason,'tag '+(x.cut!==x.base?'done':'doing'));
+  el(tile,'small',x.n+' eligible checks · '+intelCount(x.seats));
+  if(!x.before)continue;
+  const a=x.before,b=x.after;
+  el(tile,'small','Default → tested · '+thresholdText(x.rule,x.base)+' → '+thresholdText(x.rule,x.trial));
+  el(tile,'small','Validation from '+recallDate(x.split)+' · '+a.n+' checks');
+  el(tile,'small','Accuracy · '+Math.round(100*a.correct/a.n)+'% → '+Math.round(100*b.correct/b.n)+'%');
+  el(tile,'small','False alarms · '+a.falseAlarms+' → '+b.falseAlarms+' · Misses · '+a.misses+' → '+b.misses)
+ }
 }
 function peSelect(id,values,all,label){
  const select=$(id),was=select.value;
@@ -2888,13 +3029,15 @@ function peCard(host,e,today){
  el(head,'h3',insightNames[e.skill]);
  el(head,'span',peNames[e.kind],'tag');
  el(head,'b',peLabels[e.status],'tag '+(['false','miss'].includes(e.status)?'warn':['hit','clear'].includes(e.status)?'done':'doing'));
- el(card,'small','Logged '+recallDate(e.seen)+' · '+(e.kind==='slip'?'Retry':'Day '+memoryDays[e.step-1]+'+')+' due '+recallDate(e.due)+(e.kind==='link'?' · Check '+insightNames[e.practice]:''));
+ const retry=e.kind==='slip'||e.rule==='slip';
+ if(e.rule)el(card,'small',adaptiveRules[e.rule].name+' at forecast · '+thresholdText(e.rule,e.cut)+' · ');
+ el(card,'small','Logged '+recallDate(e.seen)+' · '+(retry?'Retry':'Day '+memoryDays[e.step-1]+'+')+' due '+recallDate(e.due)+(e.kind==='link'?' · Check '+insightNames[e.practice]:''));
  if(e.status==='support')el(card,'p','New support replaces this check. First spaced check after support · '+(peText(e.delayed)||'Awaiting result'));
  else if(e.status==='changed')el(card,'p','The original check is no longer comparable. See the current seat report.');
  else if(!e.day)el(card,'p',today>e.due?'No result yet. Check access and sync.':'Waiting for the next shared result.');
  else{
-  el(card,'p',(e.kind==='slip'?'Retry · ':'Spaced check · ')+peText(e));
-  if(e.kind==='slip')el(card,'small','Later spaced check · '+(peText(e.delayed)||'No result available'))
+  el(card,'p',(retry?'Retry · ':'Spaced check · ')+peText(e));
+  if(retry)el(card,'small','Later spaced check · '+(peText(e.delayed)||'No result available'))
  }
  if(e.kind!=='clear')peDecision(card,e)
 }
@@ -2905,14 +3048,16 @@ function peRender(today,duplicates){
  $('peDelete').hidden=!!s?.demo||!active&&!s?.peError;
  $('pePrivacy').hidden=!!s?.demo;
  if(!active){
+  showThresholds(s);
   for(const id of ['peSummary','peList','peCount','peSeat','peSkill','peMetrics','peScoring','peSave'])$(id).replaceChildren();
   $('peCSV').disabled=true;$('peCSV').onclick=$('peMore').onclick=null;
   $('peInfo').open=false;$('peKind').value=$('peView').value='';peSignature='';peLimit=10;
-  if(!s)$('effectiveness').open=false;
+  if(!s){$('effectiveness').open=false;$('thresholdGuide').open=false}
   else $('peSave').textContent=s.peError||'Tracking is off.';
   return []
  }
  const all=peTrack(s,today,duplicates);
+ showThresholds(s);
  if(!s.peBusy)$('peSave').textContent=s.demo?'Fictional history · Resets when you exit the sample.':s.peError||'Encrypted and saved in this browser.';
  const sig=JSON.stringify([today,all,duplicates,...['peSeat','peSkill','peKind','peView'].map(id=>$(id).value),peLimit]);
  if(sig===peSignature)return all;
@@ -2940,8 +3085,8 @@ function peRender(today,duplicates){
  $('peMore').hidden=visible.length<=peLimit;
  $('peMore').onclick=()=>{peLimit+=20;renderWarnings()};
  $('peCSV').disabled=!visible.length;
- $('peCSV').onclick=()=>exportSupport([['Seat','Skill','Signal','Practice skill','Logged (SGT)','Due','Response','Recorded','First result','Spaced result','Scoring'],
- ...visible.map(e=>[e.seat,insightNames[e.skill],peNames[e.kind],insightNames[e.practice],recallDate(e.seen),recallDate(e.due),peMethods[e.method]||(e.kind==='clear'?'':'Unknown'),e.date?recallDate(e.date):'',e.day?peText(e):'',peText(e.delayed),peLabels[e.status]])],'warning-history.csv');
+ $('peCSV').onclick=()=>exportSupport([['Seat','Skill','Signal','Practice skill','Logged (SGT)','Due','Response','Recorded','First result','Spaced result','Scoring','Rule at forecast','Threshold at forecast'],
+ ...visible.map(e=>[e.seat,insightNames[e.skill],peNames[e.kind],insightNames[e.practice],recallDate(e.seen),recallDate(e.due),peMethods[e.method]||(e.kind==='clear'?'':'Unknown'),e.date?recallDate(e.date):'',e.day?peText(e):'',peText(e.delayed),peLabels[e.status],e.rule?adaptiveRules[e.rule].name:'',e.rule?thresholdText(e.rule,e.cut):''])],'warning-history.csv');
  return all
 }
 for(const id of ['peSeat','peSkill','peKind','peView'])$(id).onchange=()=>{
@@ -2966,6 +3111,7 @@ function warningCard(host,e,today,record){
  el(head,'span',warningNames[e.kind],'tag '+(e.kind==='slip'?'warn':'doing'));
  el(head,'b',warningWhen(e,today),'end');
  el(card,'p',e.reason);
+ if(record?.rule&&record.cut!==adaptiveRules[record.rule].cuts[0])el(card,'small','Adjusted class threshold · '+thresholdText(record.rule,record.cut));
  if(e.kind==='link')el(card,'small','Earlier results for '+insightNames[e.practice]);
  const track=el(card,'div','','ewTrack');
  for(const [label,day,cls] of [['Independent',e.pass,'done'],['Needed help',e.help,'warn'],['Retry passed',e.recovered,'done'],[e.kind==='slip'?'Retry due':'Day '+memoryDays[e.step-1]+'+ due',e.due,'doing']]){
@@ -2997,8 +3143,9 @@ function renderWarnings(){
   for(const id of ['ewSummary','ewList','ewCount','ewNotice','ewSeat','ewDash'])$(id).replaceChildren();
   csv.disabled=true;csv.onclick=null;filter.value='';panel.open=false;$('ewRules').open=false;warningSignature='';return
  }
- const today=recallToday(),{list,duplicates}=earlyReport(rows,today);
+ const today=recallToday(),duplicates=duplicateSeats(rows);
  const history=peRender(today,duplicates);
+ const {list}=earlyReport(rows,today,session,duplicates);
  const current=new Map(history.filter(a=>a.status==='pending'&&a.kind!=='clear').map(a=>[[a.seat,a.skill,a.kind,a.due].join('/'),a]));
  const seats=[...new Set(list.map(e=>e.seat))].sort((a,b)=>a-b);
  const chosen=seats.includes(seat.value)?seat.value:'';
@@ -3020,7 +3167,7 @@ function renderWarnings(){
  if(!visible.length)el(host,'p',list.length?'No matching signals. Change the seat or warning filter.':'No early signals in the current shared checks. A single result cannot show declining recall.','muted');
  csv.disabled=!visible.length;
  csv.onclick=()=>exportSupport([['As of (SGT)','Seat','Skill','Signal','Evidence skill','Independent','Needed help','Retry passed','Next due','Suggested timing','Reason','Action','Separate practice prompt'],
-  ...visible.map(e=>[recallDate(today),e.seat,insightNames[e.skill],warningNames[e.kind],insightNames[e.practice],recallDate(e.pass),recallDate(e.help),e.recovered?recallDate(e.recovered):'',recallDate(e.due),warningWhen(e,today),e.reason,warningPrompt(e,today),contrastCases[e.practice].slice(0,2).join(' ')])],'early-warnings.csv')
+  ...visible.map(e=>[recallDate(today),e.seat,insightNames[e.skill],warningNames[e.kind],insightNames[e.practice],recallDate(e.pass),e.help?recallDate(e.help):'',e.recovered?recallDate(e.recovered):'',recallDate(e.due),warningWhen(e,today),e.reason,warningPrompt(e,today),contrastCases[e.practice].slice(0,2).join(' ')])],'early-warnings.csv')
 }
 $('ewKind').onchange=$('ewSeat').onchange=renderWarnings;
 $('ewDash').onclick=()=>{$('warnings').open=true};
@@ -3149,7 +3296,7 @@ function seatRevision(r){
 function showSeatRevision(r){
  const box=$('seatPlan');box.replaceChildren();
  if(!rows.some(other=>other!==r&&other.seat===r.seat)){
-  const today=recallToday(),signals=retentionWarnings(seatChecks(r),today);
+  const today=recallToday(),signals=retentionWarnings(seatChecks(r),today,{row:r,profile:session.pe?session.profile:null,log:session.pe});
   if(signals.length)el(box,'h3','Early warnings');
   for(const e of signals){
    const note=el(box,'p');

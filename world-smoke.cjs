@@ -689,6 +689,7 @@ async function testAssignments(t,p){
  await t.click('#peDash');await t.click('#peStart');
  await t.waitForFunction(()=>session.pe&&!session.peBusy);
  assert.match(await t.textContent('#peSave'),/Encrypted/);
+ assert.match(await t.textContent('#thresholdSummary'),/Defaults in use/);
  // The original 30-day check needed a hint. Record a different intervention today.
  await advance(35);
  await p.click(checkCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
@@ -711,7 +712,7 @@ async function testAssignments(t,p){
   const saved=localStorage.getItem(session.peSlot),test={keys:session.keys};
   await peOpen(test);
   return saved&&!saved.includes(rows[0].id)&&!saved.includes('guided')&&
-   [...test.pe.values()].some(e=>e.method==='guided'&&e.follow&&e.skill==='fs54')
+   [...test.pe.values()].some(e=>e.method==='guided'&&e.follow&&e.skill==='fs54'&&e.rule==='slip'&&e.value===23&&e.cut===null)
  }));
  console.log('Prediction storage OK',local?'staged':'live','opt-in, encrypted browser reload, linked support and no-warning miss');
  console.log('Synced first lapse and reset OK',local?'staged':'live');
@@ -1099,6 +1100,99 @@ function predictionCases(){
    peResult({...a,method:'watch'},plan(miss,63,code),21063).status==='hit'
  })
 }
+function thresholdCases(){
+ const today=21000;
+ const trial=(rule,value,help,count=18)=>Array.from({length:count},(_,i)=>{
+  const flag=thresholdMatch(rule,value,adaptiveRules[rule].cuts[0]),day=today-count+i;
+  return {rule,value,kind:flag?rule:'clear',help,seen:day-1,day,id:'s'+i,skill:'fs13',
+   status:flag?(help?'hit':'false'):(help?'miss':'clear'),method:flag?'watch':'',date:day-1}
+ });
+ const replay=items=>refineWarnings(items,today);
+ const slips=trial('slip',23,false),wide=trial('gap',110,false),narrow=trial('gap',85,true),long=trial('space',23,true);
+ if(replay(slips).slip.cut!==7||replay(wide).gap.cut!==125||replay(narrow).gap.cut!==75||replay(long).space.cut!==23)return false;
+ // Seventeen results, one date, duplicate evidence or just three students cannot move a threshold.
+ for(const set of [wide.slice(1),wide.map(e=>({...e,day:today-1})),Array(20).fill(wide[0]),wide.map((e,i)=>({...e,id:String(i%3)})),
+    wide.map(e=>({...e,method:'talk',status:'acted'})),wide.map(e=>({...e,method:'',status:'unknown'})),
+    wide.map(e=>({...e,rule:undefined})),wide.map(e=>({...e,kind:'link'})),wide.map(e=>({...e,seen:today-230,day:today-200})),
+    wide.map(e=>({...e,day:today})),wide.map(e=>({...e,status:'timing'}))]){
+  if(replay(set).gap.cut!==100)return false
+ }
+ // Even five fewer false alarms must not buy a newly missed difficulty.
+ const changed=wide.map((e,i)=>i===17?{...e,help:true,status:'hit'}:e);
+ const guarded=replay(changed).gap;
+ if(guarded.cut!==100||guarded.after?.misses!==1||guarded.before.falseAlarms!==5)return false;
+ if(replay(trial('space',23,true,140)).space.n!==120)return false;
+ return mapSkills.every(skill=>{
+  const token='aaaaaaaaaaaaaaaa:00000000',row={id:'sample',seat:'1'},log=new Map();
+  const checks=recallPlan({[skill]:token},{[skill]:{pass:token,base_20993:token,p1_20994:token,p2_21000:token}},()=>true,today);
+  const profile=replay(long);
+  peObserve(log,row,checks,today,profile);
+  const issued=[...log.values()][0];
+  if(issued.kind!=='space'||issued.cut!==23||peObserve(log,row,checks,today+1,replay([])))return false;
+  if(retentionWarnings(checks,today+1,{row,log,profile:replay([])})[0]?.kind!=='space')return false;
+  log.clear();peObserve(log,row,checks,today);
+  return !retentionWarnings(checks,today+1,{row,log,profile}).length
+ })
+}
+// A fictional class with time-separated, token-matched observations.
+// Keep the teacher dashboard's actual observation and scoring code in the loop.
+function thresholdClass(){
+ const today=recallToday(),token='aaaaaaaaaaaaaaaa:00000000';
+ const samples=sample();
+ rows=Array.from({length:19},(_,i)=>({...samples[i%8],id:'trial'+i,seat:String(i+1)}));
+ session={demo:true,pe:new Map(),tasks:{},evidence:{}};
+ for(const [i,r] of rows.entries()){
+  const work=session.tasks[r.id]={},data=session.evidence[r.id]={};
+  for(const [skill,when,events] of [
+   ['fs13',7,[['h3',30]]],['fs22',32,[['h3',30],['p3',32],['p3',62]]],['fs44',30,[['h3',30],['p3',31]]]
+  ]){
+   const start=today-(i===18?when:110-i);
+   work[skill]=token;
+   const list=[['base',0],['p1',1],['p2',7],...events];
+   data[skill]={pass:token,...Object.fromEntries(list.filter(([,n])=>start+n<=today).map(([key,n])=>[key+'_'+(start+n),token]))};
+   if(i<18)peObserve(session.pe,r,recallPlan({[skill]:token},data,()=>true,start+when),start+when)
+  }
+ }
+ for(const a of session.pe.values())if(a.kind!=='clear'){a.method='watch';a.date=a.seen}
+ renderWarnings();
+ return Object.values(session.profile).map(x=>x.cut)
+}
+async function testThresholds(t,fit){
+ assert(await t.evaluate(thresholdCases));
+ await t.click('#peDash');await t.click('#thresholds>summary');
+ assert.match(await t.textContent('#thresholdSummary'),/Defaults in use/);
+ assert.deepEqual(await t.evaluate(thresholdClass),[7,150,23]);
+ await fit(t);
+ assert.match(await t.textContent('#thresholdSummary'),/3 adjusted/);
+ assert.match(await t.textContent('#thresholdList'),/False alarms · 6 → 0.*Misses · 6 → 0/);
+ await t.selectOption('#peSeat','19');await t.selectOption('#peView','all');
+ assert.equal(await t.locator('#peList article').count(),3);
+ assert.match(await t.textContent('#peList'),/Longer interval.*Next gap ≥ 23 days/);
+ assert.match(await t.textContent('#thresholdSummary'),/3 adjusted/);
+ await t.click('#ewDash');await t.selectOption('#ewKind','space');
+ assert.match(await t.textContent('#ewList'),/Seat 19.*Integer division.*23-day interval/);
+ assert.equal(await t.locator('#ewList article').count(),1);
+ const [file]=await Promise.all([t.waitForEvent('download'),t.click('#ewCSV')]);
+ const csv=fs.readFileSync(await file.path(),'utf8');
+ assert.match(csv,/"19","Integer division","Longer interval"/);
+ assert(!/1970-|trial[0-9]|[a-f0-9]{16}:/.test(csv));
+ await t.locator('#ewList article button').first().click();
+ assert.match(await t.textContent('#seatPlan'),/Longer interval/);await t.click('#dismiss');
+ assert(await t.evaluate(()=>{
+  const d=recallToday(),r=rows[18],a=session.evidence[r.id].fs44;
+  a['h3_'+(d+1)]=session.tasks[r.id].fs44;
+  const real=recallToday;
+  try{
+   recallToday=()=>d+1;
+   const records=peTrack(session,d+1,[]);
+   return records.some(e=>e.seat==='19'&&e.rule==='slip'&&e.kind==='clear'&&e.status==='miss')&&
+    records.filter(e=>e.seat==='19').length===3
+  }finally{recallToday=real}
+ }));
+ await t.click('#exit');assert.equal(await t.textContent('#thresholdList'),'');
+ await t.click('#demo');assert.match(await t.textContent('#thresholdSummary'),/Defaults in use/);
+ console.log('Adaptive thresholds OK',t.viewportSize().width,'53 skills, tighter and earlier alerts, holdout, missed retries, frozen forecasts, isolation, export')
+}
 async function testPredictions(t,fit){
  assert(await t.evaluate(predictionCases));
  await t.click('#exit');await t.click('#demo');await t.click('#peDash');await fit(t);
@@ -1202,7 +1296,7 @@ async function teacherCheck(browser,url,real){
  };
  try{
   await t.click('#demo');await fit(t);
-  await testIntelligence(t,fit);await testKnowledge(t,fit);await testEarlyWarnings(t,fit);await testPredictions(t,fit);
+  await testIntelligence(t,fit);await testKnowledge(t,fit);await testEarlyWarnings(t,fit);await testPredictions(t,fit);await testThresholds(t,fit);
   assert(await t.isVisible('#insList'));
   await t.selectOption('#insSkill','fs44');await fit(t);
   assert.match(await t.textContent('#insStats'),/7 of 8/);
