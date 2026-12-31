@@ -11,6 +11,38 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_lantern_quay(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const relayKey='):page.index('let relay,relayStored')]
+        script=model+"""
+const assert=require('node:assert/strict');
+for(let answer=3;answer<=14;answer++){
+ const plans=Array.from({length:11},(_,i)=>({c:i+3,ok:i+3>=answer}));
+ let step=0,state=quayState(plans);
+ while(state.mid!==null){
+  assert(step<4);
+  const prev=state;
+  state=quayState(plans,++step);
+  assert(state.hi-state.lo<prev.hi-prev.lo);
+  if(prev.mid>=answer)assert.equal(state.best,prev.mid);
+  else assert.equal(state.lo,prev.mid+1);
+ }
+ assert.equal(state.best,answer===14?0:answer);
+ assert.equal(state.linear,Math.min(11,answer-2));
+}
+const traces=dispatchTests().map(([args])=>quayState(dispatchPlans(args),4).trace.map(v=>[v.lo,v.c,v.hi].join(' ')).join('\\n'));
+console.log(JSON.stringify([quayPython,dispatchTests(),traces]));
+"""
+        source,tests,traces=json.loads(subprocess.check_output(['node'],input=script.encode()))
+        worker=(p.ROOT/'orchid-worker.js').read_text(encoding='utf8')
+        runner=worker.split('const orchidRunner=String.raw`',1)[1].split('`;',1)[0]
+        scope={'_level':5,'_student':source,'_practice':json.dumps({'name':'dispatch','tests':tests})}
+        exec(runner,scope)
+        rows=json.loads(scope['_result'])['rows']
+        self.assertTrue(all(row['pass'] for row in rows))
+        self.assertEqual([row['output'] for row in rows],traces)
+
+
     def test_python_harbour(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         model=page[page.index('const relayKey='):page.index('let relay,relayStored')]

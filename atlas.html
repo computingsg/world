@@ -725,6 +725,64 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 }
 
 .dpDeck .rgNote button{display:block;padding:5px 0 0}
+.bqDeck{align-items:start;gap:22px}
+.bqDeck .xMain{align-self:start;padding:0}
+.bqDeck h3{font-size:22px;line-height:1.2}
+.bqDeck .xIntro{margin:6px 0 10px;font-size:15px}
+.bqPorts{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 16px}
+.bqPorts button{background:#242447;border:1px solid #64638a;color:#e8e6ff;font-size:14px;border-radius:12px;padding:10px 2px}
+.bqPorts [aria-current=true]{background:#174549;color:#a2fff2;border-color:#7afce7}
+.bqPier{position:relative;isolation:isolate;border-radius:18px;border:1px solid #937eb4;background:radial-gradient(circle at 76% 26%,#ffe6ab 0 6%,#e4a18c4f 6.3%,transparent 32%),linear-gradient(#18194b,#7f4986 44%,#f8a174 62%,#1e5277 63%,#101537);overflow:hidden}
+.bqPier svg{display:block;width:100%;height:auto}
+.bqFlags{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin:0 8px 9px}
+.bqFlags button{position:relative;min-width:0;padding:0 0 7px;border:1px solid #9694b877;background:#131538ee;border-radius:9px;font:700 16px Consolas,monospace;color:white}
+.bqFlags i{display:block;background:repeating-linear-gradient(90deg,#622f4800 0 18%,#71204840 18% 22%),radial-gradient(#fff3b4,#ffa750 55%,#d94252);height:35px;width:78%;margin:11px auto 9px;border-radius:46%;box-shadow:0 0 12px #ffbc6759}
+.bqFlags i:before,.bqFlags i:after{content:"";position:absolute;width:44%;height:4px;left:28%;top:9px;background:#d68253;border-radius:3px}
+.bqFlags i:after{top:44px}
+.bqFlags [data-state=out]{opacity:.55}
+.bqFlags [data-state=out] i{background:#676382;box-shadow:none}
+.bqFlags [data-state=best] i{background:radial-gradient(#dbffcd,#52e9ca 55%,#137a96);box-shadow:0 0 18px #6bffe8a1}
+.bqFlags [data-state=best]{border-color:#8fffea;color:#8fffea}
+.bqFlags [data-state=probe]{outline:2px solid #ffe49d;background:#6e374f}
+.bqStats{display:flex;align-items:center;justify-content:space-between;gap:3px;font:700 14px/1.4 Consolas,monospace;padding:10px 0;color:#c3f9ff}
+.bqMoves{display:flex;gap:8px}.bqMoves button{flex:1;padding:11px 7px}
+.bqLog{border-collapse:collapse;width:100%;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+.bqLog td,.bqLog th{padding:7px 3px;border-bottom:1px solid #8f8bb44f}
+.bqLog th{color:#dedcf4;font-size:13px}
+.bqLog tr:last-child td{font-weight:700;color:#ffda98}
+.bqDeck .rgNote{font-size:14px}
+.bqDeck .xText{margin:0}
+.bqCode{margin:0;overflow:auto;white-space:pre;background:#090c25;color:#d6f5ff;border:1px solid #666d92;border-radius:13px;padding:11px;font:14px/1.41 Consolas,monospace}
+.bqCode mark{background:#18556b;color:#fcf7b9}
+.bqCompare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.bqCompare div{background:#202747;border-radius:13px;padding:12px;color:#c6dcff}
+.bqCompare b{display:block;color:#90f7e2;font-size:25px}
+.bqDeck .xTools{gap:6px 12px}
+.bqDeck .xTools button:disabled{opacity:.55}
+@media(prefers-reduced-motion:no-preference){
+ .bqFlags:not(.quiet) button,.bqFlags:not(.quiet) i{transition:background .3s,opacity .3s,box-shadow .3s}
+ .bqFlags:not(.quiet) [data-state=probe] i{animation:quayLight .55s ease-out}
+ @keyframes quayLight{50%{transform:translateY(-4px);box-shadow:0 0 23px #ffde9c}}
+}
+@media(max-width:790px),(max-aspect-ratio:1/1){
+ .bqPorts{grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 8px}
+ .bqPorts button{font-size:13px;padding:7px 1px;min-height:35px}
+ .bqFlags{gap:2px;margin:0 4px 5px}.bqFlags button{font-size:13px;padding-bottom:5px}
+ .bqFlags i{height:24px;margin:8px auto}.bqFlags i:before{top:6px}.bqFlags i:after{top:30px}
+ .bqStats{font-size:12px;padding:6px 0}.bqDeck{gap:6px}.bqDeck h3{font-size:18px}
+ .bqDeck .xIntro{font-size:14px;margin:4px 0 6px}
+ .bqDeck .rgNote{margin:5px 0;padding:9px}.bqMoves button{font-size:14px}
+ .bqLog td,.bqLog th{font-size:12px;padding:5px 2px}
+ .bqDeck .xTools button{padding:6px 0}.bqCode{font-size:13px}
+}
+
+.bqDeck .pyPrint{max-height:none}
+@media(max-width:365px){
+ .bqFlags{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+ .bqFlags button{padding-bottom:4px}
+ .bqFlags i{height:20px;width:65%;margin:6px auto}
+ .bqFlags i:before{top:4px}.bqFlags i:after{top:25px}
+}
 
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
@@ -2391,6 +2449,8 @@ function openRoute(){
  const route=location.hash.slice(1);
  if(route==='orchid-relay')return relayMap();
  if(route==='orchid-relay/race')return riverRace();
+ const quay=/^orchid-relay\/search(?:\/([1-6]))?$/.exec(route);
+ if(quay)return binaryQuay(quay[1]?+quay[1]-1:0);
  const harbour=/^orchid-relay\/python(?:\/([123]))?$/.exec(route);
  if(harbour)return dispatchLab(harbour[1]?+harbour[1]-1:0);
  const regatta=/^orchid-relay\/race\/([123])$/.exec(route);
@@ -3890,6 +3950,35 @@ function dispatchRule(source,from,to){
   return {before,after:before.replace(from,to),on:hits[0]!==before,custom:hits.length!==1}
  }
 
+// Search for the first on-time capacity. A success is saved before looking left.
+function quayState(plans,steps=0){
+ let lo=3,hi=13,best=0;
+ const trace=[];
+ while(lo<=hi&&trace.length<steps){
+  const mid=Math.floor((lo+hi)/2),test=plans[mid-3];
+  trace.push({...test,lo,hi});
+  if(test.ok){best=mid;hi=mid-1}else lo=mid+1
+ }
+ const first=plans.find(v=>v.ok);
+ return {lo,hi,best,trace,mid:lo<=hi?Math.floor((lo+hi)/2):null,linear:first?first.c-2:plans.length}
+}
+const quayPython=`def dispatch(n, r, s, k, t):
+    lo = 3
+    hi = 13
+    best = 0
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        p = (n + mid - 1) // mid
+        reef = r * p
+        sky = s + k * p
+        print(lo, mid, hi)
+        if min(reef, sky) <= t:
+            best = mid
+            hi = mid - 1
+        else:
+            lo = mid + 1
+    return best`;
+
 let relay,relayStored=true,refreshGarden=()=>{};
 try{relay=relayRead(JSON.parse(localStorage.getItem(relayKey)))}catch{relay=relayRead();relayStored=false}
 function relaySave(next){
@@ -3957,6 +4046,171 @@ function riverScene(host){
 }
 
 let dispatchDraft=dispatchStarter;
+function binaryQuay(port=0){
+ const cases=dispatchCases(),[name,args]=cases[port],plans=dispatchPlans(args);
+ const p=returnShell('Lantern Quay','Baya  /  Binary search',0,'orchid-relay/search/'+(port+1));
+ const ports=add(p,'div','','bqPorts');
+ cases.forEach(([title],i)=>{
+  const b=button(ports,title,()=>{if(i!==port)binaryQuay(i)},'');
+  b.setAttribute('aria-current',String(i===port))
+ });
+ const deck=add(p,'div','','xDeck bqDeck'),left=add(deck,'section','','xLeft');
+ const pier=add(left,'div','','bqPier');
+ pier.innerHTML=`<svg viewBox="0 0 550 118" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <pattern id="bqHouse" width="46" height="60" patternUnits="userSpaceOnUse" y="34">
+   <path d="M0 60V14h6V9h7V6h20v3h7v5h6v46" fill="#201b45" stroke="#bc7b84"/>
+   <path d="M8 32v-9a4 4 0 018 0v9m3 0v-9a4 4 0 018 0v9m3 0v-9a4 4 0 018 0v9" fill="#ffcc86"/>
+   <path d="M0 38h46m-40 22v-10a8 8 0 0116 0v10m2 0v-10a8 8 0 0116 0v10" fill="#542958" stroke="#bd8497" stroke-width="2"/>
+  </pattern>
+ </defs>
+ <path d="M13 19h3m49 9h2m72 -9h2m97 -7h4m57 18h2m51 -15h2m132 11h3m24 -12h2" stroke="#fff3ba" stroke-width="3"/>
+ <path d="M0 78V33h25V19h20v34h26V30h31v44h70V51h44V28h14V17h22v45h32V34h40v33h22v13h87V52h49V36h20V20h19v20h29v46z" fill="#382253" opacity=".9"/>
+ <path d="M0 33h184v61H0zM184 44h92v50h-92zM460 34h90v60h-90z" fill="url(#bqHouse)"/>
+ <path d="M267 84q101 -95 198 0M267 84h198m-162 -21v21m28 -35v35m36 -44v44m36 -35v35m28 -21v21" fill="none" stroke="#191b40" stroke-width="6"/>
+ <path d="M267 81q101 -95 198 0" fill="none" stroke="#ffe090" stroke-width="3" stroke-dasharray="4 6"/>
+ <path d="M0 94h275m185 0h90M12 103h38m49 2h35m-7 7h52m132 -14h30m45 11h60m42 -6h30" stroke="#ffc582" stroke-width="2"/>
+ <path d="M303 99h45l9 -6 -6 13h-42z" fill="#131334"/><path d="M311 97v-8h25l5 8z" fill="#ffce7d"/>
+ </svg>`;
+ const flags=add(pier,'div','',still?'bqFlags quiet':'bqFlags');
+ const stats=add(left,'div','','bqStats');
+ const main=add(deck,'section','','xMain');
+ const history=add(left,'div','','bqHistory');
+ const foot=add(p,'div','','xFoot');
+ button(foot,'Python Harbour',()=>dispatchLab(port<3?port:0),'');
+ button(foot,'Binary search notes',()=>lesson('search'),'');
+ button(foot,'All missions',allMissions,'');
+ const engine=pythonEngine();
+ stopReturn(()=>engine.stop());
+ let steps=0,probe=false,showCode=false,busy=false,output=null;
+ let state=quayState(plans),actions={};
+ const lamps=plans.map(({c})=>{
+  const b=button(flags,'',()=>choose(c),'');
+  add(b,'i','');add(b,'span',c);return b
+ });
+ function log(){
+  history.replaceChildren();
+  if(!state.trace.length&&!probe){
+   add(history,'p','A bigger packet can carry at least as many records. Once a capacity works, every larger one works too.','xIntro');return
+  }
+  const table=add(history,'table','','bqLog');table.setAttribute('aria-label','Search history');
+  const header=add(add(table,'thead',''),'tr','');
+  for(const title of ['Low','Mid','High','Trip','Result'])add(header,'th',title);
+  const rows=add(table,'tbody','');
+  for(const v of [...state.trace,...(probe?[{...plans[state.mid-3],lo:state.lo,hi:state.hi}]:[])]){
+   const row=add(rows,'tr','');
+   for(const val of [v.lo,v.c,v.hi,Math.min(v.reef,v.sky)+' min',v.ok?'On time':'Late'])add(row,'td',val)
+  }
+ }
+ function announce(text){
+  const note=main.querySelector('.bqFeedback');note.textContent=text;note.scrollIntoView({block:'nearest'});say(text)
+ }
+ function choose(c){
+  if(probe||state.mid===null||showCode)return;
+  if(c!==state.mid){
+   announce('Try the middle of '+state.lo+' to '+state.hi+'. Add the two ends, divide by 2 and round down.');return
+  }
+  probe=true;render(true)
+ }
+ function move(leftward){
+  const test=plans[state.mid-3];
+  if(leftward!==test.ok){
+   announce(test.ok?'This works, but a smaller capacity might work too. Save this one and check below it.':'This is too slow. Smaller packets need at least as many trips, so try larger capacities.');return
+  }
+  steps++;probe=false;render(true)
+ }
+ function showPython(){
+  const title=add(main,'h3','The same search in Python');
+  add(main,'p','Read each printed line as low, middle, high. Compare it with your checks.','xIntro');
+  const code=add(main,'pre','','bqCode');
+  quayPython.split('\n').forEach(line=>add(code,line.includes('print(')?'mark':'span',line+'\n'));
+  const run=button(main,'Run Python · 6 shipments',()=>{
+   if(busy){engine.stop();busy=false;run.textContent='Run Python · 6 shipments';msg.textContent='Stopped.';return}
+   busy=true;run.textContent='Stop Python';
+   engine.run(5,quayPython,{name:'dispatch',tests:dispatchTests()},s=>msg.textContent=s,({error,rows})=>{
+    busy=false;run.textContent='Run Python · 6 shipments';
+    if(error||!rows){msg.textContent=error||'Python could not load. Try again.';return}
+    const r=rows[port];
+    const table=r.output.split('\n').map(line=>line.split(' ').map(x=>x.padStart(4)).join(' ')).join('\n');
+    output=rows.filter(v=>v.pass).length+' / 6 passed. '+name+' returned '+r.got+'.\n Low  Mid High\n'+table;
+    msg.textContent=output;msg.scrollIntoView({block:'nearest'})
+   })
+  },'xRun');
+  const msg=add(main,'div',output||'Python loads on demand (~12 MB).','pyPrint');
+  msg.setAttribute('role','status');
+  const back=button(main,'Back to comparison',()=>{engine.stop();busy=false;showCode=false;render(true)},'xText');
+  actions={'run python':run,'stop python':run,'back':back};
+  return title
+ }
+ function render(focus=false){
+  state=quayState(plans,steps);
+  const {lo,hi,mid,best,linear,trace}=state,done=mid===null;
+  main.replaceChildren();stats.replaceChildren();actions={};
+  lamps.forEach((b,j)=>{
+   const c=j+3,kind=probe&&c===mid?'probe':best===c?'best':c<lo||c>hi?'out':'open';
+   b.disabled=kind!=='open'||probe;
+   b.dataset.state=kind;b.setAttribute('aria-label','Capacity '+c+', '+({probe:'testing',best:'best so far',out:'ruled out',open:'available'})[kind])
+  });
+  for(const item of [done?'Range empty':'Range '+lo+'–'+hi,'Saved '+(best||'—'),'Checks '+(steps+Number(probe))])add(stats,'span',item);
+  log();
+  let title;
+  if(showCode)title=showPython();
+  else if(done){
+   add(main,'div',name+'  /  Search complete','xKicker');
+   title=add(main,'h3',best?'Smallest capacity · '+best:'No capacity works. Return 0.');
+   const prior=plans[best?best-4:10];
+   const proof=!prior?'Three is the smallest allowed capacity.':(best?'At capacity '+prior.c:'Even at capacity 13')+', the faster route takes '+Math.min(prior.reef,prior.sky)+' min. The limit is '+args[4]+' min.';
+   add(main,'p',proof,'xIntro');
+   const pair=add(main,'div','','bqCompare');
+   for(const [label,num] of [['Linear',linear],['Binary',steps]]){
+    const card=add(pair,'div',label);add(card,'b',num+(num===1?' check':' checks'))
+   }
+   add(main,'p',linear<steps?'The linear loop wins here. It tries 3 first and stops immediately.':linear===steps?'A tie. Both searches made the same number of checks.':'Binary search saved '+(linear-steps)+' checks by ruling out whole groups of capacities.','xIntro');
+   actions['show python']=button(main,'See the Python trace →',()=>{showCode=true;render(true)},'xRun');
+   const next=(port+1)%cases.length;
+   actions['next shipment']=button(main,'Next · '+cases[next][0]+' →',()=>binaryQuay(next),'xText')
+  }else{
+   add(main,'div',name+'  /  '+args[0]+' records  /  '+args[4]+' min limit','xKicker');
+   if(!probe){
+    title=add(main,'h3','Which lantern is in the middle?');
+    add(main,'p','Find the smallest packet capacity that meets the deadline. Tap the middle of '+lo+' to '+hi+'. If two are in the middle, take the lower one.','xIntro');
+    const last=trace.at(-1);
+    if(last)add(main,'div',last.ok?'Saved '+best+'. Now look for a smaller capacity that still works.':'Capacity '+last.c+' was late. It and all smaller capacities are out.','rgNote');
+    actions.hint=button(main,'Hint',()=>announce('('+lo+' + '+hi+') // 2 = '+mid+'. Tap lantern '+mid+'.'),'xText')
+   }else{
+    const v=plans[mid-3],duration=Math.min(v.reef,v.sky);
+    title=add(main,'h3','Capacity '+mid+' · '+(v.ok?'On time':'Late'));
+    add(main,'p',v.p+(v.p===1?' packet. Reef takes ':' packets. Reef takes ')+v.reef+' min and Sky takes '+v.sky+' min. '+(duration===args[4]?'The faster route reaches the gate exactly at midnight.':duration>args[4]?'The faster route misses the deadline by '+(duration-args[4])+' min.':'The faster route arrives with '+(args[4]-duration)+' min to spare.'),'xIntro');
+    add(main,'p','Which move keeps the smallest possible answer?','xIntro');
+    const row=add(main,'div','','bqMoves');
+    actions.smaller=button(row,'Save '+mid+' · Try smaller',()=>move(true),'xOption');
+    actions.larger=button(row,'Rule out '+mid+' · Try larger',()=>move(false),'xOption')
+   }
+   const msg=add(main,'div','','rgNote bqFeedback');msg.setAttribute('role','status')
+  }
+  if(!showCode){
+   const tools=add(main,'div','','xTools');
+   if(probe||steps)actions.undo=button(tools,'Undo',()=>{if(probe)probe=false;else{steps--;probe=true}render(true)},'xText');
+   if(steps||probe)actions.restart=button(tools,'Start over',()=>binaryQuay(port),'xText');
+   if(!done)add(tools,'span','Gold = available · Mint = saved','xMuted')
+  }
+  if(focus){
+   title.tabIndex=-1;title.focus({preventScroll:true});
+   if(!probe&&!done){lamps[lo-3].focus({preventScroll:true});flags.scrollIntoView({block:'nearest'})}
+   else main.scrollIntoView({block:'nearest'});
+   say(title.textContent)
+  }
+ }
+ missionCommand=word=>{
+  const match=/^(?:lantern|capacity) (.+)$/.exec(word),v=match?relayNumber(match[1]):-1;
+  if(match&&v>=3&&v<=13&&!probe&&state.mid!==null){dismissVoice();choose(v);return true}
+  if((word==='run python'&&busy)||(word==='stop python'&&!busy))return false;
+  const action=Object.hasOwn(actions,word)&&actions[word];
+  if(!action)return false;dismissVoice();action.click();return true
+ };
+ render()
+}
+
 function dispatchLab(port=0){
  const p=returnShell('Python Harbour','Nori  /  Midnight Regatta',4,'orchid-relay/python/'+(port+1));
  const engine=pythonEngine(),cases=dispatchCases(),tests=dispatchTests();
@@ -4004,6 +4258,7 @@ function dispatchLab(port=0){
  const board=add(main,'div','','dpBoard');
  const foot=add(p,'div','','xFoot');
  button(foot,'Cargo log',relayMap,'');button(foot,'All missions',allMissions,'');
+ button(foot,'Lantern Quay →',()=>binaryQuay(selected),'');
  button(foot,'Review loops →',()=>lesson('loops'),'');
  function inspect(i){
   selected=i;
@@ -4077,6 +4332,7 @@ function dispatchLab(port=0){
     button(status,'Inspect this shipment ↓',()=>{inspect(failed);board.scrollIntoView({block:'nearest'});tabs[failed].focus({preventScroll:true})},'xText')
    }else{
     report('6 / 6 passed. Your dispatcher handles all three waterfronts, the capacity limits and an impossible trip.');
+    button(status,'Try a binary search at Lantern Quay →',()=>binaryQuay(selected),'xText');
     button(status,'Try a changing map in Python →',()=>changingTides(),'xText')
    }
    say(status.textContent);status.scrollIntoView({block:'nearest'})
@@ -4844,6 +5100,7 @@ function voicePanel(){haltBoat();
  if($('modal').open&&document.querySelector('.sigList'))$('tips').textContent='Try “signal one” through “signal seven”.';
  if($('modal').open&&document.querySelector('.relayDeck'))$('tips').textContent='Try “answer seven”, “check answer”, “hint”, “next stop” or “cargo log”.';
  if($('modal').open&&document.querySelector('.relayMap'))$('tips').textContent='Say “continue” to take the next flight or “river race” to compare routes.';
+ if($('modal').open&&document.querySelector('.bqDeck'))$('tips').textContent='Try “lantern eight”, “smaller”, “larger”, “hint”, “undo”, “show Python”, “run Python”, “back” or “next shipment”.';
  if($('modal').open&&document.querySelector('.dpDeck'))$('tips').textContent='Try “packets”, “route”, “deadline”, “run Python”, “stop Python”, “hint” or “guided race”.';
  if($('modal').open&&document.querySelector('.rgDeck'))$('tips').textContent='Try “Reef”, “Sky”, “replay”, “continue”, “capacity eight”, “check capacity”, “option one” or “cargo log”.';
  voice.showModal()
@@ -4860,6 +5117,7 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if(/^(lantern quay|lantern key)$/.test(word))return act(()=>binaryQuay());
  if(/^(python harbour|python harbor)$/.test(word))return act(()=>dispatchLab());
  if(/^(midnight regatta|river race|packet race)$/.test(word))return act(()=>riverRace());
  if(/^(orchid relay|orchid race|cargo log)$/.test(word))return act(relayMap);

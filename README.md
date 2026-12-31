@@ -94,6 +94,12 @@ After a race, select **Code your strategy**. Nori’s dispatcher tries capacitie
 
 The function takes the record count `n`, Reef minutes per packet `r`, Sky setup time `s`, Sky minutes per packet `k` and time left `t`. Return the first capacity that meets the deadline, or 0 when none works. Voice controls include "Python Harbour", "packets", "route", "deadline", "hint", "run Python" and "stop Python". Drafts stay in memory until reload. The guided race remains available without loading Python.
 
+#### [Lantern Quay](https://computing.sg/world/#orchid-relay/search/1)
+
+Compare two ways to find the first capacity that works. The loop in Python Harbour checks capacities in order from 3 to 13. In Lantern Quay, tap the middle of the remaining range, rounding down. If that capacity works, save it and check for a smaller one. If it fails, rule it and all smaller capacities out. An empty range ends the search. Return 0 if nothing worked.
+
+Each shipment compares the number of capacity checks. Try [Short hop](https://computing.sg/world/#orchid-relay/search/5) and [Missed tide](https://computing.sg/world/#orchid-relay/search/6) to see why the winner depends on the input. **See the Python trace** runs a worked binary search in the browser on all six shipments. Compare each printed low, midpoint and high with the history table. Voice controls include "Lantern Quay", "lantern eight", "smaller", "larger", "undo", "show Python" and "run Python". Each shipment starts fresh when opened.
+
 ### [Signal Run](https://computing.sg/world/#signals)
 
 Choose **Signal Run** in Missions, My passport or a related topic guide. Each signal has three checkpoints. Tap choices in order, or select every matching row when prompted. Tap a choice again to remove it. **Reset** clears your selection. **Check answer** gives feedback. Choose **Topic guide** for an explanation and related resources.
