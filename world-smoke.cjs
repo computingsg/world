@@ -98,18 +98,25 @@ async function live(){
   const response=await p.goto(home+'?release='+process.env.GITHUB_SHA+'#world-map');
   console.log('Production',p.url(),response.status(),await p.title());
   assert(response.ok());
+  const dashboard=await p.goto(home+'dashboard.html?release='+process.env.GITHUB_SHA);
+  console.log('Dashboard HTTP',dashboard.status(),await p.title());
+  await p.waitForSelector('#blocks button');
+  assert.equal(await p.locator('#blocks button').count(),projects.length);
+  await p.waitForFunction(()=>!document.querySelector('#reload').disabled);
+  console.log('Dashboard OK',await p.textContent('#checkTime'));
   const report=await p.evaluate(async expected=>{
-   for(let i=0;i<8;i++){
+   for(let i=0;i<5;i++){
     const r=await fetch('summary.json?version='+expected+'&n='+i,{cache:'no-store'});
     if(!r.ok)throw Error('Summary HTTP '+r.status);
     const d=await r.json();
     if(d.revision===expected)return [d.revision,d.projects.length];
-    console.warn('Summary pending, found '+d.revision);await new Promise(f=>setTimeout(f,5000))
+    console.warn('Summary pending, found '+d.revision+' '+d.published);await new Promise(f=>setTimeout(f,5000))
    }
    return []
   },process.env.REVISION);
   console.log('Published report',report);
-  assert.deepEqual(report,[process.env.REVISION,projects.length]);
+
+  await p.goto(home+'?release='+process.env.GITHUB_SHA+'#world-map');
   await p.waitForSelector('.wmNext');
   console.log('Production library',await p.evaluate(()=>[selectedProjects.length,pageIndex.length,catalogue.length]));
   await p.click('#close');await p.click('#startHere');
@@ -120,7 +127,7 @@ async function live(){
   const code=p.locator('.dpDeck textarea');
   await code.fill((await code.inputValue()).replace('n // c','(n + c - 1) // c').replace('max(reef, sky)','min(reef, sky)').replace(' < t:', ' <= t:'));
   await p.locator('.dpDeck button').filter({hasText:'Run Python'}).first().click();
-  await p.getByText('6 / 6 passed.',{exact:false}).first().waitFor({timeout:90000});
+  await p.getByText('6 / 6 passed.',{exact:false}).first().waitFor({timeout:75000}).catch(async err=>{console.log((await p.innerText('#inside')).slice(-700));throw err});
   console.log('Live Pyodide OK');
   await p.click('#close');await p.click('#mic');await p.click('#listen');
   await p.waitForFunction(()=>!document.querySelector('#listen').disabled,null,{timeout:180000});
@@ -131,11 +138,7 @@ async function live(){
   const heard=await p.inputValue('#heard');console.log('TinyASR heard',heard);
   assert.match(heard,/find python/i);await p.click('#go');
   await p.waitForSelector('.libRow');assert.equal(await p.inputValue('#inside input'),'python');
-  await p.goto(home+'dashboard.html?release='+process.env.GITHUB_SHA);
-  await p.waitForSelector('#blocks button');
-  assert.equal(await p.locator('#blocks button').count(),projects.length);
-  await p.waitForFunction(()=>!document.querySelector('#reload').disabled);
-  console.log('Dashboard OK',await p.textContent('#checkTime'))
+  assert.deepEqual(report,[process.env.REVISION,projects.length]);
  }finally{await b.close()}
 }
 (async()=>{
