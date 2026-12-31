@@ -11,6 +11,44 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_orchid_relay(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const relayKey='):page.index('let relay,relayStored')]
+        tests="""
+const assert=require('node:assert/strict');
+const answers=[[7,28,25,5,14,46],[8,32,29,5,20,40],[9,36,32,7,14,46]];
+let progress=relayRead(null);
+assert.deepEqual(relayRead({stage:8,round:'1',retry:64,blooms:-1}),progress);
+for(const [round,expected] of answers.entries()){
+ const data=relayData(round);
+ assert.equal(data.duration+data.last,60);
+ assert.equal(data.packets,Math.ceil(data.healthy/data.size));
+ assert.equal(data.healthy,data.grown-(data.flag-data.falseAlarm));
+ assert.equal(data.duration,Math.min(data.slow,data.fast));
+ assert.equal(progress.round,round);
+ assert.deepEqual(relayNext(progress),progress);
+ for(const [i,n] of expected.entries()){
+  const task=relayTask(round,i);
+  assert.equal(task.target,n);
+  assert(task.miss(n+1)&&task.hint&&task.why);
+  assert.deepEqual(relayAdvance(progress,i+1,true),progress);
+  progress=relayAdvance(progress,i,false);
+  assert.equal(progress.stage,i);
+  assert(progress.retry&(1<<i));
+  progress=relayAdvance(progress,i,true);
+  assert.equal(progress.stage,i+1);
+  assert.deepEqual(relayRead(JSON.parse(JSON.stringify(progress))),progress);
+  assert.deepEqual(relayAdvance(progress,i,false),progress);
+ }
+ assert.equal(progress.retry,63);
+ progress=relayNext(progress);
+ assert.deepEqual(progress,{stage:0,round:(round+1)%3,blooms:6,retry:0});
+}
+for(const [s,v] of Object.entries({'zero':0,'seventeen':17,'twenty five':25,'forty':40,'99':99,
+ 'twenty eleven':-1,'ten six':-1,'100':-1,'one two three':-1}))assert.equal(relayNumber(s),v);
+"""
+        subprocess.run(['node'],input=(model+tests).encode('utf8'),check=True)
+
     def test_signal_run(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         model=page[page.index('const signalKeys='):page.index('// Lumi stores quiz')]

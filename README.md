@@ -65,6 +65,23 @@ Try **Test all** with the starter. The boat reaches the dock on map 1, yet the r
 
 Use **New reefs** to try another set with the same code. The Echo keeper badge stays in this browser. Reloading restores the starter. Try “echo strait”, “test all”, “map five”, “step”, “back” and “hint” in Voice controls.
 
+### [Orchid Relay](https://computing.sg/world/#orchid-relay)
+
+Get one shipment to the Singapore River by midnight. Choose **Begin with Baya**. Enter a whole number and select **Check answer**. Each solved stop grows an orchid in its realm and sends the result to the next guide. In the 3D world, tap a relay orchid to open the cargo log. The flower symbols in the log work without WebGL.
+
+| Guide | What travels to the next stop |
+| --- | --- |
+| Baya | Count the shoots once per crate ID, even when a crate gets scanned twice. |
+| Kopi | Trace the loop that doubles the crop each night. |
+| Pip | Separate false alarms from confirmed sick plants. |
+| Taro | Pack the tracking records, including any partial packet. |
+| Nori | Compare per-packet travel time with a route that has a one-off setup cost. |
+| Lux | Test the latest departure time that still meets the midnight deadline. |
+
+Use **Cargo log** to resume, review the results or revisit an earlier stop. After the delivery, choose **New delivery** to change the data. The destinations cycle through Clarke Quay, Boat Quay and Marina Bay. For a class discussion, ask why the faster route can change even when the number of packets stays the same.
+
+Voice controls accept “orchid relay”, “continue”, “answer twenty five”, “check answer”, “hint”, “next stop” and “cargo log”. Check the number before submitting it. The current delivery, unlocked flowers and stops needing review stay in this browser under `atlas-orchid-relay-v1`. Replaying a completed stop leaves the shipment intact. Existing badges, Signal Run and Lumi’s memory stay separate.
+
 ### [Signal Run](https://computing.sg/world/#signals)
 
 Choose **Signal Run** in Missions, My passport or a related topic guide. Each signal has three checkpoints. Tap choices in order, or select every matching row when prompted. Tap a choice again to remove it. **Reset** clears your selection. **Check answer** gives feedback. Choose **Topic guide** for an explanation and related resources.

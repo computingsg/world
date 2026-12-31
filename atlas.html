@@ -624,6 +624,43 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
  .sigTable b{font-size:14px}
 }
 
+.relayLink{background:linear-gradient(117deg,#3f2552,#202655 68%,#133f57);border-color:#bf93ba}
+.relayLink b{color:#ffd396}
+.relayMap{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center;padding:8px 0}
+.relayIntro h3{font-size:26px;line-height:1.17;margin:9px 0;letter-spacing:-.5px}
+.relayTrail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:12px 0}
+.relayTrail button{background:#ffffff0b;color:#faf6ff;border-radius:13px;padding:8px 0;border:1px solid #ffffff29}
+.relayTrail span{display:block;color:var(--petal);font-size:23px;font-weight:800;line-height:1.2}
+.relayTrail button[aria-current=step]{background:#30234d;border-color:var(--petal);box-shadow:inset 0 0 0 1px var(--petal)}
+.relayTrail button:disabled{opacity:.55}
+.relayTrail small{font-size:12px}
+.relayLog{background:linear-gradient(125deg,#221c43,#0b102c);padding:20px;border-radius:17px;border:1px solid #cfa2e442}
+.relayLog>div{display:flex;justify-content:space-between;align-items:center;gap:9px;border-bottom:1px solid #aaa3d92b;padding:13px 0;color:#e0defb;font-size:15px}
+.relayLog b{color:#ffdc8b;white-space:nowrap}
+.relayDeck .xMain h3{font-size:21px;line-height:1.28}
+.relayForm{display:flex;align-items:center;gap:11px;margin:14px 0 5px;flex-wrap:wrap}
+.relayForm input{width:78px;margin:0;background:#fff5dd;color:#191234;font:bold 21px Consolas,monospace;text-align:center;padding:10px}
+.relayForm .xRun{flex:1 0 142px;width:auto;margin:0}
+.relayDeck .xWindow{min-height:310px}
+.relayDeck .sigData{font-size:17px}
+@media(max-width:790px),(max-aspect-ratio:1/1){
+ .relayMap{grid-template-columns:minmax(0,1fr);gap:10px;padding:0}
+ .relayDeck .xWindow{height:clamp(125px,22dvh,200px);min-height:0}
+ .relayIntro h3{font-size:21px}
+ .relayLog{padding:11px 15px}
+ .relayLog>div{padding:8px 0;font-size:13px}
+ .relayTrail{margin:6px 0 0}
+ .relayTrail span{font-size:18px}
+ .relayTrail button{padding:5px 0}
+ .relayTrail small{font-size:11px}
+ .relayDeck .xMain h3{font-size:17px}
+ .relayDeck .sigData{font-size:14px}
+ .relayForm{margin-top:7px;gap:8px}
+ .relayForm input{width:62px}
+ .relayForm .xRun{font-size:14px;padding:13px 8px}
+ .relayForm b{font-size:14px}
+}
+
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
 <header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>ComputingSG</small>Atlas</div></div>
@@ -729,7 +766,7 @@ function show(n){
  }
 }
 function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopMission();
- if(location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
+ if(location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#lumi')pinRoute(inFlight?'fly':routeNames[current]);
@@ -1033,6 +1070,7 @@ function companion(){
  },'lumiGo');
  else button(hero.lastChild,'Explore topics →',topicMap,'lumiGo');
  if(!resting)signalEntry(p,true);
+ if(relay.stage&&relay.stage<6&&!resting)relayLink(p);
  if(!resting&&lastPath.length)button(p,'Reopen my last trail ('+lastPath.length+') →',()=>{trail=lastPath.slice();trailPage()},'lumiText');
  add(p,'div','My stars  ·  '+solved.size+' / '+topics.length+' topics solved','mapLabel');
  const chart=add(p,'div','','lumiChart');
@@ -2286,6 +2324,9 @@ $('field').onclick=()=>current?lab():allMissions();
 var routeReady=false,routeReadyForLumi=false;const routeNames=['parcel-moon','glowcap-forest','prism-peaks','sunken-keep','cloud-armada','starfall-spires'];
 function openRoute(){
  const route=location.hash.slice(1);
+ if(route==='orchid-relay')return relayMap();
+ const delivery=/^orchid-relay\/([1-6])$/.exec(route);
+ if(delivery)return relayVisit(+delivery[1]-1);
  if(route==='signals')return signalHub();
  const sig=/^signals\/([a-z]+)(?:\/([1-3]))?$/.exec(route);
  if(sig&&signalKeys.includes(sig[1]))return signalOpen(sig[1],sig[2]?Number(sig[2])-1:undefined);
@@ -2637,7 +2678,7 @@ function lanternMap(){
   add(detail,'p','How would you test a ferry that seats six? Think of a full boat, one extra passenger and an empty queue.');
   button(detail,i<0?'See all six badges →':'Try '+missionLabel(i)+' →',i<0?passport:()=>travelToMission(i),'xRun lfGo')
  }
- returnEntry(chart);
+ returnEntry(chart);if(complete)relayLink(chart);
  const bar=add(chart,'div','','xFoot');
  button(bar,'All missions',allMissions,'');button(bar,'Watch the guide',startTour,'');
  add(bar,'span',lightStored?'Lanterns stay in this browser. Badges are separate.':'Lanterns last for this visit only.');
@@ -3641,8 +3682,202 @@ function signalBoard(k,j,i,path){
  say(t.prompt+' '+t.data+'. '+order.map((id,x)=>'Option '+(x+1)+'. '+t.tiles[id]).join('. '))
 }
 
+// One batch of seedlings travels through all six realms. Keep the hand-offs
+// derived from the manifest, so a reload can never change the next input.
+const relayKey='atlas-orchid-relay-v1';
+const relayTopics=['sql','loops','evaluation','networks','graphs','testing'];
+const relayTitles=['The double scan','Moonlight nursery','The doubtful scanner','Across the reef','Race the monsoon','The midnight gate'];
+const relayRoutes=['Clarke Quay','Boat Quay','Marina Bay'];
+function relayRead(raw){
+ const valid=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max?v:0;
+ const stage=valid(raw?.stage,6),round=valid(raw?.round,2);
+ return {stage,round,blooms:Math.max(stage,valid(raw?.blooms,6)),retry:valid(raw?.retry,63)}
+}
+function relayData(round){
+ const a=[2,3,4][round],b=[3,4,2][round],c=[2,1,3][round],batch=a+b+c;
+ const cycles=2,grown=batch*2**cycles;
+ const falseAlarm=[2,3,1][round],flag=[5,6,5][round],healthy=grown-flag+falseAlarm;
+ const size=[6,7,5][round],packets=Math.ceil(healthy/size);
+ const legs=[[2,1,1,5,4],[1,3,2,6,9],[2,2,1,4,3]][round];
+ const [x,y,z,u,w]=legs,fast=(x+y)*packets,slow=u+w+z*packets;
+ const duration=Math.min(fast,slow),last=60-duration;
+ return {a,b,c,batch,cycles,grown,falseAlarm,flag,healthy,size,packets,x,y,z,u,w,fast,slow,duration,last}
+}
+function relayTask(round,i){
+ const d=relayData(round);
+ const {a,b,c,batch,cycles,grown,falseAlarm,flag,healthy,size,packets,x,y,z,u,w,fast,slow,duration,last}=d;
+ const stages=[
+  ['Baya’s scanner logged a crate twice. Count each crate ID only once. How many orchid shoots go to Kopi?',
+   'Crate ID     A   B   A   C\nShoots       '+[a,b,a,c].join('   '),batch,'shoots',
+   'Cross out the second A. B and C each count once even if their quantities match.',
+   'A, B and C contribute '+a+' + '+b+' + '+c+'. Kopi receives '+batch+' shoots.',
+   n=>n===batch+a?'Crate A went through the scanner twice. Try using the ID as a unique key.':'Keep one record per crate. Two crates can hold the same number.'],
+  ['Kopi puts Baya’s shoots under the moon lamps. How many plants will Pip inspect?',
+   'plants = '+batch+'\nfor night in range('+cycles+'):\n    plants = plants * 2',grown,'plants',
+   'Write down the value after night one. Start night two with that new value.',
+   batch+' → '+(batch*2)+' → '+grown+'. Each loop doubles the latest count.',
+   n=>n===batch*2?'That is the end of the first night. The loop runs twice.':'Each new night doubles the whole crop, including yesterday’s shoots.'],
+  ['Pip checks every plant. The scanner flagged some healthy plants by mistake. No sick plant was missed. How many healthy plants can travel?',
+   'Inspected        '+grown+'\nFlagged           '+flag+'\nFalse alarms      '+falseAlarm,healthy,'plants',
+   'A false alarm is a healthy plant inside the flagged group. Subtract only those confirmed sick.',
+   (flag-falseAlarm)+' are sick. '+grown+' − ('+flag+' − '+falseAlarm+') = '+healthy+' healthy plants.',
+   n=>n===grown-flag?'You removed every flagged plant. Put the healthy false alarms back.':'Find the number that are truly sick before subtracting from the total.'],
+  ['Taro sends one tracking record per healthy plant. How many packets are needed if the last packet may be partly empty?',
+   'Records          '+healthy+'\nPacket capacity   '+size,packets,'packets',
+   'Fill whole packets first. Is there anything left to send?',
+   Math.floor(healthy/size)+' full packets and '+healthy%size+' records in the last packet. Nori receives '+packets+' packets.',
+   n=>n===packets-1?'The remaining '+healthy%size+' records still need a packet.':'Use the smallest packet count whose total capacity reaches '+healthy+'.'],
+  ['Nori must send all '+packets+' packets along one route, one at a time. How many minutes does the faster route take?',
+   'Reef · '+x+' + '+y+' min per packet\nSky  · '+u+' + '+w+' min setup once\n       then '+z+' min per packet',duration,'minutes',
+   'For Reef, multiply the combined leg time by the packet count. For Sky, add setup only once.',
+   'Reef takes '+fast+' min. Sky takes '+slow+' min. '+(fast<slow?'Reef':'Sky')+' gets the manifest to Lux in '+duration+' min.',
+   n=>n===Math.max(fast,slow)?'That route works. Compare it with the other route to save time.':'Keep the one-off setup outside the multiplication. Compare both totals.'],
+  ['Lux closes the gate at midnight. Arrival exactly at midnight is allowed. What is the latest minute after 23:00 that Nori can start?',
+   'Travel time      '+duration+' min\nGate test        start + '+duration+' ≤ 60',last,'past 23:00',
+   'Test the boundary. Which minute makes the arrival time exactly 60?',
+   'Start at 23:'+last+' to arrive at midnight. One minute later would miss the gate.',
+   n=>n+duration<60?'That arrives early. How much later could you leave?':'The gate would already be closed. Count back from 60.']
+ ];
+ const [brief,data,target,unit,hint,why,miss]=stages[i];
+ return {brief,data,target,unit,hint,why,miss}
+}
+function relayAdvance(old,i,correct){
+ const r=relayRead(old);
+ if(i===r.stage&&i<6){
+  if(correct)r.stage++;else r.retry|=1<<i
+ }
+ return relayRead(r)
+}
+function relayNext(old){
+ const r=relayRead(old);
+ return r.stage===6?{round:(r.round+1)%3,stage:0,blooms:6,retry:0}:r
+}
+function relayNumber(s){
+ if(/^\d{1,2}$/.test(s))return Number(s);
+ const [first,second,extra]=s.split(' ');
+ const low='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+ if(low.includes(first)&&!second)return low.indexOf(first);
+ const tens='twenty thirty forty fifty sixty seventy eighty ninety'.split(' ').indexOf(first);
+ const ones=second?low.indexOf(second):0;
+ return tens<0||extra||ones<0||ones>9||second&&ones===0?-1:(2+tens)*10+ones
+}
+let relay,relayStored=true,refreshGarden=()=>{};
+try{relay=relayRead(JSON.parse(localStorage.getItem(relayKey)))}catch{relay=relayRead();relayStored=false}
+function relaySave(next){
+ relay=next;
+ try{localStorage.setItem(relayKey,JSON.stringify(relay));relayStored=true}catch{relayStored=false}
+ refreshGarden()
+}
+function relayLink(p){
+ const b=button(p,'',relayMap,'rfEntry relayLink');
+ add(b,'b','Orchid Relay →');
+ add(b,'span',relay.stage===6?'Garden in bloom · See the delivery':relay.stage?relay.stage+' / 6 · Continue with '+islands[relay.stage][1]:'Carry a shipment through all six realms')
+}
+function relayTrail(p,stage){
+ const row=add(p,'div','','relayTrail');
+ islands.forEach(([,name,,color],i)=>{
+  const b=button(row,'',()=>relayVisit(i),'');
+  b.disabled=i>relay.stage;b.style.setProperty('--petal',color);
+  b.setAttribute('aria-label',name+' · '+(i<relay.stage?'Revisit':i===relay.stage?'Current stop':'Locked'));
+  if(i===stage)b.setAttribute('aria-current','step');
+  add(b,'span',i<relay.stage?'✿':i+1);add(b,'small',name)
+ })
+}
+function relayNote(p){
+ add(p,'span',relayStored?'Progress stays in this browser':'Progress lasts for this visit','xMuted')
+}
+function relayMap(){
+ const {stage,round,retry}=relay,done=stage===6,d=relayData(round);
+ const p=returnShell(done?'The river blooms':'Orchid Relay','Singapore River  /  '+relayRoutes[round],Math.min(stage,5),'orchid-relay');
+ stopReturn();
+ const map=add(p,'div','','relayMap');
+ const intro=add(map,'section','','relayIntro');
+ add(intro,'small',stage+' / 6  ·  '+(done?'DELIVERED':'NIGHT DELIVERY'),'xKicker');
+ add(intro,'h3',done?d.healthy+' orchids reach '+relayRoutes[round]:'Get the orchids to '+relayRoutes[round]+' by midnight');
+ add(intro,'p',done?'Every guide has planted a luminous orchid. Visit the islands to see them. What would happen to the departure time if each packet held one more record?':'A bumboat is waiting for six guides to finish one shipment. Each result becomes the next guide’s input. Solve a stop to grow an orchid on its island.','xIntro');
+ relayTrail(intro,stage);
+ const go=button(intro,done?'Visit the garden →':(stage?'Continue with ':'Begin with ')+islands[stage][1]+' →',()=>done?navigateRealm(0):relayVisit(stage),'xRun');
+ if(done)button(intro,'New delivery · '+relayRoutes[(round+1)%3]+' →',()=>{relaySave(relayNext(relay));relayMap()},'xText');
+ const log=add(map,'section','','relayLog');add(log,'small','CARGO LOG','xKicker');
+ for(let j=0;j<6;j++){
+  const line=add(log,'div',''),t=relayTask(round,j);
+  add(line,'span',islands[j][1]+'  ·  '+relayTitles[j]);
+  add(line,'b',j<stage?(j===5?'23:'+t.target:t.target+' '+t.unit):j===stage?'Next':'—')
+ }
+ const revisit=[0,1,2,3,4,5].find(j=>retry&(1<<j));
+ if(revisit!==undefined)button(log,'Revisit '+lookup[relayTopics[revisit]][2]+' →',()=>lesson(relayTopics[revisit]),'xText');
+ const foot=add(p,'div','','xFoot');button(foot,'All missions',allMissions,'');relayNote(foot);
+ if(done)button(foot,'My passport',passport,'');
+ go.focus({preventScroll:true});
+ missionCommand=word=>{
+  if(!['start relay','continue','next stop','visit garden'].includes(word))return false;
+  dismissVoice();go.click();return true
+ }
+}
+function relayVisit(i){
+ if(i>relay.stage||i<0||i>5)return relayMap();
+ travelToMission(i,()=>relayBoard(i));
+ if(!$('jump').hidden)pinRoute('orchid-relay/'+(i+1))
+}
+function relayBoard(i){
+ const t=relayTask(relay.round,i),practice=i<relay.stage,name=islands[i][1];
+ const p=returnShell(relayTitles[i],name+'  /  Orchid Relay  /  '+(i+1)+' of 6',i,'orchid-relay/'+(i+1));
+ const deck=add(p,'div','','xDeck relayDeck'),left=add(deck,'div','','xLeft'),host=add(left,'div','','xWindow');
+ const icon=add(host,'div','✿','xIcon');icon.setAttribute('aria-hidden','true');
+ add(host,'span',practice?'PRACTICE':relayRoutes[relay.round].toUpperCase(),'xChip');
+ const banner=add(host,'span',name+' · '+islands[i][0],'xBanner');
+ const state={paused:still,done:0,stage:Math.min(4,i),won:false,selected:0,beat:0};
+ const unmount=!$('app').classList.contains('fallback')&&missionCamera?.(host,i,()=>state);
+ if(unmount)icon.hidden=true;
+ stopReturn(unmount);relayTrail(left,i);
+ const main=add(deck,'section','','xMain'),h=add(main,'h3',t.brief);
+ h.tabIndex=-1;h.focus({preventScroll:true});
+ add(main,'pre',t.data,'sigData xLab');
+ const form=add(main,'form','','relayForm');
+ const input=add(form,'input','');input.inputMode='numeric';input.autocomplete='off';input.maxLength=2;input.placeholder='?';
+ input.setAttribute('aria-label','Answer in '+t.unit);
+ add(form,'b',t.unit);
+ const check=button(form,'Check answer',()=>{},'xRun');check.type='submit';
+ const hint=button(main,'Hint',()=>help(t.hint),'xText');
+ const msg=add(main,'div','','rfFeedback');msg.setAttribute('role','status');
+ const foot=add(p,'div','','xFoot');button(foot,'Cargo log',relayMap,'');
+ if(unmount)button(foot,still?'Enable motion':'Reduce motion',function(){
+  state.paused=!state.paused;this.textContent=state.paused?'Enable motion':'Reduce motion'
+ },'');
+ relayNote(foot);
+ let next=null;
+ function help(text){
+  if(!practice&&!(relay.retry&(1<<i)))relaySave(relayAdvance(relay,i,false));
+  msg.textContent=text;say(text);input.focus();input.select()
+ }
+ form.onsubmit=e=>{
+  e.preventDefault();if(next)return;
+  const v=input.value.trim();
+  if(!/^\d{1,2}$/.test(v)){msg.textContent='Enter a whole number from 0 to 99.';input.focus();return}
+  if(+v!==t.target)return help(t.miss(+v));
+  if(!practice)relaySave(relayAdvance(relay,i,true));
+  state.won=true;state.beat=performance.now();state.done=31;cheer();
+  banner.textContent=practice?'Practice complete':'✿  '+name+'’s orchid';
+  form.remove();hint.remove();msg.replaceChildren();add(msg,'b',t.why);
+  left.querySelector('.relayTrail').remove();relayTrail(left,i);
+  if(i<5)add(msg,'p',islands[i+1][1]+' is waiting at '+islands[i+1][0]+'.');
+  next=button(main,i===5?'See the delivery →':'Fly to '+islands[i+1][1]+' →',()=>i===5?relayMap():relayVisit(i+1),'xRun');
+  if(!relayStored)add(msg,'small','This visit only. Storage is unavailable.');
+  next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'});say(t.why)
+ };
+ missionCommand=word=>{
+  const match=/^(?:answer|enter) (.+)$/.exec(word);
+  const value=match?relayNumber(match[1]):-1;
+  if(match&&!next&&value>=0&&value<=99){dismissVoice();input.value=String(value);input.focus();return true}
+  const b=next?(['continue','next stop'].includes(word)?next:null):word==='hint'?hint:word==='check answer'?check:null;
+  if(!b)return false;dismissVoice();b.click();return true
+ };
+ say(t.brief+' '+t.data)
+}
+
+
 function missionList(p){
- flightEntry(p);signalEntry(p);
+ flightEntry(p);relayLink(p);signalEntry(p);
  const n=journey.slice(1).filter(mask=>mask===31).length+Number(rescued);
  add(p,'div','Realm missions · '+n+' / 6 badges','mapLabel');
  const grid=add(p,'div','','xIndex');
@@ -4169,6 +4404,8 @@ function voicePanel(){haltBoat();
  if($('modal').open&&document.querySelector('.rfChoices'))$('tips').textContent='Try “option two” or “next stop”.';
  if($('modal').open&&document.querySelector('.sigDeck'))$('tips').textContent='Try “option two”, “check answer”, “reset”, “hint”, “next stage” or “all signals”.';
  if($('modal').open&&document.querySelector('.sigList'))$('tips').textContent='Try “signal one” through “signal seven”.';
+ if($('modal').open&&document.querySelector('.relayDeck'))$('tips').textContent='Try “answer seven”, “check answer”, “hint”, “next stop” or “cargo log”.';
+ if($('modal').open&&document.querySelector('.relayMap'))$('tips').textContent='Say “continue” to take the next flight.';
  voice.showModal()
 }
 $('mic').onclick=$('mic2').onclick=voicePanel;
@@ -4183,6 +4420,7 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if(/^(orchid relay|orchid race|cargo log)$/.test(word))return act(relayMap);
  if(/^(signal run|all signals|signals)$/.test(word))return act(signalHub);
  if(/^(echo strait|echo straight|echo straits)$/.test(word))return act(echoStrait);
  if(/^(reef radar|reef ray dar)$/.test(word))return act(reefRadar);
@@ -4512,6 +4750,52 @@ function mascot(parent,i){
 }
 let lands=islands.map((_,i)=>island(i)),chars=lands.map((p,i)=>mascot(p,i));
 let t=0,now=0,travel=0,angle=0,pitch=0,zoom=1,drag=null,waving=0,party=-4,x=0,target=0,first=true,aspect=1;
+// The six flowers live on the islands themselves, including in flight view.
+const gardens=lands.map((land,i)=>{
+ const root=g(land,1.88,0,1.40),stem=g(root),flower=g(root,-.07,1.62,0);
+ const colour=[0xff789b,0xffab38,0xb79aff,0x62ffea,0xff99f7,0xffe466][i];
+ const jade=0x00a08a;
+ cyl(stem,0x493477,0,.09,0,.35,.26,.2,10);
+ ring(stem,gold,0,.195,0,.34,.027);
+ pole(stem,jade,[0,.17,0],[.13,.88,0],.047);
+ pole(stem,jade,[.13,.88,0],[-.07,1.62,0],.039);
+ for(const side of [-1,1]){
+  low(stem,side<0?0x3dd08b:jade,side*.23,.42,0,.145,.39,.091).rotation.z=-side*.69;
+  low(stem,0x7fe7a3,side*.16,.65,.04,.10,.27,.07).rotation.z=-side*.53
+ }
+ for(let j=0;j<5;j++){
+  const a=(j+.5)*ta/5;
+  const leaf=g(flower,.27*sin(a),.27*cos(a),0);leaf.rotation.z=-a;
+  low(leaf,j===2?0xca3e8c:colour,0,.035,0,j%4===0?.25:.192,.32,.104);
+  low(leaf,radiant(0xfff3d2),0,-.147,.075,.083,.164,.046);
+  low(leaf,radiant(colour),.01,.184,.079,.074,.118,.027);
+ }
+ low(flower,0xb62369,0,0,.129,.154,.176,.08);
+ ball(flower,radiant(0xffda57),0,.01,.21,.106);
+ glow(flower,colour,0,0,.1,1.78,.6);
+ const halo=spark(flower,.49,.48,0,.132,0xffefa4);
+ root.visible=false;
+ return {root,flower,halo,since:-10}
+});
+refreshGarden=()=>{
+ gardens.forEach((o,i)=>{
+  if(!o.root.visible&&i<relay.blooms)o.since=performance.now();
+  o.root.visible=i<relay.blooms
+ });
+ first=true
+};
+function animateGarden(i,clock,paused=false){
+ const o=gardens[i];if(!o.root.visible)return;
+ const f=paused||still?1:ease((performance.now()-o.since)/1050);
+ const narrow=!inFlight&&!exhibitData&&aspect<.7;
+ o.root.position.x=narrow?1.56:1.88;
+ o.root.scale.setScalar((.05+.95*f)*(narrow?.84:1));
+ o.flower.scale.setScalar(.05+.95*f*f);
+ o.halo.scale.setScalar(.83+.22*sin(clock*3.2+i));
+ o.flower.rotation.z=.094*sin(clock*1.9+i);
+ o.flower.rotation.y=exhibitData||inFlight?-.11:angle-.12
+}
+
 let confetti=[];for(let j=0;j<54;j++){let ob=cube(scene,[coral,teal,gold,0x86d8ff,cream][j%5],0,0,0,.08,.148,.027);ob.visible=false;confetti.push(ob)}
 // Free flight shares the realm geometry with the close-up scenes.
 const fleet=g(scene),boat=g(fleet),hull=g(boat),pilot=g(boat,0,.4,.14),flame=[],portLabels=[],portRings=[],lights=[];
@@ -4670,6 +4954,7 @@ function flightFrame(dt){
   let v=spacePorts[i];let near=i===docking;
   let pos=new V(v.x,2.6,v.z-.74).project(cam),tag=portLabels[i];tag.style.left=(pos.x+1)*50+'%';tag.style.top=(1-pos.y)*50+'%';tag.classList.toggle('at',near);
   tag.hidden=pos.z>=1||pos.z<=-1||Math.abs(pos.x)>.89||pos.y>.78||pos.y<-.67;
+  animateGarden(i,flightTime);
   let actor=chars[i];actor.model.rotation.y=.24*sin(flightTime+i);actor.model.position.y=.34;
   actor.wing.rotation.z=near?-2.2+sin(7*flightTime)*.32:-.62;
   lights[i].position.copy(v).multiplyScalar(.69);lights[i].position.y=1.42+.18*cos(flightTime*2+i);lights[i].rotation.y=flightTime;
@@ -4953,6 +5238,7 @@ function exhibitFrame(){
  const time=paused?0:(performance.now()-start)*.001;
  const entry=paused?1:ease(time/1.12);
  const spin=paused?0:sin(time*.49)*.12;
+ animateGarden(current,time,paused);
  const actor=chars[current],r=Math.max(7.9,9.35/aspect)+3.4*(1-entry);
  const goal=(stage-2)*.087;
  const last=exhibitData.facing??goal;
@@ -5050,7 +5336,7 @@ function update(delta){
  let bias=(mobile?0:Math.min(1.72,aspect*.75))*zoom;
  orbit.set(x-bias*cos(a),height,bias*sin(a));
  cam.position.set(orbit.x+r*sin(a),height+r*Math.tan(tilt),orbit.z+r*cos(a));cam.lookAt(orbit);cam.updateMatrixWorld();
- animateBug(t,false,a,r);
+ animateBug(t,false,a,r);animateGarden(current,t,still);
  sky.position.copy(cam.position);sun.position.set(x-5,10,6);sun.target.position.x=x;
  background.position.set(x,0,0);background.rotation.y=a*.73;moon.position.z=-16.8;
  sky.material.uniforms.clock.value=t;
@@ -5097,9 +5383,9 @@ wave=()=>{waving=still?0:1.57};cheer=()=>{if(!still){party=t;wave()}};
 canvas.onpointerdown=e=>{if(exhibitData)return;if(inFlight){canvas.setPointerCapture(e.pointerId);pressPoint=e.pointerId;point(e);return}canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,angle,pitch}};
 canvas.onpointermove=e=>{if(inFlight){if(pressPoint===e.pointerId)point(e);return}if(!drag)return;angle=Math.max(-1.19,Math.min(1.19,drag.angle+(drag.x-e.clientX)*.006));pitch=Math.max(-.64,Math.min(1.49,drag.pitch+(e.clientY-drag.y)*.007));first=true};
 canvas.onpointercancel=()=>{pressPoint=drag=null};
-canvas.onpointerup=e=>{if(inFlight){pressPoint=null;return}if(!drag)return;let tap=Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<9;drag=null;if(tap&&Math.abs(x-target)<.5){let ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);if(bug.visible&&ray.intersectObject(bug,true).length)companion();else if(ray.intersectObject(chars[current].model,true).length)talk();else if(ray.intersectObject(secrets[current],true).length)discover()}};
+canvas.onpointerup=e=>{if(inFlight){pressPoint=null;return}if(!drag)return;let tap=Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<9;drag=null;if(tap&&Math.abs(x-target)<.5){let ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);if(bug.visible&&ray.intersectObject(bug,true).length)companion();else if(gardens[current].root.visible&&ray.intersectObject(gardens[current].root,true).length)relayMap();else if(ray.intersectObject(chars[current].model,true).length)talk();else if(ray.intersectObject(secrets[current],true).length)discover()}};
 canvas.addEventListener('wheel',e=>{if(exhibitData)return;e.preventDefault();if(inFlight)return;zoom=Math.max(.76,Math.min(1.6,zoom+e.deltaY*.00094));first=true},{passive:false});
-show(0);update(.016);requestAnimationFrame(tick)
+refreshGarden();show(0);update(.016);requestAnimationFrame(tick)
 }
 
 if(!$('name').textContent)show(0);routeReady=true;openRoute();routeReadyForLumi=true;</script></html>
