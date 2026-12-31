@@ -862,6 +862,9 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .syncBox .syncSetup .cta,.syncBox .syncConfirm{font-size:15px;margin:8px 0}
 .syncBox .syncDelete{color:#9e331d}.syncBox p{margin:10px 0}
 .cloudLink{display:grid;gap:4px}.cloudLink small{display:block;font-weight:500;font-size:14px}
+.roomShareBox{margin:14px 0;padding:12px 14px;border:1px solid #b3d9d2;background:#e9f8f4;border-radius:14px}
+.roomShareBox h3{margin:0}.roomForm label{display:block;font-weight:bold;margin-bottom:10px}.roomShareBox .syncCode{display:block;border:1px solid #8fa5ab;border-radius:9px;margin:3px 0}
+.sharingStatus{font-weight:bold;color:#075653}.roomForm .roomShare{white-space:normal;font-size:14px;padding:12px}
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
 <header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>ComputingSG</small>Atlas</div></div>
@@ -2937,10 +2940,13 @@ function passportEndpoint(uid,idToken){
 }
 function firebaseStorage(keys){
  let session;
- return async fields=>{
-  const create=fields.op==='create';
+ async function identity(create=false){
   if(!session||Date.now()>=session.expires)session=await worldIdentity(keys,create);
-  const {uid,idToken}=session,url=passportEndpoint(uid,idToken);
+  return session
+ }
+ async function request(fields){
+  const create=fields.op==='create';
+  const {uid,idToken}=await identity(create),url=passportEndpoint(uid,idToken);
   const read=async()=>{
    const r=await cloudFetch(url,{method:'GET'});
    if(!r.ok){session=null;throw Error('network')}
@@ -2951,6 +2957,7 @@ function firebaseStorage(keys){
    // Reauthenticate before deleting both the row and the generated sign-in.
    const recent=await worldIdentity(keys,false);
    if(recent.uid!==uid)throw Error('replaced');
+   await leaveRoom(recent,await classLookup(recent));
    const response=await cloudFetch(passportEndpoint(uid,recent.idToken),{method:'DELETE'});
    if(!response.ok)throw Error('network');
    await firebaseAccount('delete',{idToken:recent.idToken});
@@ -2965,6 +2972,8 @@ function firebaseStorage(keys){
   }
   return {rev:row.rev}
  }
+ request.identity=identity;
+ return request
 }
 const syncURL='https://script.google.com/macros/s/AKfycbwJKLM3nb39qHiY8frKzQBbTbv2RRjrH2dyPuq99xXhWyFKr6_eH-mA9voLuI93DX-_UA/exec';
 const syncHex=bytes=>Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
@@ -3028,7 +3037,7 @@ function syncBackend(config){
   const result=await request({op:'remove',rev:current.rev});
   if(!result.removed)throw Error('conflict')
  }
- return {config,read,write,remove,persist:config.remember===true,
+ return {config,read,write,remove,identity:storage?.identity,persist:config.remember===true,
   connect:async(remote,data)=>{if(syncChange(remote.data,data))await write(remote,data);else if((await read()).rev!==remote.rev)throw Error('conflict')}}
 }
 function pairingBox(box,code){
@@ -3080,6 +3089,123 @@ function setupSync(box){
   input.focus()
  },'chip syncJoin')
 }
+// One class per Firebase passport. The private passport never goes to the class.
+// The fixed order also defines the teacher view. Keep it stable across releases.
+const classTopics=['steps','python','decisions','loops','recursion','search','order','structures','graphs','numbers','sheets','data','ai','knn','evaluation','networks','safety','privacy','testing','design','sql','web'];
+function classScore(d){
+ const m=d.lumi;
+ const stages=d.journey.map((v,i)=>i?signalCount(v&7)+signalCount(v>>3):d.rescue.launched?5:d.rescue.level);
+ const quiz=classTopics.map(k=>Number(m.solved.includes(k))+2*Number(m.again.includes(k)));
+ const signals=field=>classTopics.map(k=>m.signals[k][field]);
+ return [...stages,Number(d.rescue.launched),...stages.map((_,i)=>Number(d.stamps.includes(i))),...quiz,...signals('bits'),...signals('retry')].join('')
+}
+function classCodeText(code){return code.match(/.{4}/g).join('-').toUpperCase()}
+async function classRequest(who,path,method='GET',body){
+ const response=await cloudFetch(worldDB+'/'+path+'.json?auth='+encodeURIComponent(who.idToken),
+  {method,body:body===undefined?undefined:JSON.stringify(body)});
+ if(!response.ok)throw Error('Class request failed');
+ return response.json()
+}
+async function classLookup(who){
+ const link=await classRequest(who,'enrolled/'+who.uid);
+ if(!link)return null;
+ const [code,owner]=link.split(':');
+ if(!/^[a-f0-9]{16}$/.test(code))throw Error('Class code invalid');
+ const row=await classRequest(who,'rooms/'+code+'/rows/'+who.uid);
+ return {code,owner,row}
+}
+async function leaveRoom(who,room){
+ if(!room)return;
+ await classRequest(who,'','PATCH',{['enrolled/'+who.uid]:null,['rooms/'+room.code+'/rows/'+who.uid]:null})
+}
+function classMessage(s,value){
+ s.classNote=value;
+ for(const el of document.querySelectorAll('.sharingStatus'))el.textContent=value
+}
+async function classUpdate(s,data,rev){
+ if(!s.backend.identity||s!==syncSession||s.classBusy)return;
+ s.classBusy=true;
+ try{
+  const who=await s.backend.identity();
+  const room=await classLookup(who);
+  if(s!==syncSession)return;
+  s.room=room;
+  if(!room){classMessage(s,'Class sharing is off');return}
+  if(!room.row){classMessage(s,'Class closed. Leave to join another class.');return}
+  const score=classScore(data);
+  if(score!==room.row.score){
+   const path='rooms/'+room.code+'/rows/'+who.uid;
+   const row={score,seat:room.row.seat,rev,updated:{'.sv':'timestamp'}};
+   await classRequest(who,path,'PUT',row);
+   room.row=row
+  }
+  classMessage(s,'Sharing with '+classCodeText(room.code)+' · Seat '+room.row.seat)
+ }catch{classMessage(s,'Class update pending · Check your connection. World will retry.')}
+ finally{
+  s.classBusy=false;
+  if(s===syncSession&&document.querySelector('#modal[open] .roomControls')&&!document.querySelector('.roomForm'))roomControls(document.querySelector('.roomControls'),s)
+ }
+}
+function roomControls(host,s){
+ host.replaceChildren();
+ const status=add(host,'p',s.classNote||'Checking class membership…','sharingStatus');
+ status.setAttribute('role','status');
+ if(s.room){
+  button(host,'Stop sharing and leave',async function(){
+   if(s!==syncSession||s.classBusy){status.textContent='Please wait for the current update.';return}
+   this.disabled=true;s.classBusy=true;
+   try{
+    await leaveRoom(await s.backend.identity(),s.room);
+    s.room=null;classMessage(s,'Sharing stopped · Your class row was removed');roomControls(host,s)
+   }catch{this.disabled=false;status.textContent='Could not confirm removal. Check your connection and try again.'}
+   finally{s.classBusy=false}
+  },'chip roomLeave');
+  return
+ }
+ if(s.room===undefined){
+  button(host,'Check class',syncSoon,'chip');return
+ }
+ const open=button(host,'Join a class',()=>{
+  open.remove();
+  const form=add(host,'div','','roomForm');
+  const field=(name,limit)=>{
+   const label=add(form,'label',name);
+   const input=add(label,'input','','syncCode');input.autocomplete='off';input.spellcheck=false;input.maxLength=limit;return input
+  };
+  const key=field('Class code from your teacher',24),seat=field('Seat number (1–9999)',4);
+  seat.inputMode='numeric';
+  add(form,'p','Check the code with your teacher. Only use your assigned number. Never share your passport code.');
+  const notice=add(form,'p','','syncError');notice.setAttribute('role','alert');
+  const join=button(form,'Share progress with this class',async()=>{
+   const code=key.value.replace(/[-\s]/g,'').toLowerCase(),n=seat.value.trim();
+   if(!/^[a-f0-9]{16}$/.test(code)||!/^[1-9][0-9]{0,3}$/.test(n)){notice.textContent='Enter a 16-character class code and a seat number from 1 to 9999.';return}
+   if(s!==syncSession||s.classBusy||s.room){notice.textContent='Class status changed. Reopen Cloud sync and try again.';return}
+   join.disabled=true;s.classBusy=true;notice.textContent='Checking class…';
+   try{
+    const who=await s.backend.identity(),owner=await classRequest(who,'rooms/'+code+'/owner');
+    if(!owner){notice.textContent='Class not found. Check the code with your teacher.';return}
+    const remote=await s.backend.read();
+    if(s!==syncSession||!join.isConnected)return;
+    const row={seat:n,score:classScore(remote.data),rev:remote.rev,updated:{'.sv':'timestamp'}};
+    await classRequest(who,'','PATCH',{['enrolled/'+who.uid]:code+':'+owner,['rooms/'+code+'/rows/'+who.uid]:row});
+    s.room={code,owner,row};classMessage(s,'Sharing with '+classCodeText(code)+' · Seat '+n);
+    if(host.isConnected)roomControls(host,s);
+    syncSoon()
+   }catch{notice.textContent='Could not confirm sharing. Check Cloud sync before trying again.'}
+   finally{join.disabled=false;s.classBusy=false}
+  },'cta gold roomShare');
+  button(form,'Cancel',()=>roomControls(host,s),'chip');
+  key.focus()
+ },'chip roomJoin')
+}
+function classSharing(box,s){
+ const section=add(box,'section','','roomShareBox');
+ add(section,'h3','Share with my teacher');
+ if(!s.backend.identity){add(section,'p','Class sharing needs a new 11-group Firebase passport. Your current passport still syncs.');return}
+ add(section,'p','Optional across all paired devices. The class owner sees your seat number, stages, badges, stamps, quiz results, checkpoints, retries and last update. No drafts or answers. Stop sharing here to remove your row. Disconnecting alone keeps it.');
+ const controls=add(section,'div','','roomControls');roomControls(controls,s)
+}
+
 function connectedControls(box,s){
  const nav=add(box,'div','','nodeButtons');
  button(nav,'Sync now',syncSoon,'chip syncNow');
@@ -3094,11 +3220,12 @@ function connectedControls(box,s){
   }
  };
  add(box,'p',s.backend.persist?'Automatic reconnect is enabled.':'Connected for this tab only. Re-enter your code after reloading.');
+ classSharing(box,s);
  const del=add(box,'details','','classGroup');
  add(del,'summary','Delete my cloud copy');
  add(del,'p','This removes the encrypted passport from the service and stops syncing on every device. Progress already on your devices stays there.');
  const remove=button(del,'Delete cloud copy and stop sync',async()=>{
-  if(syncBusy||s!==syncSession){msg.textContent='Please wait until the current sync finishes.';return}
+  if(syncBusy||s.classBusy||s!==syncSession){msg.textContent='Please wait until the current sync finishes.';return}
   remove.disabled=true;syncBusy=true;clearTimeout(syncTimer);
   try{
    await s.backend.remove();
@@ -3169,6 +3296,7 @@ async function syncTick(){
   if(syncChange(current,data))applyPassport(structuredClone(data));
   s.waiting=null;s.base=data;s.nextRead=Date.now()+30000;s.retry=0;
   const remembered=await saveSync(s);
+  if(active())classUpdate(s,data,remote.rev+Number(syncChange(data,remote.data)));
   if(active())syncStatus('Synced at '+new Date().toLocaleTimeString('en-SG')+(remembered?'':' · This tab only'))
  }catch(e){
   if(s===syncSession){
@@ -3236,6 +3364,7 @@ function syncPreview(parent,backend,remote){
    s.backend.persist=saved;
    syncChannel?.postMessage('connected');
    syncStatus('Synced at '+new Date().toLocaleTimeString('en-SG')+(saved?'':' · This tab only'));
+   if(backend.identity)classUpdate(s,combined,remote.rev+Number(syncChange(remote.data,combined)));
    if(section.isConnected&&$('modal').open)cloudPanel();
    syncLater(2500)
   }catch(e){
@@ -3266,7 +3395,7 @@ function cloudPanel(){
    if(box.isConnected&&$('modal').open)cloudPanel()
   },'chip syncDisconnect')
  }else{
-  add(box,'p','Keep your stars, badges, checkpoint results, saved pages and learning trail together. Written answers, Python drafts and microphone audio stay out.');
+  add(box,'p','Keep progress on your devices. Written answers, Python drafts and microphone audio stay out. To join a class, connect a Firebase passport first, then select Join a class.');
   setupSync(box)
  }
  button(box,'Download or transfer a passport',passportTransfer,'lumiText');
@@ -3405,6 +3534,8 @@ function classroom(){
  const bar=add(p,'div','','nodeButtons');
  button(bar,'World map',worldMap,'chip');
  button(bar,'Transfer progress',passportTransfer,'chip');
+ button(bar,'Join a class',cloudPanel,'chip');
+ const teacher=add(bar,'a','Teacher dashboard ↗','chip');teacher.href='./teacher.html';teacher.target='_blank';teacher.rel='noopener';
  if(!resting)button(bar,'Download practice report',()=>{
   const plan=signalPlan(signalBook,Date.now());
   saveText('progress',['ComputingSG World · My practice',new Date().toLocaleDateString('en-SG'),
@@ -3420,7 +3551,7 @@ function classroom(){
    add(b,'b',lookup[k][2]+' →');add(b,'small',classProgress(k))
   }
  }
- add(p,'small',signalStatus()+'. Shared lessons contain only a topic link. Your teacher receives nothing automatically.','lumiHelp')
+ add(p,'small',signalStatus()+'. Only students who join a class share progress with its owner.','lumiHelp')
 }
 function classLesson(k,ticket=false){
  if(!topicKey(k))return classroom();

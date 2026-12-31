@@ -47,6 +47,7 @@ async function cloudCheck(browser,url,legacy=false,real=!local){
    await p.route('https://computingsg-world-default-rtdb.asia-southeast1.firebasedatabase.app/**',route=>{
     if(offline&&width===390)return route.abort();
     const req=route.request(),u=new URL(req.url()),id=u.searchParams.get('auth');
+    if(accounts.has(id)&&u.pathname==='/enrolled/'+id+'.json')return respond(route,null);
     if(!accounts.has(id)||u.pathname!=='/passports/'+id+'.json')return respond(route,{error:'denied'},401);
     if(req.method()==='DELETE'){rows.delete(id);return respond(route,null)}
     if(req.method()==='PUT'){
@@ -130,7 +131,7 @@ async function cloudCheck(browser,url,legacy=false,real=!local){
   await a.reload();await a.waitForSelector('.syncDisconnect');
   await a.waitForFunction(()=>syncNotice.startsWith('Synced')&&!syncBusy);
   await a.locator('.syncBox details').last().locator('summary').click();await idle(a);
-  await a.click('.syncDelete');await a.waitForSelector('.syncNew');
+  await a.waitForFunction(()=>!syncSession.classBusy);await a.click('.syncDelete');await a.waitForSelector('.syncNew');
   assert(await a.evaluate(async code=>{
    if(await syncDB()||!solved.has('python'))return false;
    try{await syncBackend({code:code.replaceAll('-','')}).read();return false}catch(e){return e.message==='replaced'}
@@ -143,6 +144,107 @@ async function cloudCheck(browser,url,legacy=false,real=!local){
    await a.evaluate(async code=>{syncSession=null;await syncBackend({code:code.replaceAll('-','')}).remove()},code).catch(()=>console.log('Could not confirm test cleanup'))
   }
   await a.close();await b.close()
+ }
+}
+// Synthetic identities only. No student data or keys are printed or saved as fixtures.
+async function teacherCheck(browser,url,real){
+ const link=new URL('teacher.html',url);link.search=new URL(url).search;
+ const open=async(width,path)=>{
+  const page=await browser.newPage({viewport:{width,height:800},reducedMotion:'reduce'});
+  page.setDefaultTimeout(30000);
+  page.on('pageerror',e=>errors.push(e.name));await page.goto(path);return page
+ };
+ const t=await open(real?1280:390,link.href);
+ let learner,created=false,passport=false;
+ const fit=async p=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+ const stop=async p=>{
+  p.once('dialog',d=>d.accept());await p.locator('#manage summary').click();
+  await p.click('#closeClass');await p.waitForSelector('#entry');
+  assert((await p.textContent('#msg')).includes('Class closed.'))
+ };
+ try{
+  await t.click('#demo');await fit(t);
+  assert.equal(await t.locator('#overview button').count(),6);
+  assert.equal(await t.locator('#body tr').count(),8);
+  await t.locator('#body button').first().click();
+  assert.equal(await t.locator('#profile a').count(),22);
+  assert.match(await t.textContent('#profile p'),/30 \/ 30 stages.*66 \/ 66/);
+  await t.click('#dismiss');await t.selectOption('#realm','1');await t.selectOption('#filter','retry');
+  assert((await t.locator('#body tr').count())<8);
+  await t.click('#reset');await t.fill('#search','8');assert.equal(await t.locator('#body tr').count(),1);
+  await t.click('#exit');assert.equal(await t.locator('#body tr').count(),0);
+  if(!real){console.log('Teacher dashboard sample OK, phone layout, filters, six realms and 22 lessons');return}
+  await t.click('#newClass');const key=await t.inputValue('#secret');
+  await t.click('#create');await t.waitForSelector('#desk');created=true;
+  const room=await t.textContent('#roomKey');
+  assert.equal(room.length,19);assert(!t.url().includes(key));
+  await t.click('#exit');await t.fill('#key',key);await t.click('#openClass');await t.waitForSelector('#desk');
+  assert((await t.textContent('#roomKey'))===room);
+  learner=await open(390,url+'#sync');
+  await learner.click('.syncNew');await learner.click('.syncReady');await learner.click('.syncConfirm');
+  await learner.waitForSelector('.syncDisconnect');passport=true;
+  await learner.waitForSelector('.roomJoin');
+  await t.click('#refresh');await t.waitForFunction(()=>!document.querySelector('#refresh').disabled);
+  assert.equal(await t.locator('#body tr').count(),0);
+  await learner.click('.roomJoin');
+  await learner.locator('.roomForm input').first().fill(room);
+  await learner.locator('.roomForm input').last().fill('17');
+  await learner.click('.roomShare');
+  await learner.waitForFunction(()=>document.querySelector('.roomLeave')||document.querySelector('.roomForm .syncError')?.textContent.startsWith('Could not'));
+  assert(await learner.isVisible('.roomLeave'),'Class join failed');
+  await learner.waitForFunction(()=>!syncBusy&&!syncSession.classBusy);
+  const expected=await learner.evaluate(()=>{
+   journey.splice(0,6,0,31,1,3,7,15);rescueLevel=5;rescued=false;marks.add(2);solved.add('python');again.add('loops');
+   for(let j=0;j<3;j++)signalBook.sql=markSignal(signalBook.sql,j,true,Date.now());
+   signalBook.recursion=markSignal(null,1,false,Date.now());remember();
+   return classScore(syncSnapshot())
+  });
+  await learner.waitForFunction(score=>syncSession.room?.row?.score===score,expected,{timeout:65000});
+  if(local)await t.click('#refresh');
+  await t.waitForFunction(()=>document.querySelector('#body')?.textContent.includes('Seat 17'),null,{timeout:55000});
+  await t.locator('#body button').first().click();
+  assert.match(await t.textContent('#profile p'),/20 \/ 30 stages · 1 badge · 1 stamp · 1 star · 3 \/ 66/);
+  assert.match(await t.textContent('#profile'),/Launch pending/);
+  assert.equal(await t.locator('#profile section').count(),6);
+  await t.click('#dismiss');
+  const [download]=await Promise.all([t.waitForEvent('download'),t.click('#csv')]);
+  const csv=fs.readFileSync(await download.path(),'utf8');
+  assert.equal(csv.split('\n').length,23);
+  assert(csv.includes('Python basics')&&csv.includes('Databases and SQL')&&!csv.includes(key)&&!csv.includes(room));
+  const own=await learner.evaluate(async()=>{
+   const s=syncSession,w=await s.backend.identity(),r=s.room;
+   const row=await classRequest(w,'rooms/'+r.code+'/rows/'+w.uid);
+   const denied=async(path,method='GET',body)=>{
+    try{await classRequest(w,path,method,body);return false}catch{return true}
+   };
+   return [Object.keys(row).sort().join(','),await denied('rooms/'+r.code),await denied('rooms/'+r.code+'/rows'),
+    await denied('rooms/'+r.code+'/rows/'+w.uid,'PUT',{...row,updated:{'.sv':'timestamp'},privateText:'excluded'}),
+    await denied('rooms/'+r.code+'/rows/'+r.owner,'PUT',{...row,updated:{'.sv':'timestamp'}})]
+  });
+  assert.deepEqual(own,['rev,score,seat,updated',true,true,true,true]);
+  const isolated=await t.evaluate(async()=>{
+   const other=await worldIdentity(syncKeys(syncHex(crypto.getRandomValues(new Uint8Array(24)))),true);
+   const owner=await teacherAuth(session),id=rows[0].id;
+   const deny=async(path,token)=>[401,403].includes((await cloudFetch(worldDB+'/'+path+'.json?auth='+encodeURIComponent(token),{})).status);
+   try{
+    return await Promise.all([deny('rooms',owner.idToken),deny('passports/'+id,owner.idToken),
+     deny('rooms/'+session.room,other.idToken),deny('rooms/'+session.room+'/rows/'+id,other.idToken),
+     deny('enrolled/'+id,owner.idToken)])
+   }finally{await firebaseAccount('delete',{idToken:other.idToken})}
+  });
+  assert.deepEqual(isolated,[true,true,true,true,true]);
+  await learner.waitForFunction(()=>!syncBusy&&!syncSession.classBusy);
+  await learner.click('.roomLeave');await learner.waitForSelector('.roomJoin');
+  await t.click('#refresh');await t.waitForFunction(()=>!document.querySelector('#body tr'));
+  assert(await learner.evaluate(async()=>{const s=syncSession;return !(await classLookup(await s.backend.identity()))&&(await s.backend.read()).data.lumi.solved.includes('python')}));
+  await learner.waitForFunction(()=>!syncBusy&&!syncSession.classBusy);
+  await learner.evaluate(async()=>{const s=syncSession;syncSession=null;await s.backend.remove()});passport=false;
+  await stop(t);created=false;
+  console.log('Teacher dashboard OK',local?'staged':'production','Firebase opt-in, isolation, six realms, 22 topics, 66 checkpoints, CSV, withdrawal, cleanup')
+ }finally{
+  if(passport&&learner)await learner.evaluate(async()=>{const s=syncSession;syncSession=null;await s.backend.remove()}).catch(()=>console.log('Test passport cleanup unconfirmed'));
+  if(created)await t.evaluate(async()=>{if(!session)return;const s=session,a=await teacherAuth(s);await teacherRoom(s,'DELETE');await firebaseAccount('delete',{idToken:a.idToken})}).catch(()=>console.log('Test class cleanup unconfirmed'));
+  if(learner)await learner.close();await t.close()
  }
 }
 async function passportCheck(browser,url,width=390){
@@ -481,6 +583,7 @@ async function live(){
   console.log('Production classroom and 66 checkpoints OK');
   await passportCheck(b,release);
   await cloudCheck(b,release);
+  await teacherCheck(b,release,true);
   await checkLinks(p);
  }finally{await b.close()}
 }
@@ -489,8 +592,8 @@ async function live(){
  else if(!local)await live();
  else{
   const b=await chromium.launch({channel:'chrome',args:['--disable-webgl']});
-  try{await check(b,390,760);await check(b,1280,960);await passportCheck(b,home,1280);await passportCheck(b,home);await cloudCheck(b,home,true);await cloudCheck(b,home);
-   if(process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_EVENT_NAME==='push'&&process.env.GITHUB_REPOSITORY==='computingsg/world')await cloudCheck(b,home,false,true)
+  try{await check(b,390,760);await check(b,1280,960);await passportCheck(b,home,1280);await passportCheck(b,home);await teacherCheck(b,home,false);await cloudCheck(b,home,true);await cloudCheck(b,home);
+   if(process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_EVENT_NAME==='push'&&process.env.GITHUB_REPOSITORY==='computingsg/world'){await cloudCheck(b,home,false,true);await teacherCheck(b,home,true)}
   }finally{await b.close()}
  }
  assert.deepEqual(errors,[])

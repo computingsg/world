@@ -17,6 +17,49 @@
           ".validate": false
         }
       }
+    },
+    "enrolled": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{16}:[a-zA-Z0-9_-]{1,128}$/) && !data.exists() && newData.getPriority() == null"
+      }
+    },
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && data.child('owner').val() === auth.uid",
+        ".write": "auth != null && $room.matches(/^[a-f0-9]{16}$/) && ((!data.exists() && newData.child('owner').val() === auth.uid && !newData.child('rows').exists()) || (data.child('owner').val() === auth.uid && !newData.exists()))",
+        ".validate": "newData.hasChild('owner') && newData.getPriority() == null",
+        "owner": {
+          ".read": "auth != null && $room.matches(/^[a-f0-9]{16}$/)",
+          ".validate": "newData.isString() && newData.getPriority() == null"
+        },
+        "rows": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('rooms').child($room).child('owner').exists() && newData.parent().parent().parent().parent().child('enrolled').child(auth.uid).val() === $room + ':' + root.child('rooms').child($room).child('owner').val()))",
+            ".validate": "newData.hasChildren(['seat','score','rev','updated']) && newData.getPriority() == null",
+            "seat": {
+              ".validate": "newData.isString() && newData.val().matches(/^[1-9][0-9]{0,3}$/) && newData.getPriority() == null"
+            },
+            "score": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-5]{6}[01]{7}[0-3]{22}[0-7]{44}$/) && newData.getPriority() == null"
+            },
+            "rev": {
+              ".validate": "newData.isNumber() && newData.val() === root.child('passports').child(auth.uid).child('rev').val() && newData.getPriority() == null"
+            },
+            "updated": {
+              ".validate": "newData.val() === now && newData.getPriority() == null"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }

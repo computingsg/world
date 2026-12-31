@@ -8,6 +8,18 @@ A quality checker for ComputingSG books, learning activities and assessment bank
 
 Open **Explore all → World map** for a next step and the six realm badges. The map reads existing progress in the current browser. Retry and review prompts take priority, followed by unfinished work. Each of the six learning trails opens a shareable topic sequence. Try the Python walkthrough first if you are new. Say or type **world map**, **continue learning**, **library** or **saved resources** in Voice.
 
+### [Teacher dashboard](https://computing.sg/world/teacher.html)
+
+Choose **Explore a sample class** to practise with eight fictional learners. For a real group, select **Create a class**. Save the 12-group private teacher key in a password manager before continuing. Use it to reopen that class on another device. There is no recovery process. Sign out when finished. Anyone holding the teacher key can read the class and close it.
+
+Give students only the separate four-group class code and individual seat numbers. Keep the seat list offline. Each learner connects an 11-group Firebase passport at [Cloud sync](https://computing.sg/world/#sync), chooses **Join a class**, checks the code and confirms sharing. A student can share with one class at a time. The class code allows joining, never reading the roster. Seats are self-reported and duplicates are flagged. Verify them in class. Anyone can create a class. Confirm the source of the invitation.
+
+The owner sees the latest shared stages, badges, stamps, topic quiz outcomes, solved checkpoints, retries and last change time. The summary is a separate numeric record linked to the Firebase account ID and seat number. It is readable by the class owner and service administrators. Passport contents remain encrypted. No pairing code, audio, notes, saved pages, submitted code or written responses are shared. Learners can edit their own records. Use the results for practice and follow-up.
+
+The dashboard checks for updates every 30 seconds while visible. Click a realm to filter the table, then open a seat for all 22 topics. A retry follows a hint or missed answer. The Parcel Moon badge also needs a successful launch. CSV exports follow the current filters with one row per seat and topic. Store exports privately.
+
+**Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
+
 ### [Cloud sync](https://computing.sg/world/#sync)
 
 1. On your own device, open **My passport → Cloud sync → Start a new sync**. For automatic reconnect after closing the tab, tick the personal device option first.
@@ -155,7 +167,7 @@ Open Classroom on the World map or Knowledge map, or say “classroom”. All 22
 2. Spend nine minutes on the three Signal Run checkpoints. Swap driver and explainer each time.
 3. Use three minutes for an exit ticket. Have learners justify a result, compare it with the worked answer and change one detail.
 
-Open **Share lesson & teacher notes** for the link and a downloadable plan with a sample round, clues and worked answers. Shared links identify the topic. Inputs can vary across rounds. Exit ticket text clears on leaving the lesson. Learners can download their own text before leaving and a separate practice report from Classroom. The report uses browser-local progress, excludes written responses and needs Lumi awake. It is a self-study record. There is no automatic submission or teacher account.
+Open **Share lesson & teacher notes** for the link and a downloadable plan with a sample round, clues and worked answers. Shared links identify the topic. Inputs can vary across rounds. Exit ticket text clears on leaving the lesson. Learners can download their own text before leaving and a separate practice report from Classroom. The report uses browser-local progress, excludes written responses and needs Lumi awake. It is a self-study record. Class sharing is optional and separate from the practice report.
 
 On publication, the live smoke test also checks the distinct ComputingSG page destinations in the library and guides over HTTPS. It reports page failures in the Actions summary. This check runs after deployment and separately from the branch timer. It checks page availability, excluding fragment anchors and links inside the destination sites.
 
