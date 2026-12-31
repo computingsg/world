@@ -36,13 +36,13 @@ Groups follow the current retention filter and include secondary recommendations
 
 ### Retention after support
 
-Open **Explore a sample class** to see six fictional outcomes. In a real class, expand **Record support today** on a student's recommendation after a check-in, reteaching or guided practice. Choose what you did and select **Record & schedule checks**. A recommendation, a copied link or a private practice answer never counts as evidence that support happened. Record the intervention on the day it happens in Singapore.
+Open **Explore a sample class** to see nine fictional outcomes. In a real class, expand **Record support today** on a student's recommendation after a check-in, reteaching or guided practice. Choose what you did and select **Record & schedule checks**. A recommendation, a copied link or a private practice answer never counts as evidence that support happened. Record the intervention on the day it happens in Singapore.
 
 The teacher dashboard records whether the student needed help on one day or multiple days on the unresolved skill before support. Each tracked student and skill gets a new series of independent checks on that same skill, starting the next day. After a pass the next gaps are 6 and 23 days. A hint or incorrect attempt postpones the next try until tomorrow. A shared attempt supplies both records when the same skill is due on an original assignment and a support check together. A different skill cannot count towards the follow-up.
 
 **Retention after support** shows the intervention, its date, the baseline and the first result at each interval. The 30-day percentage uses only first attempts at the final check. A recovery after help remains visible in the history. Students who have yet to attempt that check are shown separately. Compare the support types using the filter. The outcome filter narrows the cards and CSV while keeping the summary for that support type. The unit is a support record, so one student may appear for more than one skill. These are observed changes among students selected for help. Differences between groups do not establish the cause of a change.
 
-Use **Export results** to save filtered seat-level evidence privately. The export excludes names, student answers, passport codes and teacher keys. One active record per student and skill is supported. Recording uses a free individual follow-up for that topic. Existing assignments are preserved. If no follow-up is available, review the revision tracker. **Remove tracking** withdraws just that series. Export first if you need its history. Leaving the class removes the student's records. Dates and results depend on the student device and sync.
+Use **Export results** to save filtered seat-level evidence privately. The export excludes names, student answers, passport codes and teacher keys. One active series per student and skill is supported. After a switch, this summary follows the alternative series. The original stays available under **Intervention comparisons**. Recording uses a free individual follow-up for that topic. Existing assignments are preserved. If no follow-up is available, review the revision tracker. **Remove tracking** withdraws just that series. Export first if you need its history. Leaving the class removes the student's records. Dates and results depend on the student device and sync.
 
 ### Alternative interventions
 
@@ -55,6 +55,21 @@ Use **Export results** to save filtered seat-level evidence privately. The expor
 Review the dated evidence with the student. After a check-in, try modelling the skill again. After reteaching, try guided practice with fewer prompts. After guided practice, use a diagnostic check-in to find the first step the student cannot explain. Each suggestion includes a worked teaching prompt, a second question to try independently and teacher notes. These are prompts for a conversation, not proof that the intervention failed.
 
 Use the matching filters under **Retention after support** to export the evidence and suggested approach. Keep the export private. Reviewing a recommendation leaves the original support record, assignments and retry schedule intact.
+
+### Compare two interventions
+
+After you use a different approach, open **Record alternative today** in **Alternative interventions** or on the original result in **Retention after support**. Choose what you actually did and select **Record & compare**. This is available after at least one original check and requires another free personal follow-up slot. A recommendation alone never records a switch.
+
+**Intervention comparisons** pairs the same student's results on the same skill. The original series ends on the switch date in Singapore. New checks begin the following day, with the usual 6- and 23-day gaps after independent passes. A retry or delay can shift the actual dates. The original assignment remains intact.
+
+- **Improved** means the student needed help on the original first attempt and passed independently on the alternative first attempt at that interval.
+- **Still needed help**, **Independent both times** and **Declined** describe the other three possible paired results. Recoveries appear below the first result.
+- The 30-day rates use the same student–skill pairs in both denominators. If you switch before the original 30-day attempt, you can compare earlier checks but cannot establish a 30-day change. Missing results and duplicate seats are excluded from the rates.
+- Filter by the two approaches to change the summary. The outcome filter narrows the cards and **Export comparisons**. Each CSV row contains the methods, dates, check histories, comparisons and next check for one seat and skill. Keep it private.
+
+In the sample class, Seat 3 improves, Seat 5 still needs help and Seat 6 is waiting for a 30-day result. These fictional cases illustrate the display. A change can reflect practice, elapsed time or the order of support as well as the intervention.
+
+World keeps one original and one alternative per skill. **Remove both support records** stops the series and removes both tracking entries. Export first to preserve the comparison.
 
 ### Guided practice
 

@@ -3277,17 +3277,17 @@ function decodeFollow(code){
 // practice. A dated follow-up stores method/baseline, skill and Singapore day.
 // Keep the random assignment ID intact so old evidence cannot match a new task.
 const supportMethods=['Check-in','Reteaching','Guided practice'];
-function supportStamp(x,method,repeated,day){
+function supportStamp(x,method,repeated,day,alternative=false){
  const skill=x.stage?x.stage.join(''):'6'+x.j;
- return String(1+method+(repeated?3:0))+skill+day
+ return String(alternative?7+method:1+method+(repeated?3:0))+skill+day
 }
 function readSupport(code,token){
  const slot=decodeFollow(code);
- const m=/^[a-f0-9]{16}:([1-6])([0-6])([0-4])([2-4][0-9]{4})$/.exec(token);
+ const m=/^[a-f0-9]{16}:([1-9])([0-6])([0-4])([2-4][0-9]{4})$/.exec(token);
  if(!slot||!m)return null;
  const item=m[2]==='6'?decodeFollow('fr'+code.slice(2,4)+m[3]):decodeFollow('fs'+m[2]+m[3]);
  if(!item||item.key!==slot.key||(m[2]==='6'&&item.stage))return null;
- return {...item,code,support:{day:+m[4],method:supportMethods[(+m[1]-1)%3],repeat:+m[1]>3}}
+ return {...item,code,support:{day:+m[4],method:supportMethods[(+m[1]-1)%3],repeat:+m[1]>=4&&+m[1]<=6,alternative:+m[1]>=7}}
 }
 function followList(work,history){
  const list=[];
@@ -3307,6 +3307,22 @@ function followFocus(item,name){
 // Count Singapore calendar days, even when a learner is abroad.
 function recallToday(){return Math.floor((Date.now()+28800000)/86400000)}
 const recallDate=d=>new Date(d*86400000).toISOString().slice(0,10);
+// A second support series has its own slot and evidence. Match by assignment
+// prefix AND skill within this seat. Never schedule the earlier series again.
+function pairChecks(out,work,history,completed,today){
+ const hidden=new Set();
+ for(const x of out){
+  if(!x.support?.alternative)continue;
+  const matches=out.filter(y=>y.support&&!y.support.alternative&&y.start<x.start&&
+   y.support.method!==x.support.method&&y.token.slice(0,8)===x.token.slice(0,8)&&togetherCode(y)===togetherCode(x));
+  if(matches.length!==1||hidden.has(matches[0])){hidden.add(x);continue}
+  const first=matches[0];
+  const [original]=recallPlan({[first.code]:first.token},history,completed,Math.min(today,x.start));
+  hidden.add(first);
+  x.original={...original,ready:false,due:null,state:'Ended at switch'}
+ }
+ return out.filter(x=>!hidden.has(x))
+}
 function recallPlan(work,history,completed,today=recallToday()){
  const out=[];
  for(const [code,token] of Object.entries(work||{})){
@@ -3341,7 +3357,7 @@ function recallPlan(work,history,completed,today=recallToday()){
   const state=!start?'Awaiting sync':count===3?'Retained at 30+ days':retry?(ready?'Retry due':'Retry scheduled'):ready?(due<today?'Overdue':'Due today'):'Scheduled';
   out.push({...skill,code,token,realm,start,rounds,count,failed,step,due,retry,ready,state})
  }
- return out.sort((a,b)=>(a.due||Infinity)-(b.due||Infinity)||a.code.localeCompare(b.code))
+ return pairChecks(out,work,history,completed,today).sort((a,b)=>(a.due||Infinity)-(b.due||Infinity)||a.code.localeCompare(b.code))
 }
 function recallSummary(x){
  return x.count+' / 3 independent · '+x.state+(x.due?' · '+recallDate(x.due):'')
@@ -3506,7 +3522,7 @@ function recallCards(host,items=myRecall()){
   add(card,'b',(x.support?'After support · ':x.realm>=0?missionLabel(x.realm)+' · ':'Follow-up · ')+followFocus(x,lookup[x.key][2]));
   if(x.support){
    card.dataset.support='true';
-   add(card,'small','Support on '+recallDate(x.start)+' · Your teacher sees the check date and whether you needed help.')
+   add(card,'small',(x.original?'New support on ':'Support on ')+recallDate(x.start)+' · Your teacher sees the check date and whether you needed help.')
   }
   if(paired&&items.some(o=>o!==x&&o.ready&&togetherCode(o)===togetherCode(x)))add(card,'small','One attempt counts for both checks of this skill today.');
   if(x.ready)button(card,'Start memory check '+x.step+' →',()=>runFollow(x),'revFollow startRecall');
