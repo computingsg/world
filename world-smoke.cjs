@@ -7,6 +7,89 @@ const home=local?'http://127.0.0.1:8123/':'https://computing.sg/world/';
 const projects=JSON.parse(fs.readFileSync('public-projects.json'));
 const errors=[];
 let page;
+// Exercise the deployed storage handler locally and the real endpoint after publication.
+// No learner identifiers, code, passphrases or response bodies go in CI logs.
+async function cloudCheck(browser,url){
+ let offline=false;
+ const rows=new Map(),cache=new Map();
+ const service=local?require('node:vm').runInNewContext(fs.readFileSync('cloud/Code.gs','utf8')+'\ndoPost',{
+  ContentService:{MimeType:{},createTextOutput:s=>({setMimeType:()=>JSON.parse(s)})},
+  Utilities:{DigestAlgorithm:{},computeDigest:(_,v)=>require('node:crypto').createHash('sha256').update(v).digest(),base64EncodeWebSafe:b=>b.toString('base64url')},
+  PropertiesService:{getScriptProperties:()=>({getProperty:k=>rows.get(k),setProperty:(k,v)=>rows.set(k,v),deleteProperty:k=>rows.delete(k)})},
+  LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},
+  CacheService:{getScriptCache:()=>({get:k=>cache.get(k),put:(k,v)=>cache.set(k,v)})}
+ }):null;
+ const open=async width=>{
+  const p=await browser.newPage({viewport:{width,height:760},reducedMotion:'reduce'});
+  p.setDefaultTimeout(50000);
+  p.on('pageerror',e=>errors.push(e.name));
+  if(local)await p.route('https://script.google.com/macros/s/**',async route=>{
+   if(offline&&width===390)return route.abort();
+   const contents=route.request().postData();
+   assert(!contents.includes('python')&&!contents.includes('PRIVATE'));
+   await route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:service({postData:{contents}})})
+  });
+  await p.goto(url+'#sync');await p.waitForSelector('.syncNew');
+  return p
+ };
+ const a=await open(390),b=await open(1280);
+ const connected=async p=>{
+  await p.click('.syncConfirm');
+  await p.waitForFunction(()=>document.querySelector('.syncDisconnect')||document.querySelector('.syncError')?.textContent.includes('not confirmed'));
+  assert(await p.isVisible('.syncDisconnect'),'Cloud connection failed')
+ };
+ const idle=p=>p.waitForFunction(()=>!syncBusy);
+ let code,deleted=false;
+ try{
+  await a.check('.syncRemember');await a.click('.syncNew');
+  code=await a.inputValue('.pairCode');
+  await a.click('.syncReady');
+  assert(await a.locator('#modal').evaluate(m=>m.scrollWidth<=m.clientWidth+2));
+  if(local)assert.equal(rows.size,0);
+  await connected(a);
+  await a.evaluate(()=>{solved.add('python');remember();crossings.echo.draft='PRIVATE'});
+  await a.waitForFunction(()=>syncSession.base.lumi.solved.includes('python')&&!syncBusy);
+  await b.click('.syncJoin');
+  await b.fill('.syncCode',await b.evaluate(()=>newPairing()));await b.click('.syncCheck');
+  await b.waitForFunction(()=>document.querySelector('.syncError').textContent.includes('No cloud passport'));
+  await b.fill('.syncCode',code);await b.click('.syncCheck');await b.waitForSelector('.syncConfirm');
+  assert(await b.evaluate(()=>!solved.has('python')));
+  await connected(b);
+  assert(await b.evaluate(()=>solved.has('python')&&crossings.echo.draft!=='PRIVATE'));
+  assert(await b.evaluate(async()=>{
+   const api=syncSession.backend,old=await api.read();
+   await api.write(old,old.data);
+   try{await api.write(old,old.data);return false}catch(e){return e.message==='conflict'}
+  }),'Stale revision must be rejected');
+  offline=true;await a.context().setOffline(true);
+  await a.evaluate(()=>{solved.add('loops');remember()});
+  await a.waitForFunction(()=>syncNotice.includes('Retrying automatically'));
+  await b.evaluate(()=>{solved.add('design');remember()});
+  await b.waitForFunction(()=>syncSession.base.lumi.solved.includes('design')&&!syncBusy);
+  offline=false;await a.context().setOffline(false);
+  await a.waitForFunction(()=>solved.has('design')&&solved.has('loops')&&!syncBusy);
+  await b.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await b.waitForFunction(()=>solved.has('loops')&&solved.has('design')&&!syncBusy);
+  await b.click('.syncDisconnect');await b.reload();await b.waitForSelector('.syncNew');
+  assert(await b.evaluate(()=>solved.has('loops')&&solved.has('python')));
+  await a.reload();await a.waitForSelector('.syncDisconnect');
+  await a.waitForFunction(()=>syncNotice.startsWith('Synced')&&!syncBusy);
+  await a.locator('.syncBox details').last().locator('summary').click();await idle(a);
+  await a.click('.syncDelete');await a.waitForSelector('.syncNew');deleted=true;
+  assert(await a.evaluate(async code=>{
+   if(await syncDB()||!solved.has('python'))return false;
+   try{await syncBackend({code:code.replaceAll('-','')}).read();return false}catch(e){return e.message==='replaced'}
+  },code));
+  assert.equal(rows.size,0);
+  console.log('Cloud sync OK',local?'local':'live','two profiles, isolation, stale write rejection, offline merge, automatic reconnect, disconnect, verified deletion')
+ }finally{
+  if(code&&!deleted){
+   await a.context().setOffline(false);
+   await a.evaluate(async code=>{syncSession=null;await syncBackend({code:code.replaceAll('-','')}).remove()},code).catch(()=>console.log('Could not confirm test cleanup'))
+  }
+  await a.close();await b.close()
+ }
+}
 async function passportCheck(browser,url,width=390){
  const open=async()=>{
   const p=await browser.newPage({viewport:{width,height:760},reducedMotion:'reduce'});
@@ -342,6 +425,7 @@ async function live(){
   assert.match(p.url(),/#classroom\/recursion\/1$/);
   console.log('Production classroom and 66 checkpoints OK');
   await passportCheck(b,release);
+  await cloudCheck(b,release);
   await checkLinks(p);
  }finally{await b.close()}
 }
@@ -350,7 +434,7 @@ async function live(){
  else if(!local)await live();
  else{
   const b=await chromium.launch({channel:'chrome',args:['--disable-webgl']});
-  try{await check(b,390,760);await check(b,1280,960);await passportCheck(b,home,1280);await passportCheck(b,home)}finally{await b.close()}
+  try{await check(b,390,760);await check(b,1280,960);await passportCheck(b,home,1280);await passportCheck(b,home);await cloudCheck(b,home)}finally{await b.close()}
  }
  assert.deepEqual(errors,[])
 })().catch(e=>{console.error(page?.url(),errors,e);process.exitCode=1});

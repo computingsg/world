@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ComputingSG World · Atlas</title>
 <meta name="description" content="Explore six 3D realms, meet the guides, solve computing challenges and discover ComputingSG lessons.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob: 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src https://raw.githubusercontent.com/dkaraush/tinyasr/; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob: 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src https://raw.githubusercontent.com/dkaraush/tinyasr/ https://script.google.com/macros/s/AKfycbwJKLM3nb39qHiY8frKzQBbTbv2RRjrH2dyPuq99xXhWyFKr6_eH-mA9voLuI93DX-_UA/exec https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.4 "Segoe UI",system-ui,sans-serif;color:#123047;background:#81e4fb}button,a,input{font:inherit;color:inherit}button,a{touch-action:manipulation;cursor:pointer;text-decoration:none;font-weight:700}button{border:0;background:transparent;padding:0;transition:transform .18s}button:hover,a.resource:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}:focus-visible{outline:3px solid #008aff;outline-offset:3px}
 #app,#scene,.shade{position:fixed;inset:0;width:100%;height:100%}#app{overflow:hidden;background:linear-gradient(#42c1f6,#fff8d8 48%,#3fcfc7 49%,#007d89 70%,#033658)}#scene{touch-action:none;cursor:grab}#scene:active{cursor:grabbing}.shade{pointer-events:none;background:linear-gradient(0deg,#041c39dc,transparent 34%),radial-gradient(ellipse 74% 48% at 0 94%,#052442bb,transparent)}
@@ -853,6 +853,15 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .ptChoice{display:flex;align-items:center;gap:10px;font-weight:700}.ptBox .ptChoice input{margin:0;width:20px;height:20px;flex-shrink:0}
 .ptBox .ptStatus:not(:empty){padding:12px;background:#fff0bc;border-radius:12px;color:#563817}
 .ptBox .ptStatus:empty{margin:0}.ptBox .nodeButtons{align-items:center;gap:8px}.ptBox .ptConfirm{font-size:15px;padding:12px}
+#modal:has(.syncBox){width:min(510px,94vw);max-height:94dvh;margin:auto}
+.syncBox{font-size:16px}.syncBox [hidden]{display:none}.syncBox .nodeButtons{gap:6px;align-items:center}
+.syncBox .classGoal{margin-bottom:14px}.syncBox .ptChoice{margin:15px 0}
+.syncBox .ptChoice input{width:20px;height:20px;flex-shrink:0;margin:0}
+.syncBox .syncCode,.syncBox .pairCode{font:16px/1.45 Consolas,monospace;width:100%;padding:12px;background:#fff;color:#10405a;letter-spacing:.03em}
+.syncBox .syncError{color:#88322a;font-weight:600}.syncBox .syncSetup h3{font-size:17px;margin-bottom:5px}
+.syncBox .syncSetup .cta,.syncBox .syncConfirm{font-size:15px;margin:8px 0}
+.syncBox .syncDelete{color:#9e331d}.syncBox p{margin:10px 0}
+.cloudLink{display:grid;gap:4px}.cloudLink small{display:block;font-weight:500;font-size:14px}
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
 <header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>ComputingSG</small>Atlas</div></div>
@@ -965,7 +974,7 @@ function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopM
  if(location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
- if(['#lumi','#world-map','#library','#passport','#transfer'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
+ if(['#lumi','#world-map','#library','#passport','#transfer','#sync'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
  haltBoat();
  $('modalTitle').textContent=title;$('tag').textContent=tag;$('inside').replaceChildren();$('modal').scrollTop=0;
  if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0;
@@ -1439,11 +1448,11 @@ function companion(){
  button(p,(marks.has(current)?'✓  ':'')+'Talk to '+islands[current][1],talk,'choice');
  button(p,(medals.has(current)?'✓  ':'')+missions[current],quickLab,'choice');
  button(p,'Explore '+lookup[here][2]+' →',()=>lesson(here),'lumiText');
- add(p,'small',localOnly?'Storage is unavailable. New progress lasts for this page only.':'Your progress stays in this browser. On a shared device, others using this profile can see it.','lumiHelp');
+ add(p,'small',localOnly?'Storage is unavailable. New progress lasts for this page only.':'Progress saves here and on devices you pair. On a shared device, others using this profile can see it.','lumiHelp');
  const tools=add(p,'div','','nodeButtons');
  if(!resting)button(tools,'Let Lumi rest',()=>{resting=true;remember();companion()},'chip');
  button(tools,'Clear Lumi’s memory',()=>{
-  tools.replaceChildren();add(tools,'p','Clear Lumi’s stars, retries, Signal Run progress and resume point? Your saved trail, passport and revealed answers will stay.');
+  tools.replaceChildren();add(tools,'p','Clear Lumi’s stars, retries, Signal Run progress and resume point? This also clears these records on connected devices when synced. Your saved trail, passport and revealed answers will stay.');
   button(tools,'Keep my stars',companion,'chip');
   button(tools,'Clear memory',()=>{solved.clear();again.clear();signalBook=readSignals();lastTopic='';lastPath=[];remember();companion()},'chip')
  },'chip')
@@ -1615,7 +1624,7 @@ function startTour(){
 $('startHere').onclick=startTour;
 function trailPage(){
  const p=panel('Learning trail',trail.length+' / 8 topics');selectedTopic='';
- add(p,'p','Choose a topic to start. You can share this sequence with your class. ★ means solved and ✓ means answer viewed. Progress stays in this browser.');
+ add(p,'p','Choose a topic to start. You can share this sequence with your class. ★ means solved and ✓ means answer viewed. Progress saves here and on devices you pair.');
  trail.forEach((k,i)=>{
   let row=add(p,'div','','trailRow');
   button(row,(i+1)+'. '+lookup[k][2]+(solved.has(k)?' ★':visited.has(k)?' ✓':''),()=>lesson(k),'trailName');
@@ -2598,7 +2607,8 @@ $('mapBtn').onclick=topicMap;
 // A queued close event can arrive after a new deep link. Clear the route
 // synchronously on browsers with dialog beforetoggle support.
 function leavePanel(){
- const transfer=$('inside').querySelector('.ptBox');if(transfer)transfer.remove();
+ if(syncSession?.waiting)syncSoon();
+ const transfer=$('inside').querySelector('.ptBox,.syncBox');if(transfer)transfer.remove();
  const note=$('inside').querySelector('.classNote');if(note)note.value='';
  stopMission();stopRescue();stopTrace();stopTour();pinRoute(inFlight?'fly':routeNames[current]);selectedTopic='';
  if(readAloud)window.speechSynthesis?.cancel()
@@ -2862,9 +2872,368 @@ function passportTransfer(){
  button(box,'Back to my passport',passport,'lumiText')
 }
 
+// Sync only the fields accepted by the passport validator. The last common
+// version distinguishes a real edit (e.g. clearing a retry) from stale state.
+function syncMerge(base,local,remote){
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ if(same(local,remote))return local;
+ if(!base)return combinePassports(remote,local);
+ if(same(remote,base))return local;
+ if(same(local,base))return remote;
+ const out=combinePassports(remote,local);
+ function pick(old,here,there,both=there){
+  return same(here,old)?there:same(there,old)?here:both
+ }
+ function changes(old,here,there){
+  return [...new Set([...there,...here])].filter(k=>!old.includes(k)||here.includes(k)&&there.includes(k))
+ }
+ out.saved=changes(base.saved,local.saved,remote.saved);
+ out.trail=pick(base.trail,local.trail,remote.trail);
+ for(const field of ['flight','relay','river','rescue'])out[field]=pick(base[field],local[field],remote[field],out[field]);
+ out.mail.programs=remote.mail.programs.map((v,i)=>pick(base.mail.programs[i],local.mail.programs[i],v));
+ const b=base.lumi,l=local.lumi,r=remote.lumi,m=out.lumi;
+ m.solved=changes(b.solved,l.solved,r.solved);m.again=changes(b.again,l.again,r.again);
+ [m.last,m.path]=pick([b.last,b.path],[l.last,l.path],[r.last,r.path]);
+ for(const k of signalKeys)m.signals[k]=pick(b.signals[k],l.signals[k],r.signals[k],m.signals[k]);
+ return out
+}
+function syncData(value){
+ return checkPassport(value,new Set(catalogue.map(r=>r.path)))
+}
+function syncSnapshot(){return syncData(JSON.parse(JSON.stringify(passportData())))}
+function syncChange(a,b){return JSON.stringify(a)!==JSON.stringify(b)}
+
+const syncURL='https://script.google.com/macros/s/AKfycbwJKLM3nb39qHiY8frKzQBbTbv2RRjrH2dyPuq99xXhWyFKr6_eH-mA9voLuI93DX-_UA/exec';
+const syncHex=bytes=>Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
+function newPairing(){return syncHex(crypto.getRandomValues(new Uint8Array(20)))}
+async function syncKeys(code){
+ const bytes=new Uint8Array(code.match(/../g).map(v=>parseInt(v,16)));
+ const utf=new TextEncoder(),raw=await crypto.subtle.importKey('raw',bytes,'HKDF',false,['deriveBits','deriveKey']);
+ const param=purpose=>({name:'HKDF',hash:'SHA-256',salt:utf.encode('ComputingSG World v1'),info:utf.encode(purpose)});
+ const token=syncHex(new Uint8Array(await crypto.subtle.deriveBits(param('access'),raw,256)));
+ const key=await crypto.subtle.deriveKey(param('passport'),raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ return {token,key}
+}
+async function syncZip(data,inflate=false){
+ const stream=new Blob([data]).stream().pipeThrough(inflate?new DecompressionStream('gzip'):new CompressionStream('gzip'));
+ const reader=stream.getReader(),chunks=[];let length=0;
+ for(;;){
+  const {done,value}=await reader.read();if(done)break;
+  length+=value.length;
+  if(length>passportLimit){await reader.cancel();throw Error('size')}
+  chunks.push(value)
+ }
+ return new Uint8Array(await new Blob(chunks).arrayBuffer())
+}
+function syncBackend(config){
+ if(typeof config?.code!=='string'||!/^[a-f0-9]{40}$/.test(config.code))throw Error('code');
+ const keys=syncKeys(config.code);
+ const params=(iv,rev)=>({name:'AES-GCM',iv,additionalData:new TextEncoder().encode('csg-v1:'+rev)});
+ async function request(fields){
+  const {token}=await keys;
+  const response=await fetch(syncURL,{method:'POST',body:JSON.stringify({v:1,token,...fields}),
+   cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(24000)});
+  if(!response.ok)throw Error('network');
+  const result=await response.json();
+  if(result.error)throw Error(result.error);
+  return result
+ }
+ async function read(){
+  const row=await request({op:'read'});
+  if(row.rev===0)throw Error('replaced');
+  if(!Number.isSafeInteger(row.rev)||row.rev<1||typeof row.box!=='string'||row.box.length>8002)throw Error('Invalid passport');
+  const {key}=await keys,bytes=Uint8Array.from(atob(row.box),ch=>ch.charCodeAt(0));
+  const zip=await crypto.subtle.decrypt(params(bytes.slice(0,12),row.rev),key,bytes.slice(12));
+  const data=syncData(JSON.parse(new TextDecoder().decode(await syncZip(zip,true))));
+  return {data,rev:row.rev,id:'v1'}
+ }
+ async function write(remote,data,active=()=>true){
+  const {key}=await keys,iv=crypto.getRandomValues(new Uint8Array(12));
+  const zip=await syncZip(JSON.stringify(syncData(data)));
+  if(zip.byteLength>5972)throw Error('size');
+  const encrypted=await crypto.subtle.encrypt(params(iv,remote.rev+1),key,zip);
+  const box=btoa(String.fromCharCode(...iv,...new Uint8Array(encrypted)));
+  if(!active())throw Error('cancelled');
+  const result=await request({op:remote.rev?'save':'create',rev:remote.rev,box});
+  if(result.rev!==remote.rev+1)throw Error('conflict')
+ }
+ async function remove(){
+  const current=await read();
+  const result=await request({op:'remove',rev:current.rev});
+  if(!result.removed)throw Error('conflict')
+ }
+ return {config,read,write,remove,persist:config.remember===true,
+  connect:async(remote,data)=>{if(syncChange(remote.data,data))await write(remote,data);else if((await read()).rev!==remote.rev)throw Error('conflict')}}
+}
+function pairingBox(box,code){
+ const value=add(box,'input','','pairCode');value.readOnly=true;value.setAttribute('aria-label','Private pairing code');
+ value.value=code.match(/.{4}/g).join('-');value.onclick=()=>value.select();
+ button(box,'Copy private code',async function(){
+  try{await navigator.clipboard.writeText(value.value);this.textContent='Copied'}catch{value.select();this.textContent='Select and copy'}
+ },'chip')
+}
+function setupSync(box){
+ if(!globalThis.crypto?.subtle||!globalThis.CompressionStream||!globalThis.DecompressionStream){
+  add(box,'p','Use a current browser with encryption and compression support, or transfer a passport below.');return
+ }
+ add(box,'p','Your browser encrypts progress before saving it to ComputingSG’s Google Apps Script service. Anyone with your private code can read, change or delete your cloud copy. Keep it safe. We cannot recover it.');
+ add(box,'p','Use a separate browser profile for each learner. Disconnecting leaves progress on this device.');
+ const label=add(box,'label','','ptChoice');
+ const remember=add(label,'input','','syncRemember');remember.type='checkbox';
+ label.append('Reconnect automatically on this personal device');
+ const nav=add(box,'div','','nodeButtons'),host=add(box,'div','','syncSetup');
+ button(nav,'Start a new sync',()=>{
+  host.replaceChildren();const code=newPairing();
+  add(host,'h3','Save your private code');
+  add(host,'p','Keep a copy in a safe place. Enter it on your other device under “Use my code”.');
+  pairingBox(host,code);
+  button(host,'I saved my code',()=>{
+   host.replaceChildren();remember.disabled=true;nav.hidden=true;
+   syncPreview(host,syncBackend({code,remember:remember.checked}),{data:null,rev:0,id:'v1'})
+  },'chip syncReady')
+ },'cta gold syncNew');
+ button(nav,'Use my code',()=>{
+  host.replaceChildren();
+  const input=add(host,'input','','syncCode');input.type='password';input.autocomplete='off';input.spellcheck=false;input.maxLength=80;
+  input.setAttribute('aria-label','Private pairing code');input.placeholder='Private pairing code';
+  const message=add(host,'p','','syncError');message.setAttribute('role','status');
+  const find=button(host,'Check my code',async()=>{
+   const code=input.value.replace(/[-\s]/g,'').toLowerCase();
+   if(!/^[a-f0-9]{40}$/.test(code)){message.textContent='Enter all 10 groups of four characters.';return}
+   find.disabled=true;message.textContent='Looking for your passport…';
+   try{
+    const backend=syncBackend({code,remember:remember.checked}),remote=await backend.read();
+    if(!find.isConnected||!$('modal').open)return;
+    host.replaceChildren();remember.disabled=true;nav.hidden=true;syncPreview(host,backend,remote)
+   }catch(e){
+    find.disabled=false;
+    message.textContent=e.message==='replaced'?'No cloud passport found. Check the code and try again.':'Unable to open this passport. Check your connection and try again.'
+   }
+  },'cta gold syncCheck');
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find.click()}};
+  input.focus()
+ },'chip syncJoin')
+}
+function connectedControls(box,s){
+ const nav=add(box,'div','','nodeButtons');
+ button(nav,'Sync now',syncSoon,'chip syncNow');
+ const reveal=add(box,'details','','classGroup');
+ add(reveal,'summary','Pair another device');
+ reveal.ontoggle=()=>{
+  const body=reveal.querySelector('section');if(body)body.remove();
+  if(reveal.open){
+   const content=add(reveal,'section','');
+   add(content,'p','On your second device open My passport, then Cloud sync and Use my code. Keep this code private.');
+   pairingBox(content,s.backend.config.code)
+  }
+ };
+ add(box,'p',s.backend.persist?'Automatic reconnect is enabled.':'Connected for this tab only. Re-enter your code after reloading.');
+ const del=add(box,'details','','classGroup');
+ add(del,'summary','Delete my cloud copy');
+ add(del,'p','This removes the encrypted passport from the service and stops syncing on every device. Progress already on your devices stays there.');
+ const remove=button(del,'Delete cloud copy and stop sync',async()=>{
+  if(syncBusy||s!==syncSession){msg.textContent='Please wait until the current sync finishes.';return}
+  remove.disabled=true;syncBusy=true;clearTimeout(syncTimer);
+  try{
+   await s.backend.remove();
+   ++syncEpoch;syncSession=null;syncChannel?.postMessage('stop');await syncDB(null);syncStatus('Cloud copy deleted · Local progress kept');
+   if(box.isConnected&&$('modal').open)cloudPanel()
+  }catch{msg.textContent='Could not confirm removal. Check the connection and try again.';remove.disabled=false}
+  finally{syncBusy=false;syncLater(3000)}
+ },'chip syncDelete');
+ const msg=add(del,'p','');msg.setAttribute('role','status')
+}
+
+// The service never receives a passport until a learner confirms the preview.
+// Polling also catches restored tabs and edits to records that have their own save methods.
+let syncSession=null,syncBusy=false,syncNotice='Off · Progress stays in this browser',syncTimer=0,syncEpoch=0;
+let syncChannel;
+try{
+ syncChannel=new BroadcastChannel('computingsg-world-sync-v1');
+ syncChannel.onmessage=()=>{
+  ++syncEpoch;syncSession=null;clearTimeout(syncTimer);
+  syncStatus('Off · Connection changed in another tab. Reload to continue.');
+  if(document.querySelector('#modal[open] .syncBox'))cloudPanel()
+ }
+}catch{}
+function syncStatus(message){
+ syncNotice=message;
+ for(const el of document.querySelectorAll('.cloudState'))el.textContent=message;
+ for(const el of document.querySelectorAll('.syncSummary'))el.textContent=passportSummary()
+}
+function syncLater(ms){
+ clearTimeout(syncTimer);
+ if(syncSession)syncTimer=setTimeout(syncTick,ms)
+}
+function syncBlocked(){
+ return otherPassport||document.querySelector('#modal[open] .ptBox')
+}
+async function syncTick(){
+ if(!syncSession||syncBusy)return;
+ const s=syncSession;
+ if(document.hidden&&Date.now()>=s.nextRead&&!syncChange(passportData(),s.base)){syncLater(30000);return}
+ if(syncBlocked()){
+  syncStatus(otherPassport?'Paused · Progress changed in another tab. Reload to continue.':'Paused during file transfer');
+  syncLater(5000);return
+ }
+ syncBusy=true;
+ const active=()=>s===syncSession&&!syncBlocked();
+ try{
+  const local=syncSnapshot(),changed=syncChange(local,s.base);
+  if(s.waiting===JSON.stringify(local)&&Date.now()<s.nextRead)return;
+  if(!changed&&Date.now()<s.nextRead)return;
+  syncStatus(changed?'Saving progress…':'Checking for changes…');
+  const remote=await s.backend.read();
+  if(!active())return;
+  if(remote.id!==s.id)throw Error('replaced');
+  const current=syncSnapshot();
+  const data=syncData(syncMerge(s.base,current,remote.data));
+  if(syncChange(data,current)&&($('modal').matches('.expedition,.tracing,.rescuing')||document.querySelector('#modal[open] .prediction'))){
+   // A running challenge has references to its own state. Leave it intact.
+   // Push the combined result but do not replace live objects mid-exercise.
+   if(syncChange(current,s.base)&&syncChange(data,remote.data))await s.backend.write(remote,data,active);
+   if(active()){syncStatus('Changes waiting · Finish the activity or open Cloud sync');s.nextRead=Date.now()+30000;s.waiting=JSON.stringify(current)}
+   return
+  }
+  if(syncChange(data,remote.data)){
+   await s.backend.write(remote,data,active);
+   if(!active())return
+  }
+  if(syncChange(current,syncSnapshot())){s.nextRead=0;return}
+  if(syncChange(current,data))applyPassport(structuredClone(data));
+  s.waiting=null;s.base=data;s.nextRead=Date.now()+30000;s.retry=0;
+  const remembered=await saveSync(s);
+  if(active())syncStatus('Synced at '+new Date().toLocaleTimeString('en-SG')+(remembered?'':' · This tab only'))
+ }catch(e){
+  if(s===syncSession){
+   s.retry=Math.min((s.retry||0)+1,6);s.nextRead=0;
+   syncStatus(syncProblem(e))
+  }
+ }finally{
+  syncBusy=false;
+  if(syncSession)syncLater(syncSession.retry?Math.min(60000,2000*2**syncSession.retry):2500)
+ }
+}
+function syncProblem(e){
+ if(e.message==='size')return 'Passport too large for sync. Reduce saved pages or download a file.';
+ if(e.message==='replaced')return 'Paused · The cloud copy changed identity or was removed. Disconnect and reconnect.';
+ if(e.message==='Invalid passport'||e instanceof SyntaxError)return 'Paused · Could not validate this passport. The cloud copy was left alone.';
+ if(e.message==='permission'||e.name==='NotAllowedError')return 'Paused · Permission needed. Open Cloud sync to reconnect.';
+ if(e.name==='QuotaExceededError')return 'Storage full · Keep this page open and download a backup.';
+ if(e.message==='conflict')return 'Another device saved first. Retrying…';
+ return 'Waiting for a connection · Your progress is here. Retrying automatically.'
+}
+function syncSoon(){
+ if(!syncSession)return;
+ syncSession.nextRead=0;syncLater(100)
+}
+window.addEventListener('online',syncSoon);
+window.addEventListener('focus',syncSoon);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)syncTick();else syncSoon()});
+function syncLink(parent){
+ const open=button(parent,'',cloudPanel,'askPrompt cloudLink');
+ add(open,'b','Cloud sync');
+ add(open,'small',syncNotice,'cloudState')
+}
+function syncPreview(parent,backend,remote){
+ const local=syncSnapshot(),combined=remote.data?syncData(syncMerge(null,local,remote.data)):local;
+ const section=add(parent,'div','','syncPreview');
+ add(section,'h3','Review before connecting');
+ const grid=add(section,'table','','ptTable'),head=add(grid,'tr','');
+ for(const h of ['Progress','Here','Cloud','After'])add(head,'th',h).scope='col';
+ const a=passportStats(local),b=remote.data?passportStats(remote.data):null;
+ passportStats(combined).forEach(([k,n],i)=>{
+  if(!n&&i>4)return;
+  const row=add(grid,'tr','');add(row,'th',k).scope='row';
+  for(const v of [a[i][1],b?b[i][1]:0,n])add(row,'td',v)
+ });
+ add(section,'p','Only connect your own progress. The two copies will be combined and kept up to date while World is open. Anyone using this browser profile can see the result.');
+ const yes=button(section,'Connect and sync',async()=>{
+  if(syncStarting||syncSession||syncBusy||otherPassport||syncChange(local,syncSnapshot())){
+   note.textContent='Progress changed. Reload and preview again.';return
+  }
+  syncBusy=true;yes.disabled=true;cancel.disabled=true;note.textContent='Connecting…';
+  try{
+   await backend.connect(remote,combined);
+   if(syncChange(local,syncSnapshot())||otherPassport)throw Error('conflict');
+   applyPassport(structuredClone(combined));
+   const s=syncSession={backend,id:remote.id,base:combined,nextRead:Date.now()+30000};
+   ++syncEpoch;
+   const saved=await saveSync(s);
+   if(s!==syncSession)return;
+   s.backend.persist=saved;
+   syncChannel?.postMessage('connected');
+   syncStatus('Synced at '+new Date().toLocaleTimeString('en-SG')+(saved?'':' · This tab only'));
+   if(section.isConnected&&$('modal').open)cloudPanel();
+   syncLater(2500)
+  }catch(e){
+   note.textContent='Connection not confirmed. Keep your code, then select Cancel and use your code to check.';cancel.disabled=false;yes.disabled=false
+  }finally{syncBusy=false}
+ },'cta gold syncConfirm');
+ const cancel=button(section,'Cancel',cloudPanel,'chip');
+ const note=add(section,'p','','syncError');note.setAttribute('role','alert');
+ section.tabIndex=-1;section.focus({preventScroll:true});section.scrollIntoView({block:'start'})
+}
+function cloudPanel(){
+ const p=panel('Cloud sync','ComputingSG  /  My passport');pinRoute('sync');focusClassTitle();
+ const box=add(p,'div','','syncBox'),card=add(box,'div','','classGoal');
+ add(card,'small',syncSession?'CONNECTED':'YOUR CHOICE');
+ const message=add(card,'b',syncNotice,'cloudState');message.setAttribute('role','status');
+ add(card,'div',passportSummary(),'syncSummary');
+ if(syncSession){
+  add(box,'p','World checks for changes while this page is open. Wait for “Synced” before changing devices.');
+  connectedControls(box,syncSession);
+  button(box,'Disconnect this browser',async()=>{
+   ++syncEpoch;syncSession=null;clearTimeout(syncTimer);
+   try{syncChannel?.postMessage('stop');await syncDB(null);syncStatus('Off · The cloud copy and local progress remain')}catch{syncStatus('Paused · Could not forget the connection. Clear site data before leaving this device.')}
+   if(box.isConnected&&$('modal').open)cloudPanel()
+  },'chip syncDisconnect')
+ }else{
+  add(box,'p','Keep your stars, badges, checkpoint results, saved pages and learning trail together. Written answers, Python drafts and microphone audio stay out.');
+  setupSync(box)
+ }
+ button(box,'Download or transfer a passport',passportTransfer,'lumiText');
+ button(box,'Back to my passport',passport,'lumiText')
+}
+function syncDB(value){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('computingsg-world-sync-v1',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('connections');
+  req.onerror=()=>reject(req.error);
+  req.onsuccess=()=>{
+   const db=req.result;
+   try{
+    const tx=db.transaction('connections',value===undefined?'readonly':'readwrite'),store=tx.objectStore('connections');
+    const op=value===undefined?store.get('current'):value===null?store.delete('current'):store.put(value,'current');
+    tx.oncomplete=()=>{db.close();resolve(op.result)};
+    tx.onabort=()=>{db.close();reject(tx.error)}
+   }catch(e){db.close();reject(e)}
+  }
+ })
+}
+async function saveSync(s){
+ if(!s.backend.persist||s!==syncSession)return false;
+ try{await syncDB({id:s.id,base:s.base,config:s.backend.config});return true}catch{return false}
+}
+let syncStarting=true;
+async function resumeSync(){
+ const generation=syncEpoch;
+ try{
+  const record=await syncDB();
+  if(!record||generation!==syncEpoch||syncSession)return;
+  const backend=syncBackend(record.config);
+  const base=syncData(record.base);
+  syncSession={id:record.id,base,backend,nextRead:0};
+  syncStatus('Reconnecting…');
+  if(document.querySelector('#modal[open] .syncBox'))cloudPanel();
+  syncSoon()
+ }catch{syncStatus('Off · Automatic reconnect unavailable')}finally{syncStarting=false}
+}
+
 function passport(){
- let p=panel('My passport',marks.size+' of 6 stamps');add(p,'p',marks.size===6?'You’ve explored every realm. Try a guide’s recommended activity next.':'Solve a guide’s challenge to collect a stamp. Progress stays in this browser when storage is available.');
+ let p=panel('My passport',marks.size+' of 6 stamps');add(p,'p',marks.size===6?'You’ve explored every realm. Try a guide’s recommended activity next.':'Solve a guide’s challenge to collect a stamp. Progress saves here and on devices you pair.');
  pinRoute('passport');
+ syncLink(p);
  button(p,'Take your progress →',passportTransfer,'askPrompt ptOpen');
  const lights=beacons.size;
  add(p,'p','Flight lights · '+lights+' / 6. Tap Fly to steer the bumboat between ports.');
@@ -3043,6 +3412,7 @@ function worldMap(){
  button(nav,'▶  Walkthrough · 2:04',startTour,'');
  button(nav,'Resource library',()=>directory(),'');
  button(nav,'My passport',passport,'');
+ button(nav,'Cloud sync',cloudPanel,'');
  button(nav,'Classroom',classroom,'');
  add(left,'h3','Six realm missions');
  const realms=add(left,'div','','xIndex');
@@ -3078,7 +3448,7 @@ function worldMap(){
  }
  const foot=add(right,'div','','wmNav');
  button(foot,'Trace recursion',stackLab,'');button(foot,'All missions',allMissions,'');button(foot,resting?'Wake Lumi':'Lumi · '+solved.size+' / '+topics.length+' stars',companion,'');
- add(right,'div',resting?'Lumi is resting. New topic and signal answers are not saved.':'Progress stays in this browser when storage is available. Try a question without hints, then explain your answer aloud.','xMuted');
+ add(right,'div',resting?'Lumi is resting. New topic and signal answers are not saved.':'Progress saves here and on devices you pair. Try a question without hints, then explain your answer aloud.','xMuted');
  missionCommand=word=>{if(word!=='continue')return false;dismissVoice();go();return true}
 }
 function catalogueText(value){
@@ -3203,6 +3573,7 @@ function openRoute(){
  if(regatta)return riverRace(+regatta[1]-1);
  const delivery=/^orchid-relay\/([1-6])$/.exec(route);
  if(delivery)return relayVisit(+delivery[1]-1);
+ if(route==='sync')return cloudPanel();
  if(route==='passport')return passport();
  if(route==='transfer')return passportTransfer();
  if(route==='classroom')return classroom();
@@ -3248,7 +3619,7 @@ function openRoute(){
  }
 
  const index=routeNames.indexOf(location.hash.slice(1));
- if(index>=0){if($('modal').matches('.tracing,.rescuing,.expedition')||$('modal').querySelector('.xIndex,.lfChart,.sigList,.classGroup,.ptBox'))$('modal').close();if(inFlight)landAt(index);else show(index)}
+ if(index>=0){if($('modal').matches('.tracing,.rescuing,.expedition')||$('modal').querySelector('.xIndex,.lfChart,.sigList,.classGroup,.ptBox,.syncBox'))$('modal').close();if(inFlight)landAt(index);else show(index)}
 }
 window.addEventListener('hashchange',openRoute);
 const clues=[
@@ -3564,7 +3935,7 @@ function lanternMap(){
  returnEntry(chart);if(complete)relayLink(chart);
  const bar=add(chart,'div','','xFoot');
  button(bar,'All missions',allMissions,'');button(bar,'Watch the guide',startTour,'');
- add(bar,'span',lightStored?'Lanterns stay in this browser. Badges are separate.':'Lanterns last for this visit only.');
+ add(bar,'span',lightStored?'Lanterns save here and on devices you pair. Badges are separate.':'Lanterns last for this visit only.');
  detail.querySelector('.lfGo').focus({preventScroll:true})
 }
 function visitLight(i,python=false){
@@ -4801,7 +5172,7 @@ function riverSave(change){
  try{localStorage.setItem(voyageKey,JSON.stringify(riverBook));riverStored=true}catch{riverStored=false}
 }
 function voyageNote(p){
- add(p,'span',riverStored&&relayStored?'Progress stays in this browser.':'Storage unavailable. Keep this tab open.','rvSaved')
+ add(p,'span',riverStored&&relayStored?'Progress saves here and on devices you pair.':'Storage unavailable. Keep this tab open.','rvSaved')
 }
 function voyageSeal(p,flags){
  const box=add(p,'div','');
@@ -4978,7 +5349,7 @@ function relayTrail(p,stage){
  })
 }
 function relayNote(p){
- add(p,'span',relayStored?'Progress stays in this browser':'Progress lasts for this visit','xMuted')
+ add(p,'span',relayStored?'Progress saves here and on devices you pair':'Progress lasts for this visit','xMuted')
 }
 function riverScene(host){
  const view=add(host,'div','','rgView');
@@ -6083,7 +6454,7 @@ function voicePanel(){haltBoat();
  if($('modal').open&&document.querySelector('.rfChoices'))$('tips').textContent='Try “option two” or “next stop”.';
  if($('modal').open&&document.querySelector('.sigDeck'))$('tips').textContent='Try “option two”, “check answer”, “reset”, “hint”, “next stage” or “all signals”.';
  if($('modal').open&&document.querySelector('.sigList'))$('tips').textContent='Try “signal one” through “signal twenty two”.';
- if($('modal').open&&document.querySelector('.ptOpen'))$('tips').textContent='Try “transfer progress”, “world map” or “missions”.';
+ if($('modal').open&&document.querySelector('.ptOpen'))$('tips').textContent='Try “cloud sync”, “transfer progress” or “world map”.';
  if($('modal').open&&document.querySelector('.ptBox'))$('tips').textContent='Choose a passport file on this device, or say “my passport” to go back.';
  if($('modal').open&&document.querySelector('.classRow'))$('tips').textContent='Say “lesson” and the topic, such as “lesson recursion”.';
  if($('modal').open&&document.querySelector('.classSheet'))$('tips').textContent='Try “start lesson”, “exit ticket” or “classroom”.';
@@ -6171,6 +6542,7 @@ function execute(text){
  }
  if(/^(next|next island|next realm|go forward)$/.test(word))return act(()=>show(current+1));
  if(/^(back|previous|previous realm|go back)$/.test(word))return act(()=>show(current-1));
+ if(/^(cloud sync|sync progress|sync|cloud sink)$/.test(word))return act(cloudPanel);
  if(/^(transfer progress|take my progress|transfer passport)$/.test(word))return act(passportTransfer);
  if(/^(passport|my passport|show passport)$/.test(word))return act(passport);
  if(/^(hidden singapore|secret|look closer)$/.test(word))return act(discover);
@@ -7094,4 +7466,4 @@ canvas.addEventListener('wheel',e=>{if(exhibitData)return;e.preventDefault();if(
 refreshGarden();show(0);update(.016);requestAnimationFrame(tick)
 }
 
-if(!$('name').textContent)show(0);routeReady=true;openRoute();routeReadyForLumi=true;</script></html>
+if(!$('name').textContent)show(0);routeReady=true;openRoute();routeReadyForLumi=true;resumeSync();</script></html>

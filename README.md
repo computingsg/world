@@ -8,6 +8,21 @@ A quality checker for ComputingSG books, learning activities and assessment bank
 
 Open **Explore all → World map** for a next step and the six realm badges. The map reads existing progress in the current browser. Retry and review prompts take priority, followed by unfinished work. Each of the six learning trails opens a shareable topic sequence. Try the Python walkthrough first if you are new. Say or type **world map**, **continue learning**, **library** or **saved resources** in Voice.
 
+### [Cloud sync](https://computing.sg/world/#sync)
+
+1. On your own device, open **My passport → Cloud sync → Start a new sync**. For automatic reconnect after closing the tab, tick the personal device option first.
+2. Save the private code somewhere safe. Review the progress summary and choose **Connect and sync**.
+3. On another device, choose **Use my code** and enter it. Check both sets of progress before combining. Use a separate browser profile for each learner.
+
+Changes sync automatically while World is open. Open Cloud sync to see status, wait for **Synced** before switching devices, or select **Sync now**. A connection problem triggers retries. Finish a running activity to apply incoming changes. If you work in another tab, reload the older tab first.
+
+This is optional. Without a connection your progress stays local. The browser compresses and encrypts the same progress as a passport file. No name, student login, microphone recording, Python source or written response is required. The Google Apps Script service receives an access token and encrypted data. Like other web requests, these contact the hosting provider. The private code controls access, including deletion. Keep it out of messages, screenshots, links and teacher reports. If you lose it, check **Pair another device** in a connected browser. There is no account recovery.
+
+**Disconnect this browser** keeps both copies. **Delete my cloud copy** removes the server record. Both leave progress on the device. Anyone using the same browser profile can access local progress. Automatic reconnect also stores the code in that browser. Never use a shared profile for personal progress.
+
+The [storage handler](cloud/Code.gs) runs as a separate Google Apps Script web app. Changes to it require a separate deployment. The current pilot uses Script Properties with a [limited shared quota](https://developers.google.com/apps-script/guides/services/quotas) and accepts up to 5,972 compressed bytes per passport. Keep a file backup, especially for large collections. Each release tests a temporary encrypted passport on the live service and removes it.
+
+
 ### [Transfer your passport](https://computing.sg/world/#transfer)
 
 1. Choose **My passport → Take your progress → Download passport** on the first device. You can also say “transfer progress”.
@@ -16,7 +31,7 @@ Open **Explore all → World map** for a next step and the six realm badges. The
 
 The file contains learning progress, saved pages, trail, review schedule and Night Mail arrows. It excludes audio, typed code and exit tickets. Keep it private. It is a personal record and can be edited. The text practice report in Classroom is for reading only.
 
-The merge keeps earned stamps and badges, combines solved checkpoints, and keeps unresolved retries and the earlier review date. A new review is due when two partial sets complete a topic. When rounds differ, only one active round continues. Existing arrow sequences and the receiving device’s Lumi sleep setting stay in place. A page removed from the resource library is skipped. Download a fresh file after studying. There is no automatic sync.
+The merge keeps earned stamps and badges, combines solved checkpoints, and keeps unresolved retries and the earlier review date. A new review is due when two partial sets complete a topic. When rounds differ, only one active round continues. Existing arrow sequences and the receiving device’s Lumi sleep setting stay in place. A page removed from the resource library is skipped. Download a fresh file after studying. Files are snapshots. To keep devices up to date, use Cloud sync.
 
 
 ### [Resource library](https://computing.sg/world/#library)
