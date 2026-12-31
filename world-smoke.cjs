@@ -147,6 +147,85 @@ async function cloudCheck(browser,url,legacy=false,real=!local){
  }
 }
 // Synthetic identities only. No student data or keys are printed or saved as fixtures.
+async function testBuilder(t){
+ assert.equal(await t.locator('#jobSelect option').count(),2);
+ await t.click('#compose');await t.check('#jobChoices input[value=m1]');await t.selectOption('#audience','seats');
+ await t.locator('#seatChoices input').first().check();await t.locator('#seatChoices input').last().check();
+ await t.click('#saveJobs');await t.waitForSelector('#builder',{state:'hidden'});
+ assert.equal(await t.locator('#jobRows tr').count(),2);
+ assert.equal(await t.evaluate(()=>roster(jobs().find(j=>j.i===1&&j.all)).length),6);
+ t.once('dialog',d=>d.accept());await t.click('#withdraw');await t.waitForFunction(()=>jobs().length===2);
+ assert.equal(await t.evaluate(()=>roster(jobs().find(j=>j.i===1&&j.all)).length),8);
+ await t.click('#compose');await t.click('#saveJobs');
+ assert.match(await t.textContent('#formError'),/Select a mission/);
+ await t.check('#jobChoices input[value=m2]');await t.selectOption('#audience','seats');
+ await t.locator('#seatChoices input').first().check();
+ assert(await t.evaluate(()=>document.querySelector('#builder').scrollWidth<=document.querySelector('#builder').clientWidth+1));
+ await t.click('#saveJobs');await t.waitForSelector('#builder',{state:'hidden'});
+ assert.equal(await t.locator('#jobRows tr').count(),1);
+ assert.equal(await t.locator('#stageMap section').count(),5);
+ await t.selectOption('#statusFilter','done');assert.equal(await t.locator('#jobRows tr').count(),1);
+ t.once('dialog',d=>d.accept());await t.click('#withdraw');
+ await t.waitForFunction(()=>jobs().length===2);
+}
+async function testAssignments(t,p){
+ async function save(){
+  await t.waitForFunction(()=>!session.reading);await t.click('#saveJobs');
+  await t.waitForFunction(()=>!session.editing);
+  assert(!await t.isVisible('#builder'),await t.textContent('#formError'));
+ }
+ async function update(){
+  await t.waitForFunction(()=>!session.reading);await t.evaluate(()=>refresh());
+ }
+ await t.click('#compose');await t.click('#chooseAll');await save();
+ assert.equal(await t.locator('#jobSelect option').count(),6);
+ assert.match(await t.textContent('#jobRows'),/Launch pending/);
+ await t.click('#compose');await t.check('#jobChoices input[value=m5]');
+ await t.selectOption('#audience','seats');await t.check('#seatChoices input');
+ await t.fill('#dueDate','2099-04-01');await save();
+ assert.equal(await t.locator('#jobSelect option').count(),7);
+ assert.match(await t.textContent('#jobRows'),/In progress/);
+ assert(await t.evaluate(async()=>{
+  try{await teacherRoom(session,'PATCH',{['evidence/'+rows[0].id+'/m5/h4']:currentJob().token});return false}catch{return true}
+ }));
+ await p.waitForFunction(()=>!syncBusy&&!syncSession.classBusy);
+ await p.click('.roomControls .myTaskLink');
+ await p.waitForFunction(()=>document.querySelectorAll('.taskItem').length===6&&document.querySelector('.taskItem[data-mission="5"]')?.textContent.includes('2099'),null,{timeout:65000});
+ assert.match(await p.textContent('.myTasks'),/1 of 6 missions complete/);
+ assert(await p.evaluate(async()=>{
+  const s=syncSession,w=await s.backend.identity(),base='rooms/'+s.room.code+'/';
+  const all=await classRequest(w,base+'tasks/all');
+  const denied=async(path,method='GET',body)=>{
+   try{await classRequest(w,base+path,method,body);return false}catch{return true}
+  };
+  return Object.keys(all).length===6&&all.m5!==myTask(5)&&await denied('tasks')&&
+   await denied('tasks/'+s.room.owner)&&await denied('tasks/all/m5','PUT',myTask(5))&&
+   await denied('evidence/'+w.uid+'/m5/h4','PUT',all.m5)&&await denied('evidence/'+w.uid+'/m5/h5','PUT',myTask(5))
+ }));
+ await p.click('.taskItem[data-mission="5"]');
+ await p.waitForSelector('.xMain .xDial');await p.click('.xMain .lumiHint');await p.click('.xMain .xRun');
+ await p.waitForFunction(()=>syncSession.events?.size===0&&!syncSession.sending);
+ await update();
+ await t.selectOption('#statusFilter','help');
+ assert.match(await t.textContent('#jobRows'),/Usability testing \(retry, hint\)/);
+ assert.match(await t.textContent('#stageMap'),/1 retried · 1 used hints/);
+ const [download]=await Promise.all([t.waitForEvent('download'),t.click('#jobCSV')]);
+ const csv=fs.readFileSync(await download.path(),'utf8');
+ assert.equal(csv.split('\n').length,6);assert(csv.includes('"Usability testing","1","1","1"'));
+ await p.locator('.xMain .xDial').evaluate(n=>{n.value='5';n.dispatchEvent(new Event('input'))});
+ await p.click('.xMain .xRun');
+ await p.waitForFunction(()=>journey[5]===31&&syncSession.room?.row?.score[5]==='5'&&!syncSession.sending&&!syncSession.classBusy,null,{timeout:65000});
+ await update();assert.equal(await t.locator('#jobRows tr').count(),0);
+ await t.selectOption('#statusFilter','done');assert.match(await t.textContent('#jobRows'),/Completed.*Usability testing/);
+ assert.match(await t.textContent('#jobTotals'),/1 of 1 complete · 0 need follow-up/);
+ const id=await t.locator('#jobSelect option').filter({hasText:'The Coral Watch'}).getAttribute('value');
+ await t.selectOption('#jobSelect',id);await t.waitForFunction(()=>!session.reading);
+ t.once('dialog',d=>d.accept());await t.click('#withdraw');await t.waitForFunction(()=>jobs().length===6);
+ await p.evaluate(()=>myTasks());await p.waitForFunction(()=>document.querySelectorAll('.taskItem').length===5,null,{timeout:60000});
+ assert.match(await p.textContent('.myTasks'),/2 of 5 missions complete/);
+ await p.click('.taskSettings');await p.waitForSelector('.roomLeave');
+ console.log('Assignments OK',local?'staged':'live','six realms, personal due date, privacy, hints, retry, completion, CSV and withdrawal')
+}
 async function teacherCheck(browser,url,real){
  const link=new URL('teacher.html',url);link.search=new URL(url).search;
  const open=async(width,path)=>{
@@ -163,7 +242,7 @@ async function teacherCheck(browser,url,real){
   assert((await p.textContent('#msg')).includes('Class closed.'))
  };
  try{
-  await t.click('#demo');await fit(t);
+  await t.click('#demo');await fit(t);await testBuilder(t);
   assert.equal(await t.locator('#overview button').count(),6);
   assert.equal(await t.locator('#body tr').count(),8);
   await t.locator('#body button').first().click();
@@ -233,8 +312,10 @@ async function teacherCheck(browser,url,real){
    }finally{await firebaseAccount('delete',{idToken:other.idToken})}
   });
   assert.deepEqual(isolated,[true,true,true,true,true]);
+  await testAssignments(t,learner);
   await learner.waitForFunction(()=>!syncBusy&&!syncSession.classBusy);
   await learner.click('.roomLeave');await learner.waitForSelector('.roomJoin');
+  assert(await t.evaluate(async()=>{const data=await teacherRoom(session);return !data.evidence&&!Object.keys(data.tasks||{}).some(k=>k!=='all')}));
   await t.click('#refresh');await t.waitForFunction(()=>!document.querySelector('#body tr'));
   assert(await learner.evaluate(async()=>{const s=syncSession;return !(await classLookup(await s.backend.identity()))&&(await s.backend.read()).data.lumi.solved.includes('python')}));
   await learner.waitForFunction(()=>!syncBusy&&!syncSession.classBusy);

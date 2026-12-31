@@ -20,6 +20,14 @@ The dashboard checks for updates every 30 seconds while visible. Click a realm t
 
 **Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
 
+### [Mission assignments](https://computing.sg/world/teacher.html)
+
+Open the teacher dashboard with your private key or explore the sample class. Assign one or more of the six missions to the class (including future joiners) or selected seats. Deadlines are optional and run through the end of the selected day in Singapore. Late work stays open. One active assignment per audience and mission is allowed. A personal assignment takes priority over class work for that mission. Withdraw it to restore the class assignment.
+
+Students connect their Firebase passport, join using the class code and seat, then open [My assignments](https://computing.sg/world/#assignments). A badge counts even if earned earlier. Rescue the Orchid also requires launch. Opening an assigned mission enables stage sharing for that assignment in this tab. Practice cases and answers stay private. Keep World open while details are waiting to sync.
+
+Select an assignment to see completion, outstanding work, overdue seats and stage-level follow-up. A hint or failed check flags that stage until a successful check or mission badge clears it. Flags show whether something happened, not the number of attempts. A blank means no such event was reported. Use review links for reteaching or download the filtered CSV with one row per seat and stage. This is a formative view of self-reported progress. It cannot prove independent mastery. Withdrawal preserves badges. Leaving a class removes the shared row, personal assignments and stage details. Closing a class removes the room.
+
 ### [Cloud sync](https://computing.sg/world/#sync)
 
 1. On your own device, open **My passport → Cloud sync → Start a new sync**. For automatic reconnect after closing the tab, tick the personal device option first.

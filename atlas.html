@@ -865,6 +865,9 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .roomShareBox{margin:14px 0;padding:12px 14px;border:1px solid #b3d9d2;background:#e9f8f4;border-radius:14px}
 .roomShareBox h3{margin:0}.roomForm label{display:block;font-weight:bold;margin-bottom:10px}.roomShareBox .syncCode{display:block;border:1px solid #8fa5ab;border-radius:9px;margin:3px 0}
 .sharingStatus{font-weight:bold;color:#075653}.roomForm .roomShare{white-space:normal;font-size:14px;padding:12px}
+.myTasks{padding-bottom:12px}.myTasks p{font-size:15px;line-height:1.45}.taskItem{display:grid;width:100%;text-align:left;gap:4px;background:#102f48;color:white;border:0;border-radius:15px;border-left:7px solid var(--realm);padding:15px;margin:10px 0;white-space:normal}
+.taskItem b{font-size:19px}.taskItem span,.taskItem small{font-size:14px;color:#ceebfc}.taskItem span{color:var(--realm);font-weight:bold}
+.taskItem:hover{background:#184965}.taskState{display:block;margin:12px 0}.myTaskLink{white-space:normal}.taskSettings{margin:6px 4px 6px 0}
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
 <header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>ComputingSG</small>Atlas</div></div>
@@ -977,7 +980,7 @@ function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopM
  if(location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
- if(['#lumi','#world-map','#library','#passport','#transfer','#sync'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
+ if(['#lumi','#world-map','#library','#passport','#transfer','#sync','#assignments'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
  haltBoat();
  $('modalTitle').textContent=title;$('tag').textContent=tag;$('inside').replaceChildren();$('modal').scrollTop=0;
  if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0;
@@ -1390,13 +1393,13 @@ function celebrate(p,text){
  }
  return box
 }
-function clueBox(p,first,second){
+function clueBox(p,first,second,onHint){
  if(resting)return;
  const box=add(p,'div','','clueBox');
  let step=0;
  const msg=add(box,'div','');msg.setAttribute('role','status');
  const hint=button(box,'✦  Ask Lumi for a hint',()=>{
-  const s=step++===0?first:second;msg.textContent=typeof s==='function'?s():s;
+  onHint?.();const s=step++===0?first:second;msg.textContent=typeof s==='function'?s():s;
   hint.textContent='One more clue';if(step>=2)hint.remove();say(msg.textContent)
  },'lumiHint');
  return box
@@ -2247,6 +2250,7 @@ function rescue(pythonFirst=false,drill=null,short=false){
      if(error){message(error);say(error)}
      else if(rows.every(r=>r.pass)){finishRepair(rows);return}
      else{
+      if(!drill)noteStage(0,id,'r');
       const fails=rows.filter(r=>!r.pass);
       add(results,'b',(rows.length-fails.length)+' / '+rows.length+' checks passed');
       for(const r of rows){
@@ -2260,7 +2264,7 @@ function rescue(pythonFirst=false,drill=null,short=false){
    }
    check=button(body,'Run Python  →',run,'rGo rCheck');
    add(body,'small','First run downloads Python (about 12 MB). Your code runs in this tab.','rTip');
-   const hints=clueBox(body,...spec.hints);
+   const hints=clueBox(body,...spec.hints,()=>{if(!drill)noteStage(0,id,'h')});
    button(body,'Review '+lookup[spec.topic][2]+' →',()=>lesson(spec.topic),'rReview');
    return
   }
@@ -2296,13 +2300,14 @@ function rescue(pythonFirst=false,drill=null,short=false){
   if(editor)editor.value=choicesSaved[id]?.text||'';
   choose(choicesSaved[id]?.index??0);
   check=button(body,'Run tests  →',run,'rGo rCheck');
-  const hints=clueBox(body,...spec.hints);
+  const hints=clueBox(body,...spec.hints,()=>{if(!drill)noteStage(0,id,'h')});
   button(body,'Review '+lookup[spec.topic][2]+' →',()=>lesson(spec.topic),'rReview');
   function run(){
    result.replaceChildren();let rows;
    try{rows=testRepair(id,value(),spec)}catch(e){add(result,'p',e.message);say(e.message);result.scrollIntoView({block:'nearest'});return}
    const failed=rows.find(r=>!r.pass);
    if(failed){
+    if(!drill)noteStage(0,id,'r');
     const why=id?'For '+failed.name+', expected '+failed.expected+' but got '+failed.got+'.':failed.name+' needs '+failed.expected+' before the next action.';
     add(result,'b',rows.filter(r=>r.pass).length+' / '+rows.length+' checks passed');
     add(result,'p',why);say(why);hints?.classList.add('offer');result.scrollIntoView({block:'nearest'});return
@@ -2331,7 +2336,7 @@ function rescue(pythonFirst=false,drill=null,short=false){
    }
 
 
-   rescueLevel++;saveRescue();ping();page();
+   noteStage(0,id,'s');rescueLevel++;saveRescue();ping();page();
    heading('Repair 0'+rescueLevel+' complete',spec.part+' online',spec.why);
    const log=add(body,'div','','rLog');
    rows.forEach(r=>add(log,'div','✓  '+r.name+'   →   '+r.got));
@@ -2363,7 +2368,7 @@ function rescue(pythonFirst=false,drill=null,short=false){
   page();heading('Mission complete  ·  5 / 5','Baya is home!','“I saw the lights of Singapore from orbit. You brought me home!”');
   add(body,'div','✦   Orchid Rescue   ·   Pilot badge earned','rBadge');
   add(body,'p','One last challenge. Why would subtracting 2 from 3 skip the base case? Trace 3, 1, −1 and explain it to a friend.','rInfo');
-  go('Explore recursion →',stackLab);
+  go('Explore recursion →',stackLab);if(myTask(0))taskLink(body,'rReview');
   button(body,'Replay launch',launch,'rReview');button(body,'Practise again',again,'rReview');
   button(body,'My passport',passport,'rReview');button(body,'All missions →',allMissions,'rReview')
  }
@@ -3092,6 +3097,105 @@ function setupSync(box){
 // One class per Firebase passport. The private passport never goes to the class.
 // The fixed order also defines the teacher view. Keep it stable across releases.
 const classTopics=['steps','python','decisions','loops','recursion','search','order','structures','graphs','numbers','sheets','data','ai','knn','evaluation','networks','safety','privacy','testing','design','sql','web'];
+// Assigned missions use the existing badge and five stages in each realm.
+// Detail sharing starts only when the learner opens an assignment here.
+function missionCode(i){return 'm'+i}
+function myTask(i,s=syncSession){return s?.room?.row&&s.work?.[missionCode(i)]}
+function taskDate(value){
+ const day=value.slice(17);
+ if(day==='00000000')return 'No deadline';
+ const date=day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6);
+ return (Date.now()>Date.parse(date+'T23:59:59.999+08:00')?'Past due · ':'Due ')+date+' SGT'
+}
+function taskDone(i){return i?journey[i]===31:rescued}
+function taskList(){
+ return islands.map((_,i)=>i).filter(i=>myTask(i)).sort((a,b)=>Number(taskDone(a))-Number(taskDone(b))||
+  (myTask(a).slice(17).replace('00000000','99999999')).localeCompare(myTask(b).slice(17).replace('00000000','99999999')))
+}
+function updateTaskLinks(){
+ const count=taskList().filter(i=>!taskDone(i)).length;
+ for(const b of document.querySelectorAll('.myTaskLink'))b.textContent='My assignments'+(count?' · '+count+' left':'');
+ const box=document.querySelector('#modal[open] .myTasks');
+ if(box)renderTasks(box)
+}
+function taskLink(p,cls='chip'){
+ const b=button(p,'My assignments',myTasks,cls+' myTaskLink');
+ updateTaskLinks();return b
+}
+function myTasks(){
+ const p=panel('My assignments','ComputingSG  /  Classroom');pinRoute('assignments');focusClassTitle();
+ const box=add(p,'div','','myTasks');renderTasks(box);
+ button(p,'Cloud sync and class settings',cloudPanel,'chip taskSettings');
+ button(p,'World map',worldMap,'chip');
+ if(syncSession)syncSoon()
+}
+function renderTasks(box){
+ const s=syncSession,order=taskList(),active=document.activeElement?.dataset?.mission;
+ box.replaceChildren();
+ if(!s||!s.room?.row){
+  add(box,'p',s?.backend.identity&&s.room===undefined?'Checking your class…':'Connect your Firebase passport and join a class in Cloud sync to see assignments. Your teacher gives you the class code and seat number.');
+  return
+ }
+ add(box,'p','Seat '+s.room.row.seat+' · '+order.filter(taskDone).length+' of '+order.length+' missions complete','message');
+ if(!order.length)add(box,'p',s.work?'No missions assigned yet.':'Checking for missions…');
+ if(s.workError)add(box,'p','Could not refresh assignments. Check your connection and try again.','syncError');
+ if(order.length)add(box,'p','Earn the mission badge to complete each assignment. Previous badges count. Opening an assigned mission shares which stages you solve, retry or request hints for in this tab. Practice rounds and your answers stay private.','taskInfo');
+ for(const i of order){
+  const value=myTask(i),done=taskDone(i),b=button(box,'',()=>{
+   if(s!==syncSession||value!==myTask(i)){renderTasks(box);return}
+   (s.taskConsent??={})[i]=value;
+   travelToMission(i)
+  },'taskItem');
+  b.dataset.mission=i;b.style.setProperty('--realm',islands[i][3]);
+  add(b,'small',islands[i][0]+' · '+(done?'Badge earned':taskDate(value)));
+  add(b,'b',missionLabel(i));add(b,'span',done?'Completed ✓':journeyCount(i)+' / 5 · '+(!i&&rescueLevel===5?'Launch':'Open mission')+' →');
+  if(active===String(i))b.focus({preventScroll:true})
+ }
+ const msg=add(box,'small',s.events?.size?'Stage details waiting to sync. Keep World open.':'Your teacher sees your shared progress after sync.','taskState');
+ msg.setAttribute('role','status');
+ button(box,'Refresh assignments',syncSoon,'chip taskRefresh')
+}
+async function fetchTasks(s,who,room){
+ const base='rooms/'+room.code+'/tasks/';
+ try{
+  const [all,personal]=await Promise.all(['all',who.uid].map(k=>classRequest(who,base+k)));
+  if(s!==syncSession||s.room!==room)return;
+  s.work={...all,...personal};s.workError=false;
+  if(s.events)for(const [path,value] of s.events)if(s.work[path.split('/')[0]]!==value)s.events.delete(path);
+  sendStageEvents(s)
+ }catch{if(s.room===room)s.workError=true}
+}
+function noteStage(i,j,kind){
+ const s=syncSession,value=myTask(i);
+ if(!value||s.taskConsent?.[i]!==value||taskDone(i))return;
+ (s.events??=new Map()).set(missionCode(i)+'/'+kind+j,value);
+ sendStageEvents(s)
+}
+async function sendStageEvents(s){
+ if(s!==syncSession||!s.room?.row||s.sending||!s.events?.size)return;
+ const code=s.room.code,pending=[...s.events];
+ s.sending=true;
+ let ok=false;
+ try{
+  const who=await s.backend.identity();
+  if(s!==syncSession||s.room?.code!==code)return;
+  await classRequest(who,'rooms/'+code+'/evidence/'+who.uid,'PATCH',Object.fromEntries(pending));
+  for(const [path,value] of pending)if(s.events.get(path)===value)s.events.delete(path);
+  ok=true
+ }catch{/* Keep this batch for the next successful assignment refresh. */}
+ finally{
+  s.sending=false;
+  if(s===syncSession){
+   const note=document.querySelector('.taskState');
+   if(note)note.textContent=s.events.size?'Stage details waiting to sync. Keep World open.':'Your teacher sees your shared progress after sync.';
+   if(ok&&s.events.size)sendStageEvents(s)
+  }
+ }
+}
+function clearTasks(s){
+ s.work=s.taskConsent=null;s.events?.clear();s.workError=false;updateTaskLinks()
+}
+
 function classScore(d){
  const m=d.lumi;
  const stages=d.journey.map((v,i)=>i?signalCount(v&7)+signalCount(v>>3):d.rescue.launched?5:d.rescue.level);
@@ -3116,7 +3220,8 @@ async function classLookup(who){
 }
 async function leaveRoom(who,room){
  if(!room)return;
- await classRequest(who,'','PATCH',{['enrolled/'+who.uid]:null,['rooms/'+room.code+'/rows/'+who.uid]:null})
+ await classRequest(who,'','PATCH',{['enrolled/'+who.uid]:null,['rooms/'+room.code+'/rows/'+who.uid]:null,
+  ['rooms/'+room.code+'/tasks/'+who.uid]:null,['rooms/'+room.code+'/evidence/'+who.uid]:null})
 }
 function classMessage(s,value){
  s.classNote=value;
@@ -3129,6 +3234,7 @@ async function classUpdate(s,data,rev){
   const who=await s.backend.identity();
   const room=await classLookup(who);
   if(s!==syncSession)return;
+  if(!room?.row||s.room?.code!==room.code)clearTasks(s);
   s.room=room;
   if(!room){classMessage(s,'Class sharing is off');return}
   if(!room.row){classMessage(s,'Class closed. Leave to join another class.');return}
@@ -3139,10 +3245,13 @@ async function classUpdate(s,data,rev){
    await classRequest(who,path,'PUT',row);
    room.row=row
   }
+  await fetchTasks(s,who,room);
+  if(s!==syncSession)return;
   classMessage(s,'Sharing with '+classCodeText(room.code)+' · Seat '+room.row.seat)
  }catch{classMessage(s,'Class update pending · Check your connection. World will retry.')}
  finally{
   s.classBusy=false;
+  if(s===syncSession)updateTaskLinks();
   if(s===syncSession&&document.querySelector('#modal[open] .roomControls')&&!document.querySelector('.roomForm'))roomControls(document.querySelector('.roomControls'),s)
  }
 }
@@ -3151,12 +3260,13 @@ function roomControls(host,s){
  const status=add(host,'p',s.classNote||'Checking class membership…','sharingStatus');
  status.setAttribute('role','status');
  if(s.room){
+  if(s.room.row)taskLink(host);
   button(host,'Stop sharing and leave',async function(){
    if(s!==syncSession||s.classBusy){status.textContent='Please wait for the current update.';return}
    this.disabled=true;s.classBusy=true;
    try{
     await leaveRoom(await s.backend.identity(),s.room);
-    s.room=null;classMessage(s,'Sharing stopped · Your class row was removed');roomControls(host,s)
+    s.room=null;clearTasks(s);classMessage(s,'Sharing stopped · Your class row was removed');roomControls(host,s)
    }catch{this.disabled=false;status.textContent='Could not confirm removal. Check your connection and try again.'}
    finally{s.classBusy=false}
   },'chip roomLeave');
@@ -3188,7 +3298,7 @@ function roomControls(host,s){
     if(s!==syncSession||!join.isConnected)return;
     const row={seat:n,score:classScore(remote.data),rev:remote.rev,updated:{'.sv':'timestamp'}};
     await classRequest(who,'','PATCH',{['enrolled/'+who.uid]:code+':'+owner,['rooms/'+code+'/rows/'+who.uid]:row});
-    s.room={code,owner,row};classMessage(s,'Sharing with '+classCodeText(code)+' · Seat '+n);
+    s.room={code,owner,row};await fetchTasks(s,who,s.room);classMessage(s,'Sharing with '+classCodeText(code)+' · Seat '+n);
     if(host.isConnected)roomControls(host,s);
     syncSoon()
    }catch{notice.textContent='Could not confirm sharing. Check Cloud sync before trying again.'}
@@ -3202,7 +3312,7 @@ function classSharing(box,s){
  const section=add(box,'section','','roomShareBox');
  add(section,'h3','Share with my teacher');
  if(!s.backend.identity){add(section,'p','Class sharing needs a new 11-group Firebase passport. Your current passport still syncs.');return}
- add(section,'p','Optional across all paired devices. The class owner sees your seat number, stages, badges, stamps, quiz results, checkpoints, retries and last update. No drafts or answers. Stop sharing here to remove your row. Disconnecting alone keeps it.');
+ add(section,'p','Optional across all paired devices. The class owner sees your seat number, stages, badges, stamps, quiz results, checkpoints, retries and last update. Opening work in My assignments also shares which stages you solve, retry or ask for hints on. No drafts or answers. Stop sharing here to remove your row. Disconnecting alone keeps it.');
  const controls=add(section,'div','','roomControls');roomControls(controls,s)
 }
 
@@ -3245,7 +3355,7 @@ try{
  syncChannel=new BroadcastChannel('computingsg-world-sync-v1');
  syncChannel.onmessage=()=>{
   ++syncEpoch;syncSession=null;clearTimeout(syncTimer);
-  syncStatus('Off · Connection changed in another tab. Reload to continue.');
+  syncStatus('Off · Connection changed in another tab. Reload to continue.');updateTaskLinks();
   if(document.querySelector('#modal[open] .syncBox'))cloudPanel()
  }
 }catch{}
@@ -3302,7 +3412,7 @@ async function syncTick(){
   if(s===syncSession){
    if(e.message==='replaced'){
     syncSession=null;++syncEpoch;
-    syncStatus('Cloud copy removed · Local progress kept');
+    syncStatus('Cloud copy removed · Local progress kept');updateTaskLinks();
     try{if(s.backend.persist)await syncDB(null)}catch{syncStatus('Cloud copy removed · Clear site data to forget the code')}
     if(document.querySelector('#modal[open] .syncBox'))cloudPanel();
     return
@@ -3534,6 +3644,7 @@ function classroom(){
  const bar=add(p,'div','','nodeButtons');
  button(bar,'World map',worldMap,'chip');
  button(bar,'Transfer progress',passportTransfer,'chip');
+ taskLink(bar);
  button(bar,'Join a class',cloudPanel,'chip');
  const teacher=add(bar,'a','Teacher dashboard ↗','chip');teacher.href='./teacher.html';teacher.target='_blank';teacher.rel='noopener';
  if(!resting)button(bar,'Download practice report',()=>{
@@ -3621,7 +3732,7 @@ function worldMap(){
  button(nav,'Resource library',()=>directory(),'');
  button(nav,'My passport',passport,'');
  button(nav,'Cloud sync',cloudPanel,'');
- button(nav,'Classroom',classroom,'');
+ button(nav,'Classroom',classroom,'');taskLink(nav,'');
  add(left,'h3','Six realm missions');
  const realms=add(left,'div','','xIndex');
  islands.forEach(([place,name,,color],i)=>{
@@ -3781,6 +3892,7 @@ function openRoute(){
  if(regatta)return riverRace(+regatta[1]-1);
  const delivery=/^orchid-relay\/([1-6])$/.exec(route);
  if(delivery)return relayVisit(+delivery[1]-1);
+ if(route==='assignments')return myTasks();
  if(route==='sync')return cloudPanel();
  if(route==='passport')return passport();
  if(route==='transfer')return passportTransfer();
@@ -6134,6 +6246,7 @@ function relayBoard(i){
 
 
 function missionList(p){
+ taskLink(p,'askPrompt');
  button(p,'World map · My next stop  →',worldMap,'libHome');
  flightEntry(p);relayLink(p);voyageEntry(p);signalEntry(p);
  const n=journey.slice(1).filter(mask=>mask===31).length+Number(rescued);
@@ -6259,6 +6372,7 @@ function expedition(i,start=-1,sample=0,python=false,short=false){
   const count=journey.slice(1).filter(mask=>mask===31).length+Number(rescued);
   add(main,'p',count===6?'You collected every realm badge. Pick one idea and teach it to a friend.':'Your passport now holds '+count+' of 6 realm badges.','xIntro');
   const next=[1,2,3,4,5,6].map(d=>(i+d)%6).find(k=>k?journey[k]!==31:!rescued);
+  if(myTask(i))taskLink(main,'xText');
   if(next===undefined)hero('My passport →',passport);
   else hero('Next · '+missionLabel(next)+' →',()=>travelToMission(next));
   button(main,'Practise again',()=>jump(0,0,true),'xText');
@@ -6268,7 +6382,7 @@ function expedition(i,start=-1,sample=0,python=false,short=false){
  function pass(t,v,proof,rows){
   won=true;beat=performance.now();
   if(!practice){
-   journey[i]|=1<<stage;
+   noteStage(i,stage,'s');journey[i]|=1<<stage;
    try{localStorage.setItem(missionKey,JSON.stringify(journey));journeyStored=true}catch{journeyStored=false}
   }
   lastRun=!python&&['flag','allow','spare','panel','valid','edges','defect','load'].includes(t.name)?[t.focus,proof]:t.trace(v);
@@ -6337,6 +6451,7 @@ function expedition(i,start=-1,sample=0,python=false,short=false){
      if(error){explain(error);return}
      const failed=rows.filter(r=>!r.pass);
      if(!failed.length)return pass(t,v,null,rows);
+     if(!practice)noteStage(i,stage,'r');
      explain((rows.length-failed.length)+' / '+rows.length+' checks passed. Check '+failed[0].name+'.');
      for(const r of rows)add(feedback,'div',(r.pass?'✓ ':'× ')+r.name+' → '+r.got+(r.pass?'':' · expected '+r.expected),r.pass?'pyOK':'pyBad');
      pythonOutput(feedback,rows)
@@ -6414,10 +6529,10 @@ function expedition(i,start=-1,sample=0,python=false,short=false){
    render();
    submit=button(main,'Check answer →',()=>{
     const [ok,msg]=expeditionScore(t,v,game,inputs);
-    if(ok)pass(t,v,msg);else explain(msg)
+    if(ok)pass(t,v,msg);else{if(!practice)noteStage(i,stage,'r');explain(msg)}
    },'xRun')
   }
-  const hints=clueBox(main,t.hint,()=>python?call+' should return '+format(t.target(...v))+'. Check another case too.':t.why);
+  const hints=clueBox(main,t.hint,()=>python?call+' should return '+format(t.target(...v))+'. Check another case too.':t.why,()=>{if(!practice)noteStage(i,stage,'h')});
   const related=[null,['python','loops','steps','numbers','numbers'],['knn','knn','knn','evaluation','evaluation'],
    ['networks','networks','safety','decisions','privacy'],['numbers','numbers','numbers','graphs','data'],
    ['design','testing','testing','testing','design']][i][stage]||topic;
@@ -6750,6 +6865,7 @@ function execute(text){
  }
  if(/^(next|next island|next realm|go forward)$/.test(word))return act(()=>show(current+1));
  if(/^(back|previous|previous realm|go back)$/.test(word))return act(()=>show(current-1));
+ if(/^(assignments|my assignments|assigned missions|homework)$/.test(word))return act(myTasks);
  if(/^(cloud sync|sync progress|sync|cloud sink)$/.test(word))return act(cloudPanel);
  if(/^(transfer progress|take my progress|transfer passport)$/.test(word))return act(passportTransfer);
  if(/^(passport|my passport|show passport)$/.test(word))return act(passport);
