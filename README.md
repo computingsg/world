@@ -20,9 +20,27 @@ The dashboard checks for updates every 30 seconds while visible. Click a realm t
 
 **Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
 
+### Teacher Starter Mode
+
+The [teacher dashboard](https://computing.sg/world/teacher.html#starter) opens in Starter Mode for a new teacher. Choose a pathway and **Explore a sample class** to rehearse without sending work. Sample changes reset on exit. Use **Full dashboard** for the six realms, assignments, cross-topic reports and predictive tools. Select **Starter mode** to return. Direct links to advanced reports still open the full view.
+
+1. **Prepare** a topic. [Sec 3 G3](https://computing.sg/world/teacher.html#g3) uses sequence, updates, decisions and iteration, with two combined applications. Keep students on the direct lesson links. Avoid the longer trail and badge mission for this unit. [JC1 H2](https://computing.sg/world/teacher.html#h2) assumes functions, loops and lists and covers recursive calls and returns, termination, translation to iteration and independent transfer.
+2. **Teach** with the 3 / 9 / 3 minute routine. Show only the activity link. Ask for a prediction, practise, then collect one individual exit response. Reveal teacher notes privately.
+3. **Review** the current topic. Check connection and duplicate seats before interpreting shared results. Ask for a fresh explanation and assign a suggested revision individually if appropriate. Advanced reports are still available. The pathways curate teacher links and do not lock the public World map.
+
+### Classroom trial mode
+
+Open the [trial planner](https://computing.sg/world/teacher.html#trial). Try the sample first. Choose a real class to keep a plan on this browser. Follow school permissions and use a restricted location for research records. The planner does not enrol students or schedule assignments.
+
+- **One class** is the default. Compare each learner’s baseline, immediate and delayed performance. This measures change under usual conditions and cannot separate the effects of World from ordinary teaching, testing or maturation.
+- **Two classes** can have different enrolments. Designate one World and one comparison class by a coin toss after both baselines. Plan both arms in the World teacher’s room. Keep the comparison group on equal-time conventional practice until the final assessment. One class per arm is a pilot and can still reflect class differences.
+- Enter the actual roll in place of the suggestion of 20. It is independent of how many students share on the dashboard. Select the date of the sixth lesson. The planner proposes a baseline, six lessons in three weeks, a next-day independent paper, reviews at 7, 30 and 60 days, and a day-90 paper. Dates are Singapore calendar days. Check holidays and adjust local teaching arrangements. The calendar is a snapshot with reminders for unfinished milestones. Remove a previous import before importing again.
+- Use equivalent independent papers with rotated forms. Test before in-app checks. Mark delivery separately for each group. The CSV includes planned dates, dates marked, and space to record actual minutes, attendance and exceptions. Use **Calculate learning and retention** with each class’s own matched students, keeping the same subset across its three means. Report missing data and reasons. Do not combine G3 and H2 results.
+- Each classroom has independent G3 and H2 plans. Settings, enrolments and dates are stored locally without student records or keys. Aggregate calculator inputs are temporary. Sign out after use. **End trial** removes the selected plan, leaving shared class progress unchanged. Closing a class here removes this browser’s settings. Other devices and downloaded calendars or logs must be managed separately.
+
 ### Teacher intelligence
 
-Open the [teacher dashboard](https://computing.sg/world/teacher.html) and choose **Explore a sample class**. The first panel helps you plan a lesson from the whole class’s shared work. The four counts are distinct seats in each view. The same seat can appear in more than one view. Select a skill to see the students and their evidence. **Export plan** includes all rows for that selection, including those below **Show more**. Keep seat numbers and downloads private.
+Open the [teacher dashboard](https://computing.sg/world/teacher.html) and choose **Explore a sample class**. Choose **Full dashboard**. The first panel helps you plan a lesson from the whole class’s shared work. The four counts are distinct seats in each view. The same seat can appear in more than one view. Select a skill to see the students and their evidence. **Export plan** includes all rows for that selection, including those below **Show more**. Keep seat numbers and downloads private.
 
 - **Teaching priorities** starts with unresolved recovery, then changes of approach, repeated difficulty, individual check-ins and revision. In the sample, open Seat 5 to check why counting categories comes before another majority vote example. A hint or missed answer warrants a conversation. A quiz retry alone cannot identify a specific skill, so it stays in the seat report.
 - **Practice groups** brings together at least two seats with an unresolved memory check on the same skill and no support recorded for that skill. Try integer division with Seats 1 and 4. Project only the practice page. Record support individually if it took place.
@@ -33,7 +51,7 @@ The panel excludes duplicate seat numbers until resolved. It reads the same shar
 
 ### Predictive Early Warning System
 
-Open the [teacher dashboard](https://computing.sg/world/teacher.html#warnings), choose **Explore a sample class** and select **Early warnings**. The number near the top of Teacher Intelligence counts distinct seats. Filter by warning or seat, open the dated evidence and use **Preventive activity** for a pair of questions, teacher notes, practice and the dependency map. **Export warnings** includes the filtered seat numbers. Store it privately.
+Open the [teacher dashboard](https://computing.sg/world/teacher.html#warnings), choose **Explore a sample class** and select **Early warnings** on the full dashboard. The number near the top of Teacher Intelligence counts distinct seats. Filter by warning or seat, open the dated evidence and use **Preventive activity** for a pair of questions, teacher notes, practice and the dependency map. **Export warnings** includes the filtered seat numbers. Store it privately.
 
 - **First lapse.** Seat 8 needed help with fixed references after 23 days. Ask where the uncertainty began. Keep the retry independent and save worked examples for separate practice. The warning requires an earlier independent pass on that skill and uses the current class threshold. It expires after seven Singapore days. A second difficult day leaves early warning and belongs in the existing support reports.
 - **After a retry.** Seat 5 needed help with SQL filtering after 23 days, passed on retry and now faces 30 days between checks. Plan one short recall task 11 days after that retry. The rule uses half the observed gap to difficulty, rounded down to at least one day. By default, it applies when the next scheduled gap is at least as long. The reminder ends on the due date or when new evidence supersedes it.

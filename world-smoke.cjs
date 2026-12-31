@@ -1190,12 +1190,12 @@ async function testThresholds(t,fit){
   }finally{recallToday=real}
  }));
  await t.click('#exit');assert.equal(await t.textContent('#thresholdList'),'');
- await t.click('#demo');assert.match(await t.textContent('#thresholdSummary'),/Defaults in use/);
+ await fullDemo(t);assert.match(await t.textContent('#thresholdSummary'),/Defaults in use/);
  console.log('Adaptive thresholds OK',t.viewportSize().width,'53 skills, tighter and earlier alerts, holdout, missed retries, frozen forecasts, isolation, export')
 }
 async function testPredictions(t,fit){
  assert(await t.evaluate(predictionCases));
- await t.click('#exit');await t.click('#demo');await t.click('#peDash');await fit(t);
+ await t.click('#exit');await fullDemo(t);await t.click('#peDash');await fit(t);
  assert.match(await t.textContent('#peMetrics'),/2 \/ 6.*1 \/ 1 · 100%.*16 \/ 21 · 76%/);
  assert.match(await t.textContent('#peScoring'),/2 false alarms.*3 missed difficulties.*16 correct clears/);
  await t.selectOption('#peView','false');assert.equal(await t.locator('#peList article').count(),2);
@@ -1222,7 +1222,7 @@ async function testPredictions(t,fit){
   }finally{recallToday=today;delete session.evidence[r.id].fr102['h3_'+(d+1)]}
  });
  assert.match(await t.textContent('#peList'),/Correct warning.*Needed help/);
- await t.click('#exit');await t.click('#demo');
+ await t.click('#exit');await fullDemo(t);
  console.log('Predictive effectiveness OK',t.viewportSize().width,'53 skills, action, delayed retention, confusion matrix, dates, exclusions, privacy and CSV')
 }
 async function testEarlyWarnings(t,fit){
@@ -1279,6 +1279,100 @@ async function testEarlyWarnings(t,fit){
  await t.click('#warnings>summary');
  console.log('Early warnings OK',t.viewportSize().width,'53 skills, first lapse, prospective retry gap, dependencies, expiry, seat history, CSV, duplicates');
 }
+function starterCases(){
+ const a=trialDay('2028-02-28');
+ if(trialDay('2027-02-29')!==null||trialDay('')!==null||trialDay('2028-02-29')!==a+1)return false;
+ for(const n of [1,7,20,36,55,140]){
+  const t={day:a,sizes:[n,23],done:Array(24).fill(null)};
+  const e=trialEvents('g3',t);
+  if(!validTrial(t)||e.length!==12||e[7].date!==a+1||e[11].date!==a+90||e[0].minutes!==20||
+     trialEvents('h2',t)[11].minutes!==25||e.reduce((s,x)=>s+x.minutes,0)!==180)return false;
+  if(trialChanges([n,10,16,14],n).join()!=='6,4,-2'||trialChanges([n+1,10,16,14],n))return false;
+  t.done[0]=a-18;
+  if(!trialSummary('g3',t,a-18).includes('Baseline'))return false;
+  t.done[1]=a-18;
+  if(!trialSummary('g3',t,a-17).includes('Lesson 1'))return false;
+  t.done.fill(a);
+  if(!trialSummary('g3',t,a+90).includes('complete'))return false
+ }
+ return !trialChanges([0,0,0,0],20)&&!trialChanges([2,0,20,21],20)&&!trialChanges([1.5,0,0,0],20)&&
+ !trialChanges([1,0,NaN,0],20)&&starterUnits.g3.every(u=>['steps','python','decisions','loops'].includes(u[1])&&u[2]==='classroom/'+u[1])&&
+ starterUnits.h2.every(u=>u[1]==='recursion')&&starterUnits.g3.length===6&&starterUnits.h2.length===6
+}
+async function fullDemo(t){
+ await t.click('#demo');
+ if(!await t.isVisible('#intel'))await t.click('#stFull')
+}
+async function testStarter(t,fit){
+ assert(await t.evaluate(starterCases));
+ await t.click('#demo');await fit(t);
+ assert(await t.isVisible('#stPlan')&&!await t.isVisible('#intel'));
+ assert.equal(await t.inputValue('#stPath'),'g3');
+ await t.click('#stHelp summary');await fit(t);
+ for(let i=0;i<6;i++){
+  await t.selectOption('#stLesson',String(i));
+  assert(!/recurs|countdown/i.test(await t.textContent('#stRoutine')));
+  assert.match(await t.getAttribute('#stLink','href'),/^\.\/#classroom\/(steps|python|decisions|loops)$/)
+ }
+ await t.selectOption('#stLesson','0');await t.click('#stNext');await t.click('#stAnswer summary');
+ assert.match(await t.textContent('#stKey'),/Read.*double.*display/);
+ await t.click('#stNext');await fit(t);
+ assert.match(await t.textContent('#stSeats'),/Seat 5.*Checkpoint 2/);
+ await t.click('#stSeats button');
+ await t.waitForFunction(()=>!session.editing);
+ assert.match(await t.textContent('#stFeedback'),/Sample only.*Assigned to seat 5/);
+ assert(!await t.isVisible('#stSeats button'));
+ await t.click('#stNext');assert.equal(await t.inputValue('#stLesson'),'1');
+ await t.click('#stTrial');await fit(t);
+ assert.equal(await t.inputValue('#trSize'),'20');assert(!await t.isVisible('#trOther'));
+ await t.fill('#trSize','0');await t.click('#trStart');assert.match(await t.textContent('#trError'),/whole enrolment/);
+ await t.fill('#trSize','17');await t.fill('#trDate','2028-02-28');await t.click('#trStart');
+ assert.equal(await t.locator('#trDates .stBlock').count(),12);
+ assert.match(await t.textContent('#trDates'),/2028-02-29.*20 min/);
+ const download=async selector=>{
+  const [file]=await Promise.all([t.waitForEvent('download'),t.click(selector)]);
+  return fs.readFileSync(await file.path(),'utf8')
+ };
+ const calendar=await download('#trCalendar');
+ assert.equal((calendar.match(/BEGIN:VEVENT/g)||[]).length,12);
+ assert(calendar.includes('DTSTART;VALUE=DATE:20280229')&&!/sample[0-9]|passport|seat [0-9]/i.test(calendar));
+ const scores=async values=>{
+  const inputs=t.locator('#trInputs input');
+  for(const [i,v] of values.entries())await inputs.nth(i).fill(String(v));
+  await t.click('#trCompare');return t.textContent('#trResults')
+ };
+ await t.click('#trScores summary');
+ assert.match(await scores([18,10,17,14]),/whole matched/);
+ assert.match(await scores([15,10,17,14]),/15 of 17.*Day 90 gain \+4.00.*-3.00.*missing/);
+ await t.click('#trEdit');await t.selectOption('#trDesign','2');await t.fill('#trOther','24');await t.click('#trStart');
+ await t.click('#trNotes summary');await fit(t);
+ assert.match(await t.textContent('#trArms'),/flip a coin/);
+ await t.locator('#trDates button').first().click();
+ assert.match(await t.textContent('#trToday'),/Baseline paper/);
+ await t.locator('#trDates button').nth(1).click();
+ assert.match(await t.textContent('#trToday'),/Lesson 1/);
+ await t.click('#trScores summary');await fit(t);
+ assert.match(await scores([16,10,17,14,21,9,14,11]),/21 of 24.*World minus comparison.*Day 90 gain \+2.00/);
+ const log=await download('#trLog');
+ assert.equal(log.trim().split('\n').length,25);
+ assert(log.includes('"World","17"')&&log.includes('"Comparison","24"')&&!log.includes('sample0'));
+ await t.selectOption('#stPath','h2');assert(await t.isVisible('#trStart'));
+ assert.equal(await t.inputValue('#trSize'),'20');assert.equal(await t.textContent('#trResults'),'');
+ await t.click('#trStart');assert.match(await t.textContent('#trDates'),/25 min.*Base case/);
+ await t.locator('#trDates a').nth(1).click();
+ assert.equal(await t.getAttribute('#stLink','href'),'./#trace');
+ await t.selectOption('#stLesson','3');assert.equal(await t.getAttribute('#stLink','href'),'./#practice/countdown/4/python');
+ await t.click('#stReminder');await t.selectOption('#stPath','g3');
+ assert.match(await t.textContent('#trDescription'),/17 enrolled.*24 enrolled/);
+ assert.match(await t.textContent('#trToday'),/1\/12 complete/);
+ t.once('dialog',d=>d.accept());await t.click('#trReset');
+ assert(await t.isVisible('#trStart'));
+ await t.click('#stFull');assert(await t.isVisible('#intel'));await t.click('#stSimple');assert(!await t.isVisible('#intel'));
+ await t.click('#exit');assert.equal(await t.textContent('#stSeats'),'');assert.equal(await t.textContent('#trDates'),'');
+ await t.selectOption('#stEntry','h2');await t.click('#demo');assert.equal(await t.inputValue('#stPath'),'h2');
+ assert(!await t.isVisible('#stReminder'));await t.click('#exit');
+ console.log('Teacher Starter Mode OK',t.viewportSize().width,'both pathways, revision, 1–2 classes, flexible sizes, matched scores, calendar and privacy')
+}
 async function teacherCheck(browser,url,real){
  const link=new URL('teacher.html',url);link.search=new URL(url).search;
  const open=async(width,path)=>{
@@ -1295,7 +1389,8 @@ async function teacherCheck(browser,url,real){
   assert((await p.textContent('#msg')).includes('Class closed.'))
  };
  try{
-  await t.click('#demo');await fit(t);
+  await testStarter(t,fit);
+  await fullDemo(t);await fit(t);
   await testIntelligence(t,fit);await testKnowledge(t,fit);await testEarlyWarnings(t,fit);await testPredictions(t,fit);await testThresholds(t,fit);
   assert(await t.isVisible('#insList'));
   await t.selectOption('#insSkill','fs44');await fit(t);
@@ -1533,9 +1628,21 @@ async function teacherCheck(browser,url,real){
   await t.click('#newClass');const key=await t.inputValue('#secret');
   await t.click('#create');await t.waitForSelector('#desk');created=true;
   const room=await t.textContent('#roomKey');
+  await t.click('#stTrial');await t.fill('#trSize','23');await t.click('#trStart');
+  await t.locator('#trDates button').first().click();
+  assert(await t.evaluate(()=>{
+   const data=JSON.parse(localStorage.getItem(session.stSlot));
+   return data.trials.g3.sizes[0]===23&&!JSON.stringify(data).includes(session.room)&&!data.trials.h2
+  }));
+
   assert.equal(room.length,19);assert(!t.url().includes(key));
   await t.click('#exit');await t.fill('#key',key);await t.click('#openClass');await t.waitForSelector('#desk');
   assert((await t.textContent('#roomKey'))===room);
+  assert.match(await t.textContent('#stReminder'),/1\/12 complete/);
+  await t.click('#stReminder');assert.match(await t.textContent('#trDescription'),/23 enrolled/);
+  await t.click('#stFull');
+  console.log('Starter trial reload OK',local?'staged':'live','class-scoped planner and completion history')
+
   learner=await open(390,url+'#sync');
   await learner.click('.syncNew');await learner.click('.syncReady');await learner.click('.syncConfirm');
   await learner.waitForSelector('.syncDisconnect');passport=true;
@@ -1600,7 +1707,7 @@ async function teacherCheck(browser,url,real){
   await learner.evaluate(async()=>{const s=syncSession;syncSession=null;await s.backend.remove()});passport=false;
   assert(await t.evaluate(()=>session.pe.size===0));
   await stop(t);created=false;
-  assert(await t.evaluate(()=>!Object.keys(localStorage).some(k=>k.startsWith('world-forecasts-v1-'))));
+  assert(await t.evaluate(()=>!Object.keys(localStorage).some(k=>k.startsWith('world-forecasts-v1-')||k.startsWith('world-teaching-v1-'))));
   console.log('Teacher dashboard OK',local?'staged':'production','Firebase opt-in, isolation, six realms, 22 topics, 66 checkpoints, CSV, withdrawal, cleanup')
  }finally{
   if(passport&&learner)await learner.evaluate(async()=>{const s=syncSession;syncSession=null;await s.backend.remove()}).catch(()=>console.log('Test passport cleanup unconfirmed'));

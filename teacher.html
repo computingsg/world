@@ -375,6 +375,43 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 #thresholds{margin:8px 0 16px}
 #thresholds p{font-size:14px}
 #thresholdNote{display:block;margin:8px 0}
+.stSwitch{margin:18px 0 8px}#stModes,#stSteps{display:flex;background:#e3edf0;padding:4px;border-radius:13px;gap:4px}
+#stModes button,#stSteps button{background:transparent;border-color:transparent;flex:1;white-space:nowrap;color:#284457}
+#stSteps button{min-width:0}
+#stModes button[aria-pressed=true],#stSteps button[aria-pressed=true],#stTrial[aria-pressed=true]{background:#103653;color:white}
+#stModes button:hover,#stSteps button:hover{background:#d3f2e8}
+#starter{max-width:960px;margin:0 auto 24px;overflow-wrap:anywhere}
+.stHead label{flex:auto;min-width:0;font-size:14px}
+.stHead select,#trial select,#trDate{display:block;width:100%;margin-top:4px;font:inherit;font-weight:500}
+#stGuide,#trial{margin-top:12px}
+#stIntro{border-radius:12px;background:#e5f5f1;padding:20px;margin-bottom:20px}
+#stIntro h2,#trial h2{margin:6px 0 8px}
+#stLink{padding:11px 14px;border-radius:10px;font-weight:650;text-decoration:none;font-size:14px}
+#starter li{margin:8px 0}#starter ol{padding-left:22px}
+.stFoot{border-top:1px solid #d5e2e6;padding-top:15px;margin-top:12px}
+.stBlock{padding:12px 0;border-bottom:1px solid #dbe5e9}
+.stBlock:last-child{border:0}
+.stBlock p{margin:4px 0}
+.stBlock b{color:#075b59}
+#stSeats,#trDates{max-height:32rem;overflow:auto;padding:0 6px}
+#stReminder,#trToday{display:block;width:100%;text-align:left;background:#fff2d7;color:#664008;padding:14px;border-radius:10px;margin:12px auto}
+#trial input{width:125px;font:inherit;font-weight:400;display:block}
+#trial .row{align-items:flex-end}
+#trial label{font-size:14px;min-width:0;max-width:100%}
+#trial fieldset{border:1px solid #c9dce0;border-radius:12px;margin:12px 0;min-width:0}
+#trResults{margin:10px 0}
+#trDates .row{align-items:center}
+#trDates small{display:block}
+#trDates button[aria-pressed=true]{background:#d6f2ea;color:#00604d}
+#stSave:empty{display:none}
+@media(max-width:650px){
+ #stModes,#stTrial,.stHead label{width:100%;flex-basis:100%}
+ #stModes button,#stSteps button{font-size:13px;padding:6px 4px}
+ #stIntro{padding:14px}.stHead label{margin:3px 0}#starter .end{margin-left:auto}
+ #trDates .row>div:first-child{width:100%}
+ #trial .row label{flex:1 1 120px}#trial input{width:100%}
+ #trScores fieldset{padding:8px}
+}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
@@ -386,8 +423,10 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <g fill="#a8dbfa"><circle cx="112" cy="72" r="2"/><circle cx="206" cy="121" r="3"/><circle cx="310" cy="240" r="2"/><circle cx="90" cy="219" r="3"/><circle cx="356" cy="116" r="2"/><circle cx="492" cy="131" r="3"/></g>
 <g fill="none" stroke="#a6dfeb" stroke-width="1.5"><path d="M58 187 Q107 43 204 63 T398 65 Q525 100 423 209 T248 188 T58 187" stroke-dasharray="5 6"/><path d="M271 36L271 56M261 46H281M149 183v14m-7-7h14M472 29v20m-10-10h20"/></g>
 </svg>
-<div class="kicker">Teacher dashboard</div><h1>Follow your class across six&nbsp;realms.</h1>
-<p>Use Teacher intelligence to plan your next lesson, group students for practice and see which memory checks are due.</p>
+<div class="kicker">Teacher Starter Mode</div><h1>Plan your first Computing lesson.</h1>
+<p>Try a guided 15-minute lesson, review one class or plan a trial with one or two classes. The full dashboard is always available.</p>
+<label>Choose your pathway<br><select id="stEntry" style="color:#132d40;margin-top:6px">
+<option value="">Resume or start with G3</option><option value="g3">Sec 3 G3 · Python</option><option value="h2">JC1 H2 · Recursion</option></select></label>
 <button id="demo">Explore a sample class →</button>
 </section>
 <div class="grid">
@@ -401,10 +440,87 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <label>Teacher key<input id="secret" readonly></label><div class="row"><button id="copyKey">Copy key</button><button id="create" class="primary">I saved my key · Create class</button><button id="cancel">Cancel</button></div></section>
 <p role="status" class="notice" id="msg"></p>
 <section id="desk" hidden>
-<div class="row"><div><div class="kicker" id="titleTag">Teacher dashboard</div><h1>Class progress</h1></div>
+<div class="row"><div><div class="kicker" id="titleTag">Teacher dashboard</div><h1 id="stHeading">Class progress</h1></div>
 <div class="end row"><button id="refresh">Refresh</button><button id="exit">Sign out</button></div></div>
 <div class="row" id="invite"><b>Class code</b><span id="roomKey"></span><button id="copyRoom">Copy code</button><a href="./#sync" target="_blank" rel="noopener">Student sign-up ↗</a></div>
 <details id="instructions"><summary>How students join</summary><p>Open <a href="./#sync">World → Cloud sync</a>. Start or connect an 11-group Firebase passport. Under <b>Share with my teacher</b>, choose <b>Join a class</b>. Enter the class code and assigned seat number, then confirm. Find work in <a href="./#assignments" target="_blank" rel="noopener">My assignments</a>. Keep personal pairing codes private.</p><p>One class per passport at a time. A learner can stop sharing from Cloud sync. Each seat is self-reported. Check duplicate numbers with the class.</p></details>
+<div class="row stSwitch">
+<div id="stModes" role="group" aria-label="Teacher view"><button id="stSimple">Starter mode</button><button id="stFull">Full dashboard</button></div>
+<button id="stTrial" class="end" aria-pressed="false">Classroom trial</button>
+</div>
+<p id="stSave" class="notice" role="status"></p>
+<section id="starter" aria-label="Teacher Starter Mode">
+<div class="row stHead">
+<label>Pathway <select id="stPath"><option value="g3">Sec 3 G3 · Python</option><option value="h2">JC1 H2 · Recursion</option></select></label>
+<label id="stUnit">Lesson <select id="stLesson"></select></label>
+</div>
+<div id="stRoutine">
+<nav id="stSteps" aria-label="First lesson guide"><button data-step="0">1 · Prepare</button><button data-step="1">2 · Teach</button><button data-step="2">3 · Review</button></nav>
+<div id="stGuide" class="panel">
+<div id="stIntro">
+<div class="kicker" id="stLabel"></div>
+<h2 id="stTitle"></h2>
+<p id="stAim"></p>
+<div class="row"><a id="stLink" class="primary" target="_blank" rel="noopener">Open student activity ↗</a><button id="stCopy">Copy activity link</button></div>
+</div>
+<section id="stPlan">
+<h3>Before you start</h3>
+<p id="stSetup"></p>
+<details id="stHelp"><summary>How do I bring my class in?</summary>
+<ol><li>Choose <b>Create a class</b> on the welcome screen. Save the private teacher key securely. Keep your seating list offline.</li>
+<li>Give each learner a unique seat number and only the four-group class code. Students can also use the activity without sharing.</li>
+<li>Ask students to open <a href="./#sync" target="_blank" rel="noopener">Cloud sync</a>, connect their own passport, choose <b>Join a class</b>, enter the class code and seat, then confirm. Never collect private codes.</li>
+<li>Select <b>Refresh</b> and resolve duplicate seats privately. Use the activity link if sync is unavailable. Only project the activity, never this screen.</li></ol>
+</details>
+</section>
+<section id="stTeach" hidden>
+<h3>Your 15-minute plan</h3><div id="stPrompts"></div>
+<details id="stAnswer"><summary>Teacher notes · check the reasoning</summary><p id="stKey"></p></details>
+</section>
+<section id="stReview" hidden>
+<h3>Who needs another look?</h3>
+<p id="stSummary"></p><div id="stSeats"></div>
+<p id="stFeedback" class="notice" role="status"></p>
+<details id="stExplain"><summary>What do these results mean?</summary><p>A retry can follow a hint or error. A due check is a chance to recall independently. Missing work may reflect a sync or access problem. Ask for a fresh example before deciding who needs support.</p><p>Review shows only this lesson’s topic. Shared progress refreshes every 30 seconds. Use the full dashboard for other topics, intervention history and assignment management.</p></details>
+</section>
+<div class="row stFoot"><button id="stBack">Back</button><button class="end primary" id="stNext">Teach this lesson →</button></div>
+</div>
+<button id="stReminder" hidden></button>
+</div>
+<section class="panel" id="trial" hidden>
+<div class="kicker" id="trLabel"></div><h2>Classroom trial</h2>
+<p id="trStorage"></p>
+<div id="trForm">
+<label>Design <select id="trDesign"><option value="1">One class · track progress</option><option value="2">Two classes · compare gains</option></select></label>
+<p id="trAdvice"></p>
+<div class="row"><label id="trFirst">World enrolment <input type="number" min="1" step="1" value="20" id="trSize"></label><label id="trSecond" hidden>Comparison enrolment <input type="number" min="1" step="1" value="20" id="trOther"></label>
+<label>Last core lesson (day 0)<input type="date" id="trDate" min="2025-01-01" max="2099-12-31"></label></div>
+<p class="muted">20 is a starting value. Enter the actual roll for each class. The design locks after the first completion. Sharing is optional and may cover fewer students.</p>
+<button class="primary" id="trStart">Create trial plan</button> <button id="trCancel" hidden>Cancel</button>
+<p class="notice" id="trError" role="alert"></p>
+</div>
+<div id="trLive" hidden>
+<p id="trDescription"></p><small id="trSharing"></small>
+<div id="trToday" role="status"></div>
+<div class="row"><button id="trCalendar">Export calendar</button><button id="trLog">Export trial log</button><button id="trEdit">Edit plan</button><button class="end" id="trReset">End trial</button></div>
+<details id="trSchedule" open><summary>Schedule and completion</summary><div id="trDates"></div></details>
+</div>
+<details id="trNotes"><summary>How to run a fair trial</summary>
+<ol><li>Agree school approval, permissions, access arrangements and data handling first. Use anonymous study IDs in your school records. Keep student names and scores out of this planner.</li>
+<li id="trArms"></li>
+<li>Use three different papers of similar difficulty. Rotate forms ABC, BCA and CAB within each class. Keep the same sequence after an absence. Mark without seeing the class. Never use badges as test scores.</li>
+<li>Give six 15-minute practice blocks over three weeks, then 10-minute reviews on days 7, 30 and 60. Record actual time, absences, extra practice and technical issues. Keep assessment dates separate from app reminders.</li>
+<li>Run the immediate paper before the first review and the final paper on day 90 (±5 days), before any app check that day. Review participation and missing scores before interpreting the results.</li></ol>
+<p id="trScope"></p>
+</details>
+<details id="trScores" hidden><summary>Calculate learning and retention</summary>
+<p>Use the same students with all three papers in each class. Enter their class means out of 20. Leave out absences rather than entering zero. These entries stay on this screen until you switch pathway, edit the plan or sign out.</p>
+<div id="trInputs"></div><button id="trCompare" class="primary">Calculate changes</button>
+<div id="trResults" role="status"></div>
+</details>
+</section>
+</section>
+<div id="advanced">
 <div class="stats" id="stats"></div>
 <section class="panel" id="intel" aria-labelledby="intelTitle">
 <div class="row"><h2 id="intelTitle">Teacher Intelligence Dashboard</h2><small class="end" id="intelDate"></small><a href="#warnings" id="ewDash">Early warnings</a><a href="#effectiveness" id="peDash">Intervention effectiveness</a></div>
@@ -663,6 +779,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <p id="empty"></p>
 </div>
 <p class="muted" style="margin-top:14px">Class summaries refresh every 30 seconds while this page is visible. Last change shows when shared results changed, in Singapore time. Students can edit their own records. Use these for feedback and confirm learning in class.</p>
+</div>
 <details id="manage"><summary>Manage class</summary><p>Closing this class permanently removes the shared summaries and teacher sign-in. Students keep their passports.</p><button id="closeClass">Close class permanently</button></details>
 </section>
 </main>
@@ -3262,7 +3379,7 @@ async function saveFollow(r,items,remove=false){
   if(s.reading){await s.reading.catch(()=>{});if(s!==session)return}
   if(!s.demo){const data=await loadRoom(s);if(session!==s)return;rows=data}
   const row=rows.find(v=>v.id===r.id&&v.seat===r.seat);
-  if(!row)throw Error('changed');
+  if(!row||!remove&&rows.some(v=>v!==row&&v.seat===row.seat))throw Error('changed');
   const available=seatRevision(row).map(followCode);
   const patch={},values={};
   for(const item of items){
@@ -3285,6 +3402,7 @@ async function saveFollow(r,items,remove=false){
    if(remove||chosen===r.id)msg.textContent=result
   }
  }
+ return result
 }
 function seatRevision(r){
  const missions=r.groups.map((g,i)=>{
@@ -3593,7 +3711,7 @@ function resetFilters(){
  $('realm').value=-1;$('search').value='';$('filter').value='all';$('sort').value='seat'
 }
 function render(){
- renderJobs();renderFollow();renderRecall();renderIntelligence();renderKnowledge();
+ renderJobs();renderFollow();renderRecall();renderIntelligence();renderKnowledge();refreshStarter();
  const i=+$('realm').value,n=rows.length,all=rows.map(r=>totals(r));
  $('stats').replaceChildren();
  for(const [name,value] of [['Sharing',n],['Mission stages',sum(all,t=>t.stage)+' / '+n*30],['Badges',sum(all,t=>t.badge)+' / '+n*6],['Checkpoints',sum(all,t=>t.bits)+' / '+n*66],['Students with retries',all.filter(t=>t.retry).length]]){
@@ -3680,6 +3798,337 @@ async function teacherRoom(s,method='GET',body){
  if(!response.ok)throw Error('room');
  return response.json()
 }
+// Starter Mode keeps teaching links separate from class management and reports.
+// Each unit contains its own prompt, independent check and teacher explanation.
+const starterUnits={
+ g3:[
+ ['Sequence','steps','classroom/steps','Put steps in an order that respects what each step needs.','Can a kiosk print a total before it has read the price?','Order these actions and explain one dependency. Read a price, double it, display the result.','Read → double → display. The calculation needs a value and the display needs the result.'],
+ ['Variable updates','python','classroom/python','Trace the current value after each assignment.','Start with 8. Subtract 3, then double. Which value gets doubled?','Start at 6. Multiply by 3 and subtract 4. What changes if you swap the updates?','The first example doubles 5. The exit task gives 14, or 6 when reversed.'],
+ ['Decisions','decisions','classroom/decisions','Choose an inclusive or exclusive comparison.','A pass starts at 10. Does a score of exactly 10 pass?','Delivery is free from $25. Predict the outcome for $24, $25 and $26.','Only $24 pays. Ask which result changes when >= becomes >.'],
+ ['Loops','loops','classroom/loops','Trace the start and stop values of a loop.','Which values does range(2, 6) visit?','Change the stop value so the loop includes 6. Explain the change.','The original visits 2, 3, 4, 5. Use range(2, 7) because the stop is excluded.'],
+ ['Count matching inputs','loops','classroom/loops','Combine a decision with a loop.','When should a counter be set to zero?','Count even inputs 5, 8, 2 and 7. Write the counter after each input.','Initialise once before the loop. The trace is 0, 1, 2, 2.'],
+ ['Sum selected values','decisions','classroom/decisions','Apply selection during repeated input.','How does adding a value differ from counting it?','Write a loop summing odd inputs 3, 4 and 5. Try three even inputs next.','The first sum is 8. The second stays at 0. Check that the final print is outside the loop.']
+ ],
+ h2:[
+ ['Base case','recursion','classroom/recursion','Identify when a recursive function stops.','What should a countdown starting at zero return?','Give a base condition and a smaller argument for a countdown from a non-negative integer.','For a countdown to zero, stop at n == 0 and pass n − 1 on each recursive call.'],
+ ['Call order','recursion','trace','Trace the calls before any returns.','How many calls does count(3) make, including the base case?','Sketch the waiting calls for count(2) without the visualiser.','Four calls for 3. For 2 the arguments are 2, 1 and 0.'],
+ ['Return order','recursion','trace','Explain which computation waits for the next return.','Set the increment to 2. Predict the result for 3.','List the returns if the base returns zero. Why are there only three additions?','Returns are 0, 2, 4, 6. The base call performs no addition.'],
+ ['Repair a countdown','recursion','practice/countdown/4/python','Make progress towards a reachable base case.','What if a recursive call passes n unchanged?','Repair it for non-negative n. Test 4 and 0.','Pass n − 1 and stop at zero. The two tests need five calls and one call respectively.'],
+ ['Translate to a loop','recursion','trace','Replace a recursive trace with an iterative algorithm.','Where does an iterative solution keep the partial result?','Replace repeated addition by 2 with a loop for n steps, starting from zero.','Initialise total to zero, add 2 exactly n times and return total. Include n = 0.'],
+ ['Independent transfer','recursion','classroom/recursion','Apply recursion to a new problem.','How can a sum reuse the answer for a smaller input?','Write a recursive sum of the first n positive integers. Test 0 and 4.','Return 0 at zero. Otherwise return n plus the sum for n − 1. Expect 0 and 10.']
+ ]
+};
+const starterName={g3:'Sec 3 G3 · Python',h2:'JC1 H2 · Recursion'};
+const trialOffsets=[-18,-17,-14,-10,-7,-3,0,1,7,30,60,90];
+const trialDay=value=>{
+ if(!/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(value))return null;
+ const d=Date.parse(value+'T00:00:00Z')/86400000;
+ return Number.isInteger(d)&&recallDate(d)===value&&value>='2025-01-01'?d:null
+};
+const trialRoll=n=>Number.isSafeInteger(n)&&n>0;
+function validTrial(t){
+ return t&&Number.isInteger(t.day)&&t.day>=trialDay('2025-01-01')&&t.day<=trialDay('2099-12-31')&&
+  Array.isArray(t.sizes)&&[1,2].includes(t.sizes.length)&&t.sizes.every(trialRoll)&&Array.isArray(t.done)&&
+  t.done.length===12*t.sizes.length&&t.done.every(d=>d===null||Number.isInteger(d)&&d>0&&d<=50000)
+}
+function trialEvents(course,t){
+ const title=['Baseline paper',...starterUnits[course].map((u,i)=>'Lesson '+(i+1)+' · '+u[0]),'Immediate paper','Day 7 review','Day 30 review','Day 60 review','Day 90 paper'];
+ return trialOffsets.map((offset,i)=>({date:t.day+offset,title:title[i],i,
+  minutes:i===0||i===7||i===11?course==='g3'?20:25:i<7?15:10,
+  done:t.sizes.map((_,j)=>t.done[i*t.sizes.length+j])}))
+}
+function starterState(s){
+ const state={course:'g3',full:false,step:0,units:{g3:0,h2:0},trials:{}};
+ s.st=state;
+ if(!s.demo){
+  s.stSlot='world-teaching-v1-'+s.peSlot.slice('world-forecasts-v1-'.length);
+  try{
+   const data=JSON.parse(localStorage.getItem(s.stSlot)||'{}');
+   if(data.course==='h2')state.course='h2';
+   state.full=data.full===true;
+   if([0,1,2].includes(data.step))state.step=data.step;
+   for(const k of ['g3','h2']){
+    const i=data.units?.[k];
+    if(Number.isInteger(i)&&i>=0&&i<6)state.units[k]=i;
+    if(validTrial(data.trials?.[k]))state.trials[k]=data.trials[k]
+   }
+  }catch{$('stSave').textContent='Could not read settings. This session can continue without saved plans.'}
+ }
+ const hash=location.hash;
+ if(['#warnings','#effectiveness','#knowledge','#intel','#support','#mastery','#assigned','#roster'].includes(hash))state.full=true;
+ if(['#starter','#trial','#g3','#h2'].includes(hash))state.full=false;
+ if(hash==='#g3'||hash==='#h2')state.course=hash.slice(1);
+ if(['g3','h2'].includes($('stEntry').value)){state.course=$('stEntry').value;state.step=0;state.full=false}
+ s.trialView=hash==='#trial';
+ s.stSignature='';
+ if(!s.demo&&$('stEntry').value)saveStarter();
+ $('stHelp').open=$('stAnswer').open=$('stExplain').open=false;
+ $('stFeedback').textContent='';
+ $('stPath').value=state.course;
+ renderStarter(true)
+}
+function saveStarter(){
+ const s=session;
+ if(!s.demo)try{
+  localStorage.setItem(s.stSlot,JSON.stringify(s.st));
+  $('stSave').textContent=''
+ }catch{$('stSave').textContent='Plan not saved. Storage is unavailable or full. Export your log before leaving.'}
+}
+function setStarter(view){
+ const s=session;
+ s.st.full=view==='full';s.trialView=view==='trial';
+ if(!s.demo)saveStarter();
+ renderStarter(false);
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search)
+}
+function refreshStarter(){
+ const s=session;
+ if(!s?.st||s.st.full)return;
+ const {course,units}=s.st,key=starterUnits[course][units[course]][1],today=recallToday();
+ const dup=duplicateSeats(rows),list=[];
+ for(const r of rows){
+  if(dup.includes(r.seat))continue;
+  const rec=r.records.find(v=>v.key===key),task=seatRevision(r).find(v=>v.key===key);
+  const checks=seatChecks(r).map(x=>x.path||x).filter(x=>x.key===key&&x.due&&x.due<=today);
+  const follow=seatWork(r).find(x=>x.key===key&&!x.flags.pass);
+  const due=checks[0];
+  const reason=due?'Check due '+recallDate(due.due):follow?'Follow-up · '+follow.state:
+   task?.reason||(rec.retry?'Checkpoint retry pending.':rec.repeat?'Quiz retry pending.':'');
+  if(reason)list.push({r,reason,assign:!due&&task&&!s.tasks?.[r.id]?.[followCode(task)]?task:null,due:!!due})
+ }
+ list.sort((a,b)=>Number(b.due)-Number(a.due)||a.r.seat-b.r.seat);
+ const sig=JSON.stringify([course,key,rows.length,dup,list.map(a=>[a.r.id,a.r.seat,a.reason,a.assign])]);
+ if(s.stSignature!==sig){
+  s.stSignature=sig;
+  $('stSummary').textContent=rows.length+' sharing · '+list.length+' to review for '+topics.find(t=>t[0]===key)[2]+'. '+
+   (dup.length?'Verify duplicate seats '+dup.join(', ')+' first. They are excluded. ':'')+
+   (!list.length?'No matching alert. Use the exit question with everyone.':'Check one example privately before assigning more work.');
+  const host=$('stSeats');host.replaceChildren();
+  for(const a of list){
+   const block=el(host,'div','','stBlock');
+   el(block,'b','Seat '+a.r.seat+' · '+a.reason);
+   el(block,'p',a.due?'Check access first. Ask for an independent attempt in My assignments.':'Ask the student to explain where they became uncertain. Try a fresh example.');
+   if(a.assign){
+    const b=el(block,'button','Assign revision to seat '+a.r.seat,'assignStep');
+    b.onclick=async()=>{
+     if(s!==session||s.editing)return;
+     $('stFeedback').textContent='Saving…';
+     const result=await saveFollow(a.r,[a.assign]);
+     if(s===session)$('stFeedback').textContent=result||'Refresh and check the assignment.'
+    }
+   }
+  }
+ }
+ const plan=s.st.trials[course],reminder=$('stReminder');
+ reminder.hidden=!plan;
+ if(plan){
+  const summary=trialSummary(course,plan,today);
+  $('trSharing').textContent=(s.demo?'Fictional seats':'Shared seats')+' · '+rows.filter(r=>!dup.includes(r.seat)).length+' unique · '+dup.length+' duplicate seat numbers. Sharing and assessment attendance are separate from enrolment.';
+  reminder.textContent='Trial · '+summary;
+  if(s.trialView&&!$('trLive').hidden&&s.trialToday!==today)drawDates()
+ }
+}
+function renderStarter(rebuild){
+ const s=session,a=s.st,course=a.course,unit=a.units[course],step=a.step;
+ $('advanced').hidden=!a.full;
+ $('stHeading').textContent=a.full?'Class progress':s.trialView?'Trial planner':'Teacher Starter Mode';
+ $('starter').hidden=a.full;
+ $('stSimple').setAttribute('aria-pressed',!a.full&&!s.trialView);
+ $('stFull').setAttribute('aria-pressed',a.full);
+ $('stTrial').setAttribute('aria-pressed',s.trialView);
+ $('stRoutine').hidden=s.trialView;$('trial').hidden=!s.trialView;$('stUnit').hidden=s.trialView;
+ $('stPath').value=course;
+ const lessons=starterUnits[course],lesson=lessons[unit];
+ if(rebuild){
+  $('stLesson').replaceChildren();
+  lessons.forEach((u,i)=>mapChoice($('stLesson'),i,(i+1)+' · '+u[0]));
+  trialEditor()
+ }
+ $('stLesson').value=unit;
+ for(const b of $('stSteps').children)b.setAttribute('aria-pressed',Number(b.dataset.step)===step);
+ $('stLabel').textContent='Lesson '+(unit+1)+' of 6 · 15 minutes';
+ $('stTitle').textContent=lesson[0];$('stAim').textContent=lesson[3];
+ $('stLink').href='./#'+lesson[2];$('stCopy').textContent='Copy activity link';
+ $('stSetup').textContent=(s.demo?'Sample only. Try the activity, then review fictional seats. ':'Check your class code and seats before teaching. ')+
+  (course==='g3'?'Use only the selected topic. Stop after its checkpoints and skip longer trails and missions.':'Start once students can use functions, loops and lists. Ask them to draw each call before stepping through it.');
+ for(const [i,id] of ['stPlan','stTeach','stReview'].entries())$(id).hidden=i!==step;
+ $('stAnswer').open=false;$('stFeedback').textContent='';
+ const host=$('stPrompts');host.replaceChildren();
+ for(const [when,prompt] of [['3 min · Predict',lesson[4]],['9 min · Practise','Open the student activity. Work in pairs, swap roles and change one input. Keep student profiles separate.'],['3 min · Exit alone',lesson[5]]]){
+  const block=el(host,'div','','stBlock');el(block,'b',when);el(block,'p',prompt)
+ }
+ $('stKey').textContent=lesson[6];
+ $('stBack').hidden=step===0;
+ $('stNext').textContent=['Teach this lesson →','Review class →',unit===5?'Return to lesson 1':'Prepare next lesson →'][step];
+ refreshStarter()
+}
+function moveStarter(step,unit){
+ const a=session.st;
+ a.step=step;
+ if(unit!==undefined)a.units[a.course]=unit;
+ saveStarter();renderStarter(false)
+}
+$('stSimple').onclick=()=>setStarter('simple');
+$('stFull').onclick=()=>setStarter('full');
+$('stTrial').onclick=$('stReminder').onclick=()=>setStarter('trial');
+$('stCopy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('stLink').href);$('stCopy').textContent='Activity link copied'}
+ catch{$('stCopy').textContent='Right-click the activity to copy its link'}
+};
+$('stPath').onchange=()=>{
+ const a=session.st;a.course=$('stPath').value;a.step=0;
+ saveStarter();renderStarter(true)
+};
+$('stLesson').onchange=()=>moveStarter(0,+$('stLesson').value);
+for(const b of $('stSteps').children)b.onclick=()=>moveStarter(+b.dataset.step);
+$('stBack').onclick=()=>moveStarter(session.st.step-1);
+$('stNext').onclick=()=>{
+ const a=session.st;
+ if(a.step===2)moveStarter(0,(a.units[a.course]+1)%6);else moveStarter(a.step+1)
+};
+function trialSummary(course,t,today){
+ const events=trialEvents(course,t),open=events.filter(e=>e.done.includes(null));
+ const next=open[0];
+ if(!next)return 'All 12 milestones complete. Compare the three papers.';
+ const late=open.filter(e=>e.date<today).length;
+ return (late?late+' overdue · ':next.date===today?'Today · ':'Next · ')+next.title+' · '+recallDate(next.date)+' · '+(12-open.length)+'/12 complete'
+}
+function trialAdvice(){
+ const two=$('trDesign').value==='2';
+ $('trSecond').hidden=!two;
+ $('trAdvice').textContent=two?'Use two comparable classes studying the same unit. Compare changes in class means, even when enrolments differ.':'Follow one class from baseline to day 90. Progress can reflect teaching, practice or maturation. There is no comparison class.';
+ $('trArms').textContent=two?'After both baselines, flip a coin to designate the World class. Give the other class ordinary practice on the same topics and dates for equal time, preferably with the same teacher. Keep it outside World until after day 90. Mark each group separately here.':'Give your class the World lessons. Compare each learner with their own starting score. Record other instruction and extra practice. Treat results as a pilot, not a causal estimate.'
+}
+function trialEditor(edit=false){
+ const s=session,course=s.st.course,t=s.st.trials[course];
+ $('trSharing').textContent='';
+ $('trLabel').textContent=starterName[course];
+ $('trStorage').textContent=s.demo?'Fictional class · Try a plan here. It resets on exit.':'This browser saves the pathway, plan, enrolments and completion dates for this class. No student names or marks are saved by the planner.';
+ $('trScope').textContent=course==='g3'?'G3 · 20 minutes per paper. Test sequence, updates, decisions and loops only.':'H2 · 25 minutes per paper. Test calls and returns, termination, iterative translation and recursive transfer.';
+ $('trLive').hidden=$('trScores').hidden=!t||edit;
+ $('trForm').hidden=!!t&&!edit;
+ $('trDesign').value=String(t?.sizes.length||1);
+ $('trSize').value=t?.sizes[0]||20;
+ $('trOther').value=t?.sizes[1]||20;
+ $('trDate').value=recallDate(t?.day??(recallToday()+18));
+ $('trStart').textContent=edit?'Save plan':'Create trial plan';
+ $('trCancel').hidden=!edit;
+ $('trDesign').disabled=!!t&&t.done.some(d=>d!==null);
+ $('trError').textContent=$('trResults').textContent='';
+ $('trInputs').replaceChildren();$('trDates').replaceChildren();$('trDescription').textContent=$('trToday').textContent='';
+ $('trNotes').open=$('trScores').open=false;
+ trialAdvice();
+ if(!t||edit)return;
+ $('trSchedule').open=true;
+ $('trDescription').textContent='World · '+t.sizes[0]+' enrolled'+(t.sizes.length===2?'   /   Comparison · '+t.sizes[1]+' enrolled':'   /   One class')+'. Dates in Singapore time. Adjust day 0 to suit school terms. Mark each milestone after delivery. Import the calendar once for reminders. Later changes do not sync.';
+ drawDates();
+ for(const [i,n] of t.sizes.entries()){
+  const box=el($('trInputs'),'fieldset');el(box,'legend',(i?'Comparison':'World')+' · '+n+' enrolled');
+  const line=el(box,'div','','row');
+  for(const label of ['Matched students','Baseline','Immediate','Day 90']){
+   const input=el(el(line,'label',label),'input');
+   input.type='number';input.autocomplete='off';input.min=label==='Matched students'?1:0;
+   input.max=label==='Matched students'?n:20;input.step=label==='Matched students'?1:'any';
+   input.oninput=()=>{$('trResults').textContent=''}
+  }
+ }
+}
+function drawDates(){
+ const s=session,course=s.st.course,t=s.st.trials[course],today=recallToday();
+ s.trialToday=today;
+ $('trCalendar').disabled=!t.done.includes(null);
+ $('trToday').textContent=trialSummary(course,t,today);
+ const host=$('trDates');host.replaceChildren();
+ for(const e of trialEvents(course,t)){
+  const item=el(host,'div','','row stBlock');
+  const note=el(item,'div');
+  el(note,'b',e.title);
+  el(note,'small',recallDate(e.date)+' · '+e.minutes+' min'+(e.done.includes(null)?e.date<today?' · Overdue':e.date===today?' · Due today':'':' · Complete'));
+  if(e.i>0&&e.i<7){
+   const link=el(note,'a','Prepare lesson');
+   link.href='#starter';link.onclick=ev=>{ev.preventDefault();setStarter('simple');moveStarter(0,e.i-1);$('stTitle').scrollIntoView({block:'center'})}
+  }
+  const buttons=el(item,'div','','row end');
+  e.done.forEach((day,j)=>{
+   const arm=j?'Comparison':'World';
+   const b=el(buttons,'button',day?arm+' ✓ '+recallDate(day):'Mark '+arm);
+   b.setAttribute('aria-pressed',!!day);
+   b.setAttribute('aria-label',(day?'Undo ':'Mark ')+arm+' · '+e.title);
+   b.onclick=()=>{
+    t.done[e.i*t.sizes.length+j]=day?null:recallToday();
+    saveStarter();drawDates();refreshStarter();
+    $('trDates').querySelectorAll('button')[e.i*t.sizes.length+j].focus({preventScroll:true})
+   }
+  })
+ }
+}
+$('trDesign').onchange=trialAdvice;
+$('trStart').onclick=()=>{
+ const s=session,a=s.st,old=a.trials[a.course];
+ const sizes=[+$('trSize').value];if($('trDesign').value==='2')sizes.push(+$('trOther').value);
+ const day=trialDay($('trDate').value);
+ if(!day||!sizes.every(trialRoll)){
+  $('trError').textContent='Enter a whole enrolment of at least one for each class and a date from 2025 to 2099.';return
+ }
+ a.trials[a.course]={day,sizes,done:old?.sizes.length===sizes.length?old.done:Array(12*sizes.length).fill(null)};
+ saveStarter();trialEditor();refreshStarter()
+};
+$('trEdit').onclick=()=>trialEditor(true);
+$('trCancel').onclick=()=>{trialEditor();refreshStarter()};
+$('trReset').onclick=()=>{
+ if(!confirm('Remove the plan and completion dates for this pathway on this browser? Export your log first. Class progress is unchanged.'))return;
+ const a=session.st;delete a.trials[a.course];saveStarter();trialEditor();refreshStarter()
+};
+function trialChanges(values,n){
+ const [matched,base,early,late]=values;
+ if(values.length!==4||!trialRoll(matched)||matched>n||![base,early,late].every(x=>Number.isFinite(x)&&x>=0&&x<=20))return null;
+ return [early-base,late-base,late-early]
+}
+$('trCompare').onclick=()=>{
+ const host=$('trResults'),a=session.st,t=a.trials[a.course],results=[];
+ host.replaceChildren();
+ for(const [i,n] of t.sizes.entries()){
+  const values=[...$('trInputs').children[i].querySelectorAll('input')].map(input=>input.valueAsNumber);
+  const change=trialChanges(values,n);
+  if(!change){host.textContent='For each class enter a whole matched count from 1 to enrolment and three means from 0 to 20.';return}
+  results.push({change,count:values[0]})
+ }
+ const signed=x=>(x>0?'+':'')+x.toFixed(2);
+ function show(title,v){
+  const block=el(host,'div','','stBlock');el(block,'b',title);
+  el(block,'p','Immediate gain '+signed(v[0])+' · Day 90 gain '+signed(v[1])+' · Change since immediate '+signed(v[2])+' marks')
+ }
+ results.forEach(({change,count},i)=>show((i?'Comparison':'World')+' · '+count+' of '+t.sizes[i]+' matched',change));
+ if(results.length===2)show('World minus comparison',results[0].change.map((v,i)=>v-results[1].change[i]));
+ el(host,'p',results.length===1?'A gain describes change in this class. Other teaching or practice may explain it.':'A positive difference favours World. With one class per condition, teacher or class differences can explain the result.');
+ if(results.some((r,i)=>r.count<t.sizes[i]))el(host,'p','Some learners are missing. Check who missed a paper before interpreting this result.','notice')
+};
+$('trLog').onclick=()=>{
+ const a=session.st,t=a.trials[a.course];
+ exportSupport([['Course','Group','Enrolled','Milestone','Planned SGT','Marked done SGT','Minutes planned','Actual minutes','Attended','Extra teacher minutes','Notes'],
+ ...trialEvents(a.course,t).flatMap(e=>e.done.map((day,i)=>[a.course.toUpperCase(),i?'Comparison':'World',t.sizes[i],e.title,recallDate(e.date),day?recallDate(day):'',e.minutes,'','','','']))],a.course+'-trial.csv')
+};
+$('trCalendar').onclick=()=>{
+ const s=session,course=s.st.course,t=s.st.trials[course];
+ const compact=d=>recallDate(d).replaceAll('-','');
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+ const salt=syncHex(crypto.getRandomValues(new Uint8Array(8)));
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ComputingSG//Classroom Trial//EN','CALSCALE:GREGORIAN'];
+ for(const e of trialEvents(course,t))if(e.done.includes(null)){
+  lines.push('BEGIN:VEVENT','UID:'+salt+'-'+e.i+'@computing.sg','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+compact(e.date),'DTEND;VALUE=DATE:'+compact(e.date+1),
+   'SUMMARY:'+course.toUpperCase()+' trial - '+e.title,'TRANSP:TRANSPARENT','BEGIN:VALARM','TRIGGER:-PT12H','ACTION:DISPLAY','DESCRIPTION:Trial milestone tomorrow','END:VALARM','END:VEVENT')
+ }
+ lines.push('END:VCALENDAR','');
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));
+ link.download=course+'-classroom-trial.ics';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+};
+function clearStarter(){
+ for(const id of ['trSharing','stSeats','stFeedback','stSummary','stSave','stReminder','stPrompts','trDates','trInputs','trToday','trDescription','trResults','trError','stLesson','stKey','stAim','stTitle','stSetup'])$(id).replaceChildren();
+ for(const id of ['trDate','trSize','trOther'])$(id).value='';
+ $('stLink').removeAttribute('href');$('starter').hidden=true;$('trial').hidden=true
+}
+
 function showDesk(s){
  session=s;resetFilters();$('insights').open=!!s.demo;if(s.demo){taskSample(s);peSample(s,recallToday())}
  if(location.hash==='#effectiveness')$('effectiveness').open=true;
@@ -3692,9 +4141,10 @@ function showDesk(s){
  $('exit').textContent=s.demo?'Exit sample':'Sign out';
  $('roomKey').textContent=s.demo?'':format(s.room);
  $('time').textContent=s.demo?'Sample data':'Loading…';$('copyRoom').textContent='Copy code';
- render()
+ starterState(s);render()
 }
 function exitDesk(){
+ clearStarter();$('stEntry').value='';
  intelMode='teach';intelSkill='';intelLimit=4;$('intelInfo').open=false;
  $('insights').open=false;$('insMode').value='first';$('insDay').value='2';$('insSkill').value=$('insBase').value='';
  $('compareDay').value='2';$('effectFilter').value='';
@@ -3776,6 +4226,7 @@ $('closeClass').onclick=async()=>{
  try{
   s.auth=null;const who=await teacherAuth(s);
   await teacherRoom(s,'DELETE');removed=true;peClear(s);
+  try{localStorage.removeItem(s.stSlot)}catch{}
   await firebaseAccount('delete',{idToken:who.idToken});
   exitDesk();$('msg').textContent='Class closed. The shared summaries and teacher sign-in were deleted.'
  }catch{
