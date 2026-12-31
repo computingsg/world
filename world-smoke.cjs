@@ -176,6 +176,19 @@ async function revisionCheck(browser,url,width){
    return [stages,checks]
   });
   assert.deepEqual(coverage,[30,66]);
+  assert(await p.evaluate(()=>{
+   const codes=new Set();
+   for(const [i,keys] of reviewKeys.entries())for(const [j,key] of keys.entries()){
+    const code=followCode({kind:'stage',stage:[i,j]});codes.add(code);
+    if(decodeFollow(code).key!==key)return false
+   }
+   for(const kind of ['quiz','retry'])for(const key of classTopics)for(const j of [0,1,2]){
+    const code=followCode({kind,key,j});codes.add(code);
+    const x=decodeFollow(code);if(x.key!==key||x.kind!==kind||x.j!==j)return false
+   }
+   const newer='bbbbbbbbbbbbbbbb:00000000',old='aaaaaaaaaaaaaaaa:00000000';
+   return codes.size===162&&followList({fs54:newer},{fs54:{pass:old}})[0].state==='Assigned'&&!decodeFollow('fs59')
+  }));
   await p.goto(url+'#rescue');await p.click('.rBody .lumiHint');
   await p.click('.revAlert');await p.waitForSelector('.revCard[data-topic=steps]');
   await p.click('.revLesson summary');await p.click('.revFollow');
@@ -220,7 +233,7 @@ async function testAssignments(t,p){
  async function update(){
   await t.waitForFunction(()=>!session.reading);await t.evaluate(()=>refresh());
  }
- const shared=()=>[revisionPlan.toString(),revisionPath.toString(),matchingFlags.toString(),revisionSkills,reviewKeys,revisionStages];
+ const shared=()=>[followKeys,decodeFollow.toString(),followCode.toString(),followList.toString(),revisionPlan.toString(),revisionPath.toString(),matchingFlags.toString(),revisionSkills,reviewKeys,revisionStages];
  assert.deepEqual(await t.evaluate(shared),await p.evaluate(shared));
  await t.click('#compose');await t.click('#chooseAll');await save();
  assert.equal(await t.locator('#jobSelect option').count(),6);
@@ -278,7 +291,49 @@ async function testAssignments(t,p){
  await p.locator('.xMain .xDial').evaluate(n=>{n.value='2';n.dispatchEvent(new Event('input'))});
  await p.click('.xMain .xRun');await p.click('.revBack');
  assert(await p.evaluate(()=>journey[5]===15&&studentRevision()[0]?.key==='design'));
- await p.locator('.revReturn').first().click();await p.waitForSelector('.xMain .xDial');
+ // Assign one recommendation, then the remaining two as a single action.
+ await t.click('#jobRows button');
+ await t.click('.seatStep[data-topic=design] button.assignStep');
+ await t.waitForSelector('.followHistory [data-code=fs54]');
+ assert.equal(await t.locator('.seatStep[data-topic=design] button').count(),0);
+ await t.click('.assignSet');
+ await t.waitForFunction(()=>document.querySelectorAll('.followHistory [data-code]').length===3);
+ await t.click('#dismiss');
+ assert.equal(await t.locator('#followRows tr').count(),3);
+ assert.match(await t.textContent('#followStats'),/0 of 3/);
+ await p.click('.myTaskLink');
+ await p.waitForFunction(()=>document.querySelectorAll('.myTasks .assignedCard').length===3,null,{timeout:65000});
+ const ready=()=>p.waitForFunction(()=>!syncSession.sending&&!syncSession.events?.size,null,{timeout:55000});
+ assert(await p.evaluate(async()=>{
+  const s=syncSession,w=await s.backend.identity(),path='rooms/'+s.room.code+'/',v=s.work.fs54;
+  const denied=async(name,value)=>{try{await classRequest(w,path+name,'PUT',value);return false}catch{return true}};
+  return !!v&&await denied('tasks/'+w.uid+'/fs54',v)&&await denied('evidence/'+w.uid+'/fs54/pass','0000000000000000:00000000')&&
+   await denied('evidence/'+w.uid+'/fs54/answer',v)&&await denied('evidence/'+s.room.owner+'/fs54/pass',v)
+ }));
+ const stage='.assignedCard[data-code=fs54]';
+ await p.click(stage+' summary');await p.click(stage+' .startFollow');
+ await p.waitForSelector('.followBanner');await ready();await update();
+ assert.match(await t.textContent('#followRows [data-code=fs54]'),/Started/);
+ const dial=async v=>{
+  await p.locator('.xMain .xDial').evaluate((n,v)=>{n.value=v;n.dispatchEvent(new Event('input'))},String(v));
+  await p.click('.xMain .xRun')
+ };
+ await p.click('.xMain .lumiHint');await dial(2);
+ await p.waitForSelector('.tryFollow');await ready();await update();
+ assert.match(await t.textContent('#followRows [data-code=fs54]'),/Needs another try/);
+ await t.selectOption('#followFilter','retry');assert.equal(await t.locator('#followRows tr').count(),1);
+ await t.selectOption('#followFilter','');
+ await p.click('.tryFollow');await p.waitForSelector('.followBanner');await dial(6);
+ await p.waitForSelector('.backFollow');await ready();await update();
+ assert.match(await t.textContent('#followRows [data-code=fs54]'),/Passed independently.*Retry pending/);
+ assert(await p.evaluate(()=>journey[5]===15));
+ await p.click('.backFollow');
+ await p.click('.assignedCard[data-code=fr041] .startFollow');await p.waitForSelector('.rPick');
+ await p.locator('.rPick').nth(2).click();await p.click('.rCheck');await p.waitForSelector('.backFollow');
+ await ready();await p.click('.backFollow');await update();
+ assert.match(await t.textContent('#followRows [data-code=fr041]'),/Passed independently/);
+ await p.click(stage+' .revReturn');await p.waitForSelector('.xMain .xDial');
+ console.log('Follow-ups OK',local?'staged':'live','one click, batch, isolated evidence, supported correction, new independent attempt, original pending');
  assert.match(p.url(),/#mission\/starfall-spires$/);
  await p.locator('.xMain .xDial').evaluate(n=>{n.value='5';n.dispatchEvent(new Event('input'))});
  await p.click('.xMain .xRun');
@@ -290,8 +345,8 @@ async function testAssignments(t,p){
  assert.equal(await t.locator('#seatPlan .seatStep').first().getAttribute('data-topic'),'recursion');
  await t.click('#dismiss');
  await p.evaluate(()=>myRevision());
- await p.waitForSelector('.revCard[data-topic=recursion]');assert.equal(await p.locator('.revCard[data-topic=design]').count(),0);
- await p.locator('.revReturn').first().click();await p.waitForSelector('.sigTiles');
+ await p.waitForSelector('.assignedCard[data-code=fr041]');assert.equal(await p.locator('.revCard[data-topic=design]').count(),0);
+ await p.click('.assignedCard[data-code=fr041] .revReturn');await p.waitForSelector('.sigTiles');
  assert.match(p.url(),/#signals\/recursion\/2$/);
  const picks=await p.evaluate(()=>{
   const task=signalTask('recursion',1,signalBook.recursion.turn),labels=[...document.querySelectorAll('.sigTiles b')].map(n=>n.textContent);
@@ -300,7 +355,7 @@ async function testAssignments(t,p){
  for(const index of picks)await p.locator('.sigTiles button').nth(index).click();
  await p.click('.sigDeck .xTools .xRun');await p.click('.revBack');
  assert.equal(await p.locator('.revCard[data-topic=recursion]').count(),0);
- await p.click('.revReturn');await p.waitForSelector('.prediction');
+ await p.click('.assignedCard[data-code=fq030] .revReturn');await p.waitForSelector('.prediction');
  const correct=await p.evaluate(()=>checks.loops[0]);
  await p.getByRole('button',{name:correct,exact:true}).click();
  await p.click('.revBack');assert.equal(await p.locator('.revCard').count(),0);
@@ -308,6 +363,13 @@ async function testAssignments(t,p){
  await update();await t.click('#jobRows button');
  assert.equal(await t.locator('#seatPlan .seatStep').count(),0);await t.click('#dismiss');
  console.log('Revision OK',local?'staged':'live','Firebase evidence restored, teacher and student plans aligned, practice isolated, stage, checkpoint and quiz resolved');
+ assert.match(await t.textContent('#followStats'),/2 of 3 passed independently · 2 also solved/);
+ await t.selectOption('#followFilter','open');assert.equal(await t.locator('#followRows tr').count(),1);
+ assert.match(await t.textContent('#followRows tr'),/Assigned.*Solved/);
+ t.once('dialog',d=>d.accept());await t.locator('#followRows tr button').last().click();
+ await t.waitForFunction(()=>!session.editing&&document.querySelectorAll('#followRows tr').length===0);
+ await t.selectOption('#followFilter','passed');assert.equal(await t.locator('#followRows tr').count(),2);
+ console.log('Follow-up tracker OK',local?'staged':'live','two skills independently passed and original tasks solved, one unattempted revision withdrawn');
  const id=await t.locator('#jobSelect option').filter({hasText:'The Coral Watch'}).getAttribute('value');
  await t.selectOption('#jobSelect',id);await t.waitForFunction(()=>!session.reading);
  t.once('dialog',d=>d.accept());await t.click('#withdraw');await t.waitForFunction(()=>jobs().length===6);
@@ -340,7 +402,9 @@ async function teacherCheck(browser,url,real){
   assert.equal(await t.locator('#seatPlan .seatStep').count(),0);
   assert.match(await t.textContent('#profile p'),/30 \/ 30 stages.*66 \/ 66/);
   await t.click('#dismiss');await t.locator('#body button').nth(1).click();await t.waitForSelector('#seatPlan .seatStep');await fit(t);
-  await t.click('#dismiss');await t.selectOption('#realm','1');await t.selectOption('#filter','retry');
+  await t.locator('#seatPlan .seatStep button').first().click();await t.waitForSelector('.followHistory [data-code]');await fit(t);
+  await t.click('#dismiss');assert.equal(await t.locator('#followRows tr').count(),1);
+  await t.selectOption('#realm','1');await t.selectOption('#filter','retry');
   assert((await t.locator('#body tr').count())<8);
   await t.click('#reset');await t.fill('#search','8');assert.equal(await t.locator('#body tr').count(),1);
   await t.click('#exit');assert.equal(await t.locator('#body tr').count(),0);

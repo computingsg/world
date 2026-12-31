@@ -879,6 +879,11 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .revFollow small{color:#87f7da;font-size:10px;margin-bottom:4px}.revReturn{color:#08635c;min-height:44px;text-align:left;font-size:15px}
 .revFollow:focus-visible,.revReturn:focus-visible,.revLesson summary:focus-visible{outline:3px solid #1080cf;outline-offset:3px}
 .revisionLink{white-space:normal;text-align:left}.revAlert{display:block;color:inherit;margin:6px 0;min-height:40px;font-weight:700;text-decoration:underline;font-size:14px}
+.assignedRevision{margin:16px 0}.assignedRevision h3{margin-bottom:0}.assignedRevision p{font-size:14px}
+.assignedCard{background:white;border:1px solid #acd4d2;border-left:5px solid #007d73;border-radius:15px;padding:14px;margin-bottom:12px}
+.assignedCard>small{display:block;color:#11675e;font-weight:650;margin:5px 0}
+.assignedCard>b{display:block;font-size:18px}.followBanner,.followOutcome{display:block;background:#d3fbef;color:#063d3c;border-radius:10px;font-size:14px;line-height:1.4;font-weight:650;margin:8px 0;padding:10px}
+#modal .backFollow,#modal .tryFollow{margin-top:8px;display:block;white-space:normal}
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
 <header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>ComputingSG</small>Atlas</div></div>
@@ -2008,7 +2013,7 @@ function rescueLink(p){
  add(b,'small','Debug five Python programs and launch the ship')
 }
 $('sos').onclick=()=>current?allMissions():rescue();
-function rescue(pythonFirst=false,drill=null,short=false){
+function rescue(pythonFirst=false,drill=null,short=false,follow=null){
  if(current!==0||inFlight)show(0);
  const runtime=pythonEngine(),drafts=[];let pythonMode=pythonFirst===true;
  const modal=$('modal'),p=panel('Rescue the Orchid','ComputingSG   /   Python mission');
@@ -2034,7 +2039,7 @@ function rescue(pythonFirst=false,drill=null,short=false){
   return short?flightPath(0,pythonMode):drill?drillRoute(drill.id,drill.args,pythonMode):pythonMode?'python':'rescue'
  }
  function switchTo(next){
-  if(airborne)return;
+  if(airborne||follow&&next!==drill)return;
   if(waiting){runtime.stop();waiting=false}
   drill=next;solved=false;settled=false;
   pinRoute(route());challenge()
@@ -2047,6 +2052,7 @@ function rescue(pythonFirst=false,drill=null,short=false){
  function resume(){switchTo(null)}
  function settings(){
   box.replaceChildren();box.hidden=!drill;
+  if(follow){box.hidden=strip.hidden=nav.hidden=true;return}
   navTitle.textContent=drill?'Practice only':'Choose a system to practise';
   returnBtn.textContent=drill?(rescueLevel===5?'Back to launch →':'Back to mission →'):'';
   returnBtn.hidden=!drill;
@@ -2220,6 +2226,7 @@ function rescue(pythonFirst=false,drill=null,short=false){
     codeDrafts=drill?practiceDrafts:drafts,choicesSaved=drill?practiceChoices:guidedDrafts,fmt=s=>s.replaceAll('|',' → ');
   if(short)heading('Baya  /  Sequence',flightStops[0][1],spec.goal+(pythonMode?'':' Choose an order below and run the tests.'));
   else heading((drill?'Practice 0':'Repair 0')+(id+1)+' / 05   ·   '+lookup[spec.topic][2],spec.title,spec.goal);
+  follow?.banner(body);
   const modes=add(body,'div','','pyModes');
   for(const [i,title] of ['Guided','Edit Python'].entries()){
    const b=button(modes,title,()=>{
@@ -2259,10 +2266,10 @@ function rescue(pythonFirst=false,drill=null,short=false){
     pending(true);
     runtime.run(id,source.value,drill?.args||null,message,({rows,error})=>{
      pending(false);results.replaceChildren();
-     if(error){message(error);say(error)}
+     if(error){follow?.help();message(error);say(error)}
      else if(rows.every(r=>r.pass)){finishRepair(rows);return}
      else{
-      if(!drill)noteStage(0,id,'r');
+      if(follow)follow.help();else if(!drill)noteStage(0,id,'r');
       const fails=rows.filter(r=>!r.pass);
       add(results,'b',(rows.length-fails.length)+' / '+rows.length+' checks passed');
       for(const r of rows){
@@ -2276,7 +2283,7 @@ function rescue(pythonFirst=false,drill=null,short=false){
    }
    check=button(body,'Run Python  →',run,'rGo rCheck');
    add(body,'small','First run downloads Python (about 12 MB). Your code runs in this tab.','rTip');
-   const hints=clueBox(body,...spec.hints,()=>{if(!drill)noteStage(0,id,'h')});
+   const hints=clueBox(body,...spec.hints,()=>{if(follow)follow.help();else if(!drill)noteStage(0,id,'h')});
    button(body,'Review '+lookup[spec.topic][2]+' →',()=>lesson(spec.topic),'rReview');
    return
   }
@@ -2312,14 +2319,14 @@ function rescue(pythonFirst=false,drill=null,short=false){
   if(editor)editor.value=choicesSaved[id]?.text||'';
   choose(choicesSaved[id]?.index??0);
   check=button(body,'Run tests  →',run,'rGo rCheck');
-  const hints=clueBox(body,...spec.hints,()=>{if(!drill)noteStage(0,id,'h')});
+  const hints=clueBox(body,...spec.hints,()=>{if(follow)follow.help();else if(!drill)noteStage(0,id,'h')});
   button(body,'Review '+lookup[spec.topic][2]+' →',()=>lesson(spec.topic),'rReview');
   function run(){
    result.replaceChildren();let rows;
-   try{rows=testRepair(id,value(),spec)}catch(e){add(result,'p',e.message);say(e.message);result.scrollIntoView({block:'nearest'});return}
+   try{rows=testRepair(id,value(),spec)}catch(e){follow?.help();add(result,'p',e.message);say(e.message);result.scrollIntoView({block:'nearest'});return}
    const failed=rows.find(r=>!r.pass);
    if(failed){
-    if(!drill)noteStage(0,id,'r');
+    if(follow)follow.help();else if(!drill)noteStage(0,id,'r');
     const why=id?'For '+failed.name+', expected '+failed.expected+' but got '+failed.got+'.':failed.name+' needs '+failed.expected+' before the next action.';
     add(result,'b',rows.filter(r=>r.pass).length+' / '+rows.length+' checks passed');
     add(result,'p',why);say(why);hints?.classList.add('offer');result.scrollIntoView({block:'nearest'});return
@@ -2340,6 +2347,7 @@ function rescue(pythonFirst=false,drill=null,short=false){
     if(pythonMode)pythonOutput(log,rows);
     const prompt=add(body,'div','','drillDone');
     add(prompt,'b','EXPLAIN IT TO A FRIEND');add(prompt,'span',question(id,drill.args));
+    if(follow)return follow.finish(body,'rGo');
     button(body,'My revision →',myRevision,'rReview revBack');
     go('Try a new input  →',()=>box.querySelector('.drillNew').click());
     if(!paused)button(body,'Replay signals',()=>{modal.scrollTop=0;replaySignals()},'rReview');
@@ -3165,6 +3173,115 @@ function revisionPath(i,j){
 // End shared revision planner.
 // Keep unshared mission observations in this tab. Assignment evidence comes from the student's own row.
 const privateStages=new Set();
+// Persistent task codes use the same frozen topic order as the shared score.
+const followKeys=['steps','python','decisions','loops','recursion','search','order','structures','graphs','numbers','sheets','data','ai','knn','evaluation','networks','safety','privacy','testing','design','sql','web'];
+function followCode(item){
+ if(item.kind==='stage')return 'fs'+item.stage.join('');
+ return (item.kind==='quiz'?'fq':'fr')+String(followKeys.indexOf(item.key)).padStart(2,'0')+item.j
+}
+function decodeFollow(code){
+ if(/^fs[0-5][0-4]$/.test(code)){
+  const i=+code[2],j=+code[3];
+  return {code,key:reviewKeys[i][j],kind:'stage',stage:[i,j]}
+ }
+ if(!/^f[rq]([01][0-9]|2[01])[0-2]$/.test(code))return null;
+ const key=followKeys[+code.slice(2,4)],j=+code[4];
+ return {code,key,kind:code[1]==='q'?'quiz':'retry',j,stage:revisionStages[key]?.[j]||null}
+}
+function followList(work,history){
+ const list=[];
+ for(const [code,token] of Object.entries(work||{})){
+  const item=decodeFollow(code);
+  if(!item||!/^[a-f0-9]{16}:[0-9]{8}$/.test(token))continue;
+  const flags=matchingFlags(history?.[code],token);
+  const state=flags.pass?'Passed independently':flags.help?'Needs another try':flags.started?'Started':'Assigned';
+  list.push({...item,token,flags,state})
+ }
+ return list.sort((a,b)=>Number(!!a.flags.pass)-Number(!!b.flags.pass)||a.code.localeCompare(b.code))
+}
+function followFocus(item,name){
+ return item.kind==='stage'?revisionSkills[item.stage[0]][item.stage[1]]:name+(item.kind==='quiz'?' · Quiz':' · Checkpoint '+(item.j+1))
+}
+function myFollowups(s=syncSession){
+ if(!s?.room?.row)return [];
+ return followList(s.work,s.stageHistory)
+}
+function followCards(host){
+ const items=myFollowups();
+ if(!items.length)return;
+ const section=add(host,'section','','assignedRevision');
+ add(section,'h3','Revision from your teacher');
+ add(section,'p','Opening an assigned follow-up shares whether you started, used a hint or missed a check, and passed independently. Answers stay private. Try again in a new round after help.');
+ for(const item of items){
+  const card=add(section,'article','','assignedCard'),[i,j]=item.stage||[];
+  card.dataset.code=item.code;
+  add(card,'small',item.state);
+  add(card,'b',followFocus(item,lookup[item.key][2]));
+  const lessonBox=add(card,'details','','revLesson');
+  add(lessonBox,'summary','Revise '+lookup[item.key][2]);
+  if(item.kind==='stage')add(lessonBox,'p',i?voyages[i][j].hint:repairs[j].hints[0]);
+  add(lessonBox,'p',lookup[item.key][5]);add(lessonBox,'p',lookup[item.key][6]);
+  if(!item.flags.pass){
+   const name=item.stage?missionLabel(i)+' · '+revisionSkills[i][j]:signalTitles[signalKeys.indexOf(item.key)]+' · '+(item.j+1);
+   button(card,(item.flags.help?'Retry':'Start')+' follow-up → '+name,()=>runFollow(item),'revFollow startFollow')
+  }
+  if(item.kind==='stage'){
+   if(!taskDone(i)&&!(i?journey[i]&(1<<j):rescueLevel>j)){
+    if(myTask(i))add(card,'small','Opening the original assignment also shares stage results.');
+    button(card,'Return to original mission →',()=>{
+     if(myTask(i))(syncSession.taskConsent??={})[i]=myTask(i);
+     travelToMission(i)
+    },'revReturn')
+   }
+  }else if(item.kind==='quiz'&&again.has(item.key))button(card,'Retry original quiz →',()=>lesson(item.key,'quiz'),'revReturn');
+  else if(item.kind==='retry'&&signalBook[item.key].retry&(1<<item.j))button(card,'Retry original checkpoint →',()=>signalOpen(item.key,item.j),'revReturn')
+ }
+}
+function runFollow(item){
+ const s=syncSession,{code,token,key,stage}=item;
+ const active=()=>s&&s===syncSession&&s.room?.row&&s.work?.[code]===token;
+ if(!active())return myTasks();
+ function report(event){
+  if(!active())return false;
+  const flags=((s.stageHistory??={})[code]??={});
+  if(flags[event]===token)return true;
+  flags[event]=token;s.stageVersion=(s.stageVersion||0)+1;
+  (s.events??=new Map()).set(code+'/'+event,token);sendStageEvents(s);return true
+ }
+ const existing=matchingFlags(s.stageHistory?.[code],token);
+ if(existing.pass)return myTasks();
+ const n=(s.rounds??={})[code]??(existing.help?1:0);
+ s.rounds[code]=n+1;
+ const round={
+  assisted:false,
+  help(){
+   this.assisted=true;report('help');
+   const el=document.querySelector('.followBanner');
+   if(el)el.textContent='Finish this round, then try again without a hint.'
+  },
+  banner(host){
+   add(host,'small','Assigned follow-up · Aim for a first-check pass without hints.','followBanner')
+  },
+  finish(host,cls){
+   const ok=report(this.assisted?'help':'pass');
+   const msg=!ok?'Assignment no longer active.':this.assisted?'Solved with support. Try another round without hints.':'Passed independently. Check the original task in My assignments.';
+   add(host,'p',msg,'followOutcome');
+   if(ok&&this.assisted)button(host,'Try another round →',()=>runFollow(item),cls+' tryFollow');
+   button(host,'My assignments →',myTasks,cls+' backFollow')
+  }
+ };
+ report('started');
+ if(!stage){
+  const i=lookup[key][1];
+  return travelToMission(i,()=>signalBoard(key,item.j,i,'signals/'+key+'/'+(item.j+1),false,round))
+ }
+ const [i,j]=stage;
+ travelToMission(i,()=>{
+  if(i)return expedition(i,j,1+n%3,false,false,round);
+  const variants=[[[2],[6,3],[8],[5],[4]],[[3],[2,5],[7],[4],[6]],[[1],[4,1],[9],[6],[2]]];
+  rescue(false,{id:j,args:variants[n%3][j]},false,round)
+ })
+}
 function studentRevision(){
  if(resting)return [];
  const records=classTopics.map(key=>({key,...signalBook[key],repeat:again.has(key)}));
@@ -3196,15 +3313,16 @@ function tryFollowup(item){
  travelToMission(i,()=>i?expedition(i,j,1):rescue(false,readDrill(revisionPath(i,j))))
 }
 function renderRevision(box){
- const plan=studentRevision(),id=JSON.stringify([plan,plan.map(x=>x.stage&&!!myTask(x.stage[0])),resting,!!syncSession?.workError,!!syncSession?.backend.identity&&syncSession.room===undefined]);
+ const assigned=myFollowups(),plan=studentRevision().filter(o=>!assigned.some(v=>followCode(o)===v.code)),id=JSON.stringify([assigned,plan,plan.map(x=>x.stage&&!!myTask(x.stage[0])),resting,!!syncSession?.workError,!!syncSession?.backend.identity&&syncSession.room===undefined]);
  if(box.dataset.plan===id)return;
- box.dataset.plan=id;box.replaceChildren();
+ box.dataset.plan=id;box.replaceChildren();followCards(box);
  if(resting){
   add(box,'p','Lumi is resting. Wake Lumi to use your progress for revision suggestions.');
   button(box,'Meet Lumi',companion,'chip');return
  }
  if(syncSession?.workError)add(box,'p','Class updates unavailable. Showing the latest progress on this device.','syncError');
  if(!plan.length){
+  if(assigned.length)return;
   const title=syncSession?.backend.identity&&syncSession.room===undefined?'Checking for shared missions…':'No retries or reviews due right now.';
   add(box,'p',title,'message');
   add(box,'p','Try a checkpoint. If you use a hint or miss a check, Lumi will suggest what to practise here.');
@@ -3250,7 +3368,7 @@ function taskList(){
 function updateTaskLinks(){
  const view=document.querySelector('#modal[open] .revisionPlan');
  if(view)renderRevision(view);
- const count=taskList().filter(i=>!taskDone(i)).length;
+ const count=taskList().filter(i=>!taskDone(i)).length+myFollowups().filter(v=>!v.flags.pass).length;
  for(const b of document.querySelectorAll('.myTaskLink'))b.textContent='My assignments'+(count?' · '+count+' left':'');
  const box=document.querySelector('#modal[open] .myTasks');
  if(box)renderTasks(box)
@@ -3275,9 +3393,10 @@ function renderTasks(box){
   return
  }
  add(box,'p','Seat '+s.room.row.seat+' · '+order.filter(taskDone).length+' of '+order.length+' missions complete','message');
- if(!order.length)add(box,'p',s.work?'No missions assigned yet.':'Checking for missions…');
+ followCards(box);
+ if(!order.length&&!myFollowups().length)add(box,'p',s.work?'No missions assigned yet.':'Checking for missions…');
  if(s.workError)add(box,'p','Could not refresh assignments. Check your connection and try again.','syncError');
- if(order.length)add(box,'p','Earn the mission badge to complete each assignment. Previous badges count. Opening an assigned mission shares which stages you solve, retry or request hints for in this tab. Practice rounds and your answers stay private.','taskInfo');
+ if(order.length)add(box,'p','Earn the mission badge to complete each assignment. Previous badges count. Opening an assigned mission shares which stages you solve, retry or request hints for in this tab. Unassigned practice and your answers stay private.','taskInfo');
  for(const i of order){
   const value=myTask(i),done=taskDone(i),b=button(box,'',()=>{
    if(s!==syncSession||value!==myTask(i)){renderTasks(box);return}
@@ -3346,7 +3465,7 @@ async function sendStageEvents(s){
  }
 }
 function clearTasks(s){
- s.work=s.taskConsent=s.stageHistory=null;s.events?.clear();s.workError=false;updateTaskLinks()
+ s.work=s.taskConsent=s.stageHistory=s.rounds=null;s.events?.clear();s.workError=false;updateTaskLinks()
 }
 
 function classScore(d){
@@ -3465,7 +3584,7 @@ function classSharing(box,s){
  const section=add(box,'section','','roomShareBox');
  add(section,'h3','Share with my teacher');
  if(!s.backend.identity){add(section,'p','Class sharing needs a new 11-group Firebase passport. Your current passport still syncs.');return}
- add(section,'p','Optional across all paired devices. The class owner sees your seat number, stages, badges, stamps, quiz results, checkpoints, retries and last update. Opening work in My assignments also shares which stages you solve, retry or ask for hints on. No drafts or answers. Stop sharing here to remove your row. Disconnecting alone keeps it.');
+ add(section,'p','Optional across all paired devices. The class owner sees your seat number, stages, badges, stamps, quiz results, checkpoints, retries and last update. Opening work in My assignments also shares which stages you solve, retry or ask for hints on. Assigned revision reports starts, supported attempts and independent passes. No drafts or answers. Stop sharing here to remove your row. Disconnecting alone keeps it.');
  const controls=add(section,'div','','roomControls');roomControls(controls,s)
 }
 
@@ -5306,7 +5425,7 @@ function signalOpen(k,j,inClass=false){
  travelToMission(i,()=>signalBoard(k,j,i,path,inClass));
  if(!$('jump').hidden)pinRoute(path)
 }
-function signalBoard(k,j,i,path,inClass){
+function signalBoard(k,j,i,path,inClass,follow=null){
  const r=signalBook[k],title=signalTitles[signalKeys.indexOf(k)],turn=resting?0:r.turn;
  const t=signalTask(k,j,turn),p=returnShell(title,islands[i][1]+'  /  Signal Run  /  '+lookup[k][2],i,path);
  const deck=add(p,'div','','xDeck sigDeck'),left=add(deck,'div','','xLeft'),host=add(left,'div','','xWindow');
@@ -5319,7 +5438,7 @@ function signalBoard(k,j,i,path,inClass){
  stopReturn(unmount);
  const stations=add(left,'div','','xStages sigStages');
  const tabs=[0,1,2].map(x=>{
-  const b=button(stations,'',()=>signalOpen(k,x,inClass),'');
+  const b=button(stations,'',()=>signalOpen(k,x,inClass),'');b.disabled=!!follow;
   b.setAttribute('aria-current',x===j?'step':'false');
   return b
  });
@@ -5333,6 +5452,7 @@ function signalBoard(k,j,i,path,inClass){
  labels();
  const main=add(deck,'section','','xMain'),head=add(main,'h3',t.prompt);
  head.tabIndex=-1;head.focus({preventScroll:true});
+ follow?.banner(main);
  add(main,'pre',t.data,'xLab sigData');
  const multi=t.mode!=='one',formula=t.mode==='formula',set=t.mode==='set';
  const order=t.tiles.map((_,x)=>x);
@@ -5362,6 +5482,7 @@ function signalBoard(k,j,i,path,inClass){
  });
  const clear=button(actions,'Reset',()=>{picks.length=0;state.selected=0;feedback.replaceChildren();refresh()},'xUndo');
  function support(){
+  follow?.help();
   if(!resting&&!helped){
    Object.assign(r,markSignal(r,j,false,Date.now()));remember();labels();saved.textContent=signalStatus()
   }
@@ -5398,6 +5519,7 @@ function signalBoard(k,j,i,path,inClass){
   feedback.replaceChildren();add(feedback,'b',banner.textContent+' ✓');add(feedback,'p',t.why);
   if(!resting&&helped)add(feedback,'small','Lumi saved this for another try without clues.');
   if(!resting&&r.due>now)add(feedback,'small','Next review · '+new Date(r.due).toLocaleDateString('en-SG',{day:'numeric',month:'short'}));
+  if(follow)return follow.finish(nextRow,'xRun');
   const plan=resting?null:signalPlan(signalBook,now);
   if(helped&&!resting)next=button(nextRow,'Try without a hint →',()=>signalOpen(k,j,inClass),'xRun');
    else if(inClass)next=j===2?button(nextRow,'Exit ticket →',()=>classLesson(k,true),'xRun'):button(nextRow,'Next stage →',()=>signalOpen(k,j+1,true),'xRun');
@@ -6441,7 +6563,8 @@ function missionLink(p,i){
  const b=button(p,missionLabel(i)+'  →',()=>expedition(i),'traceLink');
  add(b,'small',islands[i][1]+' · '+journeyCount(i)+' / 5 stages · Guided or Python')
 }
-function expedition(i,start=-1,sample=0,python=false,short=false){
+function expedition(i,start=-1,sample=0,python=false,short=false,follow=null){
+ const assignedSample=sample;
  if(!voyages[i])return;
  if(current!==i||inFlight)show(i);
  const [title,badge,ending,symbol,accent,ink,topic]=expeditions[i],tasks=voyages[i],guide=islands[i][1];
@@ -6497,10 +6620,12 @@ function expedition(i,start=-1,sample=0,python=false,short=false){
   cases.forEach((el,j)=>{el.setAttribute('aria-pressed',sample===j);el.setAttribute('aria-label','Practice case '+(j+1))});
   sceneTag.textContent=short?'FIRST FLIGHT':practice?'PRACTICE  /  '+(sample+1):'MISSION  /  '+journeyCount(i)+' OF 5';
   status.textContent=practice?'Progress unchanged':journeyStored?'Saved on this browser':'This visit only';
-  resume.hidden=!practice;motion.textContent=paused?'Enable motion':'Reduce motion';
+  if(follow){nav.hidden=tools.hidden=true;status.textContent='Assigned follow-up'}
+  resume.hidden=!!follow||!practice;motion.textContent=paused?'Enable motion':'Reduce motion';
   share.textContent='Copy practice link';copyField.hidden=true
  }
  function jump(k,j,pr){
+  if(follow&&(!pr||k!==start||j!==assignedSample))return;
   cancel();stage=k;sample=j;practice=pr;won=false;selected=0;lastRun=[];
   if(!practice&&journey[i]===31)return finish();
   draw()
@@ -6559,6 +6684,7 @@ function expedition(i,start=-1,sample=0,python=false,short=false){
   if(rows){for(const r of rows)add(log,'div','✓  '+r.name+' → '+r.got);pythonOutput(log,rows)}
   else add(log,'div','✓  '+proof);
   add(log,'small','Example  ·  '+lastRun.join(' → '));
+  if(follow)return follow.finish(main,'xRun');
   if(practice)button(main,'My revision →',myRevision,'xText revBack');
   if(practice)hero('Try another case →',()=>jump(stage,(sample+1)%4,true));
   else hero(journey[i]===31?'Collect badge →':'Next stage →',()=>jump(nextStage(),0,false));
@@ -6576,6 +6702,7 @@ function expedition(i,start=-1,sample=0,python=false,short=false){
   const goal=python?(pythonBrief[t.name]||t.goal+' Return the answer as an integer.'):t.goal;
   if(short)heading(flightStops[i][1],guide+'  /  '+t.focus,python?goal:goal+' '+flightStops[i][2]);
   else heading(t.title,(practice?'Practice':'Stage')+' 0'+(stage+1)+' / 05   ·   '+t.focus,goal);
+  follow?.banner(main);
   const tabs=add(main,'div','','pyModes');
   for(const [j,name] of ['Guided','Edit Python'].entries()){
    const tab=button(tabs,name,()=>{if(!!j!==python){python=!!j;jump(stage,sample,practice)}},'');
@@ -6607,10 +6734,10 @@ function expedition(i,start=-1,sample=0,python=false,short=false){
     engine.run(5,code.value,{name:t.name,tests},msg=>feedback.textContent=msg,({rows,error})=>{
      if(stamp!==activeStage)return;
      pending(false);feedback.replaceChildren();
-     if(error){explain(error);return}
+     if(error){follow?.help();explain(error);return}
      const failed=rows.filter(r=>!r.pass);
      if(!failed.length)return pass(t,v,null,rows);
-     if(!practice)noteStage(i,stage,'r');
+     if(follow)follow.help();else if(!practice)noteStage(i,stage,'r');
      explain((rows.length-failed.length)+' / '+rows.length+' checks passed. Check '+failed[0].name+'.');
      for(const r of rows)add(feedback,'div',(r.pass?'✓ ':'× ')+r.name+' → '+r.got+(r.pass?'':' · expected '+r.expected),r.pass?'pyOK':'pyBad');
      pythonOutput(feedback,rows)
@@ -6688,10 +6815,10 @@ function expedition(i,start=-1,sample=0,python=false,short=false){
    render();
    submit=button(main,'Check answer →',()=>{
     const [ok,msg]=expeditionScore(t,v,game,inputs);
-    if(ok)pass(t,v,msg);else{if(!practice)noteStage(i,stage,'r');explain(msg)}
+    if(ok)pass(t,v,msg);else{if(follow)follow.help();else if(!practice)noteStage(i,stage,'r');explain(msg)}
    },'xRun')
   }
-  const hints=clueBox(main,t.hint,()=>python?call+' should return '+format(t.target(...v))+'. Check another case too.':t.why,()=>{if(!practice)noteStage(i,stage,'h')});
+  const hints=clueBox(main,t.hint,()=>python?call+' should return '+format(t.target(...v))+'. Check another case too.':t.why,()=>{if(follow)follow.help();else if(!practice)noteStage(i,stage,'h')});
   const related=[null,['python','loops','steps','numbers','numbers'],['knn','knn','knn','evaluation','evaluation'],
    ['networks','networks','safety','decisions','privacy'],['numbers','numbers','numbers','graphs','data'],
    ['design','testing','testing','testing','design']][i][stage]||topic;

@@ -20,6 +20,14 @@ The dashboard checks for updates every 30 seconds while visible. Click a realm t
 
 **Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
 
+### One-click revision assignments
+
+On the [teacher dashboard](https://computing.sg/world/teacher.html), select a seat and choose **Assign revision + follow-up** on a suggestion, or assign the remaining suggestions together. The sample class lets you try the buttons without sending anything. Assignments are individual and have no deadline. The tracker shows the original result separately from the new attempt, even after the suggestion disappears. Withdrawal removes that assignment from the tracker. Reassigning starts a new record.
+
+Students open **Revision from your teacher** in [My assignments](https://computing.sg/world/#assignments) or [My revision](https://computing.sg/world/#revision). Read the refresher and start the assigned follow-up. A hint or failed check marks that attempt as supported. After a correction, start a new round to demonstrate an independent pass. A previous badge or private practice result cannot pass a new follow-up. A student may also need to return to the original mission, checkpoint or quiz.
+
+An independent pass means a correct first check in a new attempt without an in-app hint. The result is client-reported and does not verify outside assistance or long-term retention. Assigned follow-ups share started, support and independent pass flags with the class owner. Keep World open until pending results sync. No answers or code are sent. When students leave, World removes their personal assignments and evidence.
+
 ### [My revision](https://computing.sg/world/#revision)
 
 Open My revision from the World map, Classroom, My assignments or Lumi, or say “my revision”. World suggests up to three distinct topics. It puts unfinished mission stages with a hint or failed check first, then checkpoint retries, quiz retries and spaced reviews. A hint is a reason to offer help, not a judgement about ability. Untouched topics are never labelled difficult.

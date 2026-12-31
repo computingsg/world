@@ -65,6 +65,12 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 #seatPlan{border-radius:15px;background:#f1f8f6;padding:12px 16px;margin:12px 0}
 #seatPlan .seatStep{border-top:1px solid #c6ded7;margin-top:10px;padding-top:10px;font-size:14px}
 #seatPlan a{display:inline-block;margin:6px 15px 0 0;font-weight:600;overflow-wrap:anywhere}
+#seatMsg,#followMsg{color:#05594f;font-weight:600;margin:6px 0}.followPanel{margin:18px 0}.followPanel h2{margin:0}
+#followRows td{white-space:normal;min-width:94px}#followRows small,.assignStep,.assignSet{display:block}
+#seatPlan .assignStep,#seatPlan .assignSet{margin-top:9px}
+#seatPlan .followHistory{margin-top:12px;padding:12px;border-radius:10px;background:#fff}
+#seatPlan .followHistory>div{padding:6px 0;font-size:14px}
+#followStats{margin:10px 0 6px}#followReport>small{display:block;margin-top:14px}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
@@ -96,6 +102,13 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <div class="row" id="invite"><b>Class code</b><span id="roomKey"></span><button id="copyRoom">Copy code</button><a href="./#sync" target="_blank" rel="noopener">Student sign-up ↗</a></div>
 <details id="instructions"><summary>How students join</summary><p>Open <a href="./#sync">World → Cloud sync</a>. Start or connect an 11-group Firebase passport. Under <b>Share with my teacher</b>, choose <b>Join a class</b>. Enter the class code and assigned seat number, then confirm. Find work in <a href="./#assignments" target="_blank" rel="noopener">My assignments</a>. Keep personal pairing codes private.</p><p>One class per passport at a time. A learner can stop sharing from Cloud sync. Each seat is self-reported. Check duplicate numbers with the class.</p></details>
 <div class="stats" id="stats"></div>
+<section class="panel followPanel" aria-label="Revision tracker">
+<div class="row"><h2>Revision tracker</h2><select id="followFilter" class="end" aria-label="Filter assigned revision"><option value="">All follow-ups</option><option value="open">Awaiting independent pass</option><option value="retry">Needs another try</option><option value="passed">Passed independently</option></select></div>
+<p id="followStats"></p><div id="followReport" hidden>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Seat</th><th>Focus</th><th>Follow-up</th><th>Original task</th><th>Manage</th></tr></thead><tbody id="followRows"></tbody></table></div>
+<p id="followEmpty">No matching revision tasks.</p>
+<small>An independent pass means the student solved the assigned follow-up on the first check of an attempt without using an in-app hint. Check the original result separately. These reports cannot verify outside help.</small>
+</div><div id="followMsg" role="status"></div></section>
 <section class="panel jobs" aria-label="Mission assignments">
 <div class="row"><h2>Mission assignments</h2><span class="tag" id="jobCount"></span><button class="primary end" id="compose">Assign missions</button></div>
 <div id="jobList"></div>
@@ -137,7 +150,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <p class="muted">A personal assignment takes priority over the class deadline. Withdraw it to restore the class assignment. To change an existing assignment for the same audience, withdraw it first.</p>
 <p class="notice" id="formError" role="alert"></p>
 <button id="saveJobs" class="primary">Assign</button></dialog>
-<dialog class="panel" id="student"><div class="row"><h2 id="who"></h2><button id="dismiss">Close</button></div><div id="seatPlan"></div><div id="profile"></div></dialog>
+<dialog class="panel" id="student"><div class="row"><h2 id="who"></h2><button id="dismiss">Close</button></div><div id="seatMsg" role="status"></div><div id="seatPlan"></div><div id="profile"></div></dialog>
 <script>
 'use strict';
 // Public Firebase web configuration. Database rules grant access only to auth.uid.
@@ -280,6 +293,124 @@ function revisionPath(i,j){
  return i?'mission/'+realms[i]+'/'+(j+1)+'/2':'practice/'+['antenna','power','shield','engines','countdown'][j]
 }
 // End shared revision planner.
+// Persistent task codes use the same frozen topic order as the shared score.
+const followKeys=['steps','python','decisions','loops','recursion','search','order','structures','graphs','numbers','sheets','data','ai','knn','evaluation','networks','safety','privacy','testing','design','sql','web'];
+function followCode(item){
+ if(item.kind==='stage')return 'fs'+item.stage.join('');
+ return (item.kind==='quiz'?'fq':'fr')+String(followKeys.indexOf(item.key)).padStart(2,'0')+item.j
+}
+function decodeFollow(code){
+ if(/^fs[0-5][0-4]$/.test(code)){
+  const i=+code[2],j=+code[3];
+  return {code,key:reviewKeys[i][j],kind:'stage',stage:[i,j]}
+ }
+ if(!/^f[rq]([01][0-9]|2[01])[0-2]$/.test(code))return null;
+ const key=followKeys[+code.slice(2,4)],j=+code[4];
+ return {code,key,kind:code[1]==='q'?'quiz':'retry',j,stage:revisionStages[key]?.[j]||null}
+}
+function followList(work,history){
+ const list=[];
+ for(const [code,token] of Object.entries(work||{})){
+  const item=decodeFollow(code);
+  if(!item||!/^[a-f0-9]{16}:[0-9]{8}$/.test(token))continue;
+  const flags=matchingFlags(history?.[code],token);
+  const state=flags.pass?'Passed independently':flags.help?'Needs another try':flags.started?'Started':'Assigned';
+  list.push({...item,token,flags,state})
+ }
+ return list.sort((a,b)=>Number(!!a.flags.pass)-Number(!!b.flags.pass)||a.code.localeCompare(b.code))
+}
+function followFocus(item,name){
+ return item.kind==='stage'?revisionSkills[item.stage[0]][item.stage[1]]:name+(item.kind==='quiz'?' · Quiz':' · Checkpoint '+(item.j+1))
+}
+function seatWork(r){
+ return followList(session.tasks?.[r.id],session.evidence?.[r.id])
+}
+function originalStatus(r,item){
+ const t=r.records.find(t=>t.key===item.key);
+ if(item.kind==='quiz')return t.repeat?'Retry pending':t.star?'Solved':'No result';
+ if(item.kind==='retry')return t.retry&(1<<item.j)?'Retry pending':t.bits&(1<<item.j)?'Solved':'No result';
+ const [i,j]=item.stage,m='m'+i,token=session.tasks?.[r.id]?.[m]||session.tasks?.all?.[m];
+ const flags=matchingFlags(session.evidence?.[r.id]?.[m],token);
+ return r.groups[i].badge||flags['s'+j]?'Solved':flags['h'+j]||flags['r'+j]?'Retry pending':'No current result'
+}
+function followRow(parent,r,item){
+ const t=r.records.find(t=>t.key===item.key),tr=el(parent,'tr');
+ tr.dataset.code=item.code;
+ const seat=el(el(tr,'td'),'button','Seat '+r.seat+' →');seat.onclick=()=>detail(r);
+ el(tr,'td',followFocus(item,t.name));
+ const cell=el(tr,'td');
+ el(cell,'span',item.state,'tag '+(item.flags.pass?'done':item.flags.help?'warn':'doing'));
+ if(item.flags.pass&&item.flags.help)el(cell,'small','After an earlier retry');
+ el(tr,'td',originalStatus(r,item));
+ const remove=el(el(tr,'td'),'button','Withdraw');
+ remove.onclick=()=>{if(confirm('Withdraw this revision and remove it from the tracker for seat '+r.seat+'?'))saveFollow(r,[item],true)}
+}
+function renderFollow(){
+ const body=$('followRows'),filter=$('followFilter').value;
+ body.replaceChildren();
+ const list=rows.flatMap(r=>seatWork(r).map(item=>({r,item})));
+ const passed=list.filter(x=>x.item.flags.pass).length;
+ const both=list.filter(({r,item})=>item.flags.pass&&originalStatus(r,item)==='Solved').length;
+ $('followStats').textContent=list.length?passed+' of '+list.length+' passed independently · '+both+' also solved the original task':'Select a seat to assign a suggested revision and follow-up mission.';
+ $('followReport').hidden=!list.length;
+ for(const {r,item} of list){
+  if(filter==='open'&&item.flags.pass||filter==='passed'&&!item.flags.pass||filter==='retry'&&(!item.flags.help||item.flags.pass))continue;
+  followRow(body,r,item)
+ }
+ $('followEmpty').hidden=!!body.children.length
+}
+$('followFilter').onchange=renderFollow;
+function followControls(r,box,plan){
+ const work=seatWork(r),open=plan.filter(item=>!work.some(w=>w.code===followCode(item)));
+ if(open.length>1){
+  const b=el(box,'button','Assign all '+open.length+' recommendations','primary assignSet');
+  b.onclick=()=>saveFollow(r,open)
+ }
+ if(work.length){
+  const section=el(box,'div','','followHistory');
+  el(section,'b','Assigned revision');
+  for(const item of work){
+   const t=r.records.find(t=>t.key===item.key);
+   const line=el(section,'div');line.dataset.code=item.code;
+   el(line,'span',followFocus(item,t.name)+' · '+item.state+' · Original task — '+originalStatus(r,item))
+  }
+ }
+}
+async function saveFollow(r,items,remove=false){
+ const s=session;if(!s||s.editing||s.closing)return;
+ const msg=remove?$('followMsg'):$('seatMsg');
+ msg.textContent='Saving…';
+ const controls=[...document.querySelectorAll('.assignStep,.assignSet,#followRows button,#compose,#exit,#closeClass,#withdraw,#dismiss')];
+ s.editing=true;controls.forEach(b=>b.disabled=true);
+ let result;
+ try{
+  if(s.reading)throw Error('refresh');
+  if(!s.demo){const data=await loadRoom(s);if(session!==s)return;rows=data}
+  const row=rows.find(v=>v.id===r.id&&v.seat===r.seat);
+  if(!row)throw Error('changed');
+  const available=seatRevision(row).map(followCode);
+  const patch={},values={};
+  for(const item of items){
+   const code=followCode(item),old=s.tasks?.[r.id]?.[code];
+   if(remove?old!==item.token:old||!available.includes(code))throw Error('changed');
+   values[code]=remove?null:syncHex(crypto.getRandomValues(new Uint8Array(8)))+':00000000';
+   patch['tasks/'+r.id+'/'+code]=values[code]
+  }
+  if(!s.demo)await teacherRoom(s,'PATCH',patch);
+  if(s!==session)return;
+  const work=((s.tasks??={})[r.id]??={});
+  for(const [k,v] of Object.entries(values)){if(remove)delete work[k];else work[k]=v}
+  result=(s.demo?'Sample only · ':'')+(remove?'Revision withdrawn.':'Assigned to seat '+r.seat+'. Open My assignments in World.')
+ }catch(e){
+  result=e.message==='changed'?'Progress changed. Review the updated suggestions.':e.message==='refresh'?'Refresh in progress. Please try again.':'Save unconfirmed. Refresh the class before retrying.'
+ }finally{
+  s.editing=false;controls.forEach(b=>b.disabled=false);
+  if(s===session){
+   if(!s.reading)render();
+   if(remove||chosen===r.id)msg.textContent=result
+  }
+ }
+}
 function seatRevision(r){
  const missions=r.groups.map((g,i)=>{
   const name='m'+i,token=session.tasks?.[r.id]?.[name]||session.tasks?.all?.[name];
@@ -292,6 +423,7 @@ function showSeatRevision(r){
  el(box,'h3','Suggested revision');
  const plan=seatRevision(r);
  el(box,'small',plan.length?'Based on shared work. The student can also see private practice suggestions and scheduled reviews.':'No outstanding retry in the shared results. Private work and scheduled reviews stay with the student.');
+ followControls(r,box,plan);
  for(const item of plan){
   const t=r.records.find(v=>v.key===item.key),line=el(box,'div','','seatStep');
   line.dataset.topic=t.key;
@@ -303,7 +435,13 @@ function showSeatRevision(r){
   const title=item.stage?missionNames[i]+' · '+revisionSkills[i][j]:'Signal Run · '+t.name+' · Checkpoint '+(item.j+1);
   const next=el(line,'a','Follow-up · '+title+' ↗');
   next.href='./#'+(item.stage?revisionPath(i,j):'signals/'+t.key+'/'+(item.j+1));
-  next.target='_blank';next.rel='noopener'
+  next.target='_blank';next.rel='noopener';
+  const active=seatWork(r).find(v=>v.code===followCode(item));
+  if(active)el(line,'small','Follow-up · '+active.state,'assignStep');
+  else{
+   const btn=el(line,'button','Assign revision + follow-up','primary assignStep');
+   btn.onclick=()=>saveFollow(r,[item])
+  }
  }
 }
 const noDue='00000000';
@@ -473,7 +611,7 @@ function resetFilters(){
  $('realm').value=-1;$('search').value='';$('filter').value='all';$('sort').value='seat'
 }
 function render(){
- renderJobs();
+ renderJobs();renderFollow();
  const i=+$('realm').value,n=rows.length,all=rows.map(r=>totals(r));
  $('stats').replaceChildren();
  for(const [name,value] of [['Sharing',n],['Mission stages',sum(all,t=>t.stage)+' / '+n*30],['Badges',sum(all,t=>t.badge)+' / '+n*6],['Checkpoints',sum(all,t=>t.bits)+' / '+n*66],['Students with retries',all.filter(t=>t.retry).length]]){
@@ -519,6 +657,7 @@ function render(){
  }
 }
 function detail(r){
+ if(chosen!==r.id)$('seatMsg').textContent='';
  showSeatRevision(r);
  chosen=r.id;$('who').textContent='Seat '+r.seat;
  const p=$('profile');p.replaceChildren();
@@ -572,6 +711,7 @@ function showDesk(s){
  render()
 }
 function exitDesk(){
+ $('followMsg').textContent=$('seatMsg').textContent='';$('followFilter').value='';
  $('builder').close();$('jobMessage').textContent='';$('seatChoices').replaceChildren();$('dueDate').value='';
  version++;pending=false;session=null;rows=[];visible=[];chosen=null;
  $('student').close();$('desk').hidden=$('access').hidden=true;$('entry').hidden=false;
@@ -634,7 +774,7 @@ $('key').onkeydown=e=>{if(e.key==='Enter')enter(false)};
 $('demo').onclick=()=>{rows=sample();showDesk({demo:true})};
 $('exit').onclick=$('cancel').onclick=exitDesk;
 $('dismiss').onclick=()=>$('student').close();
-$('student').onclose=()=>{chosen=null;$('seatPlan').replaceChildren();$('profile').replaceChildren()};
+$('student').onclose=()=>{$('seatMsg').textContent='';chosen=null;$('seatPlan').replaceChildren();$('profile').replaceChildren()};
 $('reset').onclick=()=>{resetFilters();render()};
 $('refresh').onclick=refresh;$('csv').onclick=exportCSV;
 for(const k of ['realm','filter','sort','search'])$(k).oninput=render;
