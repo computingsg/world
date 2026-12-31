@@ -20,6 +20,16 @@ The dashboard checks for updates every 30 seconds while visible. Click a realm t
 
 **Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
 
+### Automatic memory checks
+
+After a class assignment earns a badge or a teacher-assigned follow-up passes independently, the next student sync starts a schedule. Previously completed work starts on first sync with this release. Students see due checks first in **My assignments** and **My revision**. The schedule is in-app only. Keep World open until results sync.
+
+Checks fall on Singapore calendar days 1, 7 and 30. Each independent pass starts the next gap of 6 or 23 days, so late work cannot be completed all at once. Hints and incorrect checks leave that checkpoint outstanding until at least the next day. The app rotates practice cases for a specific follow-up. A completed realm mission samples stages 2, 4 and 5 in sequence. A check leaves the original results unchanged.
+
+**Long-term mastery** shows each seat, sampled skill, dates, retries and next check. Filter for due work or open History. Retained means three independent checks at least 30 calendar days after the baseline, evidence for the sampled skills only. Dates and results are reported by the student device. This does not establish outside assistance, exam readiness or permanent mastery. Withdrawal hides that assignment and reassigning starts fresh. Leaving the class removes evidence. No answers or code are shared.
+
+Topics and the library use the 26 selected repositories. Only the root landing page is included from the main domain repository to keep short links and other project paths out of the index.
+
 ### One-click revision assignments
 
 On the [teacher dashboard](https://computing.sg/world/teacher.html), select a seat and choose **Assign revision + follow-up** on a suggestion, or assign the remaining suggestions together. The sample class lets you try the buttons without sending anything. Assignments are individual and have no deadline. The tracker shows the original result separately from the new attempt, even after the suggestion disappears. Withdrawal removes that assignment from the tracker. Reassigning starts a new record.

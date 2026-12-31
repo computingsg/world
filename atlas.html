@@ -879,6 +879,9 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .revFollow small{color:#87f7da;font-size:10px;margin-bottom:4px}.revReturn{color:#08635c;min-height:44px;text-align:left;font-size:15px}
 .revFollow:focus-visible,.revReturn:focus-visible,.revLesson summary:focus-visible{outline:3px solid #1080cf;outline-offset:3px}
 .revisionLink{white-space:normal;text-align:left}.revAlert{display:block;color:inherit;margin:6px 0;min-height:40px;font-weight:700;text-decoration:underline;font-size:14px}
+.recallDeck .recallCard{border:1px solid #d0c5f4;border-left:5px solid #6650aa;padding:14px;margin:10px 0;border-radius:14px;background:#f5f3ff;color:#202341}
+.recallLater summary{cursor:pointer;padding:10px 0;font-weight:650}
+.recallDeck .recallCard small{color:#4f428a;display:block;font-weight:650}.recallDeck .recallCard b{margin:6px 0;display:block}
 .assignedRevision{margin:16px 0}.assignedRevision h3{margin-bottom:0}.assignedRevision p{font-size:14px}
 .assignedCard{background:white;border:1px solid #acd4d2;border-left:5px solid #007d73;border-radius:15px;padding:14px;margin-bottom:12px}
 .assignedCard>small{display:block;color:#11675e;font-weight:650;margin:5px 0}
@@ -964,9 +967,10 @@ THE SOFTWARE.
 const $=id=>document.getElementById(id),base='https://computing.sg/';
 const selectedProjects=/*PUBLIC_PROJECTS*/null;
 const projectName=path=>{
- const prefix=path.split('/')[0];
- if(!path.includes('/')||!prefix)return 'computingsg.github.io';
- return prefix
+ if(path==='')return 'computingsg.github.io';
+ if(!/^(?:[A-Za-z0-9][A-Za-z0-9_-]*\/)+(?:[A-Za-z0-9][A-Za-z0-9_-]*\.html?)?(?:#[\w-]+)?$/.test(path))return null;
+ const site=path.split('/')[0];
+ return !selectedProjects||selectedProjects.includes(site)?site:null
 };
 if(selectedProjects){
  const available=new Set(selectedProjects),placed=new Set();
@@ -1004,7 +1008,7 @@ function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopM
 }
 function add(parent,tag,txt,cls=''){let el=document.createElement(tag);el.textContent=txt;el.className=cls;parent.append(el);return el}
 function button(p,txt,fn,cls='choice'){let b=add(p,'button',txt,cls);b.onclick=fn;return b}
-function resource(p,r){if(!r)return;
+function resource(p,r){if(!r||!projectName(r[0]))return;
  let a=add(p,'a','','resource');a.href=base+r[0];a.target='_blank';a.rel='noopener noreferrer';add(a,'b',r[1]+' ↗');add(a,'small',r[2]);return a
 }
 // Guide notes: slug, realm, label, related foundations, phrases, explanation, example, question, answer and public paths.
@@ -1032,7 +1036,7 @@ const topics=[
 ['sql',5,'Databases and SQL',['data','decisions'],'sql|database|databases|sqlite|primary key|query|nosql','A relational database stores rows in tables. SELECT chooses the columns to return and WHERE filters rows.','SELECT name FROM flights WHERE seats > 0 returns the names of flights with seats left.','Would a flight with exactly zero seats appear?','No. Zero is not greater than zero.','h2book/ch16/ h2book/ch17/ h2book/ch18/'],
 ['web',5,'Web applications',['networks','python','design'],'web|web application|flask|html|css|javascript|website','A browser sends a request. A server handles it and returns a response. HTML structures the page, CSS styles it and JavaScript can make it interactive.','Atlas runs the locker search in the browser. A shared booking system would need a place to keep bookings consistent between users.','Can a score saved only in one browser appear automatically on another device?','No. You would need a way to transfer the score or a shared service.','h2book/ch21/ bettercomputing/ ibcs/']
 ];
-const pageIndex=/*ATLAS_INDEX*/[];
+const pageIndex=(/*ATLAS_INDEX*/[]).filter(([path])=>selectedProjects?.includes(projectName(path)));
 const lookup=Object.fromEntries(topics.map(t=>[t[0],t]));
 const primary=['search','loops','knn','safety','numbers','design'];
 const visited=new Set();
@@ -3202,11 +3206,97 @@ function followList(work,history){
 function followFocus(item,name){
  return item.kind==='stage'?revisionSkills[item.stage[0]][item.stage[1]]:name+(item.kind==='quiz'?' · Quiz':' · Checkpoint '+(item.j+1))
 }
+// Dated flags are scoped to the assignment token, just like stage evidence.
+// Count Singapore calendar days, even when a learner is abroad.
+function recallToday(){return Math.floor((Date.now()+28800000)/86400000)}
+const recallDate=d=>new Date(d*86400000).toISOString().slice(0,10);
+function recallPlan(work,history,completed,today=recallToday()){
+ const out=[];
+ for(const [code,token] of Object.entries(work||{})){
+  const realm=/^m[0-5]$/.test(code)?+code[1]:-1;
+  const item=realm<0?decodeFollow(code):null;
+  if(!item&&realm<0)continue;
+  const flags=matchingFlags(history?.[code],token);
+  if(item?!flags.pass:!completed(realm))continue;
+  const dates={};
+  for(const key of Object.keys(flags)){
+   const match=/^(base|[ph][123])_([2-4][0-9]{4})$/.exec(key);
+   if(match&&+match[2]<=today)(dates[match[1]]??=[]).push(+match[2])
+  }
+  const start=dates.base?.sort()[0],rounds=[];
+  let last=start,due=null,failed=0;
+  if(start)for(const [index,gap] of [1,6,23].entries()){
+   const step=index+1,misses=dates['h'+step]||[],passes=dates['p'+step]||[];
+   due=last+gap;
+   const trial={step,misses:[],pass:null};
+   rounds.push(trial);
+   for(const day of [...new Set([...misses,...passes])].sort()){
+    if(day<due)continue;
+    if(misses.includes(day)){trial.misses.push(day);failed++;due=day+1}
+    else{last=trial.pass=day;due=null;break}
+   }
+   if(!trial.pass)break
+  }
+  const count=rounds.filter(x=>x.pass).length,step=Math.min(count+1,3);
+  const j=[1,3,4][step-1],stage=item?item.stage:[realm,j];
+  const skill=item||{key:reviewKeys[realm][j],kind:'stage',stage};
+  const retry=!!due&&!!rounds.at(-1).misses.length,ready=!!due&&due<=today;
+  const state=!start?'Awaiting sync':count===3?'Retained at 30+ days':retry?(ready?'Retry due':'Retry scheduled'):ready?(due<today?'Overdue':'Due today'):'Scheduled';
+  out.push({...skill,code,token,realm,start,rounds,count,failed,step,due,retry,ready,state})
+ }
+ return out.sort((a,b)=>(a.due||Infinity)-(b.due||Infinity)||a.code.localeCompare(b.code))
+}
+function recallSummary(x){
+ return x.count+' / 3 independent · '+x.state+(x.due?' · '+recallDate(x.due):'')
+}
+function recallTrace(x){
+ const history=x.start?['Started '+recallDate(x.start)]:[];
+ for(const r of x.rounds){
+  const prefix='Check '+r.step+' · ';
+  for(const day of r.misses)history.push(prefix+'needed help '+recallDate(day));
+  if(r.pass)history.push(prefix+'passed '+recallDate(r.pass))
+ }
+ return history
+}
+function myRecall(s=syncSession){
+ if(!s?.room?.row)return [];
+ return recallPlan(s.work,s.stageHistory,taskDone)
+}
+function queueEvidence(s,code,event,token){
+ const flags=((s.stageHistory??={})[code]??={});
+ if(flags[event]===token)return;
+ flags[event]=token;s.stageVersion=(s.stageVersion||0)+1;
+ (s.events??=new Map()).set(code+'/'+event,token)
+}
+function scheduleRecall(s){
+ for(const x of myRecall(s))if(!x.start)queueEvidence(s,x.code,'base_'+recallToday(),x.token)
+}
+function recallCards(host,items=myRecall()){
+ if(!items.length)return;
+ const section=add(host,'section','','assignedRevision recallDeck');
+ add(section,'h3','Memory checks');
+ add(section,'p','Try from memory on days 1, 7 and 30. A hint or missed check brings the skill back tomorrow. Your teacher sees dates and results. Dates follow Singapore time.');
+ const later=items.filter(x=>!x.ready);
+ const list=add(section,'details','','recallLater');
+ add(list,'summary','Upcoming and completed ('+later.length+')');
+ list.hidden=!later.length;
+ for(const x of items){
+  const card=add(x.ready?section:list,'article','','recallCard');
+  card.dataset.code=x.code;
+  add(card,'small',recallSummary(x));
+  add(card,'b',(x.realm>=0?missionLabel(x.realm)+' · ':'Follow-up · ')+followFocus(x,lookup[x.key][2]));
+  if(x.ready)button(card,'Start memory check '+x.step+' →',()=>runFollow(x),'revFollow startRecall');
+  else if(x.count===3)add(card,'p','You recalled this across three separate checks. Explain your approach to someone else.');
+  if(x.retry)button(card,'Revisit the lesson →',()=>lesson(x.key),'revReturn recallLesson')
+ }
+ section.append(list)
+}
 function myFollowups(s=syncSession){
  if(!s?.room?.row)return [];
  return followList(s.work,s.stageHistory)
 }
 function followCards(host){
+ recallCards(host);
  const items=myFollowups();
  if(!items.length)return;
  const section=add(host,'section','','assignedRevision');
@@ -3239,38 +3329,52 @@ function followCards(host){
 }
 function runFollow(item){
  const s=syncSession,{code,token,key,stage}=item;
+ const memory=!!item.step;
  const active=()=>s&&s===syncSession&&s.room?.row&&s.work?.[code]===token;
+ const eligible=()=>myRecall(s).some(x=>x.code===code&&x.ready&&x.step===item.step&&x.start===item.start);
+ if(memory&&!eligible())return myTasks();
  if(!active())return myTasks();
  function report(event){
   if(!active())return false;
-  const flags=((s.stageHistory??={})[code]??={});
-  if(flags[event]===token)return true;
-  flags[event]=token;s.stageVersion=(s.stageVersion||0)+1;
-  (s.events??=new Map()).set(code+'/'+event,token);sendStageEvents(s);return true
+  if(memory){
+   if(!eligible())return false;
+   event=(event==='pass'?'p':'h')+item.step+'_'+recallToday()
+  }
+  queueEvidence(s,code,event,token);
+  if(event==='pass')scheduleRecall(s);
+  sendStageEvents(s);return true
  }
  const existing=matchingFlags(s.stageHistory?.[code],token);
- if(existing.pass)return myTasks();
- const n=(s.rounds??={})[code]??(existing.help?1:0);
- s.rounds[code]=n+1;
+ if(!memory&&existing.pass)return myTasks();
+ const roundKey=code+token;
+ const n=memory?item.step+item.failed+Number(!!existing.help):((s.rounds??={})[roundKey]??(existing.help?1:0));
+ if(!memory)s.rounds[roundKey]=n+1;
  const round={
   assisted:false,turnOffset:n+1,
   help(){
-   this.assisted=true;report('help');
+   if(this.assisted)return;
+   this.assisted=true;this.logged=report('help');
    const el=document.querySelector('.followBanner');
-   if(el)el.textContent='Finish this round, then try again without a hint.'
+   if(el)el.textContent=memory?'Practise now. Your next check is tomorrow.':'Finish this round, then try again without a hint.'
   },
   banner(host){
-   add(host,'small','Assigned follow-up · Aim for a first-check pass without hints.','followBanner')
+   add(host,'small',memory?'Memory check '+item.step+' of 3 · Try from memory before using a hint.':'Assigned follow-up · Aim for a first-check pass without hints.','followBanner')
   },
   finish(host,cls){
-   const ok=report(this.assisted?'help':'pass');
+   const ok=this.assisted?this.logged&&active():report('pass');
+   if(memory){
+    const result=myRecall(s).find(x=>x.code===code);
+    add(host,'p',!ok||!result?'This check is no longer active.':this.assisted?'Good practice. Try from memory tomorrow.':('Recalled independently! '+recallSummary(result)),'followOutcome');
+    button(host,'My assignments →',myTasks,cls+' backFollow');
+    return
+   }
    const msg=!ok?'Assignment no longer active.':this.assisted?'Solved with support. Try another round without hints.':'Passed independently. Check the original task in My assignments.';
    add(host,'p',msg,'followOutcome');
    if(ok&&this.assisted)button(host,'Try another round →',()=>runFollow(item),cls+' tryFollow');
    button(host,'My assignments →',myTasks,cls+' backFollow')
   }
  };
- report('started');
+ if(!memory)report('started');
  if(!stage){
   const i=lookup[key][1];
   return travelToMission(i,()=>signalBoard(key,item.j,i,'signals/'+key+'/'+(item.j+1),false,round))
@@ -3313,7 +3417,7 @@ function tryFollowup(item){
  travelToMission(i,()=>i?expedition(i,j,1):rescue(false,readDrill(revisionPath(i,j))))
 }
 function renderRevision(box){
- const assigned=myFollowups(),plan=studentRevision().filter(o=>!assigned.some(v=>followCode(o)===v.code)),id=JSON.stringify([assigned,plan,plan.map(x=>x.stage&&!!myTask(x.stage[0])),resting,!!syncSession?.workError,!!syncSession?.backend.identity&&syncSession.room===undefined]);
+ const assigned=myFollowups(),plan=studentRevision().filter(o=>!assigned.some(v=>followCode(o)===v.code)),id=JSON.stringify([myRecall(),assigned,plan,plan.map(x=>x.stage&&!!myTask(x.stage[0])),resting,!!syncSession?.workError,!!syncSession?.backend.identity&&syncSession.room===undefined]);
  if(box.dataset.plan===id)return;
  box.dataset.plan=id;box.replaceChildren();followCards(box);
  if(resting){
@@ -3322,7 +3426,7 @@ function renderRevision(box){
  }
  if(syncSession?.workError)add(box,'p','Class updates unavailable. Showing the latest progress on this device.','syncError');
  if(!plan.length){
-  if(assigned.length)return;
+  if(assigned.length||myRecall().length)return;
   const title=syncSession?.backend.identity&&syncSession.room===undefined?'Checking for shared missions…':'No retries or reviews due right now.';
   add(box,'p',title,'message');
   add(box,'p','Try a checkpoint. If you use a hint or miss a check, Lumi will suggest what to practise here.');
@@ -3368,8 +3472,9 @@ function taskList(){
 function updateTaskLinks(){
  const view=document.querySelector('#modal[open] .revisionPlan');
  if(view)renderRevision(view);
+ const due=myRecall().filter(v=>v.ready).length;
  const count=taskList().filter(i=>!taskDone(i)).length+myFollowups().filter(v=>!v.flags.pass).length;
- for(const b of document.querySelectorAll('.myTaskLink'))b.textContent='My assignments'+(count?' · '+count+' left':'');
+ for(const b of document.querySelectorAll('.myTaskLink'))b.textContent='My assignments'+(count?' · '+count+' left':'')+(due?' · '+due+' memory check'+(due===1?'':'s')+' due':'');
  const box=document.querySelector('#modal[open] .myTasks');
  if(box)renderTasks(box)
 }
@@ -3422,6 +3527,13 @@ async function fetchTasks(s,who,room){
   s.work={...all,...personal};s.workError=history===undefined;
   if(history!==undefined&&version===s.stageVersion)s.stageHistory=history||{};
   if(s.events)for(const [path,value] of s.events)if(s.work[path.split('/')[0]]!==value)s.events.delete(path);
+  if(history!==undefined){
+   for(const [path,value] of s.events||[]){
+    const [mission,event]=path.split('/');
+    ((s.stageHistory??={})[mission]??={})[event]=value
+   }
+   if(version===s.stageVersion)scheduleRecall(s)
+  }
   sendStageEvents(s)
  }catch{if(s.room===room)s.workError=true}
 }
@@ -3584,7 +3696,7 @@ function classSharing(box,s){
  const section=add(box,'section','','roomShareBox');
  add(section,'h3','Share with my teacher');
  if(!s.backend.identity){add(section,'p','Class sharing needs a new 11-group Firebase passport. Your current passport still syncs.');return}
- add(section,'p','Optional across all paired devices. The class owner sees your seat number, stages, badges, stamps, quiz results, checkpoints, retries and last update. Opening work in My assignments also shares which stages you solve, retry or ask for hints on. Assigned revision reports starts, supported attempts and independent passes. No drafts or answers. Stop sharing here to remove your row. Disconnecting alone keeps it.');
+ add(section,'p','Optional across all paired devices. The class owner sees your seat number, stages, badges, stamps, quiz results, checkpoints, retries and last update. Opening work in My assignments also shares which stages you solve, retry or ask for hints on. Assigned revision reports starts, supported attempts and independent passes. Memory checks share dates and results after a badge or follow-up pass. No drafts or answers. Stop sharing here to remove your row. Disconnecting alone keeps it.');
  const controls=add(section,'div','','roomControls');roomControls(controls,s)
 }
 
@@ -4051,10 +4163,8 @@ function catalogueText(value){
 function catalogueRows(realms,pages){
  const rows=new Map();
  function include([path,title,note],i){
-  const prefix=projectName(path);
-  // Nested folders on the main site have no project prefix in the published index.
-  const site=i===undefined&&selectedProjects&&!selectedProjects.includes(prefix)?'computingsg.github.io':prefix;
-  if(selectedProjects&&!selectedProjects.includes(site))return;
+  const site=projectName(path);
+  if(!site||selectedProjects&&!selectedProjects.includes(site))return;
   const row=rows.get(path)||{path,site,title,note,search:'',guides:new Set()};
   row.search+=' '+catalogueText([site,path,title,note].join(' '));
   if(i!==undefined){

@@ -110,8 +110,8 @@ assert.ok(worldPaths.every(p=>p[1].length<=8));
 const rows=catalogueRows(islands,[['h2book/','H2','New heading'],['h2book/rain/','Tropical rain','Rainfall'],['about.html','Main site',''],['community/','Meet us','']]);
 assert.deepEqual(new Set(rows.map(r=>r.site)),new Set(selectedProjects));
 assert.equal(rows.filter(r=>r.path==='h2book/').length,1);
-assert.equal(rows.find(r=>r.path==='community/').site,'computingsg.github.io');
-assert.equal(rows.find(r=>r.path==='about.html').site,'computingsg.github.io');
+assert.ok(!rows.some(r=>r.path==='community/'));
+assert.ok(!rows.some(r=>r.path==='about.html'));
 assert.ok(rows.find(r=>r.path==='h2book/').search.includes('new heading'));
 assert.equal(catalogueText('  H2 / Python  学习 '),'h2 python 学习');
 assert.ok(rows.some(r=>r.search.includes('rainfall')));
@@ -969,6 +969,16 @@ for(const pair of labHints)assert.equal(new Set(pair).size,2);
     def test_unselected_atlas_entry_refused(self):
         with tempfile.TemporaryDirectory() as folder, self.assertRaises(ValueError):
             p.publish({'projects':[{'name':'unselected'}]}, Path(folder))
+
+    def test_topics_stay_with_selected_repositories(self):
+        with tempfile.TemporaryDirectory() as folder:
+            f=Path(folder)/'index.html'
+            f.write_text('<title>Welcome</title>')
+            paths=['index.html','goto/invite/index.html','other/index.html','staffa.html']
+            self.assertEqual(p.learning_pages([('computingsg.github.io',path,f) for path in paths]),[['','Welcome','']])
+            f.write_text('<title>Invite</title><meta http-equiv="refresh" content="0">')
+            self.assertEqual(p.learning_pages([('h2book','start/index.html',f)]),[])
+
 
     def test_map_metadata_only(self):
         with tempfile.TemporaryDirectory() as folder,patch.object(p,'CATALOG',['example']):

@@ -212,8 +212,11 @@ def learning_pages(inputs):
                 or not re.fullmatch(r'(?:[A-Za-z0-9][-A-Za-z0-9_]*/)*[A-Za-z0-9][-A-Za-z0-9_]*\.html?',path)
                 or excluded.search(path)):
             continue
+        # The main domain also hosts project subpaths and short links.
+        if repo=='computingsg.github.io' and path!='index.html':
+            continue
         source=blob.read_text(encoding='utf8',errors='replace')
-        if re.search(r'<meta\b[^>]*noindex',source,re.I):
+        if re.search(r'<meta\b[^>]*(?:noindex|http-equiv\s*=\s*["\x27]?refresh)',source,re.I):
             continue
         def label(tag):
             m=re.search(r'<'+tag+r'\b[^>]*>(.*?)</'+tag+r'\s*>',source,re.S|re.I)

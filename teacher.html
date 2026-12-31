@@ -71,6 +71,11 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 #seatPlan .followHistory{margin-top:12px;padding:12px;border-radius:10px;background:#fff}
 #seatPlan .followHistory>div{padding:6px 0;font-size:14px}
 #followStats{margin:10px 0 6px}#followReport>small{display:block;margin-top:14px}
+#memoryRows td{white-space:normal;min-width:97px}#memoryRows small{display:block;margin:5px 0}
+#memoryRows summary{cursor:pointer;color:#05594f;font-weight:600}
+#memoryRows details{margin-top:5px}#memoryReport>small{display:block;margin-top:12px}
+.memoryHistory{background:#f3f0ff;margin-top:12px;border-radius:10px;padding:12px}
+.memoryHistory p{margin:8px 0}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
@@ -102,6 +107,15 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <div class="row" id="invite"><b>Class code</b><span id="roomKey"></span><button id="copyRoom">Copy code</button><a href="./#sync" target="_blank" rel="noopener">Student sign-up ↗</a></div>
 <details id="instructions"><summary>How students join</summary><p>Open <a href="./#sync">World → Cloud sync</a>. Start or connect an 11-group Firebase passport. Under <b>Share with my teacher</b>, choose <b>Join a class</b>. Enter the class code and assigned seat number, then confirm. Find work in <a href="./#assignments" target="_blank" rel="noopener">My assignments</a>. Keep personal pairing codes private.</p><p>One class per passport at a time. A learner can stop sharing from Cloud sync. Each seat is self-reported. Check duplicate numbers with the class.</p></details>
 <div class="stats" id="stats"></div>
+<section class="panel followPanel" aria-label="Long-term mastery">
+<div class="row"><h2>Long-term mastery</h2><select id="memoryFilter" class="end" aria-label="Filter memory checks">
+<option value="">All memory checks</option><option value="due">Due or overdue</option><option value="retry">Needs another try</option><option value="upcoming">Upcoming</option><option value="retained">Retained at 30+ days</option></select></div>
+<p id="memoryStats"></p>
+<div id="memoryReport" hidden><div class="scroll" tabindex="0"><table>
+<thead><tr><th>Seat</th><th>Skill checked or coming up</th><th>Retention</th><th>Next check (SGT)</th></tr></thead><tbody id="memoryRows"></tbody>
+</table></div><p id="memoryEmpty">No matching checks.</p>
+<small>Days 1, 7 and 30 after the first synced completion. Late passes shift later checks. A hint or missed check schedules a retry tomorrow. Three independent passes show recall of the sampled skills. Open History for dates.</small></div>
+</section>
 <section class="panel followPanel" aria-label="Revision tracker">
 <div class="row"><h2>Revision tracker</h2><select id="followFilter" class="end" aria-label="Filter assigned revision"><option value="">All follow-ups</option><option value="open">Awaiting independent pass</option><option value="retry">Needs another try</option><option value="passed">Passed independently</option></select></div>
 <p id="followStats"></p><div id="followReport" hidden>
@@ -322,6 +336,88 @@ function followList(work,history){
 function followFocus(item,name){
  return item.kind==='stage'?revisionSkills[item.stage[0]][item.stage[1]]:name+(item.kind==='quiz'?' · Quiz':' · Checkpoint '+(item.j+1))
 }
+// Dated flags are scoped to the assignment token, just like stage evidence.
+// Count Singapore calendar days, even when a learner is abroad.
+function recallToday(){return Math.floor((Date.now()+28800000)/86400000)}
+const recallDate=d=>new Date(d*86400000).toISOString().slice(0,10);
+function recallPlan(work,history,completed,today=recallToday()){
+ const out=[];
+ for(const [code,token] of Object.entries(work||{})){
+  const realm=/^m[0-5]$/.test(code)?+code[1]:-1;
+  const item=realm<0?decodeFollow(code):null;
+  if(!item&&realm<0)continue;
+  const flags=matchingFlags(history?.[code],token);
+  if(item?!flags.pass:!completed(realm))continue;
+  const dates={};
+  for(const key of Object.keys(flags)){
+   const match=/^(base|[ph][123])_([2-4][0-9]{4})$/.exec(key);
+   if(match&&+match[2]<=today)(dates[match[1]]??=[]).push(+match[2])
+  }
+  const start=dates.base?.sort()[0],rounds=[];
+  let last=start,due=null,failed=0;
+  if(start)for(const [index,gap] of [1,6,23].entries()){
+   const step=index+1,misses=dates['h'+step]||[],passes=dates['p'+step]||[];
+   due=last+gap;
+   const trial={step,misses:[],pass:null};
+   rounds.push(trial);
+   for(const day of [...new Set([...misses,...passes])].sort()){
+    if(day<due)continue;
+    if(misses.includes(day)){trial.misses.push(day);failed++;due=day+1}
+    else{last=trial.pass=day;due=null;break}
+   }
+   if(!trial.pass)break
+  }
+  const count=rounds.filter(x=>x.pass).length,step=Math.min(count+1,3);
+  const j=[1,3,4][step-1],stage=item?item.stage:[realm,j];
+  const skill=item||{key:reviewKeys[realm][j],kind:'stage',stage};
+  const retry=!!due&&!!rounds.at(-1).misses.length,ready=!!due&&due<=today;
+  const state=!start?'Awaiting sync':count===3?'Retained at 30+ days':retry?(ready?'Retry due':'Retry scheduled'):ready?(due<today?'Overdue':'Due today'):'Scheduled';
+  out.push({...skill,code,token,realm,start,rounds,count,failed,step,due,retry,ready,state})
+ }
+ return out.sort((a,b)=>(a.due||Infinity)-(b.due||Infinity)||a.code.localeCompare(b.code))
+}
+function recallSummary(x){
+ return x.count+' / 3 independent · '+x.state+(x.due?' · '+recallDate(x.due):'')
+}
+function recallTrace(x){
+ const history=x.start?['Started '+recallDate(x.start)]:[];
+ for(const r of x.rounds){
+  const prefix='Check '+r.step+' · ';
+  for(const day of r.misses)history.push(prefix+'needed help '+recallDate(day));
+  if(r.pass)history.push(prefix+'passed '+recallDate(r.pass))
+ }
+ return history
+}
+function seatRecall(r){
+ return recallPlan({...session.tasks?.all,...session.tasks?.[r.id]},session.evidence?.[r.id],i=>r.groups[i].badge)
+}
+function recallLabel(r,x){
+ const topic=r.records.find(t=>t.key===x.key);
+ return (x.realm>=0?missionNames[x.realm]+' · ':'Follow-up · ')+followFocus(x,topic.name)
+}
+function renderRecall(){
+ const body=$('memoryRows'),filter=$('memoryFilter').value;
+ body.replaceChildren();
+ const all=rows.flatMap(r=>seatRecall(r).map(x=>({r,x}))).sort((a,b)=>(a.x.due||Infinity)-(b.x.due||Infinity));
+ $('memoryStats').textContent=all.length?all.filter(o=>o.x.count===3).length+' of '+all.length+' retained at 30+ days · '+all.filter(o=>o.x.ready).length+' due · '+all.filter(o=>o.x.retry).length+' need another try':'Checks start automatically after an assigned badge or an independent follow-up pass syncs.';
+ $('memoryReport').hidden=!all.length;
+ for(const {r,x} of all){
+  if(filter==='due'&&!x.ready||filter==='retry'&&!x.retry||filter==='retained'&&x.count!==3||filter==='upcoming'&&(!x.due||x.ready))continue;
+  const tr=el(body,'tr');tr.dataset.code=x.code;
+  const seat=el(el(tr,'td'),'button','Seat '+r.seat+' →');seat.onclick=()=>detail(r);
+  const task=el(tr,'td',recallLabel(r,x));
+  if(x.start){
+   const more=el(task,'details');el(more,'summary','History');
+   for(const line of recallTrace(x))el(more,'small',line)
+  }
+  const result=el(tr,'td');
+  el(result,'span',x.state,'tag '+(x.retry?'warn':x.count===3?'done':'doing'));
+  el(result,'small',x.count+' / 3 independent');
+  el(tr,'td',x.due?recallDate(x.due):'—')
+ }
+ $('memoryEmpty').hidden=!!body.children.length
+}
+$('memoryFilter').onchange=renderRecall;
 function seatWork(r){
  return followList(session.tasks?.[r.id],session.evidence?.[r.id])
 }
@@ -423,6 +519,12 @@ function showSeatRevision(r){
  el(box,'h3','Suggested revision');
  const plan=seatRevision(r);
  el(box,'small',plan.length?'Based on shared work. The student can also see private practice suggestions and scheduled reviews.':'No outstanding retry in the shared results. Private work and scheduled reviews stay with the student.');
+ const recall=seatRecall(r);
+ if(recall.length){
+  const section=el(box,'section','','memoryHistory');
+  el(section,'b','Long-term mastery');
+  for(const x of recall)el(section,'p',recallLabel(r,x)+' · '+recallSummary(x))
+ }
  followControls(r,box,plan);
  for(const item of plan){
   const t=r.records.find(v=>v.key===item.key),line=el(box,'div','','seatStep');
@@ -482,6 +584,15 @@ function taskSample(s){
  s.evidence={};
  rows.forEach((r,j)=>{
   if(j>0&&j<7)s.evidence[r.id]={m1:{h3:token,...(r.groups[1].stage>=4?{s3:token}:{}),...(j%2?{r3:token,r4:token}:{})}}
+ });
+ // Demonstrate a completed, due and supported check using fictional seats.
+ rows.filter(r=>r.groups.some(g=>g.badge)).forEach((r,j)=>{
+  const i=r.groups.findIndex(g=>g.badge),code='m'+i;
+  if(!s.tasks.all[code])return;
+  const flags=((s.evidence[r.id]??={})[code]??={}),day=recallToday();
+  const stamp=(name,ago)=>flags[name+'_'+(day-ago)]=s.tasks.all[code];
+  stamp('base',32);stamp('p1',31);stamp('p2',25);
+  if(j%3===0)stamp('p3',2);else if(j%3===1)stamp('h3',1)
  });
  $('jobSelect').dataset.prefer='m1-'+token
 }
@@ -611,7 +722,7 @@ function resetFilters(){
  $('realm').value=-1;$('search').value='';$('filter').value='all';$('sort').value='seat'
 }
 function render(){
- renderJobs();renderFollow();
+ renderJobs();renderFollow();renderRecall();
  const i=+$('realm').value,n=rows.length,all=rows.map(r=>totals(r));
  $('stats').replaceChildren();
  for(const [name,value] of [['Sharing',n],['Mission stages',sum(all,t=>t.stage)+' / '+n*30],['Badges',sum(all,t=>t.badge)+' / '+n*6],['Checkpoints',sum(all,t=>t.bits)+' / '+n*66],['Students with retries',all.filter(t=>t.retry).length]]){
@@ -711,7 +822,7 @@ function showDesk(s){
  render()
 }
 function exitDesk(){
- $('followMsg').textContent=$('seatMsg').textContent='';$('followFilter').value='';
+ $('followMsg').textContent=$('seatMsg').textContent='';$('followFilter').value=$('memoryFilter').value='';
  $('builder').close();$('jobMessage').textContent='';$('seatChoices').replaceChildren();$('dueDate').value='';
  version++;pending=false;session=null;rows=[];visible=[];chosen=null;
  $('student').close();$('desk').hidden=$('access').hidden=true;$('entry').hidden=false;

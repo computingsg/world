@@ -76,7 +76,7 @@
             "$mission": {
               "$event": {
                 ".write": "auth != null && auth.uid === $uid && auth != null && root.child('rooms').child($room).child('rows').child(auth.uid).exists() && root.child('enrolled').child(auth.uid).val() === $room + ':' + root.child('rooms').child($room).child('owner').val() && newData.exists() && (newData.val() === root.child('rooms').child($room).child('tasks').child(auth.uid).child($mission).val() || (!root.child('rooms').child($room).child('tasks').child(auth.uid).child($mission).exists() && newData.val() === root.child('rooms').child($room).child('tasks').child('all').child($mission).val()))",
-                ".validate": "(($mission.matches(/^m[0-5]$/) && $event.matches(/^[hrs][0-4]$/)) || ($mission.matches(/^f(s[0-5][0-4]|[rq]([01][0-9]|2[01])[0-2])$/) && $event.matches(/^(started|help|pass)$/))) && newData.isString() && newData.getPriority() == null"
+                ".validate": "newData.isString() && newData.getPriority() == null && (($mission.matches(/^m[0-5]$/) && $event.matches(/^[hrs][0-4]$/)) || ($mission.matches(/^f(s[0-5][0-4]|[rq]([01][0-9]|2[01])[0-2])$/) && $event.matches(/^(started|help|pass)$/)) || ($mission.matches(/^(m[0-5]|f(s[0-5][0-4]|[rq]([01][0-9]|2[01])[0-2]))$/) && $event.matches(/^(base|[ph][123])_[2-4][0-9]{4}$/)))"
               }
             }
           }

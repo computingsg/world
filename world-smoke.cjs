@@ -148,11 +148,30 @@ async function cloudCheck(browser,url,legacy=false,real=!local){
 }
 // Synthetic identities only. No student data or keys are printed or saved as fixtures.
 async function revisionCheck(browser,url,width){
- const p=await browser.newPage({viewport:{width,height:800},reducedMotion:'reduce'});
+ const p=await browser.newPage({viewport:{width,height:800},hasTouch:true,reducedMotion:'reduce'});
  p.on('pageerror',e=>errors.push(e.name));p.setDefaultTimeout(25000);
  try{
+  await p.goto(url+'#topics');
+  await p.waitForSelector('input[placeholder="Find a topic, guide or resource"]');
+  assert(await p.evaluate(expected=>{
+   const allowed=new Set(expected);
+   const paths=[...pageIndex,...topics.flatMap(linksFor),...islands.flatMap(r=>r[9])].map(r=>r[0]);
+   return allowed.size===26&&selectedProjects.length===26&&new Set(catalogue.map(r=>r.site)).size===26&&
+    paths.every(path=>path===''||allowed.has(path.split('/')[0]))&&catalogue.every(r=>allowed.has(r.site))&&
+    ['goto/invite/','unlisted/page.html','h2book/../other/','//example.org/','staffa.html'].every(path=>!projectName(path))
+  },projects));
+  console.log('Topics OK',width,'px, only 26 selected projects, no main-site redirect folders');
   await p.goto(url+'#revision');await p.waitForSelector('.revisionPlan');
   assert.equal(await p.locator('.revCard').count(),0);
+  assert(await p.evaluate(()=>{
+   const day=21000,token='1234567890abcdef:00000000',old='aaaaaaaaaaaaaaaa:00000000';
+   const test=(keys,n,t=token)=>recallPlan({m2:token},{m2:Object.fromEntries(keys.map(k=>[k,t]))},()=>true,day+n)[0];
+   const events=['base_21000','p1_21001','p2_21007','p3_21030'];
+   return test(events,30).count===3&&test(events,29).count===2&&!test(events,30,old).start&&
+    !test(events,0).ready&&test(['base_21000','p1_21025','p2_21025'],30).count===1&&
+    test([...events,'h1_21001'],30).count===0&&test(['base_21000'],30).state==='Overdue'&&
+    !recallPlan({}, {},()=>true,day).length&&!recallPlan({m2:token},{},()=>false,day).length
+  }));
   const coverage=await p.evaluate(()=>{
    let stages=0,checks=0;
    for(let i=0;i<6;i++)for(let j=0;j<5;j++){
@@ -189,6 +208,12 @@ async function revisionCheck(browser,url,width){
    const newer='bbbbbbbbbbbbbbbb:00000000',old='aaaaaaaaaaaaaaaa:00000000';
    return codes.size===162&&followList({fs54:newer},{fs54:{pass:old}})[0].state==='Assigned'&&!decodeFollow('fs59')
   }));
+  await p.evaluate(()=>{round=newRound();markPrediction(round,1);returnStop(1)});
+  assert.deepEqual(await p.locator('.rfChoices b').allTextContents(),['20','12','14']);
+  await p.locator('.rfChoices button').nth(2).tap();
+  assert.match(await p.textContent('.rfFeedback'),/That works.*14.*3 → 6 → 12.*14/);
+  assert.match(await p.textContent('.rfDeck .xChip'),/2 . 6 SOLVED/);
+  console.log('Return Flight OK',width,'px, tapped option 3, 14 cakes, two stops solved');
   await p.goto(url+'#rescue');await p.click('.rBody .lumiHint');
   await p.click('.revAlert');await p.waitForSelector('.revCard[data-topic=steps]');
   await p.click('.revLesson summary');await p.click('.revFollow');
@@ -246,7 +271,7 @@ async function testAssignments(t,p){
  async function update(){
   await t.waitForFunction(()=>!session.reading);await t.evaluate(()=>refresh());
  }
- const shared=()=>[followKeys,decodeFollow.toString(),followCode.toString(),followList.toString(),revisionPlan.toString(),revisionPath.toString(),matchingFlags.toString(),revisionSkills,reviewKeys,revisionStages];
+ const shared=()=>[recallPlan.toString(),recallDate.toString(),followKeys,decodeFollow.toString(),followCode.toString(),followList.toString(),revisionPlan.toString(),revisionPath.toString(),matchingFlags.toString(),revisionSkills,reviewKeys,revisionStages];
  assert.deepEqual(await t.evaluate(shared),await p.evaluate(shared));
  await t.click('#compose');await t.click('#chooseAll');await save();
  assert.equal(await t.locator('#jobSelect option').count(),6);
@@ -383,6 +408,50 @@ async function testAssignments(t,p){
  await t.waitForFunction(()=>!session.editing&&document.querySelectorAll('#followRows tr').length===0);
  await t.selectOption('#followFilter','passed');assert.equal(await t.locator('#followRows tr').count(),2);
  console.log('Follow-up tracker OK',local?'staged':'live','two skills independently passed and original tasks solved, one unattempted revision withdrawn');
+ // Only the scheduling day is advanced. Authentication and Firebase keep real time.
+ await ready();
+ const baseDay=await p.evaluate(()=>myRecall().find(x=>x.code==='fs54').start);
+ assert(Number.isInteger(baseDay));
+ const checkCard='.recallCard[data-code=fs54]',memoryRow='#memoryRows [data-code=fs54]';
+ const advance=async offset=>{
+  const day=baseDay+offset;
+  await t.evaluate(day=>{recallToday=()=>day;renderRecall()},day);
+  await p.evaluate(day=>{recallToday=()=>day;myTasks()},day);
+  await p.waitForSelector(checkCard,{state:'attached'})
+ };
+ await advance(0);
+ assert.equal(await p.locator(checkCard+' .startRecall').count(),0);
+ assert(await p.evaluate(()=>myRecall().some(x=>x.code==='m1'&&x.start)));
+ assert(await p.evaluate(async()=>{
+  const s=syncSession,w=await s.backend.identity(),v=s.work.fs54;
+  const deny=async(k,token)=>{try{await classRequest(w,'rooms/'+s.room.code+'/evidence/'+w.uid+'/fs54/'+k,'PUT',token);return false}catch{return true}};
+  return await deny('p4_20818',v)&&await deny('p1_20818','0000000000000000:00000000')
+ }));
+ await advance(1);
+ await p.click(checkCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
+ await p.click('.xMain .lumiHint');await dial(0);
+ await p.waitForSelector('.backFollow');await ready();await p.click('.backFollow');await update();
+ await t.selectOption('#memoryFilter','retry');
+ assert.match(await t.textContent(memoryRow),/Retry scheduled/);
+ assert.equal(await p.locator(checkCard+' .startRecall').count(),0);
+ await t.selectOption('#memoryFilter','');
+ for(const [day,v,count] of [[2,2,1],[8,6,2],[31,0,3]]){
+  await advance(day);
+  await p.click(checkCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
+  await dial(v);await p.waitForSelector('.backFollow');await ready();
+  await p.click('.backFollow');await update();
+  assert((await t.textContent(memoryRow)).includes(count+' / 3 independent'));
+  assert.equal(await p.locator(checkCard+' .startRecall').count(),0);
+  if(day===2){await advance(7);assert.equal(await p.locator(checkCard+' .startRecall').count(),0)}
+ }
+ await t.selectOption('#memoryFilter','retained');
+ assert.equal(await t.locator('#memoryRows tr').count(),1);
+ assert.match(await t.textContent(memoryRow),/needed help.*Retained at 30/);
+ await p.waitForFunction(()=>!syncBusy&&!syncSession.classBusy&&!syncSession.sending);
+ await p.evaluate(async()=>{const s=syncSession;s.stageHistory={};await fetchTasks(s,await s.backend.identity(),s.room)});
+ assert(await p.evaluate(()=>myRecall().find(x=>x.code==='fs54')?.count===3&&journey[5]===31));
+ await t.selectOption('#memoryFilter','');
+ console.log('Retention OK',local?'staged':'live','accelerated SGT dates, badge and follow-up, hint, retry, three independent checks, teacher history, restored data');
  const id=await t.locator('#jobSelect option').filter({hasText:'The Coral Watch'}).getAttribute('value');
  await t.selectOption('#jobSelect',id);await t.waitForFunction(()=>!session.reading);
  t.once('dialog',d=>d.accept());await t.click('#withdraw');await t.waitForFunction(()=>jobs().length===6);
