@@ -46,8 +46,9 @@ assert.equal(monitorState([good],t+15*60000+1)[0],'late');
 assert.equal(monitorState([{status:'completed',conclusion:'failure'},good],t)[0],'failed');
 assert.match(monitorState([{status:'queued'},good],t)[1],/progress/);
 assert.throws(()=>monitorState([],t));
-const tick=s=>({...good,created_at:new Date(t+s*1000).toISOString(),actor:{login:'github-actions[bot]'},event:'workflow_dispatch'});
+const tick=s=>({...good,scan:new Date(t+s*1000).toISOString(),actor:{login:'github-actions[bot]'},event:'workflow_dispatch'});
 assert.equal(timerHistory([tick(1),good]),'');
+assert.equal(timerHistory([tick(0),tick(790),{...tick(5),scan:null}]),'');
 assert.equal(timerHistory([tick(0),tick(900),tick(1801),{...tick(1000),event:'push'},{...tick(1200),conclusion:'failure'},{...tick(1500),actor:{login:'owner'}}]),'Automatic checks · Last gap 15m 01s · Longest 15m 01s · 1 of 2 gaps over 15 minutes');
 assert.match(knownCheck(t,0,t+60_000)[1],/Published report/);
 assert.match(knownCheck(t,t+60_000,t+120_000)[1],/Last confirmed run/);
@@ -945,3 +946,14 @@ for(const pair of labHints)assert.equal(new Set(pair).size,2);
                 else:
                     scope['recover'](*args)
                 self.assertEqual(post.call_count,n_calls)
+
+    def test_only_deployment_is_serialised(self):
+        workflow=(p.ROOT/'.github/workflows/monitor.yml').read_text(encoding='utf8')
+        before,after=workflow.split('\n  deploy:',1)
+        deploy,verify=after.split('\n  verify-live:',1)
+        self.assertNotIn('concurrency:',before+verify)
+        self.assertIn('concurrency:',deploy)
+        self.assertIn('"$current" == "$GITHUB_SHA"',deploy)
+        self.assertIn('"$revision" == "$PLANNED"',deploy)
+        self.assertIn("if: steps.fresh.outputs.publish == 'true'",deploy)
+        self.assertIn("if: needs.deploy.outputs.published == 'true'",verify)

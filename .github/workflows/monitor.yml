@@ -12,9 +12,6 @@ on:
     branches: [main]
 permissions:
   contents: read
-concurrency:
-  group: world-public-dashboard
-  cancel-in-progress: false
 jobs:
   check:
     if: github.ref == 'refs/heads/main'
@@ -63,6 +60,12 @@ jobs:
         with:
           path: _site
   deploy:
+    # A slow build or production smoke test cannot block the next source scan.
+    concurrency:
+      group: world-public-dashboard
+      cancel-in-progress: false
+    outputs:
+      published: ${{ steps.fresh.outputs.publish }}
     needs: check
     if: needs.check.outputs.update == 'yes'
     environment:
@@ -74,10 +77,34 @@ jobs:
       id-token: write
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Skip superseded builds before publishing
+        id: fresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLANNED: ${{ needs.check.outputs.revision }}
+          WORLD_TIMER: ${{ inputs.timer }}
+        run: |
+          set -euo pipefail
+          # The previous job may have finished out of order. Compare the
+          # selected branches again while holding the Pages lock.
+          python3 publish.py plan
+          current=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          revision=$(jq -r .revision .public-plan.json)
+          if [[ "$current" == "$GITHUB_SHA" && "$revision" == "$PLANNED" ]] && grep -qx 'update=yes' "$GITHUB_OUTPUT"; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Snapshot superseded or already published. Skipping this release.'
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/deploy-pages@v4
+        if: steps.fresh.outputs.publish == 'true'
         id: pages
   verify-live:
     needs: [check, deploy]
+    if: needs.deploy.outputs.published == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

@@ -72,7 +72,12 @@ async function check(browser,width,height){
  await p.route('https://api.github.com/repos/computingsg/world/actions/workflows/monitor.yml/runs**',r=>{
   const headers={'access-control-allow-origin':'*'};
   if(++calls!==2)return r.fulfill({status:403,headers,body:'limited'});
-  return r.fulfill({headers,json:{workflow_runs:[{status:'completed',conclusion:'success',updated_at:new Date().toISOString()}]}})
+  const tick=id=>({id,run_attempt:1,actor:{login:'github-actions[bot]'},event:'workflow_dispatch',status:'completed',conclusion:'success',updated_at:new Date().toISOString()});
+  return r.fulfill({headers,json:{workflow_runs:[tick(22),tick(11)]}})
+ });
+ await p.route('https://api.github.com/repos/computingsg/world/actions/runs/*/jobs**',r=>{
+  const completed_at=r.request().url().includes('/22/')?'2026-12-01T02:15:10Z':'2026-12-01T02:00:00Z';
+  return r.fulfill({headers:{'access-control-allow-origin':'*'},json:{jobs:[{name:'check',steps:[{name:'Check public default branches',conclusion:'success',completed_at}]}]}})
  });
  await p.goto(home+'dashboard.html');await p.waitForSelector('#blocks button');
  await count('#blocks button',projects.length);
@@ -80,6 +85,7 @@ async function check(browser,width,height){
  assert.match(await p.textContent('#checkTime'),/Published report/);
  await p.click('#reload');await p.waitForFunction(()=>!document.querySelector('#reload').disabled);
  assert.match(await p.textContent('#checkTime'),/Monitor current/);
+ assert.match(await p.textContent('#cadence'),/1 of 1 gaps over 15 minutes/);
  await p.click('#reload');await p.waitForFunction(()=>!document.querySelector('#reload').disabled);
  assert.match(await p.textContent('#checkTime'),/Last confirmed run/);
  console.log(width+'px',stats,'guide stamps, missions, signals, topics, video, library, dashboard OK',await p.textContent('#checkTime'));

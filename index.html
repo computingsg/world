@@ -42,7 +42,7 @@ details{margin:18px 0;padding:16px 20px}summary{font-weight:660}details p{margin
 <table aria-label="Public repository status"><thead><tr><th>Repository ↗</th><th>Latest commit · SGT</th><th class="num">Files read</th><th class="num">HTML</th><th class="num">Source flags</th><th class="num">Review</th><th>Status</th></tr></thead><tbody id="table"></tbody></table><p class="head" id="none" hidden>No repositories match. Try another name or reset the filters.</p></section>
 </div>
 <details id="scope" class="box"><summary>What the checks cover</summary>
-<p>Each square represents one public repository. A 13-minute GitHub timer leaves two minutes for queueing and startup. Each check reads the latest commit on every selected default branch. Every run checks that the next timer is queued. A separate 15-minute schedule provides backup. The gap history compares start times of successful timer checks in the latest 30 runs and excludes manual refreshes, pushes and backup checks. A change triggers a fresh report across the collection. Runs can be delayed or skipped. The monitor status comes from the public GitHub Actions history. If GitHub limits requests, the dashboard labels the latest time it can confirm from this browser or the published report. Refresh status reads that history and the published report without starting a new scan. The report time stays the same when there are no changes.</p>
+<p>Each square represents one public repository. A 13-minute GitHub timer leaves two minutes for queueing and startup. Each check reads the latest commit on every selected default branch. Every run checks that the next timer is queued. A separate 15-minute schedule provides backup. When available, gap history compares the branch scan completion times of up to five successful timer checks in the latest 30 runs and excludes manual refreshes, pushes and backup checks. A change triggers a fresh report across the collection. Runs can be delayed or skipped. The monitor status comes from the public GitHub Actions history. If GitHub limits requests, the dashboard labels the latest time it can confirm from this browser or the published report. Refresh status reads that history and the published report without starting a new scan. The report time stays the same when there are no changes.</p>
 <p><b>Source flags</b> indicate discrepancies such as a missing local target or a duplicate element ID. The published site may generate a different route. <b>Review</b> covers potential issues such as missing page language or a title. <b>No flags</b> applies only to the selected checks. A clean result cannot certify teaching quality or answer accuracy.</p>
 <p>Checks use selected public text files up to 500 KB, plus an inventory of asset paths. They cover links, markup, code syntax, selected assessment banks and approved examples. Private manuscripts and local PDF books are excluded. No student submissions are collected.</p>
 <div class="detail" id="metrics"></div><p id="dynamic"></p></details>
@@ -116,14 +116,39 @@ $('q').oninput=$('status').onchange=()=>{chosen='';$('hint').textContent=hint;dr
 $('sort').onchange=draw;$('reset').onclick=()=>{chosen='';$('q').value=$('status').value='';$('sort').value='new';$('hint').textContent=hint;draw()};
 document.querySelector('a[href="#scope"]').onclick=()=>$('scope').open=true;
 function timerHistory(runs){
- // Measure only consecutive successful automatic dispatches. Manual releases
- // and cron runs cannot mask a missed handoff. Use start times, not deploy times.
- const stamps=runs.filter(r=>r.event==='workflow_dispatch'&&r.actor?.login==='github-actions[bot]'&&r.conclusion==='success')
-  .map(r=>Date.parse(r.created_at)).filter(Number.isFinite).sort((a,b)=>b-a);
+ const stamps=runs.filter(isAutomatic).map(r=>Date.parse(r.scan)).sort((a,b)=>b-a);
+ if(stamps.some(t=>!Number.isFinite(t)))return '';
  if(stamps.length<2)return '';
  const gaps=stamps.slice(1).map((t,i)=>Math.round((stamps[i]-t)/1000));
  const duration=s=>Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s';
  return 'Automatic checks · Last gap '+duration(gaps[0])+' · Longest '+duration(Math.max(...gaps))+' · '+gaps.filter(x=>x>900).length+' of '+gaps.length+' gaps over 15 minutes'
+}
+function isAutomatic(r){
+ return r.event==='workflow_dispatch'&&r.actor?.login==='github-actions[bot]'&&r.conclusion==='success'
+}
+async function scanIntervals(runs){
+ // Cache completed steps only. One API call per new automatic run after warm-up.
+ const key='world-scan-times-v1',recent=runs.filter(isAutomatic).slice(0,5);
+ if(recent.length<2)return '';
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ const times={};
+ for(const run of recent){
+  const id=String(run.id);
+  if(!/^\d+$/.test(id))return '';
+  let scan=saved[id+'-'+run.run_attempt];
+  if(!Number.isFinite(Date.parse(scan))){
+   const res=await fetch('https://api.github.com/repos/computingsg/world/actions/runs/'+id+'/jobs?per_page=10',
+    {credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(5000)});
+   if(!res.ok)return '';
+   const check=(await res.json()).jobs.find(j=>j.name==='check');
+   scan=check?.steps?.find(s=>s.name==='Check public default branches'&&s.conclusion==='success')?.completed_at;
+   if(!Number.isFinite(Date.parse(scan)))return ''
+  }
+  times[id+'-'+run.run_attempt]=run.scan=scan
+ }
+ try{localStorage.setItem(key,JSON.stringify(times))}catch{}
+ return timerHistory(recent)
 }
 function monitorState(runs,now){
  const newest=runs[0],good=runs.find(r=>r.conclusion==='success');
@@ -154,10 +179,10 @@ async function monitor(){
   if(res.ok){
    const runs=(await res.json()).workflow_runs;
    [state,message]=monitorState(runs,Date.now());
-   const history=timerHistory(runs);
-   if(history){$('cadence').textContent=history;$('cadence').hidden=false}
    const last=runs.find(r=>r.conclusion==='success');
-   if(last)localStorage.setItem(key,String(Date.parse(last.updated_at)))
+   try{if(last)localStorage.setItem(key,String(Date.parse(last.updated_at)))}catch{}
+   const history=await scanIntervals(runs);
+   if(history){$('cadence').textContent=history;$('cadence').hidden=false}
   }
  }catch{}
  $('activity').dataset.state=state;
