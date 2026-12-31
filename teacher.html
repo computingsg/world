@@ -382,7 +382,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 #stModes button:hover,#stSteps button:hover{background:#d3f2e8}
 #starter{max-width:960px;margin:0 auto 24px;overflow-wrap:anywhere}
 .stHead label{flex:auto;min-width:0;font-size:14px}
-.stHead select,#trial select,#trDate{display:block;width:100%;margin-top:4px;font:inherit;font-weight:500}
+.stHead select,#trial select,#trial input[type=date]{display:block;width:100%;margin-top:4px;font:inherit;font-weight:500}
 #stGuide,#trial{margin-top:12px}
 #stIntro{border-radius:12px;background:#e5f5f1;padding:20px;margin-bottom:20px}
 #stIntro h2,#trial h2{margin:6px 0 8px}
@@ -397,6 +397,9 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 #stReminder,#trToday{display:block;width:100%;text-align:left;background:#fff2d7;color:#664008;padding:14px;border-radius:10px;margin:12px auto}
 #trial input{width:125px;font:inherit;font-weight:400;display:block}
 #trial .row{align-items:flex-end}
+#trial input[type=date]{min-width:0;width:165px;max-width:100%}
+#trPreview{background:#e5f5f1;padding:12px 16px;border-radius:10px}
+#trPreview small{display:block;margin-top:6px}
 #trial label{font-size:14px;min-width:0;max-width:100%}
 #trial fieldset{border:1px solid #c9dce0;border-radius:12px;margin:12px 0;min-width:0}
 #trResults{margin:10px 0}
@@ -494,7 +497,14 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <label>Design <select id="trDesign"><option value="1">One class · track progress</option><option value="2">Two classes · compare gains</option></select></label>
 <p id="trAdvice"></p>
 <div class="row"><label id="trFirst">World enrolment <input type="number" min="1" step="1" value="20" id="trSize"></label><label id="trSecond" hidden>Comparison enrolment <input type="number" min="1" step="1" value="20" id="trOther"></label>
-<label>Last core lesson (day 0)<input type="date" id="trDate" min="2025-01-01" max="2099-12-31"></label></div>
+<label>Baseline paper<input type="date" id="trBase" min="2024-12-14" max="2099-12-31"></label></div>
+<p id="trTerm"></p>
+<div id="trPreview" role="status"></div>
+<details id="trAdjust"><summary>Check or adjust the six lesson dates</summary>
+<p>Changing the baseline suggests six fresh dates. Adjust each lesson to your timetable. Lesson 6 sets day 0. The follow-ups stay at their exact calendar intervals. Check school events and record any changes in the trial log.</p>
+<div class="row"><label>Lesson 1<input type="date" id="trL1" min="2024-12-15" max="2099-12-31"></label><label>Lesson 2<input type="date" id="trL2" min="2024-12-15" max="2099-12-31"></label><label>Lesson 3<input type="date" id="trL3" min="2024-12-15" max="2099-12-31"></label><label>Lesson 4<input type="date" id="trL4" min="2024-12-15" max="2099-12-31"></label><label>Lesson 5<input type="date" id="trL5" min="2024-12-15" max="2099-12-31"></label><label>Lesson 6 (day 0)<input type="date" id="trDate" min="2024-12-15" max="2099-12-31"></label></div>
+<small>Suggestions skip weekends and common 2027 Singapore school closures. Check your school’s calendar, especially examination periods. Other years use weekdays only.</small>
+</details>
 <p class="muted">20 is a starting value. Enter the actual roll for each class. The design locks after the first completion. Sharing is optional and may cover fewer students.</p>
 <button class="primary" id="trStart">Create trial plan</button> <button id="trCancel" hidden>Cancel</button>
 <p class="notice" id="trError" role="alert"></p>
@@ -3823,17 +3833,47 @@ const trialOffsets=[-18,-17,-14,-10,-7,-3,0,1,7,30,60,90];
 const trialDay=value=>{
  if(!/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(value))return null;
  const d=Date.parse(value+'T00:00:00Z')/86400000;
- return Number.isInteger(d)&&recallDate(d)===value&&value>='2025-01-01'?d:null
+ return Number.isInteger(d)&&recallDate(d)===value&&value>='2024-12-14'?d:null
 };
 const trialRoll=n=>Number.isSafeInteger(n)&&n>0;
+// Singapore school terms and common closures. Schools may have other non-teaching days.
+// https://www.moe.gov.sg/news/press-releases/20260714-school-terms-and-holidays-for-2027
+const trialFields=['trBase','trL1','trL2','trL3','trL4','trL5','trDate'];
+function trialClosed(d,course){
+ const day=new Date(d*86400000).getUTCDay();
+ if(day===0||day===6)return true;
+ const iso=recallDate(d);
+ if(!iso.startsWith('2027-'))return false;
+ const md=iso.slice(5);
+ return md<(course==='g3'?'01-04':'02-03')||md>(course==='g3'?'11-19':'11-26')||
+  (md>='03-13'&&md<='03-21')||(md>='05-29'&&md<='06-27')||(md>='09-04'&&md<='09-12')||
+  ['02-08','02-09','03-10','03-26','05-03','05-17','05-20','07-05','08-09','08-10','09-03','10-28'].includes(md)
+}
+function trialSuggest(start,course,keepBaseline=false){
+ const open=d=>!trialClosed(d,course);
+ if(!keepBaseline)while(!open(start))start++;
+ const dates=[start];
+ let day=start;
+ for(const gap of [1,3,2,3,2,2]){
+  for(let i=0;i<gap;i++)do{day++}while(!open(day));
+  dates.push(day)
+ }
+ // Prefer a weekday for both independent papers without deferring lessons by weeks.
+ for(let i=0;i<=4;i++)if([0,1,90].every(n=>open(day+i+n))){dates[6]=day+i;break}
+ return dates
+}
+function trialCoreValid(core,day){
+ return Array.isArray(core)&&core.length===7&&core[6]===day&&core.every((d,i)=>
+  Number.isInteger(d)&&d>=trialDay('2024-12-14')&&d<=trialDay('2099-12-31')&&(!i||d>core[i-1]))
+}
 function validTrial(t){
- return t&&Number.isInteger(t.day)&&t.day>=trialDay('2025-01-01')&&t.day<=trialDay('2099-12-31')&&
+ return t&&Number.isInteger(t.day)&&t.day>=trialDay('2025-01-01')&&t.day<=trialDay('2099-12-31')&&(t.core===undefined||trialCoreValid(t.core,t.day))&&
   Array.isArray(t.sizes)&&[1,2].includes(t.sizes.length)&&t.sizes.every(trialRoll)&&Array.isArray(t.done)&&
   t.done.length===12*t.sizes.length&&t.done.every(d=>d===null||Number.isInteger(d)&&d>0&&d<=50000)
 }
 function trialEvents(course,t){
  const title=['Baseline paper',...starterUnits[course].map((u,i)=>'Lesson '+(i+1)+' · '+u[0]),'Immediate paper','Day 7 review','Day 30 review','Day 60 review','Day 90 paper'];
- return trialOffsets.map((offset,i)=>({date:t.day+offset,title:title[i],i,
+ return trialOffsets.map((offset,i)=>({date:t.core?.[i]??(t.day+offset),title:title[i],i,
   minutes:i===0||i===7||i===11?course==='g3'?20:25:i<7?15:10,
   done:t.sizes.map((_,j)=>t.done[i*t.sizes.length+j])}))
 }
@@ -3999,6 +4039,29 @@ function trialAdvice(){
  $('trAdvice').textContent=two?'Use two comparable classes studying the same unit. Compare changes in class means, even when enrolments differ.':'Follow one class from baseline to day 90. Progress can reflect teaching, practice or maturation. There is no comparison class.';
  $('trArms').textContent=two?'After both baselines, flip a coin to designate the World class. Give the other class ordinary practice on the same topics and dates for equal time, preferably with the same teacher. Keep it outside World until after day 90. Mark each group separately here.':'Give your class the World lessons. Compare each learner with their own starting score. Record other instruction and extra practice. Treat results as a pilot, not a causal estimate.'
 }
+function trialReadCore(){return trialFields.map(id=>trialDay($(id).value))}
+function trialPreview(){
+ const core=trialReadCore(),day=core[6],host=$('trPreview');
+ host.replaceChildren();
+ if(!trialCoreValid(core,day)||day<trialDay('2025-01-01')){
+  host.textContent='Choose a baseline and six later lessons in date order. Check lesson dates below.';return
+ }
+ const course=session.st.course,events=trialEvents(course,{day,core,sizes:[1],done:Array(12).fill(null)});
+ const display=i=>new Date(events[i].date*86400000).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short',year:'numeric'});
+ el(host,'b','First lesson · '+display(1)+'   /   Last lesson · '+display(6));
+ el(host,'small','Immediate paper · '+display(7)+'   /   Day 90 paper · '+display(11));
+ const flags=events.filter(e=>trialClosed(e.date,course));
+ if(flags.length)el(host,'small','Check weekends or school closures for '+flags.map(e=>e.title+' ('+display(e.i)+')').join(', ')+'.','notice')
+}
+function trialFill(core){
+ trialFields.forEach((id,i)=>{$(id).value=recallDate(core[i])});
+ trialPreview()
+}
+$('trBase').onchange=()=>{
+ const base=trialDay($('trBase').value);
+ if(base)trialFill(trialSuggest(base,session.st.course,true));else trialPreview()
+};
+for(const id of trialFields.slice(1))$(id).onchange=trialPreview;
 function trialEditor(edit=false){
  const s=session,course=s.st.course,t=s.st.trials[course];
  $('trSharing').textContent='';
@@ -4010,7 +4073,9 @@ function trialEditor(edit=false){
  $('trDesign').value=String(t?.sizes.length||1);
  $('trSize').value=t?.sizes[0]||20;
  $('trOther').value=t?.sizes[1]||20;
- $('trDate').value=recallDate(t?.day??(recallToday()+18));
+ $('trTerm').textContent=course==='g3'?'Choose the first available assessment date for your Sec 3 class.':'Choose a date after orientation and after students have learnt functions, lists and loops. The 2027 suggestion uses JC1 dates.';
+ $('trAdjust').open=false;
+ trialFill(t?(t.core??trialOffsets.slice(0,7).map(offset=>t.day+offset)):trialSuggest(recallToday(),course));
  $('trStart').textContent=edit?'Save plan':'Create trial plan';
  $('trCancel').hidden=!edit;
  $('trDesign').disabled=!!t&&t.done.some(d=>d!==null);
@@ -4020,7 +4085,7 @@ function trialEditor(edit=false){
  trialAdvice();
  if(!t||edit)return;
  $('trSchedule').open=true;
- $('trDescription').textContent='World · '+t.sizes[0]+' enrolled'+(t.sizes.length===2?'   /   Comparison · '+t.sizes[1]+' enrolled':'   /   One class')+'. Dates in Singapore time. Adjust day 0 to suit school terms. Mark each milestone after delivery. Import the calendar once for reminders. Later changes do not sync.';
+ $('trDescription').textContent='World · '+t.sizes[0]+' enrolled'+(t.sizes.length===2?'   /   Comparison · '+t.sizes[1]+' enrolled':'   /   One class')+'. Dates in Singapore time. Check school dates before exporting. Mark each milestone after delivery. Import the calendar once for reminders. Later changes do not sync.';
  drawDates();
  for(const [i,n] of t.sizes.entries()){
   const box=el($('trInputs'),'fieldset');el(box,'legend',(i?'Comparison':'World')+' · '+n+' enrolled');
@@ -4044,6 +4109,7 @@ function drawDates(){
   const note=el(item,'div');
   el(note,'b',e.title);
   el(note,'small',recallDate(e.date)+' · '+e.minutes+' min'+(e.done.includes(null)?e.date<today?' · Overdue':e.date===today?' · Due today':'':' · Complete'));
+  if(trialClosed(e.date,course))el(note,'small','Check date · weekend or school closure','notice');
   if(e.i>0&&e.i<7){
    const link=el(note,'a','Prepare lesson');
    link.href='#starter';link.onclick=ev=>{ev.preventDefault();setStarter('simple');moveStarter(0,e.i-1);$('stTitle').scrollIntoView({block:'center'})}
@@ -4066,11 +4132,14 @@ $('trDesign').onchange=trialAdvice;
 $('trStart').onclick=()=>{
  const s=session,a=s.st,old=a.trials[a.course];
  const sizes=[+$('trSize').value];if($('trDesign').value==='2')sizes.push(+$('trOther').value);
- const day=trialDay($('trDate').value);
- if(!day||!sizes.every(trialRoll)){
-  $('trError').textContent='Enter a whole enrolment of at least one for each class and a date from 2025 to 2099.';return
+ const core=trialReadCore(),day=core[6];
+ if(!sizes.every(trialRoll)){
+  $('trError').textContent='Enter a whole enrolment of at least one for each class.';return
  }
- a.trials[a.course]={day,sizes,done:old?.sizes.length===sizes.length?old.done:Array(12*sizes.length).fill(null)};
+ if(!trialCoreValid(core,day)||day<trialDay('2025-01-01')){
+  $('trAdjust').open=true;$('trError').textContent='Set the baseline first, then six lessons on later dates in order. Lesson 6 must fall in 2025–2099.';return
+ }
+ a.trials[a.course]={day,core,sizes,done:old?.sizes.length===sizes.length?old.done:Array(12*sizes.length).fill(null)};
  saveStarter();trialEditor();refreshStarter()
 };
 $('trEdit').onclick=()=>trialEditor(true);
@@ -4124,8 +4193,8 @@ $('trCalendar').onclick=()=>{
  link.download=course+'-classroom-trial.ics';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
 };
 function clearStarter(){
- for(const id of ['trSharing','stSeats','stFeedback','stSummary','stSave','stReminder','stPrompts','trDates','trInputs','trToday','trDescription','trResults','trError','stLesson','stKey','stAim','stTitle','stSetup'])$(id).replaceChildren();
- for(const id of ['trDate','trSize','trOther'])$(id).value='';
+ for(const id of ['trPreview','trTerm','trSharing','stSeats','stFeedback','stSummary','stSave','stReminder','stPrompts','trDates','trInputs','trToday','trDescription','trResults','trError','stLesson','stKey','stAim','stTitle','stSetup'])$(id).replaceChildren();
+ for(const id of [...trialFields,'trSize','trOther'])$(id).value='';
  $('stLink').removeAttribute('href');$('starter').hidden=true;$('trial').hidden=true
 }
 

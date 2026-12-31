@@ -1281,6 +1281,12 @@ async function testEarlyWarnings(t,fit){
 }
 function starterCases(){
  const a=trialDay('2028-02-28');
+ for(const [course,base] of [['g3','2027-01-04'],['h2','2027-02-03']]){
+  const core=trialSuggest(trialDay('2027-01-01'),course);
+  if(recallDate(core[0])!==base||!trialCoreValid(core,core[6])||core.some(d=>trialClosed(d,course)))return false;
+  if(![1,90].every(n=>!trialClosed(core[6]+n,course)))return false;
+  if(!trialClosed(trialDay('2027-02-09'),course)||!trialClosed(trialDay('2027-06-18'),course))return false
+ }
  if(trialDay('2027-02-29')!==null||trialDay('')!==null||trialDay('2028-02-29')!==a+1)return false;
  for(const n of [1,7,20,36,55,140]){
   const t={day:a,sizes:[n,23],done:Array(24).fill(null)};
@@ -1326,7 +1332,14 @@ async function testStarter(t,fit){
  await t.click('#stTrial');await fit(t);
  assert.equal(await t.inputValue('#trSize'),'20');assert(!await t.isVisible('#trOther'));
  await t.fill('#trSize','0');await t.click('#trStart');assert.match(await t.textContent('#trError'),/whole enrolment/);
- await t.fill('#trSize','17');await t.fill('#trDate','2028-02-28');await t.click('#trStart');
+ await t.fill('#trSize','17');await t.fill('#trBase','2027-01-04');
+ assert.match(await t.textContent('#trPreview'),/5 Jan 2027/);
+ await t.click('#trAdjust summary');await fit(t);
+ await t.fill('#trL1','2027-01-04');await t.click('#trStart');
+ assert.match(await t.textContent('#trError'),/later dates/);
+ await t.fill('#trBase','2028-02-01');await t.fill('#trL1','2028-02-03');
+ await t.fill('#trDate','2028-02-28');await t.click('#trStart');
+ assert.match(await t.textContent('#trDates'),/2028-02-03/);
  assert.equal(await t.locator('#trDates .stBlock').count(),12);
  assert.match(await t.textContent('#trDates'),/2028-02-29.*20 min/);
  const download=async selector=>{
@@ -1335,7 +1348,7 @@ async function testStarter(t,fit){
  };
  const calendar=await download('#trCalendar');
  assert.equal((calendar.match(/BEGIN:VEVENT/g)||[]).length,12);
- assert(calendar.includes('DTSTART;VALUE=DATE:20280229')&&!/sample[0-9]|passport|seat [0-9]/i.test(calendar));
+ assert(calendar.includes('DTSTART;VALUE=DATE:20280203')&&calendar.includes('DTSTART;VALUE=DATE:20280229')&&!/sample[0-9]|passport|seat [0-9]/i.test(calendar));
  const scores=async values=>{
   const inputs=t.locator('#trInputs input');
   for(const [i,v] of values.entries())await inputs.nth(i).fill(String(v));
@@ -1358,12 +1371,14 @@ async function testStarter(t,fit){
  assert(log.includes('"World","17"')&&log.includes('"Comparison","24"')&&!log.includes('sample0'));
  await t.selectOption('#stPath','h2');assert(await t.isVisible('#trStart'));
  assert.equal(await t.inputValue('#trSize'),'20');assert.equal(await t.textContent('#trResults'),'');
+ await t.fill('#trBase','2027-02-03');assert.match(await t.textContent('#trPreview'),/4 Feb 2027/);
  await t.click('#trStart');assert.match(await t.textContent('#trDates'),/25 min.*Base case/);
  await t.locator('#trDates a').nth(1).click();
  assert.equal(await t.getAttribute('#stLink','href'),'./#trace');
  await t.selectOption('#stLesson','3');assert.equal(await t.getAttribute('#stLink','href'),'./#practice/countdown/4/python');
  await t.click('#stReminder');await t.selectOption('#stPath','g3');
  assert.match(await t.textContent('#trDescription'),/17 enrolled.*24 enrolled/);
+ assert.match(await t.textContent('#trDates'),/2028-02-03/);
  assert.match(await t.textContent('#trToday'),/1\/12 complete/);
  t.once('dialog',d=>d.accept());await t.click('#trReset');
  assert(await t.isVisible('#trStart'));
@@ -1371,7 +1386,7 @@ async function testStarter(t,fit){
  await t.click('#exit');assert.equal(await t.textContent('#stSeats'),'');assert.equal(await t.textContent('#trDates'),'');
  await t.selectOption('#stEntry','h2');await t.click('#demo');assert.equal(await t.inputValue('#stPath'),'h2');
  assert(!await t.isVisible('#stReminder'));await t.click('#exit');
- console.log('Teacher Starter Mode OK',t.viewportSize().width,'both pathways, revision, 1–2 classes, flexible sizes, matched scores, calendar and privacy')
+ console.log('Teacher Starter Mode OK',t.viewportSize().width,'both pathways, revision, 1–2 classes, flexible sizes, school calendars, matched scores, calendar and privacy')
 }
 async function teacherCheck(browser,url,real){
  const link=new URL('teacher.html',url);link.search=new URL(url).search;
