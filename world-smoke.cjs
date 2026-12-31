@@ -80,8 +80,8 @@ async function flight(){
   const p=page=await gl.newPage({viewport:{width:900,height:650}});
   p.on('pageerror',e=>errors.push(e.message));
   await p.goto(home,{timeout:90000});
-  await p.click('#launch');await p.waitForSelector('body.flying');
-  await p.click('#exitFlight');await p.waitForSelector('body:not(.flying)');
+  await p.click('#launch');await p.waitForSelector('body.flying:not(.inTransit)',{state:'attached',timeout:90000});
+  await p.click('#exitFlight');await p.waitForSelector('body:not(.flying):not(.inTransit)',{state:'attached',timeout:90000});
   await p.click('#next');await p.waitForSelector('#jump:not([hidden])');
   await p.waitForSelector('#jump[hidden]',{state:'attached',timeout:90000});
   assert.equal(await p.textContent('#who'),'Kopi');
@@ -94,7 +94,12 @@ async function live(){
   const p=page=await b.newPage({permissions:['microphone']});p.on('pageerror',e=>errors.push(e.message));
   await p.goto(home+'?release='+process.env.GITHUB_SHA+'#world-map');
   await p.waitForSelector('.wmNext');
-  await p.goto(home+'#orchid-relay/python');await p.waitForSelector('.dpDeck');
+  console.log('Production library',await p.evaluate(()=>[selectedProjects.length,pageIndex.length,catalogue.length]));
+  await p.click('#close');await p.click('#startHere');
+  await p.locator('video').evaluate(v=>{v.muted=true;v.play().catch(()=>{})});
+  await p.waitForFunction(()=>document.querySelector('video')?.currentTime>0.3,null,{timeout:30000});
+  console.log('Video playback OK, duration',await p.locator('video').evaluate(v=>v.duration));
+  await p.goto(home+'?release='+process.env.GITHUB_SHA+'#orchid-relay/python');await p.waitForSelector('.dpDeck');
   const code=p.locator('.dpDeck textarea');
   await code.fill((await code.inputValue()).replace('n // c','(n + c - 1) // c').replace('max(reef, sky)','min(reef, sky)').replace(' < t:', ' <= t:'));
   await p.locator('.dpDeck button').filter({hasText:'Run Python'}).first().click();
@@ -108,7 +113,12 @@ async function live(){
   await p.waitForFunction(()=>!document.querySelector('#listen').disabled,null,{timeout:60000});
   const heard=await p.inputValue('#heard');console.log('TinyASR heard',heard);
   assert.match(heard,/find python/i);await p.click('#go');
-  await p.waitForSelector('.libRow');assert.equal(await p.inputValue('#inside input'),'python')
+  await p.waitForSelector('.libRow');assert.equal(await p.inputValue('#inside input'),'python');
+  await p.goto(home+'dashboard.html?release='+process.env.GITHUB_SHA);
+  await p.waitForSelector('#blocks button');
+  assert.equal(await p.locator('#blocks button').count(),projects.length);
+  await p.waitForFunction(()=>!document.querySelector('#reload').disabled);
+  console.log('Dashboard OK',await p.textContent('#checkTime'))
  }finally{await b.close()}
 }
 (async()=>{
