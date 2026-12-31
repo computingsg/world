@@ -531,6 +531,25 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .nmTape button[aria-pressed=true]{outline:2px solid var(--x);outline-offset:1px}
 .nmTape .nmActive{color:#042436;background:#80ffeb}.nmTape .nmBad{background:#a02f52;color:white}
 .nmDeck button:disabled{opacity:.47;cursor:default}
+.nmDeck [hidden]{display:none}
+.nmPython .nmTape{gap:2px;margin-top:8px;padding:6px 3px}
+.nmPython .nmTape span{flex:1;text-align:center;border-radius:6px;min-width:0;font:700 clamp(14px,3vw,19px)/1.6 system-ui}
+.nmPython .nmNote{min-height:48px;overflow-wrap:anywhere}
+.nmPython .nmControls button{font-size:14px}
+.nmPython .pyBar{padding-left:9px;flex-wrap:wrap}
+.nmPython .pyBar button{padding:9px 5px}
+.nmPython .pySource{line-height:1.32;max-height:40dvh}
+.nmPython .pySource.nmLine{background-image:linear-gradient(#134149,#134149);background-repeat:no-repeat;background-size:100% 1.32em;background-attachment:local;background-position:0 var(--active-line)}
+.nmPython .pyPrint{white-space:pre-wrap}
+.nmPython .xIntro{margin-bottom:8px}
+@media(max-width:790px),(max-aspect-ratio:1/1){
+ .nmPython .pyModes{margin:0 0 5px}.nmPython .pyBar,.nmPython .pyBar button{font-size:12px}
+ .nmPython .pySource{max-height:23dvh}.nmPython .nmControls button{font-size:13px}
+ .nmPython.nmPlaying :is(.nmStages,.nmLegend,.xIntro,.xMain h3,.xMain>small){display:none}
+ .nmPython.nmPlaying .pySource{height:90px}
+ .nmPython.nmPlaying .nmSea{height:clamp(150px,29dvh,255px)}
+ .nmPython.nmPlaying .nmChart:not([hidden]){width:min(97%,33dvh,280px)}
+}
 .nmPad,.nmControls{margin:10px 0}
 .nmPad button,.nmControls button{flex:1;margin:0;min-height:44px;border-radius:14px;font-size:15px;padding:8px}
 .nmPad button,.nmControls button:not(.xRun){background:#ffffff12;border:1px solid #ffffff30}
@@ -1344,7 +1363,7 @@ function pythonEngine(){
   const unavailable='Python could not load. Retry when connected or switch to Guided to keep playing.';
   try{
    if(!worker){
-    worker=new Worker('./orchid-worker.js?v=3');
+    worker=new Worker('./orchid-worker.js?v=4');
     status('Loading Python for the first time…')
    }else status('Checking the function…');
    const current=worker;
@@ -2059,8 +2078,8 @@ $('field').onclick=()=>current?lab():allMissions();
 var routeReady=false,routeReadyForLumi=false;const routeNames=['parcel-moon','glowcap-forest','prism-peaks','sunken-keep','cloud-armada','starfall-spires'];
 function openRoute(){
  const route=location.hash.slice(1);
- const mail=/^night-mail(?:\/([1-6]))?$/.exec(route);
- if(mail)return nightMail(mail[1]?Number(mail[1])-1:undefined);
+ const mail=/^night-mail(?:\/([1-6])(\/python)?)?$/.exec(route);
+ if(mail)return nightMail(mail[1]?Number(mail[1])-1:undefined,!!mail[2]);
  if(route==='return-flight')return returnFlight();
  if(route==='missions')return allMissions();
  if(route.startsWith('first-flight')){
@@ -2695,6 +2714,37 @@ function nextMail(done,after=-1){
  for(let j=1;j<=6;j++){const i=(after+j)%6;if(!(done&(1<<i)))return i}
  return -1
 }
+// The Python worker returns the actual calls. Replay them once, including mistakes.
+function mailSource(i,arrows){
+ const loop=mailRoutes[i].laps>1;
+ const lines=loop?['def deliver(laps):','    for turn in range(laps):']:['def deliver():'];
+ const indent=loop?'        ':'    ';
+ for(const k of arrows)lines.push(indent+mailMoves[k][2].toLowerCase()+'()');
+ return lines.join('\n')
+}
+function mailStarter(i){return mailSource(i,['U','UURU','RRUUURR','RRU','UR','UULLDU'][i])}
+function mailReplay(r,rows){
+ const [trip,zero,one]=rows;
+ if(trip.error)return {error:trip.error};
+ const letters=row=>row.moves.map(([key])=>key).join('');
+ const code=letters(trip);
+ if(!code)return {error:'No moves yet. Call up(), right(), down() or left() inside deliver.'};
+ const frames=mailTrace({...r,size:13,laps:1},code);
+ const limit=r.laps*r.size;
+ let issue='';
+ if(code.length>limit)issue='Use at most '+limit+' moves. Your function made '+code.length+'.';
+ else if(r.laps>1){
+  if(zero.error||one.error)issue=zero.error?'deliver(0) · '+zero.error:'deliver(1) · '+one.error;
+  else if(zero.moves.length)issue='deliver(0) should leave the boat still. Use laps to control the repeats.';
+  else if(!one.moves.length||one.moves.length>r.size||letters(one).repeat(r.laps)!==code)
+   issue='deliver(1) must make one pass of up to '+r.size+' moves. Repeat that same pattern '+r.laps+' times.';
+ }
+ frames.forEach((f,j)=>{f.line=trip.moves[j][1]});
+ const last=frames.at(-1);
+ if(issue)last.won=false;
+ return {code,frames,issue}
+}
+const mailDrafts=new Map();
 let mailCamera=null,mailLog=readMail(null),mailStored=true;
 try{mailLog=readMail(localStorage.getItem(mailKey))}catch{mailStored=false}
 function mailCount(){return mailRoutes.filter((_,i)=>mailLog.done&(1<<i)).length}
@@ -2703,10 +2753,10 @@ function mailEntry(p){
  add(b,'b','Night Mail  →');
  add(b,'span',mailLog.done===63?'✦  All six deliveries complete':mailCount()?mailCount()+' / 6 delivered · Resume':'Program the bumboat through six routes')
 }
-function nightMail(i=nextMail(mailLog.done)){
+function nightMail(i=nextMail(mailLog.done),python=false){
  if(i<0)return mailHome();
- travelToMission(i,()=>mailBoard(i));
- if(!$('jump').hidden)pinRoute('night-mail/'+(i+1))
+ travelToMission(i,()=>mailBoard(i,python));
+ if(!$('jump').hidden)pinRoute('night-mail/'+(i+1)+(python?'/python':''))
 }
 function mailShell(i,title,tag,path){
  const p=panel(title,tag),m=$('modal');
@@ -2724,12 +2774,13 @@ function mailHome(){
   const card=add(grid,'section','','rfTile');card.style.setProperty('--guide',islands[j][3]);
   add(card,'small',islands[j][1]+'   /   '+(r.laps===1?'Sequence':'Loop × '+r.laps));
   add(card,'h3',r.name);button(card,'Replay route '+(j+1)+' →',()=>nightMail(j),'')
+  button(card,'Try Python →',()=>nightMail(j,true),'')
  });
  button(p,'My passport →',passport,'xRun');button(p,'All missions',allMissions,'xText')
 }
-function mailBoard(i){
- const r=mailRoutes[i],name=islands[i][1],m=$('modal');
- const p=mailShell(i,r.name,'Night Mail   /   '+name+'   /   '+(i+1)+' of 6','/'+(i+1));
+function mailBoard(i,python=false){
+ const r=mailRoutes[i],name=islands[i][1];
+ const p=mailShell(i,r.name,'Night Mail   /   '+name+'   /   '+(i+1)+' of 6','/'+(i+1)+(python?'/python':''));
  const deck=add(p,'div','','xDeck nmDeck'),left=add(deck,'div','','xLeft');
  const host=add(left,'div','','xWindow nmSea');
  const chart=add(host,'div','','nmChart'),cells=new Map();
@@ -2738,22 +2789,54 @@ function mailBoard(i){
  for(const t of ['★ Stamp','× Reef','◎ Dock'])add(legend,'b',t);
  const stages=add(left,'div','','xStages nmStages');
  const tabs=mailRoutes.map(({name},j)=>{
-  const b=button(stages,'',()=>nightMail(j),'');
+  const b=button(stages,'',()=>nightMail(j,python),'');
   b.setAttribute('aria-label','Route '+(j+1)+' · '+name);
   if(j===i)b.setAttribute('aria-current','step');
   return b
  });
- const main=add(deck,'section','','xMain'),title=add(main,'h3',r.laps===1?'Plot a course':'Repeat '+r.laps+' times');
+ const main=add(deck,'section','','xMain');
+ const modes=add(main,'div','','pyModes');
+ const arrows=button(modes,'Arrows',()=>{if(python)mailBoard(i)},'');
+ const editor=button(modes,'Edit Python',()=>{if(!python)mailBoard(i,true)},'');
+ arrows.setAttribute('aria-pressed',!python);editor.setAttribute('aria-pressed',python);
+ const title=add(main,'h3',r.laps===1?'Plot a course':'Repeat '+r.laps+' times');
  title.tabIndex=-1;title.focus({preventScroll:true});
- add(main,'p',r.cue,'xIntro');
+ const brief=python?('Collect every star and finish on the dock. '+(r.laps===1?'Use up to '+r.size+' moves.':'Use up to '+r.size+' moves per pass. Test with 0, 1 and '+r.laps+' passes.')):r.cue;
+ add(main,'p',brief,'xIntro');
+ const engine=python?pythonEngine():null;
+ let busy=false,source,output,lineTag,issue='',resetCode,convert;
+ if(python){
+  deck.classList.add('nmPython');
+  const bar=add(main,'div','','pyBar');
+  lineTag=add(bar,'span','');
+  resetCode=button(bar,'Starter',()=>setSource(mailStarter(i)),'');
+  convert=button(bar,'Use my arrows',()=>setSource(mailSource(i,mailLog.programs[i])),'');
+  convert.disabled=!mailLog.programs[i];
+  source=add(main,'textarea','','pySource');
+  source.setAttribute('aria-label','Python delivery function');
+  source.maxLength=1500;source.spellcheck=false;source.autocapitalize='off';source.autocomplete='off';source.setAttribute('autocorrect','off');
+  source.value=mailDrafts.get(i)??(mailLog.programs[i]?mailSource(i,mailLog.programs[i]):mailStarter(i));
+  source.rows=Math.max(4,Math.min(9,source.value.split('\n').length+1));
+  source.oninput=()=>{mailDrafts.set(i,source.value);code='';frames=[];issue='';output.replaceChildren();rewind()};
+  source.wrap='off';
+  source.onkeydown=e=>{
+   if(e.key!=='Enter'||e.isComposing||busy)return;
+   e.preventDefault();if(e.ctrlKey||e.metaKey){run.click();return}
+   const line=source.value.slice(0,source.selectionStart).split('\n').pop();
+   source.setRangeText('\n'+line.match(/^ */)[0]+(line.trimEnd().endsWith(':')?'    ':''),source.selectionStart,source.selectionEnd,'end');source.oninput()
+  };
+  add(main,'small','up()   right()   down()   left()   ·   Ctrl + Enter to run','xMuted');
+ }
  const heading=add(main,'div','','nmHeading'),counter=add(heading,'b','');
  const undo=button(heading,'Undo',()=>edit(code.slice(0,-1)),'');
  const clear=button(heading,'Clear',()=>edit(''),'');
  const tape=add(main,'div','','nmTape');
  const pad=add(main,'div','','nmPad');
+ heading.hidden=pad.hidden=python;
  const controls=add(main,'div','','nmControls');
- const run=button(controls,'Run',play,'xRun'),step=button(controls,'Step',stepOnce,''),reset=button(controls,'Rewind',rewind,'');
+ const run=button(controls,'Run',()=>start(false),'xRun'),step=button(controls,'Step',()=>start(true),''),reset=button(controls,'Rewind',rewind,'');
  const note=add(main,'div','','nmNote');note.setAttribute('role','status');
+ output=add(main,'div','','nmOutput');
  const result=add(main,'div','','nmResult');
  const hint=button(main,'Hint from '+name,()=>{stop();refresh();note.textContent=r.hint;say(r.hint)},'xText');
  const toggle=button(main,'Show flat map',()=>{flat=!flat;refresh()},'xText');
@@ -2761,7 +2844,7 @@ function mailBoard(i){
  button(foot,'All missions',allMissions,'');button(foot,'My passport',passport,'');
  const saved=add(foot,'span','','xMuted');
  const motion=button(foot,'',()=>{paused=!paused;refresh()},'');
- let code=mailLog.programs[i],frames=mailTrace(r,code),n=0,timer=null,paused=still,flat=false,next=null,replaceAt=-1;
+ let code=python?'':mailLog.programs[i],frames=mailTrace(r,code),n=0,timer=null,paused=still,flat=false,next=null,replaceAt=-1;
  const moves=Object.entries(mailMoves).map(([key,[,arrow,label]])=>{
   const b=button(pad,'',()=>edit(replaceAt<0?code+key:code.slice(0,replaceAt)+key+code.slice(replaceAt+1)),'');
   add(b,'b',arrow);add(b,'span',label);b.setAttribute('aria-label',label);return b
@@ -2774,9 +2857,9 @@ function mailBoard(i){
  let beat=0;
  const unmount=!$('app').classList.contains('fallback')&&mailCamera?.(host,i,state);
  flat=!unmount;toggle.hidden=!unmount;
- stopReturn(()=>{stop();if(unmount)unmount()});
+ stopReturn(()=>{stop();engine?.stop();if(unmount)unmount()});
  function save(){
-  mailLog.programs[i]=code;
+  if(!python)mailLog.programs[i]=code;
   try{localStorage.setItem(mailKey,JSON.stringify(mailLog));mailStored=true}catch{mailStored=false}
  }
  function refresh(){
@@ -2796,7 +2879,23 @@ function mailBoard(i){
    tab.classList.toggle('xLit',lit);tab.setAttribute('aria-label','Route '+(j+1)+' · '+mailRoutes[j].name+(lit?' · delivered':''))
   });
   counter.textContent=code.length+' / '+r.size+' arrows'+(r.laps>1?'   × '+r.laps:'');
-  for(let k=0;k<r.size;k++){
+  if(python){
+   lineTag.textContent=f.line?'Line '+f.line:'deliver('+(r.laps>1?r.laps:'')+')';
+   deck.classList.toggle('nmPlaying',!!n);
+   source.classList.toggle('nmLine',!!f.line);
+   if(f.line){
+    const y=10+(f.line-1)*parseFloat(getComputedStyle(source).lineHeight);
+    source.style.setProperty('--active-line',y+'px');
+    source.scrollTop=Math.max(0,y-source.clientHeight/2+10)
+   }
+   source.readOnly=resetCode.disabled=busy;convert.disabled=busy||!mailLog.programs[i];
+   tape.replaceChildren();
+   for(let k=0;k<code.length;k++){
+    const token=add(tape,'span',mailMoves[code[k]][1],f.index===k?f.error?'nmBad':'nmActive':'');
+    token.title='Line '+rowsForMove[k][1]
+   }
+   tape.hidden=!code
+  }else for(let k=0;k<r.size;k++){
    const op=mailMoves[code[k]];
    const slot=tape.children[k]||button(tape,'',()=>selectArrow(k),'');
    slot.textContent=op?op[1]:'·';slot.disabled=!op;
@@ -2804,11 +2903,11 @@ function mailBoard(i){
    slot.setAttribute('aria-pressed',replaceAt===k);
    slot.setAttribute('aria-label','Arrow '+(k+1)+' '+(op?op[2]+' · replace':'empty'))
   }
-  run.textContent=timer?'Pause':ended?'Replay':n?'Continue':'Run';
-  undo.disabled=clear.disabled=run.disabled=!code;
-  reset.disabled=!n&&!timer;step.disabled=!code||!!timer||!!ended;
+  run.textContent=busy?'Stop':timer?'Pause':ended?'Replay':n?'Continue':python?'Run Python':'Run';
+  undo.disabled=clear.disabled=run.disabled=!python&&!code;
+  reset.disabled=busy||(!n&&!timer);step.disabled=busy||(!python&&!code)||!!timer||!!ended;
   moves.forEach(b=>b.disabled=code.length===r.size&&replaceAt<0);
-  hint.hidden=!!f.won
+  hint.hidden=!!f.won;hint.disabled=busy
  }
  function stop(){clearTimeout(timer);timer=null}
  function selectArrow(k){
@@ -2818,35 +2917,60 @@ function mailBoard(i){
  }
  function rewind(){
   stop();n=beat=0;replaceAt=-1;next=null;result.replaceChildren();
-  note.textContent=code?'Step through your program or tap an arrow to replace it.':'Add arrows in order. Collect every star and finish on the dock.';
+  note.textContent=python?(code?'Press Step to follow the calls again.':'Predict the route, then run or step. Python loads on demand.'):code?'Step through your program or tap an arrow to replace it.':'Add arrows in order. Collect every star and finish on the dock.';
   refresh()
  }
  function edit(newCode){
   if(newCode.length>r.size)return;
   code=newCode;frames=mailTrace(r,code);save();rewind()
  }
+ let rowsForMove=[];
+ function setSource(text){
+  source.value=text;source.oninput();source.focus()
+ }
+ function start(single){
+  if(busy){engine.stop();busy=false;refresh();note.textContent='Stopped. Your code is still here.';return}
+  if(!python||frames.length)return single?stepOnce():play();
+  busy=true;refresh();output.replaceChildren();
+  const tell=msg=>{note.textContent=msg.replace('switch to Guided','switch to Arrows');note.scrollIntoView({block:'nearest'})};
+  engine.run(6,source.value,{laps:r.laps},tell,({rows,error})=>{
+   busy=false;refresh();
+   if(error)return tell(error);
+   if(!rows?.length)return tell('Reload this page to update the Python runner, or switch to Arrows.');
+   if(rows[0].output)add(output,'pre',rows[0].output,'pyPrint');
+   const replay=mailReplay(r,rows);
+   if(replay.error)return tell(replay.error);
+   rowsForMove=rows[0].moves;code=replay.code;frames=replay.frames;issue=replay.issue;
+   if(single)stepOnce();else play()
+  })
+ }
  function stepOnce(){
   if(n>=frames.length)return;
   replaceAt=-1;
   const f=frames[n++];beat=performance.now();
-  const report=(r.laps>1?'Pass '+f.lap+' / '+r.laps+'  ·  ':'')+'Arrow '+(f.index+1)+'  ·  '+mailMoves[code[f.index]][2]+'  ·  ';
+  const report=(python?'Line '+f.line+'  ·  Move '+n+' / '+code.length:r.laps>1?'Pass '+f.lap+' / '+r.laps+'  ·  Arrow '+(f.index+1):'Arrow '+n)+'  ·  '+mailMoves[code[f.index]][2]+'  ·  ';
   let message=f.error==='rock'?'Reef ahead. Change this move.':f.error?'Outside the map. Try another direction.':
    f.won?'Delivered to '+name+'!':n===frames.length?f.remaining.length?'Still missing '+f.remaining.length+' stamp'+(f.remaining.length===1?'':'s')+'.':'All stamps aboard. Finish on the dock.':
    f.stamp?'Stamp aboard! '+f.remaining.length+' left.':'Boat at '+mailAddress(f.pos)+'.';
-  if(f.error)message+=' Tap arrow '+(f.index+1)+'.';
+  if(f.error&&!python)message+=' Tap arrow '+(f.index+1)+'.';
+  if(python&&n===frames.length&&!f.error&&issue)message=issue;
   note.textContent=report+message;
-  if(!f.won)note.scrollIntoView({block:'nearest'});
   if(n===frames.length){
    stop();say(message);
    if(f.won){
     mailLog.done|=1<<i;save();
     const j=nextMail(mailLog.done,i);
-    next=button(result,j<0?'See the six deliveries →':'Fly to '+islands[j][1]+' →',()=>nightMail(j),'xRun');
-    add(result,'small',r.laps===1?'Before replaying, predict where you would stop without the last arrow.':'How far does one pass move you? Compare '+code.length+' arrows with '+n+' moves.','xMuted');
+    next=button(result,j<0?'See the six deliveries →':'Fly to '+islands[j][1]+' →',()=>nightMail(j,python),'xRun');
+    if(!python)button(result,mailDrafts.has(i)?'Return to Python draft →':'See this route in Python →',()=>mailBoard(i,true),'xText');
+    add(result,'small',r.laps===1?'Before replaying, predict where you would stop without the last arrow.':python?'One pass uses '+(n/r.laps)+' moves. Your function also passed deliver(0) and deliver(1).':'How far does one pass move you? Compare '+code.length+' arrows with '+n+' moves.','xMuted');
     next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})
    }
   }
-  refresh()
+  refresh();
+  if(!f.won){
+   if(python&&n===1)host.scrollIntoView({block:'nearest'});
+   note.scrollIntoView({block:'nearest'})
+  }
  }
  function play(){
   if(timer){stop();refresh();return}
@@ -2860,11 +2984,13 @@ function mailBoard(i){
  missionCommand=word=>{
   const commands={up:moves[0],right:moves[1],down:moves[2],left:moves[3],undo,clear,step,rewind:reset,hint,run,pause:timer?run:null,continue:next||run,'next route':next,'next stop':next};
   const match=word.match(/^(route|arrow) (.+)$/);
-  const b=match?(match[1]==='route'?tabs:tape.children)[parseNumber(match[2])-1]:Object.hasOwn(commands,word)?commands[word]:null;
+  const b=word==='edit python'?editor:word==='arrows'?arrows:word==='run python'&&python?run:
+   match?(match[1]==='route'?tabs:python?[]:tape.children)[parseNumber(match[2])-1]:Object.hasOwn(commands,word)?commands[word]:null;
+  if(python&&(moves.includes(b)||b===undo||b===clear))return false;
   if(!b||b.disabled||b.hidden)return false;
   dismissVoice();b.click();return true
  };
- rewind();say(name+'. '+r.cue)
+ rewind();say(name+'. '+brief)
 }
 
 function missionList(p){
@@ -3391,6 +3517,7 @@ function voicePanel(){haltBoat();
  if($('modal').classList.contains('rescuing'))$('tips').textContent='Try “option two”, “run tests”, “hint”, “next repair” or “launch”.';
  if($('modal').classList.contains('expedition'))$('tips').textContent='Try “stage three”, “option two”, “check answer”, “hint”, “next stage” or “new input”.';
  if($('modal').open&&document.querySelector('.nmDeck'))$('tips').textContent='Try “up”, “right”, “down”, “left”, “arrow two” to edit, “undo”, “step”, “run”, “rewind”, “hint” or “next route”.';
+ if($('modal').open&&document.querySelector('.nmPython'))$('tips').textContent='Try “run Python”, “step”, “rewind”, “hint”, “arrows” or “next route”.';
  if($('modal').open&&document.querySelector('.rfChoices'))$('tips').textContent='Try “option two” or “next stop”.';
  voice.showModal()
 }

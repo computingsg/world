@@ -33,6 +33,14 @@ Program a bumboat to collect the gold stars, avoid reefs and finish at the green
 
 Open Night Mail from Missions, the passport or a completed Return Flight. Try “night mail”, “up”, “arrow two”, “right”, “step”, “run” and “next route”. A flat map is available alongside the 3D chart and appears automatically without WebGL. The six arrow programs and delivery marks stay in this browser under `atlas-night-mail-v1` or in memory if storage is blocked. Route links carry no student data. Deliveries do not affect other badges.
 
+#### [Night Mail in Python](https://computing.sg/world/#night-mail/1/python)
+
+Try **Arrows** first. Choose **Edit Python** to turn your moves into calls to `up()`, `right()`, `down()` and `left()`. With no arrows, each editor starts with a program to debug. **Starter** restores that example. **Use my arrows** replaces the draft with your current arrows. Python drafts last only until you reload or leave the page. Both modes earn the same delivery marks.
+
+For [Baya](https://computing.sg/world/#night-mail/1/python), use **Step** to see where the single call in the starter leaves the boat. Try adding another call. **Run Python** executes the function in the browser, then animates its moves. **Step** advances one movement call per press. Watch the highlighted line and the boat together. **Rewind** returns to the start of that recording. Edit any line to run the changed code. Python loads on demand and the arrow version works without it.
+
+On [Taro’s route](https://computing.sg/world/#night-mail/4/python), [Nori’s route](https://computing.sg/world/#night-mail/5/python) and [Lux’s route](https://computing.sg/world/#night-mail/6/python), write `deliver(laps)`. The checks compare the trip with zero passes and a single pass. For Nori, try replacing `range(laps)` with `range(3)` after a successful delivery. Why does the boat still reach the dock while the zero-pass check fails?
+
 ### [Six realm missions](https://computing.sg/world/#missions)
 
 Choose **Missions** from the Parcel Moon or the passport. Each guide has a five-stage mission. Select **Mission** in the other realms to start or resume that guide’s journey. The original shorter activities are available under **Quick challenge**. The Parcel Moon still has its **Rescue** shortcut.

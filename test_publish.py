@@ -11,6 +11,51 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_night_mail_python(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const mailKey='):page.index('let mailCamera=')]
+        worker=(p.ROOT/'orchid-worker.js').read_text(encoding='utf8')
+        runner=worker.split('const orchidRunner=String.raw`',1)[1].split('`;',1)[0]
+        def run(source,laps):
+            scope={'_level':6,'_student':source,'_practice':json.dumps({'laps':laps})}
+            exec(runner,scope)
+            return json.loads(scope['_result'])
+        solutions=['UU','UURR','RRUUUURR','RRUU','RU','UULDLU']
+        generator=model+"""
+console.log(JSON.stringify(mailRoutes.map((r,i)=>[r.laps,
+ mailSource(i,solutions[i]),mailStarter(i)])))
+"""
+        cases=json.loads(subprocess.check_output(['node'],input=(
+            'const solutions='+json.dumps(solutions)+';'+generator).encode('utf8')))
+        rows=[]
+        for laps,solution,starter in cases:
+            result=run(solution,laps)['rows']
+            if laps>1:
+                self.assertEqual(result[1]['moves'],[])
+                self.assertEqual(result[2]['moves']*laps,result[0]['moves'])
+            self.assertEqual(result[0]['moves'][0][1],3 if laps>1 else 2)
+            rows.append([result,run(starter,laps)['rows']])
+        constant=run(cases[4][1].replace('range(laps)','range(3)'),3)['rows']
+        self.assertIn('error',run('def deliver():\n    east()',1))
+        self.assertIn('error',run('def deliver():\n    import os',1))
+        self.assertIn('error',run('def deliver():\n    for i in range(14):\n        up()',1)['rows'][0])
+        self.assertIn('error',run('def deliver():\n    up()',4))
+        script=model+'const results='+json.dumps(rows)+';const fixed='+json.dumps(constant)+';'+"""
+const assert=require('node:assert/strict');
+for(const [i,[solution,starter]] of results.entries()){
+ const r=mailRoutes[i],good=mailReplay(r,solution),bad=mailReplay(r,starter);
+ assert(good.frames.at(-1).won);
+ assert.equal(good.frames.length,r.size*r.laps);
+ assert(!bad.frames.at(-1).won);
+ assert(good.frames.every(f=>f.line>1))
+}
+const wrong=mailReplay(mailRoutes[4],fixed);
+assert(!wrong.frames.at(-1).won);
+assert(wrong.issue.includes('deliver(0)'));
+assert(mailReplay(mailRoutes[0],[{moves:[]}]).error);
+"""
+        subprocess.run(['node'],input=script.encode('utf8'),check=True)
+
     def test_night_mail(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         model=page[page.index('const mailKey='):page.index('let mailCamera=')]

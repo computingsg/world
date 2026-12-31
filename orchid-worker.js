@@ -4,7 +4,15 @@ import json
 
 def _check(source, level, inputs):
     custom = level==5
-    if custom:
+    mail = level==6
+    if mail:
+        repeats = inputs['laps']
+        if type(repeats)!=int or not 1<=repeats<=3:
+            raise ValueError('Unknown delivery.')
+        name, arity = 'deliver', int(repeats>1)
+        tools = ('up','right','down','left')
+        cases = [(repeats,), (0,), (1,)] if arity else [()]
+    elif custom:
         name = inputs['name']
         pairs = inputs['tests']
         if not (name.isalpha() and 1<=len(pairs)<=6):
@@ -87,6 +95,15 @@ def _check(source, level, inputs):
     program = compile(ast.fix_missing_locations(Products().visit(tree)), '<editor>', 'exec')
     def test(values):
         output, signals, calls = [], [], []
+        moves = []
+        def command(direction):
+            # Record the calling line in the student's editor for playback.
+            import sys
+            def send():
+                if len(moves)>=13:
+                    raise ValueError('Too many moves. Check when your loop stops.')
+                moves.append([direction, sys._getframe(1).f_lineno])
+            return send
         def record(*items):
             if len(output)<8:
                 output.append(' '.join(str(x)[:60] for x in items)[:100])
@@ -97,7 +114,9 @@ def _check(source, level, inputs):
                 raise ValueError('Send a whole number.')
             signals.append(x)
         ns = {'__builtins__':basics,'print':record,'_times':times}
-        if custom:
+        if mail:
+            ns.update({key:command(key[0].upper()) for key in tools})
+        elif custom:
             want = answers[values]
         elif level==0:
             ns.update(scan=lambda:emit('scan'),lock=lambda:emit('lock'),send=lambda:emit('send'))
@@ -128,6 +147,8 @@ def _check(source, level, inputs):
                     return original(n)
                 ns[name] = countdown
             result = ns[name](*values)
+            if mail:
+                return {'moves':moves, 'output':'\n'.join(output)}
             actual = result if custom or level in (1,2) else signals
             got = display(actual)
             ok = type(actual)==type(want) and actual==want
@@ -141,6 +162,8 @@ def _check(source, level, inputs):
                 tb = tb.tb_next
             line = 'Line '+str(tb.tb_lineno)+'. ' if tb.tb_frame.f_code.co_filename=='<editor>' else ''
             got = line+str(exc)[:160]
+            if mail:
+                return {'error':got, 'output':'\n'.join(output)}
         return {'name':name+'('+', '.join(map(str,values))+')','expected':display(want),
                 'got':got,'pass':ok,'output':'\n'.join(output)}
     return {'rows':[test(v) for v in cases]}
