@@ -550,18 +550,30 @@ async function testAssignments(t,p){
   return myRecall().some(x=>x.support)
  },null,{timeout:60000,polling:1200});
  assert(await p.evaluate(()=>myRecall().some(x=>x.support&&!x.ready&&x.start===recallToday()&&x.due===recallToday()+1)));
- for(const [day,v,count] of [[3,6,1],[9,0,2],[32,2,3]]){
+ assert.equal(await t.locator('#altList .altItem').count(),0);
+ for(const [day,v,band] of [[3,6,'watch'],[4,0,'change'],[5,2,'change']]){
+  await advance(day);
+  await p.click(checkCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
+  await p.click('.xMain .lumiHint');await dial(v);
+  await p.waitForSelector('.backFollow');await ready();await p.click('.backFollow');await update();
+  assert.equal(await t.locator('#altList .altItem[data-band='+band+']').count(),1);
+  assert.match(await t.textContent('#altList'),/Usability testing.*Reteaching.*guided practice/);
+  assert.equal(await t.locator('#altList .altAction a').getAttribute('href'),'./#together/fs54');
+  assert.equal(await p.evaluate(()=>myRecall().find(x=>x.support).count),0)
+ }
+ for(const [day,v,count] of [[6,6,1],[12,0,2],[35,2,3]]){
   await advance(day);
   await p.click(checkCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
   await dial(v);await p.waitForSelector('.backFollow');await ready();
   await p.click('.backFollow');await update();
   assert((await t.textContent(memoryRow)).includes(count+' / 3 independent'));
-  assert.equal(await t.locator('#outList .outPath .yes').count(),count);
+  assert.equal(await t.locator('#outList .outPath .yes').count(),count-1);
+  assert.equal(await t.locator('#altList .altItem').count(),0);
   assert.equal(await p.evaluate(()=>myRecall().find(x=>x.support).count),count);
   if(count<3)assert.match(await t.textContent('#outStats'),/No 30-day results yet/);
   assert.equal(await p.locator(checkCard+' .startRecall').count(),0);
   assert.equal(await t.locator(advice).count(),0);
-  if(day===3){await advance(8);assert.equal(await p.locator(checkCard+' .startRecall').count(),0)}
+  if(day===6){await advance(11);assert.equal(await p.locator(checkCard+' .startRecall').count(),0)}
  }
  assert.match(await t.textContent('#outStats'),/1 of 1 independent.*100%/);
  const [outFile]=await Promise.all([t.waitForEvent('download'),t.click('#outCSV')]);
@@ -582,6 +594,7 @@ async function testAssignments(t,p){
  await update();
  assert.equal(await t.locator('#outList .outCard').count(),0);
  assert.match(await t.textContent(memoryRow),/Retained at 30/);
+ console.log('Alternative interventions OK',local?'staged':'live','watch, repeated help, guided practice, independent recovery and clearance');
  console.log('Support outcomes OK',local?'staged':'live','recording, shared due checks, days 1/7/30, CSV, reload and removal with original results preserved');
  console.log('Interventions OK',local?'staged':'live','check-in, repeated difficulty, specific reteaching, recovery, separate access flags');
  console.log('Retention OK',local?'staged':'live','accelerated SGT dates, badge and follow-up, hint, retry, three independent checks, teacher history, restored data');
@@ -611,11 +624,41 @@ async function teacherCheck(browser,url,real){
  try{
   await t.click('#demo');await fit(t);
   assert.equal(await t.locator('#supportList .supportCard').count(),3);
-  assert.match(await t.textContent('#outStats'),/1 of 2 independent.*50%.*1 awaiting/);
-  await t.selectOption('#outFilter','help');
+  assert.match(await t.textContent('#outStats'),/1 of 3 independent.*33%.*3 awaiting/);
+  assert.match(await t.textContent('#altSummary'),/2 students to review.*1 on watch/);
+  assert.equal(await t.locator('#altList [data-band=change].altItem').count(),2);
+  assert.match(await t.textContent('#altList .altItem[open]'),/Seat 8.*Guided practice.*Try a check-in next.*day 30/);
+  await t.click('#altList .altItem[open] .altAction button');
+  assert.match(await t.textContent('#seatPlan .altAction'),/Try a check-in next/);
+  await t.click('#dismiss');
+  await t.selectOption('#altFilter','watch');
+  assert.equal(await t.locator('#altList .altItem').count(),1);
+  assert.match(await t.textContent('#altList'),/Seat 7.*If difficulty continues, try reteaching/);
+  await t.selectOption('#altFilter','');
+  assert(await t.evaluate(()=>{
+   const seat=rows.find(r=>Number(r.seat)===8);
+   rows.push({...seat,id:'duplicate'});
+   try{
+    renderAlternatives();
+    return !document.querySelector('#altList').textContent.includes('Seat 8')&&
+     document.querySelector('#altSummary').textContent.includes('duplicate seat')&&
+     !adviceFor(seat,tracked(seat)[0])
+   }finally{rows.pop();renderAlternatives()}
+  }));
+  await t.selectOption('#outFilter','change');
+  assert.equal(await t.locator('#outList .outCard').count(),2);
+  const [altFile]=await Promise.all([t.waitForEvent('download'),t.click('#outCSV')]);
+  const altText=fs.readFileSync(await altFile.path(),'utf8');
+  assert.equal(altText.trim().split('\n').length,3);
+  assert.match(altText,/"2",.*"Reteaching".*"Try another approach".*"Guided practice"/);
+  assert.match(altText,/"8",.*"Guided practice".*"Try another approach".*"Check-in"/);
+  assert(!/[a-f0-9]{16}:\d{8}/.test(altText));
+  await t.selectOption('#outFilter','watch');
   assert.equal(await t.locator('#outList .outCard').count(),1);
+  await t.selectOption('#outFilter','help');
+  assert.equal(await t.locator('#outList .outCard').count(),2);
   assert.match(await t.textContent('#outList'),/Recovered after help/);
-  assert.match(await t.textContent('#outStats'),/1 of 2 independent/);
+  assert.match(await t.textContent('#outStats'),/1 of 3 independent/);
   await t.selectOption('#outFilter','');
   await t.selectOption('#outMethod','Reteaching');
   assert.match(await t.textContent('#outStats'),/1 of 1 independent/);
@@ -627,7 +670,15 @@ async function teacherCheck(browser,url,real){
     const item=decodeFollow(code),slot=togetherCode(item),token='dddddddddddddddd:'+supportStamp(item,2,false,21000);
     const work={[slot]:token},hist={[slot]:{p1_21001:token,p2_21007:token,p3_21030:token,h3_21030:token,p3_21031:token}};
     const at=day=>recallPlan(work,hist,()=>false,day)[0];
-    return followList(work,hist).length===0&&supportSkill(at(21001))===supportSkill(item)&&
+    const plan=nextSupport(at(21030));
+    const missed=events=>nextSupport(recallPlan(work,{[slot]:events},()=>false,21032)[0]);
+    return plan?.band==='change'&&plan.method==='Check-in'&&plan.transfer.length>8&&plan.answer&&
+     !nextSupport(at(21029))&&!nextSupport(at(21031))&&
+     !missed({})&&!missed({h1_21000:token,h1_21001:'obsolete'})&&
+     missed({h1_21001:token,p1_21001:token})?.band==='watch'&&
+     missed({h1_21001:token,h1_21002:token})?.band==='change'&&
+     missed({p1_21001:token,h2_21007:token})?.band==='change'&&
+     followList(work,hist).length===0&&supportSkill(at(21001))===supportSkill(item)&&
      outcome(at(21029))==='pending'&&outcome(at(21030))==='help'&&at(21030).count===2&&
      outcome(at(21031))==='help'&&at(21031).count===3
    })

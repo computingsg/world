@@ -124,6 +124,31 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 .outCard summary{font-size:14px}
 .outCard details button{margin-top:9px}
 @media(max-width:620px){.outPath{grid-template-columns:1fr}.outPath>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.outCard{padding:11px}#outcomes select{width:100%}#outCSV{margin-left:0}}
+#alternatives{border-top:4px solid #11695f}
+#alternatives .row{gap:8px 12px}
+#altSummary{margin:9px 0 13px;color:#38586c}
+#altList{display:grid;gap:10px}
+#altList:has(>.altItem:nth-child(5)){max-height:44rem;overflow:auto}
+.altInfo{margin:12px 0 0}
+.altInfo summary,.altKey summary{cursor:pointer;color:#075d59;font-weight:650}
+.altItem{margin:0;border:1px solid #cbdbdf;border-radius:13px;overflow-wrap:anywhere;background:white}
+.altItem>summary{padding:12px 16px;cursor:pointer;font-weight:700}
+.altItem>summary .tag{margin-right:8px}
+.altItem>summary small{display:block;margin:5px 0 0 20px;font-weight:500}
+.altItem[open]>summary{background:#f0f6f7}
+.altAction{padding:14px 16px}
+.altAction h3{margin:0 0 6px;color:#075d59;font-size:17px}
+.altAction p{margin:6px 0;font-size:15px}
+.altAction .altExample{padding:10px 13px;background:#f3f7fa;border-radius:10px;margin-top:10px;border-left:3px solid #1c7e78}
+.altAction .altNext{color:#3b596a;font-size:14px}
+.altAction .altKey{margin:9px 0}
+.altAction .row{margin-top:12px}
+.altAction button,.altAction a{font-size:14px;font-weight:650}
+.altAction button{min-height:38px;padding:7px 11px}
+.outCard .altAction{background:#f7fafb;padding:12px;border-radius:10px;margin:10px 0}
+.outCard .altAction p{font-size:14px}
+.altJump{font-weight:650;color:#065f56;margin:6px 0}
+@media(max-width:650px){#altFilter{width:100%}.altItem>summary,.altAction{padding:10px 12px}.altItem>summary .tag{display:block;width:fit-content;margin:0 0 5px 17px}.altItem>summary small{margin-left:0}}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
@@ -155,6 +180,19 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <div class="row" id="invite"><b>Class code</b><span id="roomKey"></span><button id="copyRoom">Copy code</button><a href="./#sync" target="_blank" rel="noopener">Student sign-up ↗</a></div>
 <details id="instructions"><summary>How students join</summary><p>Open <a href="./#sync">World → Cloud sync</a>. Start or connect an 11-group Firebase passport. Under <b>Share with my teacher</b>, choose <b>Join a class</b>. Enter the class code and assigned seat number, then confirm. Find work in <a href="./#assignments" target="_blank" rel="noopener">My assignments</a>. Keep personal pairing codes private.</p><p>One class per passport at a time. A learner can stop sharing from Cloud sync. Each seat is self-reported. Check duplicate numbers with the class.</p></details>
 <div class="stats" id="stats"></div>
+<section class="panel followPanel" id="alternatives" aria-labelledby="altTitle" hidden>
+<div class="row"><h2 id="altTitle">Alternative interventions</h2>
+<select id="altFilter" class="end" aria-label="Filter alternative interventions">
+<option value="">All flagged skills</option><option value="change">Try another approach</option><option value="watch">Watch next check</option>
+</select></div>
+<p id="altSummary" role="status"></p>
+<div id="altList"></div>
+<details class="altInfo"><summary>Why these students?</summary>
+<p>World checks the latest unresolved attempt on the same skill after recorded support. World suggests a different approach when the student needs help on two separate days at the same check, or once at the 7- or 30-day check. One early difficulty goes on watch. An independent pass clears the suggestion. A later difficulty can bring it back.</p>
+<p>Missing results and duplicate seats are excluded. A hint and a wrong answer both count as needing help. Ask the student what happened before deciding how to help. Viewing this list does not change assignments, grades or check dates.</p>
+</details>
+</section>
+
 <section class="panel followPanel" id="support" aria-labelledby="supportTitle">
 <div class="row"><h2 id="supportTitle">Retention support</h2>
 <select class="end" id="supportFilter" aria-label="Filter retention support">
@@ -179,7 +217,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <div class="row">
 <select id="outMethod" aria-label="Filter by support given"><option value="">All support types</option><option>Check-in</option><option>Reteaching</option><option>Guided practice</option></select>
 <select id="outFilter" aria-label="Filter by retention outcome">
-<option value="">All outcomes</option><option value="retained">Independent at 30+ days</option><option value="help">Needed help at 30+ days</option><option value="pending">Awaiting 30-day evidence</option><option value="retry">Needs another try</option><option value="due">Due now</option></select>
+<option value="">All outcomes</option><option value="change">Try another approach</option><option value="watch">Watch next check</option><option value="retained">Independent at 30+ days</option><option value="help">Needed help at 30+ days</option><option value="pending">Awaiting 30-day evidence</option><option value="retry">Needs another try</option><option value="due">Due now</option></select>
 </div>
 <div id="outStats" role="status"></div>
 <div id="outList"></div>
@@ -668,6 +706,15 @@ function supportAction(parent,r,{x,days,band,late}){
   el(block,'p','Ask privately whether the student can open My assignments and sync this seat. Agree on a time to try the oldest check. No difficulty is inferred from missing work.');
   return
  }
+ const previous=tracked(r).find(t=>supportSkill(t)===supportSkill(x));
+ if(previous){
+  const plan=adviceFor(r,previous);
+  head.firstChild.textContent='Support recorded';head.firstChild.className='tag doing';
+  el(block,'small',previous.support.method+' on '+recallDate(previous.start)+' · '+outcomeText(previous));
+  if(plan&&!individual)jumpAlternative(block,r,previous,plan);
+  else el(block,'small',individual?'See Retention after support above.':'Review the scheduled checks under Retention after support.');
+  return
+ }
  const dates=days.slice(-3).map(recallDate).join(', ');
  el(block,'small','Hint or incorrect check on '+days.length+' day'+(days.length===1?'':'s')+' · '+(days.length>3?'Latest dates · ':'')+dates);
  el(block,'p',repeat?'Model one example aloud. Then change the inputs and ask the student to explain each step unaided.':'Ask the student to think aloud before giving a clue. Find the first step they are unsure of.');
@@ -771,6 +818,144 @@ async function saveTrack(r,x,entry){
   }
  }
 }
+// Keep teacher prompts separate from the student's independent checks.
+const contrastCases={
+ fs00:["Arrange three cards for a door robot. Unlock, open, walk through. Can the last two swap?","For a camera, order save, print and capture when printing needs a saved file.","The door must be open before moving through it. Capture → save → print."],
+ fs01:["Start a counter at 8. Add 3 and then subtract 2. Cross out each old value.","Start at 5. Subtract 2, then double. Which value gets doubled?","8 → 11 → 9. In the new case, double 3 to get 6."],
+ fs02:["A door opens at 10 points or more. Test 9, 10 and 11.","Change the rule to more than 10. Which of those results changes?","Only 10 changes from accepted to rejected."],
+ fs03:["Place counters on the indices visited by range(1, 4).","Move the start to 2 and the stop to 6. What is the final index and how many visits occur?","1, 2, 3 first. Then 2, 3, 4, 5, giving four visits and final index 5."],
+ fs04:["Stack one card per call from n = 3 down to the stop at 0.","From 5, subtract 2 on each call and stop at n ≤ 0. Which values appear?","3, 2, 1, 0 first. Then 5, 3, 1, −1. Equality alone would miss the second stop."],
+ fs10:["Two jars contain 3 and 9 beans. Slide 4 beans from the second jar to the first.","Starting again with 3 and 9, put 4 extra beans into the first jar. How does the total differ?","Moving keeps 12 beans in total. Adding from outside gives 16."],
+ fs11:["Draw one column per bell. Starting at 3, double once per bell for two bells.","Start with 6. Compare zero bells and two bells.","3 → 6 → 12. Zero bells leave 6 unchanged. Two give 24."],
+ fs12:["Trace two doublings of 2 followed by one extra cake.","Add that extra cake before the two doublings instead. Why does the total change?","Adding last gives 9. Adding first gives 12 because the extra cake also doubles."],
+ fs13:["Draw trays of 4 and pack 15 buns. Count full trays separately from spare buns.","Add just one bun. Which counts change and why?","15 gives 3 full trays and 3 spare. At 16 there are 4 full trays and none spare."],
+ fs14:["Share 14 tokens among 3 teams. Set aside any tokens that cannot be shared equally.","Compare 15 % 3 with 16 % 3.","14 leaves 2. Then 15 leaves 0 and 16 leaves 1."],
+ fs20:["Mark target 9 and sample points 5 and 13 on a number line.","Move the target to 10. Which point becomes closer?","Both gaps start at 4. The new gaps are 5 and 3, so 13 is closer."],
+ fs21:["Target 6 has samples 1, 4, 7 and 10. Rank their absolute gaps.","Move the target to 9. Which two samples are closest now?","At 6 the order is 7, 4, 10, 1. At 9 the closest two are 10 and 7."],
+ fs22:["Use five counters to vote A, A, A, B, B with equal weight.","Change one A vote to B. What changes in the prediction?","The majority flips from A to B, each winning 3 to 2."],
+ fs23:["Align predictions A, B, A with actual labels B, B, A. Circle matches column by column.","Keep those predictions but change the actual labels to A, A, B. Which positions match now?","Initially 2 and 3 match. Now only position 1 matches."],
+ fs24:["A model gets 9 of 12 cases correct. Shade those cells in a grid.","Add 3 more incorrect cases. Does accuracy stay the same?","9/12 = 75%. The new denominator is 15, giving 60%."],
+ fs30:["Line up the message cards 2(E), 1(T), 3(A) by sequence number.","Reconstruct 3(T), 1(E), 2(A) and explain why the letters alone are insufficient.","The messages are TEA and EAT. Sequence numbers determine the intended order."],
+ fs31:["Prepare slots 1 to 5. Place packets 1, 3, 3, 4, 5 into the matching slots.","Replace the extra 3 with 2. Does the packet count or the completeness change?","2 was missing. The count stays at five but every slot is now filled."],
+ fs32:["A message is flagged for a strange link OR an unknown sender. Test a known sender with a strange link.","Change the operator to AND. What happens to the same message?","One true condition triggers OR. AND requires both, so the flag clears."],
+ fs33:["Entry needs a ticket AND a valid date. Lay out all four true and false combinations.","Change the operator to OR. Which combinations now gain entry?","Only both true passed before. The two cases with exactly one true now pass too."],
+ fs34:["A public board shows room, capacity, free seats and visitor names. Its only purpose is to show vacancies by room.","If the board must also show the percentage of seats free, which extra field is useful?","Room and free seats suffice first. Capacity enables percentages. Names add nothing to either task."],
+ fs40:["Draw 3 rows of 8 seats. Cross out one complete row.","Start again and cross out one seat in each row. How many are available?","A closed row leaves 16. One closed seat per row leaves 3 × 7 = 21."],
+ fs41:["A ferry holds 5 passengers. Compare the trips needed for 15 and 16 passengers.","How many trips carry 19 people? What changes at 20 and 21?","15 needs 3, 16 needs 4. Both 19 and 20 need 4. At 21 a fifth trip is needed."],
+ fs42:["Use each weight at most once. Can 3, 4 and 6 make 8?","Replace the 6 with 5. Which combination now works?","4 + 4 would reuse a weight. With 5 available, 3 + 5 works."],
+ fs43:["Compare two routes taking 2 + 8 and 5 + 4 minutes. Mark the cheaper full path.","The second leg of the first route falls to 6. Which path wins now?","The second route wins 9 to 10 at first. The first now takes 8 and wins."],
+ fs44:["Order 2, 9, 5, 3, 8 and mark the middle. Replace 9 with 90.","Starting from the original list, replace 2 with 12. Does the median change?","Replacing the largest leaves 5 in the middle. Replacing 2 gives 3, 5, 8, 9, 12 and median 8."],
+ fs50:["A game for beginners and experienced players is tested only by club champions. Identify the missing perspective.","Would doubling the number of champions fix that gap? Suggest a better sample.","More champions still omit beginners. Include both experience levels."],
+ fs51:["A rating must be an integer from 2 to 6 inclusive. Test 2, 2.5 and 6.","Allow half steps as well. Which decision changes?","2 and 6 already pass. Only 2.5 becomes valid."],
+ fs52:["Draw the valid range of whole numbers from 4 through 9. Mark the values immediately inside and outside both boundaries.","Shift the lower bound to 5. Which lower test pair now straddles it?","Initially 3 and 4, then 9 and 10. The new lower pair is 4 and 5."],
+ fs53:["The rule is “warn at 6 or above”. The code warns at x > 6. Trace 5, 6 and 7.","The rule changes to “below 6” but the code uses x ≤ 6. Which input still exposes the bug?","6 is wrongly excluded in the first case and wrongly included in the second."],
+ fs54:["Compare 3 of 5 and 6 of 10 users finishing unaided. Draw both as groups of ten.","A revised design succeeds for 7 of 10. How much has the completion rate changed from 3 of 5?","The first two rates both equal 60%. The new rate is 70%, up 10 percentage points."],
+ fr060:["Compare only the first pair of 5, 2, 1 in ascending bubble sort.","Reverse the starting pair to 2, 5, 1. What happens in that comparison?","The first list swaps 5 and 2. The second keeps them. Both now read 2, 5, 1."],
+ fr061:["Slide a two-card window across 7, 2, 4 after the first ascending swap.","If the starting list were 1, 7, 4, what pair would the second comparison use?","The second pair is 7 and 4 in both lists because the updated order matters."],
+ fr062:["Follow the largest card through one left-to-right ascending pass on 4, 9, 2, 1.","What is guaranteed after one such pass on 8, 6, 7, 3?","9 finishes last in the first list. 8 finishes last in the second. The rest need not be sorted."],
+ fr050:["Lay out 2, 5, 7, 12, 20. Cover the target and choose the first binary search probe.","If the target changes from 2 to 20, should the first probe move?","No. Probe the middle value 7 in both searches."],
+ fr051:["In 1, 2, 4, 6, 8, 9, 11, probe 6 while searching for 9. Mark the surviving half.","Instead search for 1. What is the second probe?","The right half starts at 8 and its middle is 9. For 1 the left half has middle 2."],
+ fr052:["Show an inclusive search range with low = high = 4. Is it empty?","Increase low to 5 without changing high. Should the algorithm probe again?","One position remains at equality. With low greater than high, none remain."],
+ fr070:["Queue A, B and C, then serve one. Point at the new front.","Add D at the back. Who is served next?","B stays at the front after A leaves. D joins behind C."],
+ fr071:["Push P, Q and R onto a stack, then pop once.","Push S and pop again. What leaves, and what is now on top?","R leaves first. S leaves next, revealing Q."],
+ fr072:["With A, B, C from front to back, remove once and add D.","Reverse those operations on the original queue. Are the final queues different?","For this nonempty queue with spare capacity, both sequences give B, C, D."],
+ fr100:["B4 contains unit price and C4 quantity. Choose the operation for total cost.","If quantity doubles while price stays fixed, what should happen to the total?","The formula =B4*C4 gives the total. Doubling quantity doubles it."],
+ fr101:["Copy =A2*B2 down one row. Trace the two references.","Instead copy the original formula one column right. What moves?","Down gives =A3*B3. Right gives =B2*C2."],
+ fr102:["Copy =C3*$F$1 down one row. Mark the fixed row and column.","Copy the original one column right. What if the fixed reference had been F$1 instead?","Down gives =C4*$F$1. Right gives =D3*$F$1. With F$1 the second reference moves to G$1."],
+ fr200:["Filter values 4, 5, 6 with WHERE seats >= 5.","Change only the operator to >. Which row drops out?","5 and 6 pass at first. The row with 5 drops out because equality no longer passes."],
+ fr201:["Choose rows passing red AND large from red-small, red-large and blue-large.","Change AND to OR. Which extra rows qualify?","Only red-large passes first. Both red-small and blue-large now also qualify."],
+ fr202:["Pier A has loads 4 and 7. Pier B has 10. Filter to A, then sort by load descending.","Reverse the sort order. Can 10 appear?","The order changes from 7, 4 to 4, 7. The filter still excludes 10."],
+ fr210:["Order three cards for fetching fresh data. Display response, send request, receive response.","If the server does not reply, which step cannot show fresh data?","Send, receive, display. A timeout can show an error but cannot display a new reading."],
+ fr211:["Mark the method, path and query in GET /bus?stop=3.","Change only the stop to 8. Which parts stay the same?","GET and /bus stay fixed. The query becomes stop=8."],
+ fr212:["Draw two devices. Place an unsynced saved draft on one.","Will signing into the second device restore a draft that never left the first?","No. The draft must be transferred or synced before the second device can fetch it."],
+ fr120:["An AI gives a confident school closure date. Compare the answer with a dated school announcement.","What if the announcement is from last year?","Check a current official notice for the correct school and year. Confidence cannot supply the missing evidence."],
+ fr121:["A classifier trained on daytime photos is tested on the same photos. What remains unknown?","Propose a test for use at night, with both positive and negative cases.","Performance on new photos is unknown. Use unseen, labelled night examples from both classes."],
+ fr122:["A model labels all 20 plants healthy. Two are sick. Count missed cases and correct predictions.","Now 5 are sick with the same predictions. How many sick plants does the model find?","It misses 2 and gets 18 right at first. It still detects zero sick plants and now misses all 5."],
+ fr150:["For a new hostname with no cached address, order address lookup, TCP connection and HTTP request.","Which step may be skipped when a current address is cached?","Look up the address, connect, then request. A valid cached address can avoid a new DNS lookup."],
+ fr191:["A form uses only a red outline to show a missing value. Cover all colour cues.","How could a screen reader user find and understand the same error?","Add clear error text, associate it with the field and expose the error state to assistive technology."]
+};
+const nextStrategies={
+ 'Check-in':['Reteaching','Model the first case with a sketch or objects. Ask the student to point to the step that changes in the second case.'],
+ 'Reteaching':['Guided practice','Work through the first case together. Pause before the last step and let the student finish. Remove the prompts for the second case.'],
+ 'Guided practice':['Check-in','Ask for a prediction before giving a clue. Have the student explain each step aloud. Compare the two cases to find the first assumption that breaks.']
+};
+function nextSupport(x){
+ if(!x.support||!x.retry||!x.due)return null;
+ const round=x.rounds.at(-1);
+ if(!round||round.pass||!round.misses.length)return null;
+ const days=[...new Set(round.misses)].sort((a,b)=>a-b);
+ const late=round.step>1,change=late||days.length>1;
+ const [method,how]=nextStrategies[x.support.method];
+ const [example,transfer,answer]=contrastCases[togetherCode(x)];
+ const when=[1,7,30][round.step-1];
+ const lastPass=x.rounds.at(-2)?.pass;
+ const evidence=(lastPass?'Passed independently on '+recallDate(lastPass)+'. ':'')+
+  'Needed help at the day '+when+'+ check on '+days.slice(-3).map(recallDate).join(', ')+
+  (days.length>3?' ('+days.length+' days in total)':'')+'.';
+ const reason=late?'The student needed help after a longer gap.':change?'No independent pass yet after repeated attempts.':'One early difficulty. Check again before changing the approach.';
+ const label=method==='Check-in'?'a check-in':method.toLowerCase();
+ const action=change?'Try '+label+' next':'If difficulty continues, try '+label;
+ const follow=(x.ready?'Retry available since ':'Next retry on ')+recallDate(x.due)+' SGT. Ask for an independent first attempt without prompts.';
+ return {band:change?'change':'watch',rank:round.step*10+Math.min(days.length,9),method,how,example,transfer,answer,action,reason,evidence,follow}
+}
+function adviceFor(r,x){
+ return rows.some(o=>o!==r&&o.seat===r.seat)?null:nextSupport(x)
+}
+function showAlternative(parent,r,x,plan,personal=false){
+ const box=el(parent,'div','','altAction');
+ box.dataset.band=plan.band;
+ el(box,'h3',plan.action);
+ el(box,'p',plan.reason+' '+plan.evidence);
+ el(box,'p',plan.how);
+ const task=el(box,'div','','altExample');
+ for(const [title,prompt] of [['Start here',plan.example],['Try independently',plan.transfer]]){
+  const line=el(task,'p');el(line,'strong',title+' · ');line.append(prompt)
+ }
+ const key=el(task,'details','','altKey');
+ el(key,'summary','Teacher notes');el(key,'p',plan.answer);
+ el(box,'p',plan.follow,'altNext');
+ const row=el(box,'div','','row');
+ if(!personal)el(row,'button','Seat '+r.seat+' history →').onclick=()=>detail(r);
+ const path=plan.method==='Guided practice'?'together/'+togetherCode(x):'classroom/'+x.key;
+ const link=el(row,'a',plan.method==='Guided practice'?'Open guided practice ↗':'Open lesson ↗');
+ link.href='./#'+path;link.target='_blank';link.rel='noopener noreferrer'
+}
+function renderAlternatives(){
+ const host=$('altList'),filter=$('altFilter').value,entries=[],duplicates=new Set();
+ for(const r of rows)for(const x of tracked(r)){
+  const plan=nextSupport(x);
+  if(!plan)continue;
+  if(rows.some(o=>o!==r&&o.seat===r.seat)){duplicates.add(r.seat);continue}
+  entries.push({r,x,plan})
+ }
+ entries.sort((a,b)=>b.plan.rank-a.plan.rank||a.x.due-b.x.due||a.r.seat-b.r.seat);
+ const signature=JSON.stringify([filter,[...duplicates],entries.map(({r,x})=>[r.id,r.seat,x])]);
+ if(host.view===signature)return;
+ host.view=signature;
+ const opened=new Set([...host.querySelectorAll('.altItem[open]')].map(d=>d.dataset.item));
+ const reset=host.filter!==filter||!host.children.length;
+ host.filter=filter;
+ host.replaceChildren();
+ $('alternatives').hidden=!entries.length&&!duplicates.size;
+ const count=band=>new Set(entries.filter(e=>e.plan.band===band).map(e=>e.r.id)).size;
+ const n=count('change'),m=count('watch');
+ $('altSummary').textContent=n+' student'+(n===1?'':'s')+' to review · '+m+' on watch. Each skill is checked separately.'+
+  (duplicates.size?' Resolve duplicate seats · '+[...duplicates].join(', ')+'.':'');
+ for(const {r,x,plan} of entries){
+  if(filter&&filter!==plan.band)continue;
+  const card=el(host,'details','','altItem');
+  card.dataset.item=r.seat+'-'+x.code;
+  card.dataset.band=plan.band;
+  card.open=reset?host.children.length===1:opened.has(card.dataset.item);
+  const head=el(card,'summary');
+  el(head,'span',plan.band==='change'?'Try another approach':'Watch next check','tag '+(plan.band==='change'?'warn':'doing'));
+  head.append('Seat '+r.seat+' · '+supportName(x,r));
+  el(head,'small',x.support.method+' on '+recallDate(x.start)+' · '+beforeText(x)+' before support.');
+  showAlternative(card,r,x,plan)
+ }
+ if(!host.children.length&&entries.length)el(host,'small','No skills match this filter.')
+}
+$('altFilter').onchange=renderAlternatives;
 function outcome(x){
  const last=x.rounds[2];
  if(last?.misses.length)return 'help';
@@ -788,6 +973,14 @@ function roundText(round){
  if(!round)return '';
  return [round.misses.length?'Needed help '+round.misses.map(recallDate).join(', '):'',
   round.pass?'Independent '+recallDate(round.pass):''].filter(Boolean).join(' · ')
+}
+function jumpAlternative(host,r,x,plan){
+ const link=el(host,'button',plan.action+' →','altJump');
+ link.onclick=()=>{
+  $('altFilter').value='';renderAlternatives();
+  const item=[...$('altList').children].find(d=>d.dataset.item===r.seat+'-'+x.code);
+  if(item){item.open=true;item.querySelector('summary').focus({preventScroll:true});item.scrollIntoView({block:'start'})}
+ }
 }
 function outcomeCard(parent,r,x,personal=false){
  const card=el(parent,'article','','outCard');
@@ -809,7 +1002,12 @@ function outcomeCard(parent,r,x,personal=false){
   if(miss||pass||round)el(part,'small',recallDate(miss||pass||x.due));
   if(miss&&pass)el(part,'small','Recovered '+recallDate(pass))
  }
- if(x.due)el(card,'p',(x.ready?'Due since ':'Next check on ')+recallDate(x.due)+' SGT. '+(x.retry?'Revisit the example before the retry.':x.ready?'Check access if no result appears.':''));
+ const plan=adviceFor(r,x);
+ if(x.due)el(card,'p',(x.ready?'Due since ':'Next check on ')+recallDate(x.due)+' SGT. '+(!x.retry&&x.ready?'Check access if no result appears.':''));
+ if(plan){
+  if(personal)showAlternative(card,r,x,plan,true);
+  else jumpAlternative(card,r,x,plan)
+ }
  const more=el(card,'details');el(more,'summary','Check history and tracking');
  for(const step of x.rounds)if(roundText(step))el(more,'p','Check '+step.step+' · '+roundText(step));
  el(more,'button','Remove tracking').onclick=()=>{
@@ -818,8 +1016,8 @@ function outcomeCard(parent,r,x,personal=false){
 }
 function outcomeRows(filter=$('outFilter').value){
  const method=$('outMethod').value;
- return rows.flatMap(r=>tracked(r).map(x=>({r,x}))).filter(({x})=>
-  (!method||method===x.support.method)&&(!filter||filter===outcome(x)||filter==='retry'&&x.retry||filter==='due'&&x.ready))
+ return rows.flatMap(r=>tracked(r).map(x=>({r,x}))).filter(({r,x})=>
+  (!method||method===x.support.method)&&(!filter||filter===outcome(x)||filter==='retry'&&x.retry||filter==='due'&&x.ready||filter===adviceFor(r,x)?.band))
   .sort((a,b)=>Number(b.x.retry)-Number(a.x.retry)||(a.x.due||Infinity)-(b.x.due||Infinity)||a.r.seat-b.r.seat)
 }
 function renderOutcomes(){
@@ -840,9 +1038,13 @@ function renderOutcomes(){
 }
 $('outFilter').onchange=$('outMethod').onchange=renderOutcomes;
 $('outCSV').onclick=()=>{
- const lines=[['Seat','Skill','Support','Date (SGT)','Before support','Day 1+','Day 7+','Day 30+','First 30-day result','Current outcome','Next check (SGT)']];
- for(const {r,x} of outcomeRows())lines.push([r.seat,supportName(x,r),x.support.method,recallDate(x.start),beforeText(x),
-  ...[0,1,2].map(i=>roundText(x.rounds[i])),{pending:'Pending',help:'Needed help',retained:'Independent'}[outcome(x)],outcomeText(x),x.due?recallDate(x.due):'']);
+ const lines=[['Seat','Skill','Support','Date (SGT)','Before support','Day 1+','Day 7+','Day 30+','First 30-day result','Current outcome','Next check (SGT)','Support review','Reason','Alternative method','Teaching approach','Example','Transfer question','Teacher notes']];
+ for(const {r,x} of outcomeRows()){
+  const plan=adviceFor(r,x);
+  lines.push([r.seat,supportName(x,r),x.support.method,recallDate(x.start),beforeText(x),
+  ...[0,1,2].map(i=>roundText(x.rounds[i])),{pending:'Pending',help:'Needed help',retained:'Independent'}[outcome(x)],outcomeText(x),x.due?recallDate(x.due):'',
+   ...(plan?[plan.band==='change'?'Try another approach':'Watch next check',plan.reason+' '+plan.evidence,plan.method,plan.how,plan.example,plan.transfer,plan.answer]:Array(7).fill(''))])
+ }
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([lines.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
  a.download=(session.demo?'sample-':'')+'retention-after-support.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
@@ -858,14 +1060,14 @@ function renderSupport(){
   list.length+' student'+(list.length===1?'':'s')+' · '+supportBands[filter]:
   count('repeat')+' to reteach · '+count('check')+' to check in with · '+count('access')+' with overdue work only';
  $('supportSummary').textContent=summary;
- const signature=JSON.stringify([recallToday(),filter,list.map(({r,plan})=>[r.id,r.seat,plan,session.tasks?.[r.id],rows.some(other=>other!==r&&other.seat===r.seat)])]);
+ const signature=JSON.stringify([recallToday(),filter,list.map(({r,plan})=>[r.id,r.seat,plan,tracked(r),session.tasks?.[r.id],rows.some(other=>other!==r&&other.seat===r.seat)])]);
  if(host.view===signature)return;
  host.view=signature;host.replaceChildren();renderPracticeGroups(list);
  for(const {r,plan} of list)supportCard(host,r,plan)
 }
 $('supportFilter').onchange=renderSupport;
 function renderRecall(){
- renderSupport();renderOutcomes();
+ renderAlternatives();renderSupport();renderOutcomes();
  const body=$('memoryRows'),filter=$('memoryFilter').value;
  body.replaceChildren();
  const all=rows.flatMap(r=>seatRecall(r).map(x=>({r,x}))).sort((a,b)=>(a.x.due||Infinity)-(b.x.due||Infinity));
@@ -1087,7 +1289,10 @@ function taskSample(s){
  for(const [seat,code,age,method,events] of [
   [3,'fs13',35,1,[['p1',1],['p2',7],['p3',30]]],
   [5,'fr200',37,2,[['p1',1],['p2',7],['h3',30],['p3',32]]],
-  [6,'fs31',8,0,[['p1',1],['p2',7]]]
+  [6,'fs31',8,0,[['p1',1],['p2',7]]],
+  [2,'fs41',4,1,[['h1',1],['h1',3]]],
+  [8,'fr102',31,2,[['p1',1],['p2',7],['h3',30]]],
+  [7,'fs30',1,0,[['h1',1]]]
  ]){
   const key=rows[seat-1].id,start=day-age;
   const value='cccccccccccccccc:'+supportStamp(decodeFollow(code),method,method===1,start);
@@ -1322,7 +1527,7 @@ function showDesk(s){
  render()
 }
 function exitDesk(){
- $('outFilter').value=$('outMethod').value=$('outMsg').textContent='';
+ $('altFilter').value=$('outFilter').value=$('outMethod').value=$('outMsg').textContent='';
  $('supportFilter').value='';$('supportInfo').open=false;
  $('followMsg').textContent=$('seatMsg').textContent='';$('followFilter').value=$('memoryFilter').value='';
  $('builder').close();$('jobMessage').textContent='';$('seatChoices').replaceChildren();$('dueDate').value='';
