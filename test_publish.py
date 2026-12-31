@@ -36,7 +36,7 @@ assert.ok(rows.some(r=>r.search.includes('rainfall')));
 
     def test_monitor_status(self):
         page=(p.ROOT/'index.html').read_text(encoding='utf8')
-        script=page[page.index('function monitorState'):page.index('async function monitor()')]+"""
+        script=page[page.index('function timerHistory'):page.index('async function monitor()')]+"""
 const assert=require('node:assert/strict'),when=s=>s;
 const good={status:'completed',conclusion:'success',updated_at:'2026-11-01T00:00:00Z'};
 const t=Date.parse(good.updated_at);
@@ -46,6 +46,9 @@ assert.equal(monitorState([good],t+15*60000+1)[0],'late');
 assert.equal(monitorState([{status:'completed',conclusion:'failure'},good],t)[0],'failed');
 assert.match(monitorState([{status:'queued'},good],t)[1],/progress/);
 assert.throws(()=>monitorState([],t));
+const tick=s=>({...good,created_at:new Date(t+s*1000).toISOString(),actor:{login:'github-actions[bot]'},event:'workflow_dispatch'});
+assert.equal(timerHistory([tick(1),good]),'');
+assert.equal(timerHistory([tick(0),tick(900),tick(1801),{...tick(1000),event:'push'},{...tick(1200),conclusion:'failure'},{...tick(1500),actor:{login:'owner'}}]),'Automatic checks · Last gap 15m 01s · Longest 15m 01s · 1 of 2 gaps over 15 minutes');
 assert.match(knownCheck(t,0,t+60_000)[1],/Published report/);
 assert.match(knownCheck(t,t+60_000,t+120_000)[1],/Last confirmed run/);
 assert.equal(knownCheck(t,0,t+16*60_000)[0],'late');
@@ -912,5 +915,33 @@ for(const pair of labHints)assert.equal(new Set(pair).size,2);
         self.assertEqual(timer.count('world-timer.yml/dispatches'),1)
         self.assertIn('inputs[timer]=true',timer)
         self.assertIn('WORLD_TIMER: ${{ inputs.timer }}',monitor)
-        self.assertIn('if [[ "$active" == 0 ]]',monitor)
+        self.assertNotIn('!inputs.timer',monitor.split('  recover-timer:')[1])
         self.assertIn('7,22,37,52 * * * *',monitor)
+
+    def test_timer_recovery_scenarios(self):
+        from textwrap import dedent
+        from unittest.mock import Mock
+        monitor=(p.ROOT/'.github/workflows/monitor.yml').read_text(encoding='utf8')
+        code=dedent(monitor.split('  recover-timer:')[1].split('run: |',1)[1])
+        scope={'__name__':'test'}
+        exec(compile(code,'recovery','exec'),scope)
+        done={'status':'completed','created_at':'1970-01-01T00:00:00Z'}
+        old=[done]
+        running=[{'status':'in_progress'}]
+        waiting=[{'status':'waiting'}]
+        for history,n_calls,fail in [
+            ([waiting],0,False),([running,waiting],0,False),
+            ([running,old,old],1,False),([[],[]],1,False),
+            ([old,waiting],0,False),([ValueError(),waiting],0,False),
+            ([running]*5,0,True),([ValueError()]*5,0,True),
+            ([[dict(done,created_at='1970-01-01T00:14:59Z')]],0,True),
+        ]:
+            with self.subTest(history=history):
+                post=Mock()
+                args=(Mock(side_effect=history),post,Mock(),lambda:900)
+                if fail:
+                    with self.assertRaises((ValueError,RuntimeError)):
+                        scope['recover'](*args)
+                else:
+                    scope['recover'](*args)
+                self.assertEqual(post.call_count,n_calls)

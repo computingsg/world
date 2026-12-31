@@ -99,20 +99,62 @@ jobs:
           PY
           REVISION='${{ needs.check.outputs.revision }}' node world-smoke.cjs live
   recover-timer:
-    if: github.repository == 'computingsg/world' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.timer))
+    if: github.repository == 'computingsg/world' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
       actions: write
     steps:
-      - name: Restart only a missing timer
+      - name: Verify the next timer and recover a missing handoff
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: python
         run: |
-          set -euo pipefail
-          api="repos/$GITHUB_REPOSITORY/actions/workflows/world-timer.yml"
-          active=$(gh api "$api/runs?branch=main&per_page=20" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
-          echo "Active timer runs: $active"
-          if [[ "$active" == 0 ]]; then
-            gh api --method POST "$api/dispatches" -f ref=main
-          fi
+          import json, os, subprocess, time
+          from datetime import datetime
+
+          def inspect(runs, now):
+              # A running tick may be the parent that just dispatched this check.
+              # Only a queued or waiting successor proves the next check is armed.
+              if any(r['status'] in ('waiting','queued','pending','requested') for r in runs):
+                  return 'armed'
+              if any(r['status'] != 'completed' for r in runs):
+                  return 'settling'
+              if runs:
+                  latest=max(datetime.fromisoformat(r['created_at'].replace('Z','+00:00')).timestamp() for r in runs)
+                  if now-latest < 720:
+                      return 'cooldown'
+              return 'missing'
+
+          def recover(history, dispatch, pause, clock):
+              missing=False
+              for attempt in range(5):
+                  try:
+                      runs=history()
+                  except (subprocess.SubprocessError, ValueError):
+                      missing=False
+                      if attempt==4:
+                          raise
+                      pause(4)
+                      continue
+                  state=inspect(runs, clock())
+                  print('Timer check',state)
+                  if state=='armed':
+                      return
+                  if state=='cooldown':
+                      raise RuntimeError('Timer ended early. Check the 13 minute wait rule.')
+                  if state=='missing' and missing:
+                      dispatch()
+                      print('Requested one replacement timer.')
+                      return
+                  missing=state=='missing'
+                  pause(5)
+              raise RuntimeError('Could not confirm timer handoff.')
+
+          if __name__=='__main__':
+              api='repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/workflows/world-timer.yml'
+              def history():
+                  return json.loads(subprocess.check_output(['gh','api',api+'/runs?branch=main&per_page=20'],timeout=15))['workflow_runs']
+              def dispatch():
+                  subprocess.run(['gh','api','--method','POST',api+'/dispatches','-f','ref=main'],timeout=20,check=True)
+              recover(history,dispatch,time.sleep,time.time)
