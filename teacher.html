@@ -347,6 +347,27 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
  .ewTrack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  .ewTrack>div{min-width:0;padding:8px;font-size:13px}
 }
+#peMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+#peMetrics>div{padding:12px 15px;border-radius:12px;background:#edf4f7}
+#peMetrics>div:first-child{background:#dff6ed}
+#peMetrics b,#peMetrics small,.peFilters select{display:block}
+#peMetrics b{font-size:22px;letter-spacing:-.03em;margin:4px 0}
+.peFilters label{min-width:0;max-width:100%;font-size:14px}
+.peFilters select{margin-top:3px;font-weight:400}
+#peScoring,#peInfo,#peSave{font-size:14px}
+#peList{display:grid;gap:10px;max-height:36rem;overflow:auto}
+.peDecision{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;border-top:1px solid #dae6ea;padding-top:10px}
+.peDecision select,.peDecision button{font-size:14px;min-height:38px;padding:6px 10px}
+#peMore,#pePrivacy{margin-top:12px}
+#peDelete{color:#943720}
+@media(max-width:650px){
+ #peMetrics{grid-template-columns:1fr 1fr;gap:6px}
+ #peMetrics>div{padding:9px;font-size:14px}
+ #peMetrics b{font-size:19px}
+ #peSummary{display:block;margin-left:15px}
+ .peFilters select,.peFilters label{width:100%;margin:0}
+ .peFilters{margin-bottom:12px}
+}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
@@ -379,7 +400,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <details id="instructions"><summary>How students join</summary><p>Open <a href="./#sync">World → Cloud sync</a>. Start or connect an 11-group Firebase passport. Under <b>Share with my teacher</b>, choose <b>Join a class</b>. Enter the class code and assigned seat number, then confirm. Find work in <a href="./#assignments" target="_blank" rel="noopener">My assignments</a>. Keep personal pairing codes private.</p><p>One class per passport at a time. A learner can stop sharing from Cloud sync. Each seat is self-reported. Check duplicate numbers with the class.</p></details>
 <div class="stats" id="stats"></div>
 <section class="panel" id="intel" aria-labelledby="intelTitle">
-<div class="row"><h2 id="intelTitle">Teacher Intelligence Dashboard</h2><small class="end" id="intelDate"></small><a href="#warnings" id="ewDash">Early warnings</a></div>
+<div class="row"><h2 id="intelTitle">Teacher Intelligence Dashboard</h2><small class="end" id="intelDate"></small><a href="#warnings" id="ewDash">Early warnings</a><a href="#effectiveness" id="peDash">Intervention effectiveness</a></div>
 <div id="intelModes" role="group" aria-label="Class views">
 <button data-mode="teach">Teaching priorities<b></b></button>
 <button data-mode="groups">Practice groups<b></b></button>
@@ -418,6 +439,31 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <p><b>Check readiness.</b> A directly connected skill is due in two to seven days and an earlier skill has a first lapse. Verify the connection before teaching. There is no evidence here that the student will miss the upcoming check.</p>
 <p>Results on one Singapore date count once per seat and skill. Help takes precedence. New support or a recovery review starts a fresh comparison. Private practice, duplicate seats and missing attempts cannot trigger a warning. No student is contacted or assigned work automatically. Keep seat-level exports private.</p>
 </details>
+</details>
+<details class="panel" id="effectiveness">
+<summary>Predictive intervention effectiveness <small id="peSummary"></small></summary>
+<p>Record what you did after a warning. Check whether the student recalled the skill independently at the next spaced check.</p>
+<div class="row"><button id="peStart" class="primary">Start tracking on this browser</button><span id="peSave" role="status"></span><button class="end" id="peDelete">Stop and erase history</button></div>
+<p class="muted" id="pePrivacy">On a private device, save encrypted forecasts and decisions for this class using your teacher key. Tracking runs while the dashboard is open. Use one tab at a time. Reopen in this browser to match later shared results. Clearing site data removes history.</p>
+<div id="peReport">
+<div class="row peFilters">
+<label>Student<select id="peSeat"></select></label>
+<label>Skill<select id="peSkill"></select></label>
+<label>Signal<select id="peKind"><option value="">All signals and comparisons</option><option value="slip">First lapse</option><option value="gap">After a retry</option><option value="link">Check readiness</option><option value="clear">No warning</option></select></label>
+<button class="end" id="peCSV">Export history</button>
+</div>
+<div id="peMetrics"></div>
+<p id="peScoring"></p>
+<details id="peInfo"><summary>How to interpret these results</summary>
+<p><b>Action.</b> Log only an intervention you have delivered. Confirm “No intervention” when appropriate. A blank record stays unknown. Same-skill support recorded here links automatically to a pending warning. An action and result on the same Singapore day cannot be reliably ordered.</p>
+<p><b>Retention.</b> A retry measures recovery. For a first lapse we also look for the first spaced check after a successful retry, if one is scheduled. For other signals we use the scheduled check itself. When support replaces a check, we show the first spaced result on the new schedule and exclude the original prediction. Each delayed result counts once per group of filtered records. A hint or miss means help was needed. These comparisons cannot establish what caused a change.</p>
+<p><b>Accuracy.</b> First lapse predicts help on the next retry. After a retry predicts help on the next spaced check. A false alarm requires a confirmed absence of intervention and an independent result. The false alarm percentage is the share of scored warnings that were false. A no-warning comparison needs a prior same-skill pass and an upcoming check. It is correct if independent and a miss if help was needed. Accuracy divides correct warnings plus correct clears by all four scored groups.</p>
+<p>Readiness prompts are for planning only. Actions, unknown responses, changed series, ambiguous dates and missing results stay outside prediction scoring. Only checks captured while tracking are represented. Small samples and an uneven mix of warnings and clears can distort percentages.</p>
+</details>
+<div class="row peFilters"><label>Show records<select id="peView"><option value="">Warnings</option><option value="all">All checks</option><option value="unknown">Response missing</option><option value="action">Acted on</option><option value="false">False alarms</option><option value="miss">Missed difficulties</option><option value="pending">Awaiting result</option></select></label>
+<small id="peCount" role="status"></small></div>
+<div id="peList"></div><button id="peMore">Show more</button>
+</div>
 </details>
 <details class="panel" id="knowledge">
 <summary><span>Knowledge Dependency Map</span><small id="kmSummary"></small></summary>
@@ -1344,7 +1390,7 @@ async function saveTrack(r,x,entry){
   if(removing){
    delete work[code];
    if(x.original)delete work[x.original.code]
-  }else work[code]=token;
+  }else{work[code]=token;peSupport(s,row,x,entry,code,token)}
   if(entry?.alternative){$('compareDay').value='2';$('compareFilter').value=$('pairMethod').value=''}
   result=(s.demo?'Sample only · ':'')+(removing?'Tracking removed. Original work unchanged.':
    'Seat '+row.seat+' · '+supportMethods[entry.method]+' recorded. First check on '+recallDate(entry.today+1)+' SGT.')
@@ -2540,7 +2586,7 @@ function warningHistories(checks,today){
    for(const day of round.misses)mark(day,true);
    mark(round.pass,false);
    if(round===stream.rounds.at(-1)&&stream.due&&(!h.due||stream.retry&&!h.retry||stream.retry===h.retry&&stream.due<h.due)){
-    h.due=stream.due;h.step=round.step;h.retry=stream.retry;
+    h.stream=stream;h.due=stream.due;h.step=round.step;h.retry=stream.retry;
     h.source=stream.recovery?'Recovery':x.original?'Alternative support':x.support?'After support':x.realm>=0?'Mission':'Follow-up'
    }
   }
@@ -2608,7 +2654,311 @@ function warningPrompt(e,today){
  if(e.kind==='gap'&&e.due===today+1)return 'Keep tomorrow’s check independent. Save this example for a separate practice session.';
  return e.action
 }
-function warningCard(host,e,today){
+// One prospective observation per seat, skill and scheduled attempt. The
+// assignment and baseline keep replacements from inheriting old decisions.
+const peMethods={talk:'Private check-in',recall:'Recall practice',model:'Worked example',other:'Other intervention',reteach:'Reteaching',guided:'Guided practice',watch:'No intervention'};
+const peNames={...warningNames,clear:'No warning'};
+const peLabels={hit:'Correct warning',false:'False alarm',miss:'Missed difficulty',clear:'Correct clear',acted:'After action',unknown:'Action unknown',link:'Readiness only',pending:'Awaiting result',changed:'Series changed',support:'New support series',timing:'Timing unclear'};
+function peScope(x){
+ return JSON.stringify([x.code,x.token,x.partnerToken,x.start])
+}
+function peObserve(log,r,checks,today){
+ let changed=false;
+ const flags=new Map(retentionWarnings(checks,today).map(w=>[w.skill,w]));
+ for(const h of warningHistories(checks,today)){
+  const w=flags.get(h.skill),last=h.events.at(-1);
+  if(!h.due||!w&&(!last||last.help||h.retry||h.due<=today))continue;
+  const key=JSON.stringify([r.id,r.seat,h.skill,peScope(h.stream),h.step,h.due]);
+  // A linked readiness reminder may appear after a clear snapshot. Remove
+  // that comparison before any outcome, without creating two trials.
+  if(log.has(key)&&(!w||log.get(key).kind!=='clear'))continue;
+  changed=true;
+  log.set(key,{id:r.id,seat:r.seat,skill:h.skill,scope:peScope(h.stream),step:h.step,due:h.due,
+   kind:w?.kind||'clear',practice:w?.practice||h.skill,seen:today,method:'',date:0})
+ }
+ return changed
+}
+function peAttempt(round,due){
+ if(!round)return null;
+ const miss=round.misses.find(d=>d>=due);
+ return miss?{day:miss,help:true}:round.pass>=due?{day:round.pass,help:false}:null
+}
+// A teacher who records support in the existing dashboard has already
+// confirmed an action. Link its own schedule without scoring a replaced check.
+function peSupport(s,r,x,entry,code,token){
+ if(!s.pe)return;
+ for(const a of s.pe.values()){
+  if(a.id!==r.id||a.seat!==r.seat||a.skill!==togetherCode(x)||a.scope!==peScope(x)||a.kind==='clear'||a.follow)continue;
+  if(peResult(a,[x],entry.today).status!=='pending')continue;
+  a.follow={code,token};
+  if(!a.method||a.method==='watch'){
+   a.method=['talk','reteach','guided'][entry.method];a.date=entry.today
+  }
+  s.peChanged=true
+ }
+}
+function peResult(entry,checks,today){
+ if(entry.follow){
+  const next=checks.find(c=>c.code===entry.follow.code&&c.token===entry.follow.token);
+  if(!next)return {...entry,status:'changed'};
+  const delayed=peAttempt(next.rounds[0],next.start+1);
+  return {...entry,status:'support',delayed}
+ }
+ const e={...entry},x=checks.flatMap(c=>[c,c.original,c.path]).find(c=>c&&peScope(c)===e.scope);
+ const round=x?.rounds[e.step-1],retry=e.kind==='slip';
+ const replacement=checks.filter(c=>c.support&&togetherCode(c)===e.skill&&(c.path||c)!==x)
+  .map(c=>(c.path||c).start).filter(day=>day>=e.seen).sort((a,b)=>a-b)[0];
+ if(!round||retentionSkill(x,e.step)!==e.skill)return {...e,status:'changed'};
+ const previous=e.step===1?x.start:x.rounds[e.step-2].pass;
+ const due=previous+[1,6,23,30,30][e.step-1];
+ if(retry?!round.misses.includes(e.due-1):due!==e.due)return {...e,status:'changed'};
+ const attempt=peAttempt(round,e.due);
+ if(replacement&&(!attempt||attempt.day>=replacement))return {...e,status:'changed'};
+ if(!attempt||attempt.day>today)return {...e,status:'pending'};
+ // Count a hint on another matching stream on the same day conservatively.
+ const helped=(day)=>checks.some(c=>{
+  const y=c.path||c;
+  return (!x.support&&!x.recovery||x===y)&&y.rounds.some(z=>retentionSkill(y,z.step)===e.skill&&z.misses.includes(day))
+ });
+ const {day}=attempt,help=attempt.help||helped(day);
+ const acted=!!e.method&&e.method!=='watch';
+ // A retry can show recovery. Only a later spaced check measures retention.
+ let delayed=retry?null:{day,help};
+ if(retry&&round.pass&&e.step<5&&retentionSkill(x,e.step+1)===e.skill){
+  delayed=peAttempt(x.rounds[e.step],round.pass+1);
+  if(delayed&&(delayed.day>today||delayed.day>=replacement))delayed=null;
+  if(delayed&&helped(delayed.day))delayed.help=true
+ }
+ const status=day<=e.seen||acted&&day<=e.date?'timing':
+  e.kind==='link'?'link':e.kind==='clear'?(help?'miss':'clear'):
+  acted?'acted':!e.method?'unknown':help?'hit':'false';
+ return {...e,day,help,delayed,status}
+}
+function peAdjust(items){
+ // A delayed check may also be the follow-up to an earlier intervention.
+ // Do not call it a false alarm or a clear in that case.
+ const key=(e,d)=>JSON.stringify([e.id,e.skill,d]);
+ const treated=new Set(items.filter(e=>e.delayed&&e.method&&e.method!=='watch'&&e.status!=='timing').map(e=>key(e,e.delayed.day)));
+ for(const e of items)if(['hit','false','clear','miss'].includes(e.status)&&treated.has(key(e,e.day)))e.status='acted';
+ return items
+}
+function peStats(items){
+ const count=k=>items.filter(e=>e.status===k).length;
+ const hit=count('hit'),falseAlarm=count('false'),miss=count('miss'),clear=count('clear');
+ const warned=items.filter(e=>e.kind!=='clear');
+ const action=warned.filter(e=>e.method&&e.method!=='watch');
+ // A retry warning and a later gap warning can share one delayed check.
+ // Attribute that result to the action group if either involved support.
+ const byCheck=new Map();
+ for(const e of warned){
+  if(!e.delayed||e.status==='timing'||e.status==='acted'&&e.method==='watch')continue;
+  const key=JSON.stringify([e.id,e.skill,e.delayed.day]);
+  const prior=byCheck.get(key);
+  if(!prior||prior.method==='watch'||e.method&&e.method!=='watch')byCheck.set(key,e)
+ }
+ const retained=acted=>{
+  const scored=[...byCheck.values()].filter(e=>e.method&&(e.method!=='watch')===acted);
+  return [scored.filter(e=>!e.delayed.help).length,scored.length]
+ };
+ return {hit,falseAlarm,miss,clear,total:hit+falseAlarm+miss+clear,warned:warned.length,
+  acted:action.length,unknown:warned.filter(e=>!e.method).length,
+  retained:retained(true),watched:retained(false)}
+}
+// Teachers opt in per browser. Only ciphertext persists. The teacher key and
+// authentication stay in memory. Refuse to overwrite another tab's changes.
+async function pePack(data,stream){
+ return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer())
+}
+async function peOpen(s){
+ if(s.demo)return;
+ const {key,alias}=await s.keys;
+ s.peKey=key;s.peSlot='world-forecasts-v1-'+alias.slice(16);
+ try{
+  s.peSaved=localStorage.getItem(s.peSlot);
+  if(!s.peSaved)return;
+  const bytes=Uint8Array.from(atob(s.peSaved.replace(/^z\./,'')),c=>c.charCodeAt(0));
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+  s.pe=new Map(JSON.parse(new TextDecoder().decode(s.peSaved.startsWith('z.')?await pePack(plain,new DecompressionStream('gzip')):plain)))
+ }catch{s.peError='Cannot read tracking history on this browser. Check storage permissions or clear the local history.'}
+}
+function peSave(s){
+ if(s.demo||s.peError||!s.pe)return;
+ if(s.peBusy){s.peAgain=true;return}
+ s.peBusy=true;
+ $('peSave').textContent='Saving on this browser…';
+ const log=s.pe;
+ (async()=>{
+  try{
+   const iv=crypto.getRandomValues(new Uint8Array(12));
+   const dataBytes=new TextEncoder().encode(JSON.stringify([...log]));
+   const compress=typeof CompressionStream==='function'&&typeof DecompressionStream==='function';
+   const bytes=compress?await pePack(dataBytes,new CompressionStream('gzip')):dataBytes;
+   const box=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},s.peKey,bytes));
+   if(s.pe!==log)return;
+   let data=String.fromCharCode(...iv);
+   for(let i=0;i<box.length;i+=8192)data+=String.fromCharCode(...box.subarray(i,i+8192));
+   if(localStorage.getItem(s.peSlot)!==s.peSaved)throw Error();
+   const saved=(compress?'z.':'')+btoa(data);
+   localStorage.setItem(s.peSlot,saved);s.peSaved=saved
+  }catch{s.peError='Changes not saved. Storage may be blocked, full or changed in another tab. Export your records before signing out and reopening.'}
+  finally{
+   s.peBusy=false;
+   if(s.peAgain){s.peAgain=false;peSave(s)}
+   if(session===s&&!s.peBusy)$('peSave').textContent=s.peError||(s.pe?'Encrypted and saved in this browser.':'')
+  }
+ })()
+}
+function peClear(s){
+ s.pe=null;
+ try{localStorage.removeItem(s.peSlot);s.peSaved=null;s.peError=''}
+ catch{s.peError='Could not remove local history. Check browser storage permissions.'}
+}
+function peSample(s,today){
+ s.pe=new Map();
+ // Replay fictional median checks only as far as each forecast date.
+ for(const r of rows.slice(0,7)){
+  const code='fs44',token=s.tasks[r.id][code],start=today-96;
+  for(const offset of [7,30,31,61]){
+   const day=start+offset;
+   peObserve(s.pe,r,recallPlan({[code]:token},s.evidence[r.id],()=>true,day),day)
+  }
+ }
+ for(const e of s.pe.values())if(e.kind!=='clear'){
+  e.method=e.seat==='2'?'recall':'watch';e.date=e.seen
+ }
+}
+let peSignature='',peLimit=10;
+function peDecision(card,e){
+ const div=el(card,'div','','peDecision');
+ const label='Seat '+e.seat+' · '+insightNames[e.skill];
+ const change=method=>{
+  if(!session?.pe||!session.pe.has(e.key))return;
+  const a=session.pe.get(e.key);
+  a.method=method;a.date=method?recallToday():0;
+  peSave(session);renderWarnings()
+ };
+ if(e.method){
+  el(div,'b',peMethods[e.method]+' · '+recallDate(e.date));
+  if(e.follow){el(div,'small','Linked to recorded support');return}
+  const undo=el(div,'button','Undo');undo.setAttribute('aria-label','Undo response for '+label);
+  undo.onclick=()=>change('');return
+ }
+ if(e.status==='changed'||e.status==='timing')return;
+ if(e.day){
+  el(div,'small','Response unknown. A late report cannot establish timing.');
+  el(div,'button','Report earlier action').onclick=()=>change('other');
+  el(div,'button','Confirm no intervention').onclick=()=>change('watch');return
+ }
+ const select=el(div,'select');select.setAttribute('aria-label','Response for '+label);
+ mapChoice(select,'','Record a response…');
+ for(const [k,name] of Object.entries(peMethods))mapChoice(select,k,name);
+ const b=el(div,'button','Save response');b.disabled=true;
+ select.onchange=()=>{b.disabled=!select.value};
+ b.onclick=()=>{if(select.value)change(select.value)}
+}
+function peTrack(s,today,duplicates){
+ const roster=new Map(rows.map(r=>[r.id,r])),plans=new Map(),items=[];
+ let dirty=false;
+ for(const r of rows){
+  if(duplicates.includes(r.seat))continue;
+  const checks=seatChecks(r);
+  plans.set(r.id,checks);
+  if(peObserve(s.pe,r,checks,today))dirty=true
+ }
+ for(const [key,a] of s.pe){
+  if(roster.get(a.id)?.seat!==a.seat){s.pe.delete(key);dirty=true;continue}
+  if(!plans.has(a.id))continue;
+  items.push({...peResult(a,plans.get(a.id),today),key})
+ }
+ if(dirty||s.peChanged){s.peChanged=false;peSave(s)}
+ return peAdjust(items).sort((a,b)=>b.seen-a.seen||a.seat-b.seat||a.skill.localeCompare(b.skill))
+}
+function peSelect(id,values,all,label){
+ const select=$(id),was=select.value;
+ select.replaceChildren();mapChoice(select,'',all);
+ for(const value of values)mapChoice(select,value,label(value));
+ return select.value=values.includes(was)?was:''
+}
+const peRate=(n,d)=>d?n+' / '+d+' · '+Math.round(n*100/d)+'%':'No results';
+const peText=x=>x?(x.help?'Needed help':'Independent')+' · '+recallDate(x.day):'';
+function peCard(host,e,today){
+ const card=el(host,'article','','ewCard');card.dataset.status=e.status;card.dataset.kind=e.kind;
+ const head=el(card,'div','','row');
+ el(head,'button','Seat '+e.seat+' →').onclick=()=>{const r=rows.find(v=>v.id===e.id);if(r)detail(r)};
+ el(head,'h3',insightNames[e.skill]);
+ el(head,'span',peNames[e.kind],'tag');
+ el(head,'b',peLabels[e.status],'tag '+(['false','miss'].includes(e.status)?'warn':['hit','clear'].includes(e.status)?'done':'doing'));
+ el(card,'small','Logged '+recallDate(e.seen)+' · '+(e.kind==='slip'?'Retry':'Day '+memoryDays[e.step-1]+'+')+' due '+recallDate(e.due)+(e.kind==='link'?' · Check '+insightNames[e.practice]:''));
+ if(e.status==='support')el(card,'p','New support replaces this check. First spaced check after support · '+(peText(e.delayed)||'Awaiting result'));
+ else if(e.status==='changed')el(card,'p','The original check is no longer comparable. See the current seat report.');
+ else if(!e.day)el(card,'p',today>e.due?'No result yet. Check access and sync.':'Waiting for the next shared result.');
+ else{
+  el(card,'p',(e.kind==='slip'?'Retry · ':'Spaced check · ')+peText(e));
+  if(e.kind==='slip')el(card,'small','Later spaced check · '+(peText(e.delayed)||'No result available'))
+ }
+ if(e.kind!=='clear')peDecision(card,e)
+}
+function peRender(today,duplicates){
+ const s=session,list=$('peList'),metrics=$('peMetrics'),active=!!s?.pe;
+ $('peReport').hidden=!active;
+ $('peStart').hidden=active||!!s?.peError;
+ $('peDelete').hidden=!!s?.demo||!active&&!s?.peError;
+ $('pePrivacy').hidden=!!s?.demo;
+ if(!active){
+  for(const id of ['peSummary','peList','peCount','peSeat','peSkill','peMetrics','peScoring','peSave'])$(id).replaceChildren();
+  $('peCSV').disabled=true;$('peCSV').onclick=$('peMore').onclick=null;
+  $('peInfo').open=false;$('peKind').value=$('peView').value='';peSignature='';peLimit=10;
+  if(!s)$('effectiveness').open=false;
+  else $('peSave').textContent=s.peError||'Tracking is off.';
+  return []
+ }
+ const all=peTrack(s,today,duplicates);
+ if(!s.peBusy)$('peSave').textContent=s.demo?'Fictional history · Resets when you exit the sample.':s.peError||'Encrypted and saved in this browser.';
+ const sig=JSON.stringify([today,all,duplicates,...['peSeat','peSkill','peKind','peView'].map(id=>$(id).value),peLimit]);
+ if(sig===peSignature)return all;
+ peSignature=sig;
+ const seat=peSelect('peSeat',[...new Set(all.map(e=>e.seat))].sort((a,b)=>a-b),'All seats',n=>'Seat '+n);
+ const skill=peSelect('peSkill',[...new Set(all.map(e=>e.skill))].sort((a,b)=>insightNames[a].localeCompare(insightNames[b])),'All skills',k=>insightNames[k]);
+ const kind=$('peKind').value,view=$('peView').value;
+ const selected=all.filter(e=>(!seat||seat===e.seat)&&(!skill||skill===e.skill)&&(!kind||kind===e.kind));
+ const stats=peStats(selected),summary=peStats(all);
+ $('peSummary').textContent=summary.acted+' acted on · '+summary.warned+' warnings';
+ metrics.replaceChildren();
+ const tile=(title,rate,note)=>{
+  const box=el(metrics,'div');el(box,'span',title);el(box,'b',rate);el(box,'small',note)
+ };
+ tile('Acted on',stats.acted+' / '+stats.warned,stats.unknown+' responses unknown');
+ tile('Retained after action',peRate(...stats.retained),'No intervention · '+peRate(...stats.watched));
+ tile('Prediction accuracy',peRate(stats.hit+stats.clear,stats.total),'Scored checks only');
+ tile('False alarms',peRate(stats.falseAlarm,stats.hit+stats.falseAlarm),'Of scored warnings');
+ $('peScoring').textContent=stats.hit+' correct warnings · '+stats.falseAlarm+' false alarms · '+stats.miss+' missed difficulties · '+stats.clear+' correct clears · '+(selected.length-stats.total)+' unscored. False positive rate among independent results · '+peRate(stats.falseAlarm,stats.falseAlarm+stats.clear)+'.'+(stats.total<20?' Small sample. Interpret cautiously.':'')+(duplicates.length?' Duplicate seats excluded.':'');
+ const visible=selected.filter(e=>view==='all'||(!view?(kind==='clear'||e.kind!=='clear'):view==='unknown'?e.kind!=='clear'&&!e.method:view==='action'?e.method&&e.method!=='watch':e.status===view));
+ $('peCount').textContent=visible.length+' records · This filter affects the list and export only.';
+ list.replaceChildren();
+ for(const e of visible.slice(0,peLimit))peCard(list,e,today);
+ if(!visible.length)el(list,'p','No matching records. Choose All checks to include comparisons.','muted');
+ $('peMore').hidden=visible.length<=peLimit;
+ $('peMore').onclick=()=>{peLimit+=20;renderWarnings()};
+ $('peCSV').disabled=!visible.length;
+ $('peCSV').onclick=()=>exportSupport([['Seat','Skill','Signal','Practice skill','Logged (SGT)','Due','Response','Recorded','First result','Spaced result','Scoring'],
+ ...visible.map(e=>[e.seat,insightNames[e.skill],peNames[e.kind],insightNames[e.practice],recallDate(e.seen),recallDate(e.due),peMethods[e.method]||(e.kind==='clear'?'':'Unknown'),e.date?recallDate(e.date):'',e.day?peText(e):'',peText(e.delayed),peLabels[e.status]])],'warning-history.csv');
+ return all
+}
+for(const id of ['peSeat','peSkill','peKind','peView'])$(id).onchange=()=>{
+ peLimit=10;$('peList').scrollTop=0;
+ if(id==='peKind')$('peView').value=$('peKind').value==='clear'?'all':'';
+ renderWarnings()
+};
+$('peStart').onclick=()=>{
+ if(!session||session.pe||session.peError)return;
+ session.pe=new Map();session.peChanged=true;renderWarnings()
+};
+$('peDelete').onclick=()=>{
+ if(!session||!confirm('Erase the warning history for this class on this browser and stop tracking?'))return;
+ peClear(session);renderWarnings()
+};
+$('peDash').onclick=()=>{$('effectiveness').open=true};
+function warningCard(host,e,today,record){
  const card=el(host,'article','','ewCard');card.dataset.kind=e.kind;
  const head=el(card,'div','','row');
  el(head,'button','Seat '+e.seat+' →').onclick=()=>{const r=rows.find(v=>v.seat===e.seat);if(r)detail(r)};
@@ -2633,19 +2983,26 @@ function warningCard(host,e,today){
  el(links,'button','View dependencies').onclick=()=>{
   $('knowledge').open=true;$('kmSeat').value=e.seat;mapFocus(e.skill)
  };
- el(links,'small',e.source+' · Dates in Singapore time')
+ el(links,'small',e.source+' · Dates in Singapore time');
+ if(record)peDecision(card,record);
+ else if(!session.pe){
+  const link=el(card,'a','Track this warning and later results');link.href='#effectiveness';link.onclick=$('peDash').onclick
+ }
 }
 let warningSignature='';
 function renderWarnings(){
  const host=$('ewList'),panel=$('warnings'),filter=$('ewKind'),seat=$('ewSeat'),csv=$('ewCSV');
  if(!session){
+  peRender();
   for(const id of ['ewSummary','ewList','ewCount','ewNotice','ewSeat','ewDash'])$(id).replaceChildren();
   csv.disabled=true;csv.onclick=null;filter.value='';panel.open=false;$('ewRules').open=false;warningSignature='';return
  }
  const today=recallToday(),{list,duplicates}=earlyReport(rows,today);
+ const history=peRender(today,duplicates);
+ const current=new Map(history.filter(a=>a.status==='pending'&&a.kind!=='clear').map(a=>[[a.seat,a.skill,a.kind,a.due].join('/'),a]));
  const seats=[...new Set(list.map(e=>e.seat))].sort((a,b)=>a-b);
  const chosen=seats.includes(seat.value)?seat.value:'';
- const signature=JSON.stringify([today,list,duplicates,filter.value,chosen]);
+ const signature=JSON.stringify([today,list,duplicates,filter.value,chosen,!!session.pe,[...current.values()]]);
  if(signature===warningSignature)return;
  if(!warningSignature&&location.hash==='#warnings')panel.open=true;
  warningSignature=signature;
@@ -2659,7 +3016,7 @@ function renderWarnings(){
  $('ewNotice').textContent=duplicates.length?'Duplicate seats excluded · '+duplicates.join(', '):'';
  $('ewCount').textContent=intelCount(intelSeats(visible))+' · '+visible.length+' of '+list.length+' signal'+(list.length===1?'':'s');
  host.replaceChildren();
- for(const e of visible)warningCard(host,e,today);
+ for(const e of visible)warningCard(host,e,today,current.get([e.seat,e.skill,e.kind,e.due].join('/')));
  if(!visible.length)el(host,'p',list.length?'No matching signals. Change the seat or warning filter.':'No early signals in the current shared checks. A single result cannot show declining recall.','muted');
  csv.disabled=!visible.length;
  csv.onclick=()=>exportSupport([['As of (SGT)','Seat','Skill','Signal','Evidence skill','Independent','Needed help','Retry passed','Next due','Suggested timing','Reason','Action','Separate practice prompt'],
@@ -3177,7 +3534,9 @@ async function teacherRoom(s,method='GET',body){
  return response.json()
 }
 function showDesk(s){
- session=s;resetFilters();$('insights').open=!!s.demo;if(s.demo)taskSample(s);$('statusFilter').value='';$('jobMessage').textContent='';
+ session=s;resetFilters();$('insights').open=!!s.demo;if(s.demo){taskSample(s);peSample(s,recallToday())}
+ if(location.hash==='#effectiveness')$('effectiveness').open=true;
+ $('statusFilter').value='';$('jobMessage').textContent='';
  $('entry').hidden=$('access').hidden=true;$('desk').hidden=false;
  $('secret').value=$('key').value='';$('msg').textContent='';
  $('titleTag').textContent=s.demo?'Sample class · Fictional results':'Teacher dashboard';
@@ -3233,6 +3592,7 @@ async function enter(create){
   s.room=(await s.keys).alias.slice(0,16);
   if(create)await teacherRoom(s,'PUT',{owner:auth.uid});
   const data=await loadRoom(s);
+  await peOpen(s);
   if(generation!==version)return;
   rows=data;showDesk(s);$('time').textContent='Checked '+when(Date.now());
   $('instructions').open=create
@@ -3268,7 +3628,7 @@ $('closeClass').onclick=async()=>{
  let removed=false;
  try{
   s.auth=null;const who=await teacherAuth(s);
-  await teacherRoom(s,'DELETE');removed=true;
+  await teacherRoom(s,'DELETE');removed=true;peClear(s);
   await firebaseAccount('delete',{idToken:who.idToken});
   exitDesk();$('msg').textContent='Class closed. The shared summaries and teacher sign-in were deleted.'
  }catch{

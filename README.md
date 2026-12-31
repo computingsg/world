@@ -39,7 +39,26 @@ Open the [teacher dashboard](https://computing.sg/world/teacher.html#warnings), 
 - **After a retry.** Seat 5 needed help with SQL filtering after 23 days, passed on retry and now faces 30 days between checks. Plan one short recall task 11 days after that retry. The rule uses half the observed gap to difficulty, rounded down to at least one day. It applies when the next scheduled gap is at least as long. The reminder ends on the due date or when new evidence supersedes it.
 - **Check readiness.** If a skill has a first lapse and a directly related skill is due in two to seven days, check the earlier step with fresh inputs. For example, check integer division before remainders. A later successful check of the related skill suppresses the prompt. The teaching link alone cannot establish a gap.
 
-These are planning rules, with no validated probability of future difficulty. Each date counts once per seat and skill, with help taking precedence. Mission checks are matched to the stage actually tested. A new support series or recovery review starts a fresh comparison. Private rounds, missing checks and duplicate seats are excluded. The panel refreshes with the class and does not contact learners, save new records or modify assignments. Use practice links separately from the teacher view.
+These are planning rules, with no validated probability of future difficulty. Each date counts once per seat and skill, with help taking precedence. Mission checks are matched to the stage actually tested. A new support series or recovery review starts a fresh comparison. Private rounds, missing checks and duplicate seats are excluded. The panel refreshes with the class and does not contact learners, modify assignments or start tracking without your choice. Use practice links separately from the teacher view.
+
+### Predictive intervention effectiveness
+
+On the [teacher dashboard](https://computing.sg/world/teacher.html#effectiveness), choose **Explore a sample class → Intervention effectiveness**. Try **Median** and switch **Show records** between **Acted on**, **False alarms** and **Missed difficulties**. The fictional checks illustrate the calculations. They do not measure performance in a real class.
+
+1. For a real class, select **Start tracking on this browser** on a private device. The dashboard captures current warnings and upcoming checks without a warning when a prior independent result exists for the same skill. It only captures forecasts while open. There is no retrospective reconstruction of missed warnings. Reopen to match new shared results, including those synced while the dashboard was closed.
+2. Choose a response under **Early warnings** or in the history and select **Save response** after delivering the activity. Select **No intervention** to confirm an observation without support. A blank response stays unknown. Undo a mistake if needed. Recording same-skill support through the existing support tools links that action to a pending warning and follows the first check on its new schedule. Recording a response alone never assigns work.
+3. Filter by seat, skill or signal to update the calculations. **Show records** narrows only the list and CSV. Dates use Singapore time. Store exports privately. Look closely at the denominators and missed difficulties even when accuracy is high.
+
+| Scored observation | Needed help at the predicted check | Independent at the predicted check |
+| --- | --- | --- |
+| Warning, confirmed no intervention | Correct warning | False alarm |
+| Eligible check without warning | Missed difficulty | Correct clear |
+
+Accuracy is the sum of correct warnings and correct clears divided by all four cells. The false alarm tile shows false alarms divided by scored warnings. The false positive rate uses all scored independent results as its denominator. First lapse predicts the next retry, while after a retry predicts the next scheduled check. Readiness prompts are advisory. Interventions, unknown warning responses, ambiguous timing, replaced checks and missing results are excluded from prediction scores. A late action report can count towards responses but cannot establish timing.
+
+For retention, follow a successful retry to the next spaced check on the same skill. Count the first attempt at that check, including hints, even if a later retry succeeds. A single shared spaced result counts once across overlapping warnings, favouring recorded action. Comparisons describe observed outcomes. Other help, different intervals, sample size and which cases received support may all affect the result.
+
+Tracking is opt-in for each class and browser. The history contains the class seat, account and assignment references, forecast dates and response codes. It is encrypted locally with a key derived from the teacher key. No new Firebase fields or student data collection are required. Use one tab, wait for the saved message, and sign out when finished. Duplicate seats are excluded. A refresh removes departed or renumbered records and matches results against the current shared history. Removed evidence may no longer be comparable. **Stop and erase history**, closing the class here or clearing browser storage removes this browser’s history. Other browsers and downloaded files must be managed separately.
 
 ### Knowledge Dependency Map
 

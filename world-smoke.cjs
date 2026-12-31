@@ -686,12 +686,17 @@ async function testAssignments(t,p){
   assert.equal(await t.locator(advice).count(),0);
   if(day===6){await advance(11);assert.equal(await p.locator(checkCard+' .startRecall').count(),0)}
  }
+ await t.click('#peDash');await t.click('#peStart');
+ await t.waitForFunction(()=>session.pe&&!session.peBusy);
+ assert.match(await t.textContent('#peSave'),/Encrypted/);
  // The original 30-day check needed a hint. Record a different intervention today.
  await advance(35);
  await p.click(checkCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
  await p.click('.xMain .lumiHint');await dial(2);
  await p.waitForSelector('.backFollow');await ready();await p.click('.backFollow');await update();
  assert.match(await t.textContent('#ewList'),/Seat 17.*Usability testing.*First lapse.*23 days/);
+ assert.match(await t.textContent('#peList'),/Seat 17.*Usability testing.*First lapse/);
+ assert.match(await t.textContent('#peScoring'),/[1-9]\d* missed difficulties/);
  assert.match(await t.textContent('#outStats'),/0 of 1 independent/);
  const form='#altList .recordAlternative';
  await t.click(form+' summary');
@@ -700,6 +705,15 @@ async function testAssignments(t,p){
  await t.waitForFunction(()=>!session.editing);
  assert.match(await t.textContent('#compareMsg'),/Guided practice recorded/);
  assert(!/Usability testing/.test(await t.textContent('#ewList')));
+ assert.match(await t.textContent('#peList'),/Usability testing.*New support series.*Guided practice/);
+ await t.waitForFunction(()=>!session.peBusy);
+ assert(await t.evaluate(async()=>{
+  const saved=localStorage.getItem(session.peSlot),test={keys:session.keys};
+  await peOpen(test);
+  return saved&&!saved.includes(rows[0].id)&&!saved.includes('guided')&&
+   [...test.pe.values()].some(e=>e.method==='guided'&&e.follow&&e.skill==='fs54')
+ }));
+ console.log('Prediction storage OK',local?'staged':'live','opt-in, encrypted browser reload, linked support and no-warning miss');
  console.log('Synced first lapse and reset OK',local?'staged':'live');
  await update();
  assert.equal(await t.locator('#altList .altItem').count(),0);
@@ -724,6 +738,7 @@ async function testAssignments(t,p){
   await advance(day);
   await p.click(altCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
   if(day===42){
+   assert.match(await t.textContent('#peList'),/Usability testing.*First spaced check after support · Independent/);
    await p.click('.xMain .lumiHint');await dial(0);await p.waitForSelector('.backFollow');await ready();
    await p.click('.backFollow');await update();
    assert.match(await t.textContent('#recoveryList'),/Usability testing.*Awaiting prerequisite check/);
@@ -1048,6 +1063,74 @@ function earlyWarningCases(){
    contrastCases[code].every(s=>s.length>5)
  })
 }
+function predictionCases(){
+ const token='aaaaaaaaaaaaaaaa:00000000',r={id:'fictional',seat:'1'},base=21000;
+ const plan=(events,offset,skill='fs13')=>recallPlan({[skill]:token},{[skill]:{
+  pass:token,base_21000:token,p1_21001:token,p2_21007:token,
+  ...Object.fromEntries(events.map(([name,d])=>[name+'_'+(base+d),token]))
+ }},()=>true,base+offset);
+ const loss=[['h3',30]],retry=[...loss,['p3',32]],clean=[...retry,['p3',62]],miss=[...retry,['h3',62],['p3',63]];
+ const capture=(events,d,code)=>{
+  const log=new Map(),checks=plan(events,d,code);
+  peObserve(log,r,checks,base+d);
+  if(peObserve(log,r,checks,base+d)||log.size!==1)throw Error('duplicate prediction');
+  return [...log.values()][0]
+ };
+ const result=(a,events,method='watch',date=a.seen)=>peResult({...a,method,date},plan(events,93),21093);
+ const first=capture(clean,30),gap=capture(clean,32),clear=capture(clean,7);
+ if(JSON.stringify(first)!==JSON.stringify(capture(miss,30))||first.kind!=='slip'||gap.kind!=='gap'||clear.kind!=='clear')return false;
+ if(result(first,loss).status!=='pending'||result(first,retry).delayed||result(first,clean).delayed?.day!==21062||
+   result(first,clean,'talk',21032).status!=='timing'||result(first,clean,'').status!=='unknown'||
+   result(first,[...loss,['h3',31],['p3',32]]).status!=='hit'||result(gap,miss).status!=='hit'||
+   result(gap,clean,'recall').status!=='acted'||result({...gap,kind:'link'},clean).status!=='link'||
+   result({...gap,scope:'different'},clean).status!=='changed'||result({...gap,due:21063},clean).status!=='changed')return false;
+ const stats=peStats([result(gap,miss),result(gap,clean),result(clear,loss,''),result(clear,[['p3',30]],''),result(gap,clean,'talk'),result(first,loss)]);
+ if(stats.total!==4||stats.hit!==1||stats.falseAlarm!==1||stats.miss!==1||stats.clear!==1)return false;
+ const both=peAdjust([result(first,clean,'talk'),result(gap,clean)]);
+ if(peStats(both).retained.join()!=='1,1'||peStats(both).total!==0)return false;
+ const log=new Map();
+ const next=recallPlan({fr101:token},{fr101:{pass:token,base_21000:token,p1_21001:token,p2_21010:token}},()=>true,21028);
+ peObserve(log,r,next,21028);
+ peObserve(log,r,[...plan(loss,30,'fr100'),...next],21030);
+ if(log.size!==2||![...log.values()].some(a=>a.kind==='link'))return false;
+ return mapSkills.every(code=>{
+  const a=capture(clean,32,code);
+  return peResult({...a,method:'watch'},plan(clean,62,code),21062).status==='false'&&
+   peResult({...a,method:'watch'},plan(miss,63,code),21063).status==='hit'
+ })
+}
+async function testPredictions(t,fit){
+ assert(await t.evaluate(predictionCases));
+ await t.click('#exit');await t.click('#demo');await t.click('#peDash');await fit(t);
+ assert.match(await t.textContent('#peMetrics'),/2 \/ 6.*1 \/ 1 · 100%.*16 \/ 21 · 76%/);
+ assert.match(await t.textContent('#peScoring'),/2 false alarms.*3 missed difficulties.*16 correct clears/);
+ await t.selectOption('#peView','false');assert.equal(await t.locator('#peList article').count(),2);
+ const [file]=await Promise.all([t.waitForEvent('download'),t.click('#peCSV')]);
+ const csv=fs.readFileSync(await file.path(),'utf8').trim();
+ assert.equal(csv.split('\n').length,3);assert.match(csv,/"3","Median".*False alarm/);
+ assert(!/sample[0-9]|[a-f0-9]{16}:|https:/.test(csv));
+ await t.selectOption('#peView','miss');assert.equal(await t.locator('#peList article').count(),3);
+ await t.selectOption('#peView','');await t.selectOption('#peSeat','8');
+ await t.selectOption('#peSkill','fr102');
+ await t.selectOption('#peList select','talk');await t.click('#peList .peDecision button');
+ assert.match(await t.textContent('#peMetrics'),/1 \/ 1/);
+ assert.match(await t.textContent('#ewList'),/Private check-in/);
+ await t.click('#peList .peDecision button');await t.selectOption('#peList select','watch');
+ await t.click('#peList .peDecision button');await fit(t);
+ assert.match(await t.textContent('#peList'),/No intervention/);
+ await t.evaluate(()=>{
+  const r=rows[7],d=recallToday(),token=session.tasks[r.id].fr102;
+  const today=recallToday;
+  try{
+   recallToday=()=>d+1;
+   session.evidence[r.id].fr102['h3_'+(d+1)]=token;
+   renderWarnings()
+  }finally{recallToday=today;delete session.evidence[r.id].fr102['h3_'+(d+1)]}
+ });
+ assert.match(await t.textContent('#peList'),/Correct warning.*Needed help/);
+ await t.click('#exit');await t.click('#demo');
+ console.log('Predictive effectiveness OK',t.viewportSize().width,'53 skills, action, delayed retention, confusion matrix, dates, exclusions, privacy and CSV')
+}
 async function testEarlyWarnings(t,fit){
  assert(await t.evaluate(earlyWarningCases));
  await t.click('#ewDash');await fit(t);
@@ -1119,7 +1202,7 @@ async function teacherCheck(browser,url,real){
  };
  try{
   await t.click('#demo');await fit(t);
-  await testIntelligence(t,fit);await testKnowledge(t,fit);await testEarlyWarnings(t,fit);
+  await testIntelligence(t,fit);await testKnowledge(t,fit);await testEarlyWarnings(t,fit);await testPredictions(t,fit);
   assert(await t.isVisible('#insList'));
   await t.selectOption('#insSkill','fs44');await fit(t);
   assert.match(await t.textContent('#insStats'),/7 of 8/);
@@ -1340,6 +1423,7 @@ async function teacherCheck(browser,url,real){
   await t.click('#exit');assert.equal(await t.locator('#body tr').count(),0);
   assert.equal(await t.textContent('#kmGraph'),'');assert.equal(await t.textContent('#kmPriority'),'');
   assert.equal(await t.textContent('#kmSeat'),'');assert(!await t.locator('#knowledge').evaluate(n=>n.open));
+  assert.equal(await t.textContent('#peList'),'');assert.equal(await t.textContent('#peMetrics'),'');assert(await t.isDisabled('#peCSV'));
   assert.equal(await t.textContent('#ewList'),'');assert.equal(await t.textContent('#ewSeat'),'');
   assert(await t.isDisabled('#ewCSV'));assert.equal(await t.textContent('#ewSummary'),'');
   assert.equal(await t.textContent('#intelList'),'');
@@ -1420,7 +1504,9 @@ async function teacherCheck(browser,url,real){
   assert(await learner.evaluate(async()=>{const s=syncSession;return !(await classLookup(await s.backend.identity()))&&(await s.backend.read()).data.lumi.solved.includes('python')}));
   await learner.waitForFunction(()=>!syncBusy&&!syncSession.classBusy);
   await learner.evaluate(async()=>{const s=syncSession;syncSession=null;await s.backend.remove()});passport=false;
+  assert(await t.evaluate(()=>session.pe.size===0));
   await stop(t);created=false;
+  assert(await t.evaluate(()=>!Object.keys(localStorage).some(k=>k.startsWith('world-forecasts-v1-'))));
   console.log('Teacher dashboard OK',local?'staged':'production','Firebase opt-in, isolation, six realms, 22 topics, 66 checkpoints, CSV, withdrawal, cleanup')
  }finally{
   if(passport&&learner)await learner.evaluate(async()=>{const s=syncSession;syncSession=null;await s.backend.remove()}).catch(()=>console.log('Test passport cleanup unconfirmed'));
