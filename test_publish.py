@@ -11,6 +11,41 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_python_harbour(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const relayKey='):page.index('let relay,relayStored')]
+        script=model+"""
+const assert=require('node:assert/strict');
+for(const order of [[0,1,2],[2,1,0],[1,0,2]]){
+ let source=dispatchStarter;
+ for(const i of [...order,...order]){
+  const [,from,to]=dispatchEdits[i],v=dispatchRule(source,from,to);
+  assert(!v.custom);
+  source=source.replace(v.on?v.after:v.before,v.on?v.before:v.after);
+ }
+ assert.equal(source,dispatchStarter);
+}
+assert(dispatchRule('p = 1','n // c','(n + c - 1) // c').custom);
+console.log(JSON.stringify([dispatchStarter,dispatchEdits,dispatchTests()]));
+"""
+        source,edits,tests=json.loads(subprocess.check_output(['node'],input=script.encode()))
+        self.assertEqual([answer for args,answer in tests],[9,8,8,13,3,0])
+        worker=(p.ROOT/'orchid-worker.js').read_text(encoding='utf8')
+        runner=worker.split('const orchidRunner=String.raw`',1)[1].split('`;',1)[0]
+        for mask in range(8):
+            program=source
+            for i,(_,before,after,_) in enumerate(edits):
+                if mask & (1<<i):
+                    program=program.replace(before,after)
+            scope={'_level':5,'_student':program,
+                   '_practice':json.dumps({'name':'dispatch','tests':tests})}
+            exec(runner,scope)
+            result=json.loads(scope['_result'])
+            self.assertNotIn('error',result)
+            self.assertEqual(len(result['rows']),6)
+            self.assertEqual(all(r['pass'] for r in result['rows']),mask==7)
+
+
     def test_midnight_regatta(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         model=page[page.index('const relayKey='):page.index('let relay,relayStored')]

@@ -689,6 +689,42 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
  .rgDeck .xDial{margin:2px 0}.rgDeck .xRun{font-size:15px}
  .rgReplay{min-height:27px}.rgReplay .xText{padding:5px 0}
 }
+.dpDeck{align-items:start;gap:18px}
+.dpDeck .xMain{align-self:start;padding:0}
+.dpDeck .xIntro{font-size:15px;margin:5px 0 10px}
+.dpDeck .pySource{font-size:16px;line-height:1.36;max-height:38dvh}
+.dpDeck .pyBar{font:600 13px "Segoe UI",sans-serif}
+.dpEdits,.dpPorts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.dpEdits button,.dpPorts button{font-size:14px;padding:9px 3px;min-height:45px;background:#25274b;color:#fff;border:1px solid #595a83;border-radius:11px;line-height:1.2}
+.dpEdits button:disabled{opacity:.6}
+.dpEdits small,.dpPorts small{display:block;font:12px/1.3 Consolas,monospace;margin-top:4px;color:#b6fff0}
+.dpPorts button[aria-current=true]{border-color:#9effe9;background:#164652}
+.dpPorts button[data-result=miss] small{color:#ffd0b9}
+.dpBoard{background:linear-gradient(130deg,#122447,#0b112e);border:1px solid #5e638f;border-radius:16px;padding:14px}
+.dpBoard h3{font-size:20px;line-height:1.25;margin:0 0 5px}
+.dpBoard p{font-size:14px;margin:4px 0 9px;color:#e0e4ff;line-height:1.4}
+.dpTrace{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;margin:10px 0}
+.dpTrace button{display:grid;align-content:end;justify-items:center;gap:5px;font:bold 13px Consolas,monospace;border-radius:7px;padding:6px 0;background:#222f53;color:#eef3ff;min-width:0}
+.dpTrace button[aria-current=true]{outline:2px solid #ffe093;color:#ffe093}
+.dpTrace i{display:block;width:52%;border-radius:4px;background:#ef98c1}
+.dpTrace i.dpOnTime{background:#72efda}
+.dpTrace button[aria-current=true] i{box-shadow:0 0 9px #e3ebffa6}
+.dpRead{font:14px/1.55 Consolas,monospace;color:#e8f0ff}
+.dpReason{padding-top:7px;font-size:14px;color:#ffe098;line-height:1.4}
+.dpDeck .rgNote{font-size:14px;margin:7px 0;overflow-wrap:anywhere}
+.dpDeck .xRun{margin:5px 0}
+.dpDeck .xMuted{margin:5px 0}
+.dpDeck .xTools button{margin:0}
+@media(max-width:790px),(max-aspect-ratio:1/1){
+ .dpDeck{gap:10px}.dpDeck .pySource{font-size:14px;line-height:1.3;padding:9px 6px}
+ .dpDeck .xIntro{font-size:14px}.dpBoard{padding:11px}
+ .dpEdits button,.dpPorts button{font-size:13px}
+ .dpTrace button{font-size:12px}.dpTrace{gap:2px}
+ .dpDeck .xTools{gap:4px}.dpDeck .xTools button{font-size:13px}
+ .dpDeck .xMuted{font-size:12px}
+}
+
+.dpDeck .rgNote button{display:block;padding:5px 0 0}
 
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
@@ -2355,6 +2391,8 @@ function openRoute(){
  const route=location.hash.slice(1);
  if(route==='orchid-relay')return relayMap();
  if(route==='orchid-relay/race')return riverRace();
+ const harbour=/^orchid-relay\/python(?:\/([123]))?$/.exec(route);
+ if(harbour)return dispatchLab(harbour[1]?+harbour[1]-1:0);
  const regatta=/^orchid-relay\/race\/([123])$/.exec(route);
  if(regatta)return riverRace(+regatta[1]-1);
  const delivery=/^orchid-relay\/([1-6])$/.exec(route);
@@ -3813,6 +3851,45 @@ function riverRaceFrame(plan,time){
  return [clamp(time/reef),clamp((time-setup)/(sky-setup))]
 }
 
+const dispatchStarter=`def dispatch(n, r, s, k, t):
+    for c in range(3, 14):
+        p = n // c
+        reef = r * p
+        sky = s + k * p
+        if max(reef, sky) < t:
+            return c
+    return 0`;
+const dispatchEdits=[
+ ['Packets','n // c','(n + c - 1) // c','A leftover record still needs a packet. Add c − 1 before integer division to round up.'],
+ ['Route','max(reef, sky)','min(reef, sky)','Only one route has to make it. Compare the faster time with the limit.'],
+ ['Deadline',' < t:', ' <= t:','Exactly midnight is on time. Include equality in the comparison.']
+];
+function dispatchCases(){
+ const ports=relayRoutes.map((name,i)=>{
+  const d=relayData(i);
+  return [name,[d.healthy,d.x+d.y,d.u+d.w,d.z,60-riverGoal(i).minute]]
+ });
+ return [...ports,['Last packet',[39,3,8,2,9]],['Short hop',[6,3,4,1,7]],['Missed tide',[40,3,8,2,8]]]
+}
+function dispatchPlans([n,r,s,k,t]){
+ return Array.from({length:11},(_,i)=>{
+  const c=i+3,p=Math.ceil(n/c),reef=r*p,sky=s+k*p;
+  return {c,p,reef,sky,ok:Math.min(reef,sky)<=t}
+ })
+}
+function dispatchTests(){
+ return dispatchCases().map(([,args])=>[args,dispatchPlans(args).find(v=>v.ok)?.c??0])
+}
+
+function dispatchRule(source,from,to){
+  // Route and deadline share one line. Accept either version of the other rule.
+  const lines=source.split('\n'),base=dispatchStarter.split('\n').find(line=>line.includes(from));
+  const variants=[base,...dispatchEdits.filter(([,a])=>a!==from&&base.includes(a)).map(([,a,b])=>base.replace(a,b))];
+  const hits=lines.filter(line=>variants.some(v=>line===v||line===v.replace(from,to)));
+  const before=variants.find(v=>v===hits[0]||v.replace(from,to)===hits[0])||base;
+  return {before,after:before.replace(from,to),on:hits[0]!==before,custom:hits.length!==1}
+ }
+
 let relay,relayStored=true,refreshGarden=()=>{};
 try{relay=relayRead(JSON.parse(localStorage.getItem(relayKey)))}catch{relay=relayRead();relayStored=false}
 function relaySave(next){
@@ -3879,6 +3956,146 @@ function riverScene(host){
  return {view,position:fractions=>fractions.forEach((v,i)=>boats[i].setAttribute('x',60+483*v))}
 }
 
+let dispatchDraft=dispatchStarter;
+function dispatchLab(port=0){
+ const p=returnShell('Python Harbour','Nori  /  Midnight Regatta',4,'orchid-relay/python/'+(port+1));
+ const engine=pythonEngine(),cases=dispatchCases(),tests=dispatchTests();
+ let selected=port,results=null,busy=false,hintIndex=0;
+ stopReturn(()=>engine.stop());
+ const deck=add(p,'div','','xDeck dpDeck'),left=add(deck,'div','','xLeft'),main=add(deck,'section','','xMain');
+ add(left,'small','01 / Repair the dispatcher','xKicker');
+ add(left,'p','Return the smallest capacity c from 3 to 13 that gets every record there on time. Return 0 if none works. Edit the code or tap a rule below to change it.','xIntro');
+ const bar=add(left,'div','','pyBar');
+ add(bar,'span','dispatch.py');
+ const undo=button(bar,'Reset',()=>{
+  const old=code.value;code.value=dispatchStarter;edit();undo.disabled=true;
+  if(old!==dispatchStarter){
+   status.textContent='Starter restored. ';
+   button(status,'Undo reset',()=>{code.value=old;edit()},'xText')
+  }
+ },'');
+ const code=add(left,'textarea','','pySource');
+ code.value=dispatchDraft;code.rows=8;code.maxLength=1500;code.spellcheck=false;
+ code.autocapitalize='off';code.autocomplete='off';code.setAttribute('autocorrect','off');
+ code.setAttribute('aria-label','Python dispatch function');
+ const switches=add(left,'div','','dpEdits');
+ const edits=dispatchEdits.map(([label,from,to,tip],i)=>{
+  const b=button(switches,'',()=>{
+   const {before,after,on}=dispatchRule(code.value,from,to);
+   code.value=code.value.split('\n').map(line=>line===(on?after:before)?(on?before:after):line).join('\n');edit();
+   report(tip);say(tip)
+  },'');
+  add(b,'span',label);add(b,'small','');return b
+ });
+ const toolbar=add(left,'div','','xTools');
+ const help=button(toolbar,'Hint',()=>{
+  const tip=dispatchEdits[hintIndex++%3][3];report(tip);say(tip)
+ },'xText');
+ const guided=button(toolbar,'Guided race →',()=>riverRace(selected<3?selected:port),'xText');
+ const run=button(left,'Run Python · 6 tests →',runTests,'xRun');
+ add(left,'small','Ctrl + Enter · Python loads on demand (~12 MB). Draft stays in this tab until reload.','xMuted');
+ const status=add(left,'div','','rgNote');status.setAttribute('role','status');
+ add(main,'small','02 / Check a shipment','xKicker');
+ add(main,'p','Each packet travels separately. Reef charges r minutes per packet. Sky takes s minutes to set up once, then k per packet.','xIntro');
+ const ports=add(main,'div','','dpPorts');
+ const tabs=cases.map(([name],i)=>{
+  const b=button(ports,'',()=>inspect(i),'');add(b,'span',name);add(b,'small','');return b
+ });
+ const board=add(main,'div','','dpBoard');
+ const foot=add(p,'div','','xFoot');
+ button(foot,'Cargo log',relayMap,'');button(foot,'All missions',allMissions,'');
+ button(foot,'Review loops →',()=>lesson('loops'),'');
+ function inspect(i){
+  selected=i;
+  const [name,args]=cases[i],[n,r,s,k,t]=args,plans=dispatchPlans(args),row=results?.[i];
+  tabs.forEach((b,j)=>{
+   b.setAttribute('aria-current',String(j===i));
+   const result=results?.[j];b.dataset.result=!result?'':result.pass?'pass':'miss';
+   b.lastChild.textContent=result?(result.pass?'✓ Pass':'× Check'):cases[j][1][4]+' min'
+  });
+  board.replaceChildren();
+  add(board,'h3',name+' · '+t+' min');
+  add(board,'p','n = '+n+' records · t = '+t+' min to midnight');
+  add(board,'div','Reef  r = '+r+' min/packet','dpRead');
+  add(board,'div','Sky   s = '+s+' min, k = '+k+' min/packet','dpRead');
+  add(board,'small','Route model · Tap a capacity. Taller bars mean longer trips. Mint bars arrive on time.','xMuted');
+  const graph=add(board,'div','','dpTrace'),detail=add(board,'div','','dpRead'),verdict=add(board,'div','','dpReason');
+  detail.setAttribute('aria-live','polite');
+  const longest=Math.min(plans[0].reef,plans[0].sky);
+  const bars=plans.map(v=>{
+   const minutes=Math.min(v.reef,v.sky);
+   const b=button(graph,'',()=>focus(v.c),'');
+   b.setAttribute('aria-label','Capacity '+v.c+', '+minutes+' minutes, '+(v.ok?'on time':'late'));
+   add(b,'i','',v.ok?'dpOnTime':'').style.height=Math.round(minutes*48/longest)+'px';
+   add(b,'span',v.c);return b
+  });
+  function focus(c){
+   const v=plans[c-3];
+   bars.forEach((b,j)=>b.setAttribute('aria-current',String(j===c-3)));
+   detail.replaceChildren();
+   add(detail,'div',n+' records at '+c+' each → '+v.p+' packets');
+   add(detail,'div','Reef  '+r+' × '+v.p+' = '+v.reef+' min');
+   add(detail,'div','Sky   '+s+' + '+k+' × '+v.p+' = '+v.sky+' min');
+   verdict.textContent=v.ok?(Math.min(v.reef,v.sky)===t?'Exactly midnight counts.':'On time.'):'Late by '+(Math.min(v.reef,v.sky)-t)+' min.'
+  }
+  const got=Number(row?.got),want=tests[i][1];
+  focus(Number.isInteger(got)&&got>=3&&got<=13?got:row?want||13:3);
+  if(row){
+   const label=add(board,'div',row.name+' → '+row.got,row.pass?'pyOK':'pyBad');
+   if(!row.pass)add(label,'div','Expected '+want+'. '+(!Number.isInteger(got)?'Check the function and return a whole number.':!want?'Even capacity 13 misses the gate.':got===0?'Check the faster route and include the deadline.':got<want?'Count the partly filled packet too.':'Check smaller capacities first.'));
+   pythonOutput(board,[row])
+  }
+ }
+ function refresh(){
+  undo.disabled=busy||code.value===dispatchStarter;help.disabled=busy;code.readOnly=busy;
+  run.textContent=busy?'Stop Python':'Run Python · 6 tests →';
+  edits.forEach((b,i)=>{
+   const [,from,to]=dispatchEdits[i],{on,custom}=dispatchRule(code.value,from,to);
+   b.title=custom?'Edit this line in the code box':on?'Switch back to the starter rule':'Switch to the other rule';
+   b.disabled=busy||custom||(!on&&code.value.length+to.length-from.length>1500);
+   b.lastChild.textContent=custom?'Edited':[['Floor','Ceiling'],['Slower','Faster'],['Before','By']][i][+on]
+  })
+ }
+ function edit(){
+  dispatchDraft=code.value;results=null;status.replaceChildren();refresh();inspect(selected)
+ }
+ function report(text){
+  status.textContent=text;status.scrollIntoView({block:'nearest'})
+ }
+ function runTests(){
+  if(busy){engine.stop();busy=false;refresh();report('Stopped. Your code is still here.');return}
+  busy=true;refresh();results=null;inspect(selected);
+  engine.run(5,code.value,{name:'dispatch',tests},report,({rows,error})=>{
+   busy=false;refresh();
+   if(error||rows?.length!==cases.length){report(error||'Try running the six tests again.');return}
+   results=rows;
+   const failed=rows.findIndex(v=>!v.pass),passes=rows.filter(v=>v.pass).length;
+   inspect(failed<0?selected:failed);
+   if(failed>=0){
+    const row=rows[failed];
+    report(passes+' / 6 passed. '+cases[failed][0]+' returned '+row.got+' instead of '+row.expected+'.');
+    button(status,'Inspect this shipment ↓',()=>{inspect(failed);board.scrollIntoView({block:'nearest'});tabs[failed].focus({preventScroll:true})},'xText')
+   }else{
+    report('6 / 6 passed. Your dispatcher handles all three waterfronts, the capacity limits and an impossible trip.');
+    button(status,'Try a changing map in Python →',()=>changingTides(),'xText')
+   }
+   say(status.textContent);status.scrollIntoView({block:'nearest'})
+  })
+ }
+ code.oninput=edit;
+ code.onkeydown=e=>{
+  if(e.key!=='Enter'||e.isComposing||busy)return;
+  e.preventDefault();if(e.ctrlKey||e.metaKey){run.click();return}
+  const line=code.value.slice(0,code.selectionStart).split('\n').pop();
+  code.setRangeText('\n'+line.match(/^ */)[0]+(line.trimEnd().endsWith(':')?'    ':''),code.selectionStart,code.selectionEnd,'end');edit()
+ };
+ missionCommand=word=>{
+  const b=word==='run python'||word==='test all'?busy?null:run:word==='stop python'?busy?run:null:word==='hint'?help:word==='guided race'?guided:edits[['packets','route','deadline'].indexOf(word)];
+  if(!b||b.disabled)return false;dismissVoice();b.click();return true
+ };
+ refresh();inspect(port);
+}
+
 function riverRace(round=relay.round){
  const d=relayData(round),base=riverPlan(round,d.size),goal=riverGoal(round);
  const p=returnShell('Midnight Regatta','Nori  /  '+relayRoutes[round],4,'orchid-relay/race/'+(round+1));
@@ -3895,6 +4112,7 @@ function riverRace(round=relay.round){
  const main=add(deck,'section','','xMain');
  const foot=add(p,'div','','xFoot');
  button(foot,'Cargo log',relayMap,'');button(foot,'All missions',allMissions,'');
+ button(foot,'Python Harbour →',()=>dispatchLab(round),'');
  button(foot,'Start over',()=>riverRace(round),'');
  let frame=0,plan=base,step=0,choices=[],go,dial;
  stopReturn(()=>cancelAnimationFrame(frame));
@@ -3991,6 +4209,7 @@ function riverRace(round=relay.round){
    const result=note();
    choices[1].setAttribute('aria-pressed','true');
    go=button(main,'Race at '+relayRoutes[(round+1)%3]+' →',()=>riverRace((round+1)%3),'xRun');
+   button(main,'Code your strategy →',()=>dispatchLab(round),'xText');
    button(main,'Explore networks →',()=>lesson('networks'),'xText');
    go.scrollIntoView({block:'nearest'})
   },'xRun')
@@ -4625,6 +4844,7 @@ function voicePanel(){haltBoat();
  if($('modal').open&&document.querySelector('.sigList'))$('tips').textContent='Try “signal one” through “signal seven”.';
  if($('modal').open&&document.querySelector('.relayDeck'))$('tips').textContent='Try “answer seven”, “check answer”, “hint”, “next stop” or “cargo log”.';
  if($('modal').open&&document.querySelector('.relayMap'))$('tips').textContent='Say “continue” to take the next flight or “river race” to compare routes.';
+ if($('modal').open&&document.querySelector('.dpDeck'))$('tips').textContent='Try “packets”, “route”, “deadline”, “run Python”, “stop Python”, “hint” or “guided race”.';
  if($('modal').open&&document.querySelector('.rgDeck'))$('tips').textContent='Try “Reef”, “Sky”, “replay”, “continue”, “capacity eight”, “check capacity”, “option one” or “cargo log”.';
  voice.showModal()
 }
@@ -4640,6 +4860,7 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if(/^(python harbour|python harbor)$/.test(word))return act(()=>dispatchLab());
  if(/^(midnight regatta|river race|packet race)$/.test(word))return act(()=>riverRace());
  if(/^(orchid relay|orchid race|cargo log)$/.test(word))return act(relayMap);
  if(/^(signal run|all signals|signals)$/.test(word))return act(signalHub);

@@ -88,6 +88,12 @@ Open **Midnight Regatta** from the cargo log to try Nori’s two routes with the
 
 Try [Clarke Quay](https://computing.sg/world/#orchid-relay/race/1), [Boat Quay](https://computing.sg/world/#orchid-relay/race/2) and [Marina Bay](https://computing.sg/world/#orchid-relay/race/3). Which changes of capacity leave the packet count unchanged? Voice commands include "river race", "Reef", "Sky", "continue", "capacity eight", "check capacity", "replay" and "cargo log". Each race is independent and leaves delivery progress untouched.
 
+#### [Python Harbour](https://computing.sg/world/#orchid-relay/python)
+
+After a race, select **Code your strategy**. Nori’s dispatcher tries capacities from 3 to 13. Repair its packet count, route choice and deadline check. Tap **Packets**, **Route** and **Deadline** to try alternative rules or edit the Python directly. **Run Python** tests the actual function against six shipments in the existing browser worker. The chart shows the reference journey times independently of your code. Tap a capacity to work out why a result differs. Try adding `print(c, p)` inside the loop and inspect a shipment to read the output.
+
+The function takes the record count `n`, Reef minutes per packet `r`, Sky setup time `s`, Sky minutes per packet `k` and time left `t`. Return the first capacity that meets the deadline, or 0 when none works. Voice controls include "Python Harbour", "packets", "route", "deadline", "hint", "run Python" and "stop Python". Drafts stay in memory until reload. The guided race remains available without loading Python.
+
 ### [Signal Run](https://computing.sg/world/#signals)
 
 Choose **Signal Run** in Missions, My passport or a related topic guide. Each signal has three checkpoints. Tap choices in order, or select every matching row when prompted. Tap a choice again to remove it. **Reset** clears your selection. **Check answer** gives feedback. Choose **Topic guide** for an explanation and related resources.
