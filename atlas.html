@@ -3253,7 +3253,7 @@ function runFollow(item){
  const n=(s.rounds??={})[code]??(existing.help?1:0);
  s.rounds[code]=n+1;
  const round={
-  assisted:false,
+  assisted:false,turnOffset:n+1,
   help(){
    this.assisted=true;report('help');
    const el=document.querySelector('.followBanner');
@@ -5426,7 +5426,7 @@ function signalOpen(k,j,inClass=false){
  if(!$('jump').hidden)pinRoute(path)
 }
 function signalBoard(k,j,i,path,inClass,follow=null){
- const r=signalBook[k],title=signalTitles[signalKeys.indexOf(k)],turn=resting?0:r.turn;
+ const r=signalBook[k],title=signalTitles[signalKeys.indexOf(k)],turn=resting?0:r.turn+(follow?.turnOffset||0);
  const t=signalTask(k,j,turn),p=returnShell(title,islands[i][1]+'  /  Signal Run  /  '+lookup[k][2],i,path);
  const deck=add(p,'div','','xDeck sigDeck'),left=add(deck,'div','','xLeft'),host=add(left,'div','','xWindow');
  const icon=add(host,'div',i?expeditions[i][3]:'✦','xIcon');icon.setAttribute('aria-hidden','true');
@@ -5483,7 +5483,7 @@ function signalBoard(k,j,i,path,inClass,follow=null){
  const clear=button(actions,'Reset',()=>{picks.length=0;state.selected=0;feedback.replaceChildren();refresh()},'xUndo');
  function support(){
   follow?.help();
-  if(!resting&&!helped){
+  if(!follow&&!resting&&!helped){
    Object.assign(r,markSignal(r,j,false,Date.now()));remember();labels();saved.textContent=signalStatus()
   }
   helped=true
@@ -5506,7 +5506,7 @@ function signalBoard(k,j,i,path,inClass,follow=null){
    return
   }
   const now=Date.now(),due=r.due&&r.due<=now;
-  if(!resting){
+  if(!follow&&!resting){
    if(helped){
     r.bits|=1<<j;
     if(r.turn===turn)r.turn=(turn+1)%3000
@@ -5517,8 +5517,8 @@ function signalBoard(k,j,i,path,inClass,follow=null){
   banner.textContent=helped?'Signal restored with help':'Signal restored';
   choices.forEach(b=>b.disabled=true);actions.replaceChildren();
   feedback.replaceChildren();add(feedback,'b',banner.textContent+' ✓');add(feedback,'p',t.why);
-  if(!resting&&helped)add(feedback,'small','Lumi saved this for another try without clues.');
-  if(!resting&&r.due>now)add(feedback,'small','Next review · '+new Date(r.due).toLocaleDateString('en-SG',{day:'numeric',month:'short'}));
+  if(!follow&&!resting&&helped)add(feedback,'small','Lumi saved this for another try without clues.');
+  if(!follow&&!resting&&r.due>now)add(feedback,'small','Next review · '+new Date(r.due).toLocaleDateString('en-SG',{day:'numeric',month:'short'}));
   if(follow)return follow.finish(nextRow,'xRun');
   const plan=resting?null:signalPlan(signalBook,now);
   if(helped&&!resting)next=button(nextRow,'Try without a hint →',()=>signalOpen(k,j,inClass),'xRun');

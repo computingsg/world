@@ -199,6 +199,19 @@ async function revisionCheck(browser,url,width){
   await p.goto(url+'#signals/sql/2');await p.locator('.sigDeck .xTools button').filter({hasText:'Hint'}).click();
   await p.goto(url+'#revision');await p.waitForSelector('.revCard[data-topic=sql]');
   await p.click('.revFollow');await p.waitForSelector('.sigDeck');assert.match(p.url(),/#signals\/sql\/2$/);
+  const before=await p.evaluate(()=>{
+   window.checkedRound={assisted:false,turnOffset:1,banner(){},help(){this.assisted=true},finish(){this.finished=true}};
+   const state=JSON.stringify(signalBook.sql);
+   signalBoard('sql',1,lookup.sql[1],'signals/sql/2',false,window.checkedRound);
+   return state
+  });
+  await p.locator('.sigDeck .xTools button').filter({hasText:'Hint'}).click();
+  const correct=await p.evaluate(()=>signalTask('sql',1,signalBook.sql.turn+1).answer);
+  for(const i of correct)await p.locator('.sigTiles button').nth(i).click();
+  await p.locator('.sigDeck .xTools .xRun').click();
+  assert(await p.evaluate(()=>window.checkedRound.finished&&window.checkedRound.assisted));
+  assert.equal(await p.evaluate(()=>JSON.stringify(signalBook.sql)),before);
+  console.log('Follow-up SQL OK',width,'px, separate result, original checkpoint unchanged');
   await p.evaluate(()=>{resting=true;myRevision()});assert.equal(await p.locator('.revCard').count(),0);
   console.log('Revision coverage OK',width,'px, 30 stages, 66 checkpoints, spaced review, priorities, private practice, solved and stale flags')
  }finally{await p.close()}
