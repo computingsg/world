@@ -1446,6 +1446,7 @@ async function studentStarterTest(browser,url,width){
  }finally{await p.close()}
 }
 async function testFeedback(t,fit){
+ await t.goto(t.url().split('#')[0]+'#feedback');await t.waitForSelector('#fbTitle');await t.click('#fbBack');
  const before=await t.evaluate(()=>JSON.stringify(localStorage));
  await t.click('#entryFeedback');await fit(t);
  await t.click('#fbAdd');await t.click('#fbSave');assert.match(await t.textContent('#fbError'),/Describe/);
