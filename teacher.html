@@ -205,6 +205,39 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 .effectCard .foundations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:8px;margin:11px 0}
 .effectCard .outPath{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:800px){.effectCard .outPath{grid-template-columns:1fr}.effectCard .outPath>div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}#effectCSV{margin-left:0}#effectFilter{width:100%}.effectCard{padding:10px}}
+#insights{border-top:4px solid #185d75;padding-top:12px;padding-bottom:12px}
+#insights>summary{font-size:21px;letter-spacing:-.025em;font-weight:720;line-height:1.4}
+#insHeading{font-size:14px;letter-spacing:normal;font-weight:500;margin-left:14px}
+.insTools{display:grid;gap:10px;grid-template-columns:1.3fr 1.65fr .8fr 1.14fr;margin:12px 0 16px}
+.insTools label{display:grid;gap:4px;min-width:0;font-size:14px;font-weight:650}
+.insTools select{min-width:0;width:100%;padding:8px 10px;font-weight:400;font-size:15px}
+#insStats{font-weight:650;flex:1 1 300px;margin:0}
+#insExplain{margin:7px 0 13px;color:#445f71;font-size:14px}
+#insList{display:grid;gap:12px;max-height:39rem;overflow:auto;align-items:start}
+.insGroup{margin:0;border:1px solid #c7dbe1;border-radius:13px;min-width:0;overflow-wrap:anywhere}
+.insGroup>summary{background:#f1f7fa;padding:12px 15px;border-radius:12px}
+.insGroup>summary small{font-weight:500;margin-left:12px}
+.insGroup[open]>summary{border-radius:12px 12px 0 0}
+.insBody{padding:5px 16px 13px}
+.insGroup .insRow{padding:12px 0;border-bottom:1px solid #d4e1e6;display:grid;gap:9px 16px;grid-template-columns:minmax(140px,1fr) 2fr minmax(152px,1fr);align-items:center}
+.insBars{display:grid;gap:6px}
+.insBar{display:grid;gap:9px;align-items:center;grid-template-columns:1fr minmax(124px,auto);font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+.insTrack{height:10px;border-radius:8px;background:#e5edf1;overflow:hidden}
+.insTrack span{display:block;height:100%;border-radius:8px;background:#08796d}
+.insTrack .before{background:#506e92}
+.insNote small{display:block}
+.insRow details{grid-column:1/-1;margin:0}
+.insRow details summary{font-weight:550;color:#075e60;font-size:14px;padding:2px 0}
+.insHistory{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 12px}
+.insHistory>div{padding:8px 10px;border-radius:9px;background:#f2f6f9;font-size:14px}
+.insHistory small{display:block}
+.insHistory .chosen{background:#e0f4ef;color:#074f4d}
+.insSeats{display:flex;gap:6px;flex-wrap:wrap}
+.insSeats button{font-size:13px;min-height:36px;padding:6px 10px;white-space:normal;text-align:left}
+.insPrompt{margin:12px 0 0;font-size:14px}
+.insPrompt a{font-weight:650}
+@media(max-width:840px){.insTools{grid-template-columns:1fr 1fr}.insGroup .insRow{grid-template-columns:1fr 1fr}.insBars{grid-row:2;grid-column:1/-1}.insNote{text-align:right}.insHistory{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}}
+@media(max-width:560px){.insTools{grid-template-columns:1fr}.insTools label{gap:1px}#insHeading,.insGroup>summary small{display:block;margin:4px 0 0 16px}.insBody{padding:4px 11px 12px}#insCSV{margin-left:0}#insList{max-height:none}.insGroup>summary{padding:10px}#insights .insBar{grid-template-columns:1fr auto}#insights .insNote small{font-size:13px}.insRow details summary{padding:6px 0}}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
@@ -236,6 +269,24 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <div class="row" id="invite"><b>Class code</b><span id="roomKey"></span><button id="copyRoom">Copy code</button><a href="./#sync" target="_blank" rel="noopener">Student sign-up ↗</a></div>
 <details id="instructions"><summary>How students join</summary><p>Open <a href="./#sync">World → Cloud sync</a>. Start or connect an 11-group Firebase passport. Under <b>Share with my teacher</b>, choose <b>Join a class</b>. Enter the class code and assigned seat number, then confirm. Find work in <a href="./#assignments" target="_blank" rel="noopener">My assignments</a>. Keep personal pairing codes private.</p><p>One class per passport at a time. A learner can stop sharing from Cloud sync. Each seat is self-reported. Check duplicate numbers with the class.</p></details>
 <div class="stats" id="stats"></div>
+<details class="panel followPanel" id="insights" hidden>
+<summary><span>Intervention insights</span><small id="insHeading"></small></summary>
+<div class="insTools">
+<label>Compare<select id="insMode"><option value="first">First approaches</option><option value="switch">Before and after a switch</option></select></label>
+<label>Skill<select id="insSkill"></select></label>
+<label>Check<select id="insDay"><option value="0">Day 1+</option><option value="1">Day 7+</option><option value="2" selected>Day 30+</option><option value="3">Day 60+</option><option value="4">Day 90+</option></select></label>
+<label>Help before support<select id="insBase"><option value="">All starting points</option><option value="one">One day</option><option value="repeat">Two or more days</option></select></label>
+</div>
+<div class="row"><p id="insStats" role="status"></p><button class="end" id="insCSV">Export insights</button></div>
+<p id="insExplain"></p>
+<div id="insList"></div>
+<details class="altInfo"><summary>How to interpret the results</summary>
+<p>Each row counts one result per student on that skill at the selected interval. A hint or mistake on the first attempt counts as needing help, even if a later retry succeeds. Missing checks and duplicate seats are excluded from the rates. Scores from private practice and prerequisite reviews do not enter these comparisons.</p>
+<p>First approaches compares the original support groups, including students who later switched. Before and after a switch compares the same students on the same skill, using only pairs with both checks. A student who switched early may have no original result for a later interval.</p>
+<p>Use the starting point filter to compare students who needed help on a similar number of days. Groups can differ in other ways too. Time, additional teaching and practice can affect the results. Counts below five are marked as small samples. Even a larger group cannot establish what caused a change.</p>
+<p>The export contains group counts for the selected view. Keep it private, especially for small groups.</p>
+</details>
+</details>
 <section class="panel followPanel" id="effects" aria-labelledby="effectTitle" hidden>
 <div class="row"><h2 id="effectTitle">Recovery pathway effectiveness</h2>
 <button class="end" id="effectCSV">Export recovery results</button></div>
@@ -1685,7 +1736,172 @@ function renderSupport(){
  for(const {r,plan} of list)supportCard(host,r,plan)
 }
 $('supportFilter').onchange=renderSupport;
+// One stable label per practice code. Keep stages with similar titles separate.
+const insightNames={"fs00":"Sequence","fs01":"Updating a variable","fs02":"Decisions","fs03":"Loops","fs04":"Recursion","fs10":"Combining quantities","fs11":"Repeated doubling","fs12":"Order of operations","fs13":"Integer division","fs14":"Remainders","fs20":"Distance","fs21":"Nearest neighbours","fs22":"Majority vote","fs23":"Checking predictions","fs24":"Accuracy","fs30":"Packet order","fs31":"Missing packets","fs32":"Boolean OR","fs33":"Boolean AND","fs34":"Data minimisation","fs40":"Multiplication","fs41":"Ceiling division","fs42":"Combinations","fs43":"Path costs","fs44":"Median","fs50":"Sampling","fs51":"Input validation","fs52":"Boundary tests","fs53":"Debugging","fs54":"Usability testing","fr060":"Bubble sort · First pair","fr061":"Bubble sort · Next pair","fr062":"Bubble sort · One pass","fr050":"Binary search · First probe","fr051":"Binary search · Narrowing","fr052":"Binary search · Stopping","fr070":"Queues · First in","fr071":"Stacks · Last in","fr072":"Queue updates","fr100":"Spreadsheet formulas","fr101":"Relative references","fr102":"Fixed references","fr200":"SQL · Filtering","fr201":"SQL · Combining conditions","fr202":"SQL · Ordering results","fr210":"Web requests","fr211":"Reading a URL","fr212":"Local and shared data","fr120":"Checking an AI claim","fr121":"Testing on new examples","fr122":"Missed positives","fr150":"Network sequence","fr191":"Accessible status messages"};
+function insightCounts(items,i,paired){
+ let before=0,after=0,observed=0,unavailable=0,waiting=0,improved=0,declined=0;
+ for(const {x} of items){
+  const a=firstResult(x.original||x,i),b=paired?firstResult(x,i):a;
+  if(!a&&x.original){unavailable++;continue}
+  if(!b){waiting++;continue}
+  observed++;
+  if(a.pass)before++;
+  if(b.pass)after++;
+  if(!a.pass&&b.pass)improved++;
+  if(a.pass&&!b.pass)declined++
+ }
+ return {before,after,observed,unavailable,waiting,improved,declined}
+}
+function insightRecords(){
+ const ids=new Set(),duplicates=new Set(),list=[];
+ for(const r of rows){
+  if(ids.has(r.seat))duplicates.add(r.seat);
+  ids.add(r.seat)
+ }
+ for(const r of rows){
+  if(duplicates.has(r.seat))continue;
+  for(const x of tracked(r))list.push({r,x,skill:togetherCode(x)})
+ }
+ return {list,duplicates:[...duplicates]}
+}
+function insightGroups(list,paired,skill,base,i){
+ const groups=new Map();
+ for(const item of list){
+  const {x}=item,first=x.original||x;
+  if(paired&&!x.original||skill&&skill!==item.skill||base&&(base==='repeat')!==first.support.repeat)continue;
+  const a=first.support.method,b=paired?x.support.method:'';
+  const name=paired?a+' → '+b:a;
+  if(!groups.has(item.skill))groups.set(item.skill,new Map());
+  const byMethod=groups.get(item.skill);
+  if(!byMethod.has(name))byMethod.set(name,{name,a,b,items:[]});
+  byMethod.get(name).items.push(item)
+ }
+ const result=[];
+ for(const [code,methods] of groups){
+  const entries=[...methods.values()].sort((a,b)=>supportMethods.indexOf(a.a)-supportMethods.indexOf(b.a)||supportMethods.indexOf(a.b)-supportMethods.indexOf(b.b));
+  for(const g of entries)g.counts=insightCounts(g.items,i,paired);
+  result.push({code,name:insightNames[code],entries,total:entries.reduce((n,g)=>n+g.items.length,0)})
+ }
+ return result.sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name))
+}
+function insightSelection(){
+ const {list,duplicates}=insightRecords(),paired=$('insMode').value==='switch',i=+$('insDay').value;
+ const select=$('insSkill'),codes=[...new Set(list.map(e=>e.skill))].sort((a,b)=>insightNames[a].localeCompare(insightNames[b]));
+ if(select.options.length===0||select.view!==codes.join()){
+  const prev=select.value;
+  select.view=codes.join();select.replaceChildren();
+  el(select,'option','All skills').value='';
+  for(const code of codes)el(select,'option',insightNames[code]).value=code;
+  select.value=codes.includes(prev)?prev:''
+ }
+ const groups=insightGroups(list,paired,select.value,$('insBase').value,i);
+ return {list,groups,paired,i,duplicates,codes}
+}
+function insightBar(host,count,n,label,cls){
+ const bar=el(host,'div','','insBar');
+ const track=el(bar,'div','','insTrack');track.setAttribute('aria-hidden','true');
+ el(track,'span','',cls).style.width=(100*count/n)+'%';
+ el(bar,'span',label+count+'/'+n+' · '+Math.round(100*count/n)+'%')
+}
+function insightDifference(c){
+ const d=Math.round((c.after-c.before)*1000/c.observed)/10;
+ return d===0?'No net change':(d>0?'+':'')+d+' percentage points'
+}
+function insightRow(parent,g,paired,i){
+ const row=el(parent,'div','','insRow'),c=g.counts,n=c.observed;
+ el(row,'b',g.name);
+ const bars=el(row,'div','','insBars');
+ if(n){
+  if(paired)insightBar(bars,c.before,n,'Before ','before');
+  insightBar(bars,c.after,n,paired?'After ':'','after')
+ }else el(bars,'small',paired?'No matched attempts':'No attempts to compare');
+ const note=el(row,'div','','insNote');
+ if(paired&&n)el(note,'b',insightDifference(c));
+ if(n&&n<5)el(note,'small','Small sample');
+ if(c.unavailable)el(note,'small',c.unavailable+' switched before this check');
+ if(c.waiting)el(note,'small',c.waiting+' awaiting results');
+ if(!note.children.length)el(note,'small','All results available');
+ if(paired&&n){
+  const line=el(row,'small',c.improved+' improved · '+c.declined+' declined · '+(c.after-c.improved)+' independent twice · '+(n-c.after-c.declined)+' needed help twice');
+  line.style.gridColumn='1/-1'
+ }
+ const more=el(row,'details','','insProof');
+ el(more,'summary','All intervals and seat history');
+ const history=el(more,'div','','insHistory');
+ for(const [j,day] of memoryDays.entries()){
+  const stats=insightCounts(g.items,j,paired),m=stats.observed;
+  const box=el(history,'div','',j===i?'chosen':'');
+  el(box,'b','Day '+day+'+');
+  el(box,'small',m?(paired?stats.before+'/'+m+' → ':'')+stats.after+'/'+m:'No results')
+ }
+ const seats=el(more,'div','','insSeats');
+ for(const {r,x} of [...g.items].sort((a,b)=>a.r.seat-b.r.seat)){
+  const value=firstResult(x.original||x,i);
+  const label=paired?changeNames[compareStep(x,i)]:value?.label||(x.original?'Switched earlier':'Awaiting check');
+  el(seats,'button','Seat '+r.seat+' · '+label).onclick=()=>{
+   const current=rows.find(o=>o.id===r.id&&o.seat===r.seat);
+   if(current)detail(current)
+  }
+ }
+}
+function insightFinding(entries,paired){
+ const groups=entries.filter(g=>g.counts.observed>=5);
+ const value=({counts:c})=>(paired?c.after-c.before:c.after)/c.observed;
+ if(!entries.some(g=>g.counts.observed))return paired?'No matched checks at this interval yet.':'No first attempts at this interval yet.';
+ if(!groups.length)return 'Review individual attempts before drawing conclusions from small groups.';
+ if(groups.length!==entries.length||groups.length<2)return 'Compare similar starting points and check the group sizes before choosing an approach.';
+ const best=Math.max(...groups.map(value)),leaders=groups.filter(g=>value(g)===best);
+ if(leaders.length>1)return 'Several approaches share the highest observed result.';
+ if(paired&&best<=0)return 'No switch showed a net increase at this interval.';
+ return (paired?'Largest observed gain with ':'Highest observed first-attempt rate with ')+leaders[0].name+'.'
+}
+function renderInsights(){
+ const {list,groups,paired,i,duplicates,codes}=insightSelection();
+ const host=$('insList'),open=$('insights'),filters=[$('insMode').value,$('insSkill').value,$('insBase').value,i];
+ open.hidden=!list.length&&!duplicates.length;
+ $('insCSV').disabled=!groups.length;
+ const signature=JSON.stringify([filters,duplicates,list.map(({r,x})=>[r.id,r.seat,x.code,x.rounds,x.support,x.original?.rounds,x.original?.support])]);
+ if(host.view===signature)return;
+ const opened=new Set([...host.querySelectorAll('.insGroup[open]')].map(n=>n.dataset.code));
+ const reset=host.filters!==JSON.stringify(filters)||!host.children.length;
+ host.filters=JSON.stringify(filters);host.view=signature;
+ host.replaceChildren();
+ if(open.hidden){
+  $('insHeading').textContent=$('insStats').textContent=$('insExplain').textContent='';
+  return
+ }
+ const students=new Set(list.map(e=>e.r.id)).size;
+ $('insHeading').textContent=codes.length+' skill'+(codes.length===1?'':'s')+' · '+students+' student'+(students===1?'':'s')+' · Explore retention by approach';
+ const entries=groups.flatMap(g=>g.entries),observed=entries.reduce((n,g)=>n+g.counts.observed,0);
+ const total=groups.reduce((n,g)=>n+g.total,0);
+ $('insStats').textContent='Day '+memoryDays[i]+'+ · '+observed+' of '+total+(paired?' records with matched checks':' records with first attempts')+(duplicates.length?' · Excluded duplicate seats '+duplicates.join(', '):'');
+ $('insExplain').textContent=(paired?'Bars compare the same students before and after switching. ':'Bars show the share who passed independently on the first attempt. ')+'Each skill is counted separately. Results describe this class and cannot establish cause.';
+ if(!groups.length)el(host,'p',!list.length?'Resolve duplicate seats to see results.':paired?'No recorded switches match these filters.':'No records match these filters.');
+ for(const group of groups){
+  const card=el(host,'details','','insGroup');
+  card.dataset.code=group.code;card.open=reset?host.children.length===1:opened.has(group.code);
+  const heading=el(card,'summary',group.name);
+  el(heading,'small',group.total+' student'+(group.total===1?'':'s'));
+  const body=el(card,'div','','insBody');
+  for(const g of group.entries)insightRow(body,g,paired,i);
+  const hint=el(body,'p',insightFinding(group.entries,paired)+' ','insPrompt');
+  const link=el(hint,'a','Practise this skill ↗');
+  link.href='./#together/'+group.code;link.target='_blank';link.rel='noopener noreferrer'
+ }
+}
+for(const id of ['insMode','insDay','insSkill','insBase'])$(id).onchange=renderInsights;
+$('insCSV').onclick=()=>{
+ const {groups,paired,i}=insightSelection();
+ const lines=[['Skill','Day','Prior help','Original','Alternative','Students','Observed','Independent originally','Independent after switch','Improved','Declined','Change (percentage points)','Switched before check','Awaiting results']];
+ for(const group of groups)for(const {a,b,items,counts:c} of group.entries){
+  const n=c.observed;
+  lines.push([group.name,memoryDays[i],$('insBase').selectedOptions[0].textContent,a,b,items.length,n,n?c.before:'',
+   paired&&n?c.after:'',paired&&n?c.improved:'',paired&&n?c.declined:'',paired&&n?Math.round((c.after-c.before)*1000/n)/10:'',c.unavailable,c.waiting])
+ }
+ exportSupport(lines,'intervention-insights.csv')
+};
 function renderRecall(){
+ renderInsights();
  renderEffects();renderRecovery();renderAlternatives();renderComparisons();renderSupport();renderOutcomes();
  const body=$('memoryRows'),filter=$('memoryFilter').value;
  body.replaceChildren();
@@ -1953,6 +2169,21 @@ function taskSample(s){
    Object.assign(s.evidence[key][other],{started:b,pass:b})
   }
  }
+ // A common skill for comparing first approaches at different intervals.
+ for(const [index,method] of [0,0,0,1,1,2,2,2].entries()){
+  const key=rows[index].id,code='fs44',start=day-(index===7?18:96);
+  const value='bbbbbbbbbbbbbbbb:'+supportStamp(decodeFollow(code),method,index%2===1,start);
+  (s.tasks[key]??={})[code]=value;
+  const marks=((s.evidence[key]??={})[code]={});
+  const add=(event,d)=>{marks[event+'_'+(start+d)]=value};
+  add('p1',1);add('p2',7);
+  if(index===7)continue;
+  const retry=index===1||index===2;
+  if(retry)add('h3',30);
+  add('p3',retry?31:30);add('p3',61);
+  if(index===3)add('h3',91);
+  add('p3',index===3?92:91)
+ }
  $('jobSelect').dataset.prefer='m1-'+token
 }
 function jobLabel(job){
@@ -2169,7 +2400,7 @@ async function teacherRoom(s,method='GET',body){
  return response.json()
 }
 function showDesk(s){
- session=s;resetFilters();if(s.demo)taskSample(s);$('statusFilter').value='';$('jobMessage').textContent='';
+ session=s;resetFilters();$('insights').open=!!s.demo;if(s.demo)taskSample(s);$('statusFilter').value='';$('jobMessage').textContent='';
  $('entry').hidden=$('access').hidden=true;$('desk').hidden=false;
  $('secret').value=$('key').value='';$('msg').textContent='';
  $('titleTag').textContent=s.demo?'Sample class · Fictional results':'Teacher dashboard';
@@ -2181,6 +2412,7 @@ function showDesk(s){
  render()
 }
 function exitDesk(){
+ $('insights').open=false;$('insMode').value='first';$('insDay').value='2';$('insSkill').value=$('insBase').value='';
  $('compareDay').value='2';$('effectFilter').value='';
  $('recoveryFilter').value=$('compareFilter').value=$('pairMethod').value=$('compareMsg').textContent=$('altFilter').value=$('outFilter').value=$('outMethod').value=$('outMsg').textContent='';
  $('supportFilter').value='';$('supportInfo').open=false;

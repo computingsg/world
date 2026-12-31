@@ -34,9 +34,19 @@ Open **Practise together** in Retention support to find two or more students wor
 
 Groups follow the current retention filter and include secondary recommendations. They exclude duplicate seats, access checks and skills already receiving support. Use **Support recorded** to find original recommendations that are being followed up. Each seat appears once per skill. A group disappears when fewer than two distinct seats qualify. The dashboard builds these groups locally without creating assignments or saving a group roster.
 
+### Intervention insights
+
+In the [teacher dashboard](https://computing.sg/world/teacher.html), choose **Explore a sample class → Intervention insights → Skill → Median**. Compare the first approaches at day 30, then switch to day 90. Expand **All intervals and seat history** to see the five checks and open an individual record. In your own class the panel appears when support is recorded.
+
+- **First approaches** groups students by the original support they received for each skill, including those who later switched. Use **Help before support** to compare similar starting points.
+- **Before and after a switch** pairs the same student's original and alternative results for the same skill and interval. It shows who improved, who declined and the change in independent passes in percentage points. Try **Bubble sort · First pair** at day 30 in the sample.
+- Each rate uses the first attempt at the selected check. Later success stays in the history. Missing results, early switches without an original result and duplicate seats are excluded from the rate. A student can appear under several skills.
+- Fewer than five observations are marked **Small sample**. These comparisons cannot establish cause. Groups can differ in prior knowledge, teaching and practice.
+- **Export insights** downloads group counts for the selected filters without seat IDs. Keep small-group results private.
+
 ### Retention after support
 
-Open **Explore a sample class** to see nine fictional outcomes. In a real class, expand **Record support today** on a student's recommendation after a check-in, reteaching or guided practice. Choose what you did and select **Record & schedule checks**. A recommendation, a copied link or a private practice answer never counts as evidence that support happened. Record the intervention on the day it happens in Singapore.
+Open **Explore a sample class** to see 17 fictional outcomes. In a real class, expand **Record support today** on a student's recommendation after a check-in, reteaching or guided practice. Choose what you did and select **Record & schedule checks**. A recommendation, a copied link or a private practice answer never counts as evidence that support happened. Record the intervention on the day it happens in Singapore.
 
 The teacher dashboard records whether the student needed help on one day or multiple days on the unresolved skill before support. Each tracked student and skill gets a new series of independent checks on that same skill, starting the next day. After a pass the next gaps are 6, 23, 30 and 30 days. A hint or incorrect attempt postpones the next try until tomorrow. A shared attempt supplies both records when the same skill is due on an original assignment and a support check together. A different skill cannot count towards the follow-up.
 

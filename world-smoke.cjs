@@ -709,6 +709,18 @@ async function testAssignments(t,p){
  }
  assert.match(await t.textContent('#outStats'),/1 of 1 independent.*100%/);
  assert.match(await t.textContent('#compareStats'),/Original 0\/1.*Alternative 1\/1.*1 improved/);
+ if(!await t.isVisible('#insSkill'))await t.click('#insights > summary');
+ await t.selectOption('#insSkill','fs54');
+ assert.match(await t.textContent('#insList'),/Reteaching.*0\/1/);
+ await t.selectOption('#insMode','switch');
+ assert.match(await t.textContent('#insList'),/Before 0\/1.*After 1\/1.*1 improved/);
+ const [insDownload]=await Promise.all([t.waitForEvent('download'),t.click('#insCSV')]);
+ const insText=fs.readFileSync(await insDownload.path(),'utf8');
+ assert.equal(insText.trim().split('\n').length,2);
+ assert.equal(insText.trim().split('\n')[1],'"Usability testing","30","All starting points","Reteaching","Guided practice","1","1","0","1","1","0","100","0","0"');
+ await t.selectOption('#insDay','4');
+ assert.match(await t.textContent('#insList'),/No matched attempts.*1 switched before this check/);
+ await t.selectOption('#insDay','2');await t.click('#insights > summary');
  await t.selectOption('#compareFilter','improved');
  assert.equal(await t.locator('#compareList .pairCard').count(),1);
  const [comparison]=await Promise.all([t.waitForEvent('download'),t.click('#compareCSV')]);
@@ -756,6 +768,8 @@ async function testAssignments(t,p){
  assert.equal(await t.locator('#compareList .pairCard').count(),0);
  assert(!await t.isVisible('#recovery'));
  assert(!await t.isVisible('#effects'));
+ assert(!await t.isVisible('#insights'));
+ console.log('Intervention insights OK',local?'staged':'live','first approach, matched switch, missing results, aggregate export, removal');
  console.log('Recovery effectiveness OK',local?'staged':'live','guided pathway, new recheck, independent checks at days 1/7/30/60/90, shared attempts, reload, export, removal');
  console.log('Recovery pathways OK',local?'staged':'live','two interventions, incomplete exit, split diagnosis, guided practice, synced reload, filtered CSV, independent recovery');
  console.log('Intervention comparisons OK',local?'staged':'live','same skill, original 30-day hint, alternative independent, shared retry, reload, CSV and paired removal');
@@ -788,8 +802,42 @@ async function teacherCheck(browser,url,real){
  };
  try{
   await t.click('#demo');await fit(t);
+  assert(await t.isVisible('#insList'));
+  await t.selectOption('#insSkill','fs44');await fit(t);
+  assert.match(await t.textContent('#insStats'),/7 of 8/);
+  assert.equal(await t.locator('#insList .insRow').count(),3);
+  assert.match(await t.textContent('#insList'),/Check-in.*1\/3.*33%.*Small sample.*Reteaching.*2\/2.*Guided practice.*1 awaiting/);
+  assert.equal(await t.getAttribute('#insList .insPrompt a','href'),'./#together/fs44');
+  await t.locator('#insList .insProof summary').first().click();
+  assert.equal(await t.locator('#insList .insHistory>div:visible').count(),5);
+  await t.locator('#insList .insSeats button').first().click();
+  assert.match(await t.textContent('#seatPlan'),/Median/i);await t.click('#dismiss');
+  await t.selectOption('#insDay','4');
+  assert.match(await t.textContent('#insList'),/Reteaching.*1\/2.*50%/);
+  await t.selectOption('#insBase','repeat');
+  assert.match(await t.textContent('#insStats'),/3 of 4/);
+  await t.selectOption('#insBase','');await t.selectOption('#insDay','2');
+  await t.selectOption('#insMode','switch');
+  assert(await t.isDisabled('#insCSV'));
+  await t.selectOption('#insSkill','fr060');await fit(t);
+  assert.match(await t.textContent('#insList'),/Before 0\/1.*After 1\/1.*\+100 percentage points.*1 improved/);
+  await t.selectOption('#insDay','4');
+  assert.match(await t.textContent('#insList'),/No matched attempts/);
+  await t.selectOption('#insMode','first');await t.selectOption('#insDay','2');await t.selectOption('#insSkill','');
+  assert(await t.evaluate(()=>{
+   const rec=value=>({rounds:[value===null?{misses:[]}:value?{misses:[],pass:1}:{misses:[1],pass:2}]});
+   const items=[[0,1],[1,0],[1,1],[0,0],[1,null],[null,1]].map(([a,b])=>({x:{...rec(b),original:rec(a)}}));
+   const c=insightCounts(items,0,true);
+   const groups=[5,5].map(n=>({counts:{observed:n,before:1,after:4}}));
+   for(let k=0;k<66;k++){
+    const x=decodeFollow('fr'+String(Math.floor(k/3)).padStart(2,'0')+k%3);
+    if(!insightNames[togetherCode(x)])return false
+   }
+   return c.observed===4&&c.before===2&&c.after===2&&c.improved===1&&c.declined===1&&c.waiting===1&&c.unavailable===1&&
+    insightDifference(c)==='No net change'&&insightFinding(groups,true).includes('share the highest')
+  }));
   assert.equal(await t.locator('#supportList .supportCard').count(),3);
-  assert.match(await t.textContent('#outStats'),/2 of 5 independent.*40%.*4 awaiting/);
+  assert.match(await t.textContent('#outStats'),/7 of 12 independent.*58%.*5 awaiting/);
   assert.match(await t.textContent('#altSummary'),/2 students to review.*1 on watch/);
   assert.equal(await t.locator('#altList [data-band=change].altItem').count(),2);
   assert.match(await t.textContent('#altList .altItem[open]'),/Seat 8.*Guided practice.*Try a check-in next.*day 30/);
@@ -813,7 +861,7 @@ async function teacherCheck(browser,url,real){
    rows.push({...seat,id:'duplicate'});
    try{
     renderAlternatives();
-    return !document.querySelector('#altList').textContent.includes('Seat 8')&&
+    return insightRecords().list.every(e=>e.r.seat!==seat.seat)&&!document.querySelector('#altList').textContent.includes('Seat 8')&&
      document.querySelector('#altSummary').textContent.includes('duplicate seat')&&
      !adviceFor(seat,tracked(seat)[0])
    }finally{rows.pop();renderAlternatives()}
@@ -829,12 +877,12 @@ async function teacherCheck(browser,url,real){
   await t.selectOption('#outFilter','watch');
   assert.equal(await t.locator('#outList .outCard').count(),1);
   await t.selectOption('#outFilter','help');
-  assert.equal(await t.locator('#outList .outCard').count(),3);
+  assert.equal(await t.locator('#outList .outCard').count(),5);
   assert.match(await t.textContent('#outList'),/Recovered after help/);
-  assert.match(await t.textContent('#outStats'),/2 of 5 independent/);
+  assert.match(await t.textContent('#outStats'),/7 of 12 independent/);
   await t.selectOption('#outFilter','');
   await t.selectOption('#outMethod','Reteaching');
-  assert.match(await t.textContent('#outStats'),/1 of 1 independent/);
+  assert.match(await t.textContent('#outStats'),/3 of 3 independent/);
   await t.selectOption('#outMethod','');
   assert(await t.evaluate(()=>{
    const all=reviewKeys.flatMap((row,i)=>row.map((_,j)=>'fs'+i+j));
@@ -972,6 +1020,8 @@ async function teacherCheck(browser,url,real){
   assert((await t.locator('#body tr').count())<8);
   await t.click('#reset');await t.fill('#search','8');assert.equal(await t.locator('#body tr').count(),1);
   await t.click('#exit');assert.equal(await t.locator('#body tr').count(),0);
+  assert.equal(await t.textContent('#insList'),'');
+  assert.equal(await t.textContent('#insStats'),'');
   assert.equal(await t.locator('#supportList .supportCard').count(),0);
   assert.equal(await t.locator('#practiceList button').count(),0);
   assert.equal(await t.locator('#outList .outCard').count(),0);
