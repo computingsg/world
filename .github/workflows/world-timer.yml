@@ -1,0 +1,45 @@
+name: World monitor timer
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/world-timer.yml']
+  workflow_dispatch:
+permissions: {}
+# A pending restart replaces any other pending restart. Never interrupt the active wait.
+concurrency:
+  group: world-monitor-clock
+  cancel-in-progress: false
+jobs:
+  tick:
+    if: github.repository == 'computingsg/world' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    environment:
+      name: world-monitor-timer
+      deployment: false
+    permissions:
+      actions: write
+    steps:
+      - name: Check elapsed time and arm one following tick
+        id: arm
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/actions"
+          created=$(gh api "$api/runs/$GITHUB_RUN_ID" --jq .created_at)
+          age=$(( $(date +%s) - $(date -d "$created" +%s) ))
+          echo "Elapsed time before tick: $age seconds"
+          # Stop safely if the wait rule was deleted or bypassed.
+          if (( age < 720 )); then
+            echo "::error::Restore the 13 minute environment timer before restarting."
+            exit 1
+          fi
+          gh api --method POST "$api/workflows/world-timer.yml/dispatches" -f ref=main
+      - name: Check the selected public projects
+        if: always() && !cancelled() && steps.arm.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/monitor.yml/dispatches" \
+            -f ref=main -F 'inputs[timer]=true'

@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
+    inputs:
+      timer:
+        description: Only republish changed sources
+        type: boolean
+        default: false
   push:
     branches: [main]
 permissions:
@@ -26,6 +31,7 @@ jobs:
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
+          WORLD_TIMER: ${{ inputs.timer }}
         run: python3 publish.py plan
       - uses: actions/cache/restore@v4
         if: steps.plan.outputs.update == 'yes'
@@ -92,3 +98,21 @@ jobs:
               dst.writeframes(silence[:len(silence)//2//2*2]+src.readframes(src.getnframes())+silence*7)
           PY
           REVISION='${{ needs.check.outputs.revision }}' node world-smoke.cjs live
+  recover-timer:
+    if: github.repository == 'computingsg/world' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.timer))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      - name: Restart only a missing timer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/actions/workflows/world-timer.yml"
+          active=$(gh api "$api/runs?branch=main&per_page=20" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+          echo "Active timer runs: $active"
+          if [[ "$active" == 0 ]]; then
+            gh api --method POST "$api/dispatches" -f ref=main
+          fi

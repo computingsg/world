@@ -12,7 +12,7 @@ Open **Explore all → World map** for a next step and the six realm badges. The
 
 Choose a project, search by title, heading, path or guide, or use the star beside a link to save it on this device. Search includes all published catalogue entries and the guides’ picks. Project roots stay available even when a site has no indexable lesson titles. Stars and study progress stay in the browser. They may disappear when site data is cleared or storage is blocked.
 
-The public resource dashboard separates publication time from the last successful monitor run. It checks the public GitHub Actions history when open, with a fallback link for network errors or rate limits. The 15-minute cron is a target. Delays and skipped schedules can occur.
+The public resource dashboard separates publication time from the last successful monitor run. It checks the public GitHub Actions history when open, with a fallback link for network errors or rate limits. The dashboard flags a check older than 15 minutes. A timer and an independent cron trigger share one publishing workflow. Both use GitHub Actions and can be affected by a service outage.
 
 ### [First flight](https://computing.sg/world/#first-flight)
 
@@ -197,7 +197,13 @@ Voice controls are optional. Select Voice, load TinyASR, then start speaking. Tr
 
 The source `atlas.html` includes Three.js r160 and its MIT licence, followed by Atlas UI, voice and 3D code. The Pages build inserts the selected project names and a search index of public page paths, titles and first headings. It publishes this as `index.html`. The source `index.html` is the public checks interface and becomes `dashboard.html` on Pages. Anyone with that URL can read the aggregate summary. The offline audit template named `dashboard.html` stays out of the Pages build. Newly selected projects appear in Starfall Spires until a custom entry is added.
 
-To change the public selection, edit the JSON array of repository names and commit to `main`. Use public projects under `computingsg` only. A change to this repository or a manual run triggers a refresh. The scheduled workflow checks the selected default branches at minutes 07, 22, 37 and 52 of each hour. Runs may start late. GitHub can disable schedules after 60 days of repository inactivity. If the checks stop, inspect the workflow history and re-enable the schedule in Actions.
+To change the public selection, edit the JSON array of repository names and commit to `main`. Use public projects under `computingsg` only. A change to this repository or a manual run triggers a refresh. The automatic checks skip publication if all selected revisions and World itself are unchanged.
+
+### Keeping checks within 15 minutes
+
+The [World monitor timer](https://github.com/computingsg/world/actions/workflows/world-timer.yml) uses a dedicated GitHub environment named `world-monitor-timer` with a 13-minute wait rule. Leave it empty of secrets. It waits without occupying a runner or creating a Pages deployment. Each tick queues one successor on main before dispatching the dashboard. The two minutes of headroom allow for queueing and startup. A guard prevents rearming when the wait is shorter than 12 minutes. The timer has its own concurrency group and cannot delay a release.
+
+The independent cron at minutes 07, 22, 37 and 52 UTC checks the same projects and restarts a missing timer. GitHub may delay or drop scheduled events. To recover manually, verify the wait rule, then run **Public dashboard** on main with the checkbox cleared. This forces a fresh build and checks whether the timer needs restarting. To pause automatic checks, disable both workflows in Actions and cancel the remaining timer run. Re-enable both and run **Public dashboard** to resume.
 
 The workflow reads public commits and downloads changed source snapshots. It rechecks the collection together for cross-project links. It skips deployment if the set of revisions is unchanged. If a project cannot be verified the previous published report stays in place. The publication job receives only the interface and aggregate JSON. Neither the local book folders nor the full findings reports are part of this workflow. The report date records its last rebuild. Only scheduled checks appear in the run history when no sources change.
 

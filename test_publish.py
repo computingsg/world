@@ -41,7 +41,8 @@ const assert=require('node:assert/strict'),when=s=>s;
 const good={status:'completed',conclusion:'success',updated_at:'2026-11-01T00:00:00Z'};
 const t=Date.parse(good.updated_at);
 assert.equal(monitorState([good],t+60000)[0],'current');
-assert.equal(monitorState([good],t+31*60000)[0],'late');
+assert.equal(monitorState([good],t+15*60000)[0],'current');
+assert.equal(monitorState([good],t+15*60000+1)[0],'late');
 assert.equal(monitorState([{status:'completed',conclusion:'failure'},good],t)[0],'failed');
 assert.match(monitorState([{status:'queued'},good],t)[1],/progress/);
 assert.throws(()=>monitorState([],t));
@@ -882,3 +883,29 @@ for(const pair of labHints)assert.equal(new Set(pair).size,2);
                 with patch('urllib.request.urlopen',return_value=BytesIO(json.dumps(old).encode())):
                     p.plan()
                     self.assertIn('update=no',dst.read_text())
+
+    def test_timer_change_detection(self):
+        from io import BytesIO
+        import os
+        with tempfile.TemporaryDirectory() as folder,patch.object(p,'CATALOG',['example']),patch.object(p,'PLAN',Path(folder)/'plan.json'),patch.object(p,'public_head',return_value=HEAD):
+            dst=Path(folder)/'outputs'
+            old={'projects':[{}],'revision':p.fingerprint({'example':HEAD},'code')}
+            for timer,summary,update in [('true',old,'no'),('true',dict(old,revision='stale'),'yes'),('true',{},'yes'),('false',old,'yes')]:
+                with self.subTest(timer=timer,update=update),patch.dict(os.environ,GITHUB_SHA='code',GITHUB_EVENT_NAME='workflow_dispatch',WORLD_TIMER=timer,GITHUB_OUTPUT=str(dst)):
+                    dst.write_text('')
+                    with patch('urllib.request.urlopen',return_value=BytesIO(json.dumps(summary).encode())) as read:
+                        p.plan()
+                        self.assertEqual(read.called,timer=='true')
+                        self.assertIn('update='+update,dst.read_text().splitlines())
+
+    def test_timer_guard_and_recovery(self):
+        timer=(p.ROOT/'.github/workflows/world-timer.yml').read_text(encoding='utf8')
+        monitor=(p.ROOT/'.github/workflows/monitor.yml').read_text(encoding='utf8')
+        self.assertIn('deployment: false',timer)
+        self.assertIn('world-monitor-timer',timer)
+        self.assertLess(timer.index('age < 720'),timer.index('world-timer.yml/dispatches'))
+        self.assertEqual(timer.count('world-timer.yml/dispatches'),1)
+        self.assertIn('inputs[timer]=true',timer)
+        self.assertIn('WORLD_TIMER: ${{ inputs.timer }}',monitor)
+        self.assertIn('if [[ "$active" == 0 ]]',monitor)
+        self.assertIn('7,22,37,52 * * * *',monitor)

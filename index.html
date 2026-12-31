@@ -41,11 +41,11 @@ details{margin:18px 0;padding:16px 20px}summary{font-weight:660}details p{margin
 <table aria-label="Public repository status"><thead><tr><th>Repository ↗</th><th>Latest commit · SGT</th><th class="num">Files read</th><th class="num">HTML</th><th class="num">Source flags</th><th class="num">Review</th><th>Status</th></tr></thead><tbody id="table"></tbody></table><p class="head" id="none" hidden>No repositories match. Try another name or reset the filters.</p></section>
 </div>
 <details id="scope" class="box"><summary>What the checks cover</summary>
-<p>Each square represents one public repository. A GitHub Actions workflow is scheduled every 15 minutes to check the latest commit on each default branch. A change triggers a fresh report across the collection. Runs can be delayed or skipped. The monitor status comes from the public GitHub Actions history. Refresh status reads that history and the published report without starting a new scan. The report time stays the same when there are no changes.</p>
+<p>Each square represents one public repository. A 13-minute GitHub timer leaves two minutes for queueing and startup. Each check reads the latest commit on every selected default branch. A separate 15-minute schedule checks for changes and restarts a missing timer. A change triggers a fresh report across the collection. Runs can be delayed or skipped. The monitor status comes from the public GitHub Actions history. Refresh status reads that history and the published report without starting a new scan. The report time stays the same when there are no changes.</p>
 <p><b>Source flags</b> indicate discrepancies such as a missing local target or a duplicate element ID. The published site may generate a different route. <b>Review</b> covers potential issues such as missing page language or a title. <b>No flags</b> applies only to the selected checks. A clean result cannot certify teaching quality or answer accuracy.</p>
 <p>Checks use selected public text files up to 500 KB, plus an inventory of asset paths. They cover links, markup, code syntax, selected assessment banks and approved examples. Private manuscripts and local PDF books are excluded. No student submissions are collected.</p>
 <div class="detail" id="metrics"></div><p id="dynamic"></p></details>
-<footer class="bottom flex"><span>Checks scheduled every 15 minutes · Times shown in Singapore</span><span><a href="summary.json">Summary data</a> &nbsp; · &nbsp; <a href="https://github.com/computingsg/world">Source code ↗</a></span></footer>
+<footer class="bottom flex"><span>Target interval · 15 minutes · Times shown in Singapore</span><span><a href="summary.json">Summary data</a> &nbsp; · &nbsp; <a href="https://github.com/computingsg/world">Source code ↗</a></span></footer>
 </main>
 <script>
 'use strict';
@@ -103,7 +103,7 @@ function render(data){
 }
 async function load(){
  try{
-  let r=await fetch('summary.json',{cache:'no-store'});if(!r.ok)throw Error('Unavailable');
+  let r=await fetch('summary.json?check='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('Unavailable');
   render(await r.json());$('notice').hidden=true
  }catch{
   $('notice').hidden=false;$('notice').textContent=rows.length?'Refresh unavailable. Showing the last loaded report.':'The summary could not be loaded. Check the workflow history or reload this page.';
@@ -118,9 +118,9 @@ function monitorState(runs,now){
  if(!newest)throw Error('No run history');
  const working=newest.status!=='completed',failed=!working&&newest.conclusion!=='success';
  const date=good&&Date.parse(good.updated_at);
- const late=!date||now-date>30*60000;
+ const late=!date||now-date>15*60000;
  const stamp=date?'Last successful run · '+when(date)+' SGT':'No recent successful run found';
- const status=failed?'Latest run '+newest.conclusion:working?'Check in progress':late?'Over 30 minutes since a successful check':'Monitor current';
+ const status=failed?'Latest run '+newest.conclusion:working?'Check in progress':late?'Over 15 minutes since a successful check':'Monitor current';
  return [failed?'failed':late?'late':'current',status+'  /  '+stamp]
 }
 async function monitor(){
@@ -139,6 +139,6 @@ async function refresh(){
  try{await Promise.all([load(),monitor()])}finally{$('reload').disabled=false}
 }
 $('reload').onclick=refresh;
-refresh();setInterval(()=>{if(!document.hidden)refresh()},300000);
+refresh();setInterval(()=>{if(!document.hidden)refresh()},120000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastRead>120000)refresh()});
 </script></body></html>

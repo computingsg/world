@@ -63,13 +63,16 @@ def plan():
         heads = dict(zip(CATALOG, pool.map(public_head,CATALOG)))
     key = fingerprint(heads, os.environ['GITHUB_SHA'])
     same = False
-    if os.environ.get('GITHUB_EVENT_NAME') == 'schedule':
+    if os.environ.get('GITHUB_EVENT_NAME') == 'schedule' or os.environ.get('WORLD_TIMER') == 'true':
         try:
-            with urllib.request.urlopen(URL+'?check='+str(int(time.time())),timeout=15) as response:
+            request=urllib.request.Request(URL+'?check='+str(int(time.time())),headers={
+                'User-Agent':'ComputingSG-World/1.0 (+https://github.com/computingsg/world)',
+                'Accept':'application/json','Cache-Control':'no-cache'})
+            with urllib.request.urlopen(request,timeout=15) as response:
                 prev = json.loads(response.read(250000))
                 same = prev['revision']==key and len(prev['projects'])==len(heads)
-        except (OSError,ValueError,TypeError,KeyError):
-            pass  # On a cache miss or outage, build from known commits.
+        except (OSError,ValueError,TypeError,KeyError) as exc:
+            print('Published summary unavailable, rebuilding:',type(exc).__name__,getattr(exc,'code',''))
     sources.dump(PLAN,{'heads':heads,'revision':key})
     with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf8') as f:
         print('update='+('no' if same else 'yes'),file=f)
