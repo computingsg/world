@@ -76,6 +76,23 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 #memoryRows details{margin-top:5px}#memoryReport>small{display:block;margin-top:12px}
 .memoryHistory{background:#f3f0ff;margin-top:12px;border-radius:10px;padding:12px}
 .memoryHistory p{margin:8px 0}
+#supportSummary{margin:8px 0 0;color:#38586c}
+#supportList{display:grid;gap:10px;margin-top:12px;max-height:32rem;overflow:auto}
+#supportList:empty{display:none}
+#supportInfo{margin:8px 0 0}#supportInfo summary{font-size:14px;color:#05615e}
+.supportCard{background:#f3f7fa;border-left:4px solid #4c739b;border-radius:11px;padding:13px 16px;overflow-wrap:anywhere}
+.supportCard[data-band="repeat"]{background:#fff7e8;border-color:#bc661e}
+.supportCard[data-band="check"]{background:#eaf8f4;border-color:#128375}
+.supportCard h3{margin:0;font-size:16px}
+.supportCard p{margin:5px 0}
+.supportCard small{display:block;margin:5px 0}
+.supportCard a{display:inline-block;padding:8px 0;font-size:14px;font-weight:650}
+.supportCard button{min-height:38px;padding:5px 10px}
+.supportCard details{margin:8px 0 0}
+.supportCard details summary{color:#075d59}
+.supportCard details .supportAction{padding:12px 0;border-top:1px solid #bfd3da}
+#seatPlan .supportCard{margin:8px 0;background:white}
+@media(max-width:650px){#supportFilter{width:100%}.supportCard{padding:12px}.supportCard .row{gap:6px 12px}}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
@@ -107,6 +124,16 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <div class="row" id="invite"><b>Class code</b><span id="roomKey"></span><button id="copyRoom">Copy code</button><a href="./#sync" target="_blank" rel="noopener">Student sign-up ↗</a></div>
 <details id="instructions"><summary>How students join</summary><p>Open <a href="./#sync">World → Cloud sync</a>. Start or connect an 11-group Firebase passport. Under <b>Share with my teacher</b>, choose <b>Join a class</b>. Enter the class code and assigned seat number, then confirm. Find work in <a href="./#assignments" target="_blank" rel="noopener">My assignments</a>. Keep personal pairing codes private.</p><p>One class per passport at a time. A learner can stop sharing from Cloud sync. Each seat is self-reported. Check duplicate numbers with the class.</p></details>
 <div class="stats" id="stats"></div>
+<section class="panel followPanel" id="support" aria-labelledby="supportTitle">
+<div class="row"><h2 id="supportTitle">Retention support</h2>
+<select class="end" id="supportFilter" aria-label="Filter retention support">
+<option value="">All recommendations</option><option value="repeat">Reteach</option><option value="check">Check in</option><option value="access">Check access</option></select></div>
+<p id="supportSummary" role="status"></p>
+<div id="supportList"></div>
+<details id="supportInfo"><summary>How recommendations work</summary>
+<p>One day with a hint or incorrect check prompts a check-in. Two or more separate days on the same pending skill prompt reteaching. An independent pass clears that check. After three days overdue without an attempt, check access first.</p>
+<small>Only active, shared memory checks count. Dates use Singapore time. These are suggestions for a conversation. They do not change grades or send work to students.</small>
+</details></section>
 <section class="panel followPanel" aria-label="Long-term mastery">
 <div class="row"><h2>Long-term mastery</h2><select id="memoryFilter" class="end" aria-label="Filter memory checks">
 <option value="">All memory checks</option><option value="due">Due or overdue</option><option value="retry">Needs another try</option><option value="upcoming">Upcoming</option><option value="retained">Retained at 30+ days</option></select></div>
@@ -395,7 +422,156 @@ function recallLabel(r,x){
  const topic=r.records.find(t=>t.key===x.key);
  return (x.realm>=0?missionNames[x.realm]+' · ':'Follow-up · ')+followFocus(x,topic.name)
 }
+// Prompts follow the actual practice case. A topic can lead to several different skills.
+const stagePrompts=[
+ [
+  'Shuffle the steps for sending a photo. Ask which step produces the input needed by the next.',
+  'Trace a battery starting at 4 with 3 cells added. Change the initial charge and ask which value changes.',
+  'Test a shield at 7, 8 and 9 units with a minimum of 8. Ask why equality matters.',
+  'Draw three engine boxes numbered from zero. Ask which numbers range(3) visits and which number stops it.',
+  'Trace countdown(3) down to zero. Ask the learner to point to the stopping condition and explain how each call gets closer.'
+ ],[
+  'Draw two jars with 4 and 6 scoops. Move one scoop between them and ask what stays constant.',
+  'Trace 3 cakes through two doublings. Add 2 gifts only after the bells. Ask how moving that addition inside the loop changes the result.',
+  'Reorder the bakery steps on cards. Ask the learner to mark which action repeats and which happens once.',
+  'Pack 17 cakes in boxes of 5. Ask how many boxes can be sealed and why the final two cakes do not fill a box.',
+  'Share 17 cakes equally across 5 tables. Ask which number counts the leftovers, then change the total to 20.'
+ ],[
+  'Place 4, 6 and 8 on a number line. Ask why both samples are equally far from 6.',
+  'Mark a target of 5 and samples of 1, 4, 7 and 8. Rank the gaps before choosing three neighbours.',
+  'Give three nearby fruits one vote each. Change one label and ask whether the majority changes.',
+  'Pair four predictions with the actual labels. Ask the learner to mark matches before counting them.',
+  'Draw five inspected fruits, four predicted correctly. Ask which count belongs in the denominator and convert the fraction to a percentage.'
+ ],[
+  'Shuffle packet cards 3, 1 and 2. Ask the learner to reconstruct the message and explain why arrival order can differ.',
+  'Lay out packets 1, 2, 2 and 4. Ask which packet to request again and why the duplicate cannot fill the gap.',
+  'Make a four-row table with two warning signs. Ask which messages the OR rule flags when exactly one sign appears.',
+  'Sketch the four combinations of two gate checks. Ask the learner to justify which combinations satisfy AND.',
+  'List the fields for a public ferry board. Ask which two are essential and which personal details can be removed.'
+ ],[
+  'Draw four ferries with six seats each. Ask for the total, then remove one ferry and predict the change.',
+  'Compare 24 and 25 passengers in a six-seat ferry. Ask why one extra passenger needs a whole extra trip.',
+  'Offer crates of 2, 3 and 5 units for a limit of 8. Ask for an exact fit using each crate at most once.',
+  'Compare routes of 2 + 9 and 5 + 4 minutes. Ask why the fastest first leg can lose overall.',
+  'Sort five waiting times and circle the middle. Double the longest wait and ask what happens to the median.'
+ ],[
+  'Ask who is missing from a test group of experts. Build a four-person sample with beginners and experienced users.',
+  'Set the allowed range to 1 through 5. Ask the learner to classify 0, 1, 5 and 6 and explain the endpoints.',
+  'Give a valid range of 3 to 8. Ask for both endpoints and the closest invalid value beyond each.',
+  'Set a lamp threshold of 5. Predict the output for 4, 5 and 6, then compare the predictions with an observed trace.',
+  'Compare two equal groups of 10 beginners. Four finish unaided before new labels and seven afterwards. Ask how many more finished and why equal group sizes matter.'
+ ]
+];
+// Checkpoints without a paired realm stage use their Signal Run task directly.
+const signalPrompts={
+ order:['Trace the first adjacent comparison in 6, 2, 7, 4. Ask which pair should swap.',
+  'Slide the comparison one place right after the first swap. Ask which values are now neighbours.',
+  'Trace the final comparison of a bubble sort pass. Ask which position is now settled.'],
+ search:['Mark the middle of seven sorted cards. Ask why the first probe starts there.',
+  'Cross out the excluded half and ask for the middle of the surviving range.',
+  'Trace the last probe and ask how the search knows when to stop.'],
+ structures:['Queue three names. Ask who boards first and who is next.',
+  'Stack three cards. Ask the learner to remove two and explain the order.',
+  'Dequeue once and enqueue a new name. Ask the learner to identify both ends.'],
+ sheets:['Sketch quantity and price columns. Build the cost formula from the two cell addresses.',
+  'Copy a multiplication formula down one row. Ask which row numbers move.',
+  'Copy a discount formula down two rows. Ask which reference must stay fixed and where the dollar signs belong.'],
+ sql:['Give three rows around a seat limit. Ask whether the row equal to the limit passes >=.',
+  'Mark rows satisfying each WHERE condition separately. Keep only the overlap for AND.',
+  'Filter ship rows by pier, then order the remaining rows by seats. Ask why excluded rows cannot return.'],
+ web:['Arrange a browser request, a server response and a screen update in order.',
+  'Underline the method and path in GET /rain?pier=2. Ask which part supplies the pier number.',
+  'Draw two tablets. Ask where a locally saved reading lives and what must happen for both devices to see it.'],
+ ai:['Compare a confident claim with a dated observation. Ask which record could verify the claim.',
+  'Design a night-time test using unseen night photos. Ask why daytime training success is insufficient.',
+  'Imagine a model that always predicts healthy. Ask how many sick plants it detects, even when most plants are healthy.'],
+ networks:['Order address lookup, connection, request and response for a first visit to a site. Ask what each step enables.'],
+ design:[null,'Show a status that uses colour alone. Ask for two alternatives a user could distinguish without colour.']
+};
+function interventionPrompt(x){
+ return x.stage?stagePrompts[x.stage[0]][x.stage[1]]:signalPrompts[x.key]?.[x.j]
+}
+// Only unresolved attempts on the current step are evidence of current difficulty.
+// Group overlapping assignments by the actual case, not the broad topic name.
+function supportPlan(checks,today=recallToday()){
+ const groups=new Map(),late=[];
+ for(const x of checks){
+  if(!x.start||!x.due)continue;
+  const days=x.rounds.at(-1).misses;
+  if(!days.length){
+   if(today-x.due>=3)late.push(x);
+   continue
+  }
+  const id=x.stage?'stage'+x.stage.join('-'):x.key+'-'+x.j;
+  if(!groups.has(id))groups.set(id,{x,dates:new Set()});
+  const group=groups.get(id);
+  if(x.due<group.x.due)group.x=x;
+  for(const day of days)group.dates.add(day)
+ }
+ const plan=Array.from(groups.values(),({x,dates})=>({
+  x,days:[...dates].sort((a,b)=>a-b),band:dates.size>=2?'repeat':'check'
+ })).sort((a,b)=>b.days.length-a.days.length||a.x.due-b.x.due);
+ if(late.length)plan.push({x:late[0],band:'access',late:late.length});
+ return plan
+}
+const supportBands={repeat:'Reteach',check:'Check in',access:'Check access'};
+function supportAction(parent,r,{x,days,band,late}){
+ const block=el(parent,'div','','supportAction');
+ block.dataset.band=band;block.dataset.code=x.code;
+ const access=band==='access',repeat=band==='repeat';
+ const name=x.stage?revisionSkills[x.stage[0]][x.stage[1]]:followFocus(x,r.records.find(t=>t.key===x.key).name);
+ const head=el(block,'div','','row');
+ el(head,'span',supportBands[band],'tag '+(access?'doing':repeat?'warn':'done'));
+ el(head,'b',name);
+ if(access){
+  el(block,'small',late+' check'+(late===1?'':'s')+' at least 3 days overdue without an attempt · Earliest due '+recallDate(x.due));
+  el(block,'p','Ask privately whether the student can open My assignments and sync this seat. Agree on a time to try the oldest check. No difficulty is inferred from missing work.');
+  return
+ }
+ const dates=days.slice(-3).map(recallDate).join(', ');
+ el(block,'small','Hint or incorrect check on '+days.length+' day'+(days.length===1?'':'s')+' · '+(days.length>3?'Latest dates · ':'')+dates);
+ el(block,'p',repeat?'Model one example aloud. Then change the inputs and ask the student to explain each step unaided.':'Ask the student to think aloud before giving a clue. Find the first step they are unsure of.');
+ el(block,'p',interventionPrompt(x),'supportPrompt');
+ el(block,'small',(x.realm>=0?missionNames[x.realm]:'Assigned follow-up')+' · Check '+x.step+' · '+(x.ready?'Retry available since ':'Retry on ')+recallDate(x.due)+'. Look for a correct first check without hints.');
+ const links=el(block,'div','','row');
+ for(const [label,route] of [['Open lesson','classroom/'+x.key],['Try together',x.stage?revisionPath(...x.stage):'signals/'+x.key+'/'+(x.j+1)]]){
+  const link=el(links,'a',label+' ↗');link.href='./#'+route;link.target='_blank';link.rel='noopener'
+ }
+}
+function supportCard(parent,r,plan,individual=false){
+ const card=el(parent,'div','','supportCard');
+ card.dataset.band=plan[0].band;
+ if(!individual){
+  const heading=el(card,'div','','row');
+  const seat=el(heading,'button','Seat '+r.seat+' →');seat.onclick=()=>detail(r);
+  if(rows.some(other=>other!==r&&other.seat===r.seat))el(heading,'span','Duplicate seat','tag warn')
+ }
+ supportAction(card,r,plan[0]);
+ if(plan.length>1){
+  const more=el(card,'details');
+  el(more,'summary','More recommendations ('+(plan.length-1)+')');
+  for(const item of plan.slice(1))supportAction(more,r,item)
+ }
+}
+function renderSupport(){
+ const host=$('supportList'),filter=$('supportFilter').value;
+ const items=rows.map(r=>({r,plan:supportPlan(seatRecall(r))})).filter(o=>o.plan.length);
+ const count=band=>items.filter(o=>o.plan[0].band===band).length;
+ const list=items.map(({r,plan})=>({r,plan:plan.filter(x=>!filter||x.band===filter)})).filter(o=>o.plan.length);
+ const priority={repeat:0,check:1,access:2};
+ list.sort((a,b)=>priority[a.plan[0].band]-priority[b.plan[0].band]||a.plan[0].x.due-b.plan[0].x.due||a.r.seat-b.r.seat);
+ const summary=!items.length?'No shared memory checks need attention yet.':filter?
+  list.length+' student'+(list.length===1?'':'s')+' · '+supportBands[filter]:
+  count('repeat')+' to reteach · '+count('check')+' to check in with · '+count('access')+' with overdue work only';
+ $('supportSummary').textContent=summary;
+ const signature=JSON.stringify([filter,list.map(({r,plan})=>[r.id,r.seat,plan,rows.some(other=>other!==r&&other.seat===r.seat)])]);
+ if(host.view===signature)return;
+ host.view=signature;host.replaceChildren();
+ for(const {r,plan} of list)supportCard(host,r,plan)
+}
+$('supportFilter').onchange=renderSupport;
 function renderRecall(){
+ renderSupport();
  const body=$('memoryRows'),filter=$('memoryFilter').value;
  body.replaceChildren();
  const all=rows.flatMap(r=>seatRecall(r).map(x=>({r,x}))).sort((a,b)=>(a.x.due||Infinity)-(b.x.due||Infinity));
@@ -520,6 +696,8 @@ function showSeatRevision(r){
  const plan=seatRevision(r);
  el(box,'small',plan.length?'Based on shared work. The student can also see private practice suggestions and scheduled reviews.':'No outstanding retry in the shared results. Private work and scheduled reviews stay with the student.');
  const recall=seatRecall(r);
+ const advice=supportPlan(recall);
+ if(advice.length)supportCard(box,r,advice,true);
  if(recall.length){
   const section=el(box,'section','','memoryHistory');
   el(section,'b','Long-term mastery');
@@ -594,6 +772,16 @@ function taskSample(s){
   stamp('base',32);stamp('p1',31);stamp('p2',25);
   if(j%3===0)stamp('p3',2);else if(j%3===1)stamp('h3',1)
  });
+ // Show distinct cases without adding any work to a real class.
+ for(const [index,mission,events] of [
+  [0,'m1',[['base',9]]],
+  [3,'m1',[['base',12],['p1',11],['h2',4],['h2',2]]],
+  [6,'m1',[['base',2],['h1',1]]]
+ ]){
+  const flags=((s.evidence[rows[index].id]??={})[mission]??={});
+  for(const key of Object.keys(flags))if(key.includes('_'))delete flags[key];
+  for(const [name,ago] of events)flags[name+'_'+(recallToday()-ago)]=s.tasks.all[mission]
+ }
  $('jobSelect').dataset.prefer='m1-'+token
 }
 function jobLabel(job){
@@ -822,6 +1010,7 @@ function showDesk(s){
  render()
 }
 function exitDesk(){
+ $('supportFilter').value='';$('supportInfo').open=false;
  $('followMsg').textContent=$('seatMsg').textContent='';$('followFilter').value=$('memoryFilter').value='';
  $('builder').close();$('jobMessage').textContent='';$('seatChoices').replaceChildren();$('dueDate').value='';
  version++;pending=false;session=null;rows=[];visible=[];chosen=null;

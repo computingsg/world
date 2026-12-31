@@ -20,6 +20,16 @@ The dashboard checks for updates every 30 seconds while visible. Click a realm t
 
 **Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
 
+### Retention support for teachers
+
+The teacher dashboard shows a prioritised list by seat with dated evidence, a short teaching activity, a lesson and a practice link. Select **Explore a sample class** to try the filters. In a real class, recommendations update with each refresh using only the current shared memory checks.
+
+- **Check in** after one day with a hint or incorrect check. Ask the student to explain the first uncertain step.
+- **Reteach** after two or more distinct Singapore dates with difficulty on the same unresolved skill. Use the worked prompt, change the inputs and check for independent recall on the scheduled retry.
+- **Check access** when an unattempted check is at least three days overdue. Check access and sync before drawing conclusions.
+
+Overlapping assignments for a skill count once per date. A pass clears the corresponding pending check. Other unresolved checks remain visible. The first card per student shows their highest priority. Filters include secondary recommendations. Teachers decide how to respond. No new student data is collected and no intervention is sent automatically.
+
 ### Automatic memory checks
 
 After a class assignment earns a badge or a teacher-assigned follow-up passes independently, the next student sync starts a schedule. Previously completed work starts on first sync with this release. Students see due checks first in **My assignments** and **My revision**. The schedule is in-app only. Keep World open until results sync.
@@ -375,3 +385,7 @@ With `--gate`, exit code 1 indicates new errors, missing sources or lower check 
 - The 2027 specimen reader verifies item structure, keys, marks, selected displayed answers and classifier arithmetic. Legacy IJAIO files use another format. The engine cannot establish empirical provenance or validate every answer explanation.
 - A site inventory checks names and case for referenced assets. It does not prove that every image renders or that the deployed host has identical contents. External URLs remain unchecked.
 - The workflow definition runs unit tests on pushes to main and pull requests. Its manual input accepts one public project from the catalog. It uses read-only repository permissions and never pushes changes. If workflow installation is unavailable, use the local commands above.
+
+### Singapore New Year celebration
+
+Open [the countdown](https://computing.sg/world/#countdown) and tap Preview countdown. With the World tab visible, the show starts at 23:59:50 Singapore time on 31 December 2026 using the device clock. Late arrivals join the current second through 00:00:10. Tap Enable sound before the show if the browser restricts autoplay. Replay runs on its own timer. Remove the `nyLaunch` div in atlas.html to retire both home buttons while preserving the direct link.

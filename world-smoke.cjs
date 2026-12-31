@@ -147,6 +147,36 @@ async function cloudCheck(browser,url,legacy=false,real=!local){
  }
 }
 // Synthetic identities only. No student data or keys are printed or saved as fixtures.
+async function celebrationCheck(browser,url){
+ const p=await browser.newPage({viewport:{width:390,height:760}});
+ try{
+  const start=Date.parse('2026-12-31T23:59:50+08:00');
+  await p.addInitScript(t=>{window.testNow=Number(sessionStorage.getItem('testLate'))||t;Date.now=()=>window.testNow},start-2000);
+  await p.goto(new URL('#countdown',url).href);
+  await p.waitForSelector('#nyShow[data-phase="preview"]');
+  await p.click('#nyAgain');
+  await p.waitForFunction(()=>{const a=document.querySelector('#nyTrack');return !a.paused&&a.currentTime>0&&Math.abs(a.duration-20)<.15});
+  await p.click('#nyClose');
+  assert(!await p.isVisible('#nyShow'));
+  assert.equal(await p.getAttribute('#nyArm','aria-pressed'),'true');
+  const at=async(ms,phase,n)=>{
+   await p.evaluate(t=>window.testNow=t,start+ms);
+   await p.waitForSelector('#nyShow[data-phase="'+phase+'"]');
+   await p.waitForFunction(v=>document.querySelector('#nyNumber').textContent===v,n);
+  };
+  await at(0,'count','10');await at(9100,'count','1');
+  await at(10000,'fireworks','2027');await at(18000,'finale','HUAT AH!');
+  await at(20000,'done','HUAT AH!');
+  assert(await p.evaluate(()=>document.querySelector('#nyTrack').paused));
+  await p.click('#nyAgain');await p.waitForSelector('#nyShow[data-phase="count"]');
+  await p.keyboard.press('Escape');await p.waitForSelector('#nyShow',{state:'hidden'});
+  await p.evaluate(t=>sessionStorage.setItem('testLate',String(t)),start+14200);
+  await p.reload();await p.waitForSelector('#nyShow[data-phase="fireworks"]');
+  await p.click('#nyClose');await p.waitForTimeout(350);
+  assert(!await p.isVisible('#nyShow'));
+  console.log('Singapore countdown, audio, midnight, HUAT AH!, replay and late arrival OK');
+ }finally{await p.close()}
+}
 async function revisionCheck(browser,url,width){
  const p=await browser.newPage({viewport:{width,height:800},hasTouch:true,reducedMotion:'reduce'});
  p.on('pageerror',e=>errors.push(e.name));p.setDefaultTimeout(25000);
@@ -441,14 +471,23 @@ async function testAssignments(t,p){
  assert.match(await t.textContent(memoryRow),/Retry scheduled/);
  assert.equal(await p.locator(checkCard+' .startRecall').count(),0);
  await t.selectOption('#memoryFilter','');
- for(const [day,v,count] of [[2,2,1],[8,6,2],[31,0,3]]){
+ const advice='#supportList .supportAction[data-code=fs54]';
+ assert.match(await t.textContent(advice),/Check in.*Usability testing.*1 day/);
+ await advance(2);
+ await p.click(checkCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
+ await p.click('.xMain .lumiHint');await dial(2);
+ await p.waitForSelector('.backFollow');await ready();await p.click('.backFollow');await update();
+ assert.match(await t.textContent(advice),/Reteach.*Usability testing.*2 days.*beginners/);
+ assert.equal(await t.locator(advice+' a').last().getAttribute('href'),'./#mission/starfall-spires/5/2');
+ for(const [day,v,count] of [[3,6,1],[9,0,2],[32,2,3]]){
   await advance(day);
   await p.click(checkCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
   await dial(v);await p.waitForSelector('.backFollow');await ready();
   await p.click('.backFollow');await update();
   assert((await t.textContent(memoryRow)).includes(count+' / 3 independent'));
   assert.equal(await p.locator(checkCard+' .startRecall').count(),0);
-  if(day===2){await advance(7);assert.equal(await p.locator(checkCard+' .startRecall').count(),0)}
+  assert.equal(await t.locator(advice).count(),0);
+  if(day===3){await advance(8);assert.equal(await p.locator(checkCard+' .startRecall').count(),0)}
  }
  await t.selectOption('#memoryFilter','retained');
  assert.equal(await t.locator('#memoryRows tr').count(),1);
@@ -457,6 +496,7 @@ async function testAssignments(t,p){
  await p.evaluate(async()=>{const s=syncSession;s.stageHistory={};await fetchTasks(s,await s.backend.identity(),s.room)});
  assert(await p.evaluate(()=>myRecall().find(x=>x.code==='fs54')?.count===3&&journey[5]===31));
  await t.selectOption('#memoryFilter','');
+ console.log('Interventions OK',local?'staged':'live','check-in, repeated difficulty, specific reteaching, recovery, separate access flags');
  console.log('Retention OK',local?'staged':'live','accelerated SGT dates, badge and follow-up, hint, retry, three independent checks, teacher history, restored data');
  const id=await t.locator('#jobSelect option').filter({hasText:'The Coral Watch'}).getAttribute('value');
  await t.selectOption('#jobSelect',id);await t.waitForFunction(()=>!session.reading);
@@ -482,7 +522,32 @@ async function teacherCheck(browser,url,real){
   assert((await p.textContent('#msg')).includes('Class closed.'))
  };
  try{
-  await t.click('#demo');await fit(t);await testBuilder(t);
+  await t.click('#demo');await fit(t);
+  assert.equal(await t.locator('#supportList .supportCard').count(),3);
+  const first=t.locator('#supportList .supportCard').first();
+  assert.match(await first.textContent(),/Seat 4.*Reteach.*Integer division.*2 days.*17 cakes/);
+  await t.selectOption('#supportFilter','access');
+  assert.equal(await t.locator('#supportList .supportPrompt').count(),0);
+  await t.selectOption('#supportFilter','check');
+  assert.match(await first.textContent(),/Seat 7.*Loops/);
+  await t.selectOption('#supportFilter','repeat');await first.locator('button').click();
+  assert.match(await t.textContent('#seatPlan .supportCard'),/Integer division/);
+  await fit(t);await t.click('#dismiss');await t.selectOption('#supportFilter','');
+  assert(await t.evaluate(()=>{
+   const token='aaaaaaaaaaaaaaaa:00000000',today=21010;
+   const run=(code,dates,extra={})=>recallPlan({[code]:token},{[code]:{pass:token,base_21000:token,...Object.fromEntries(dates.map(d=>['h1_'+d,token])),...extra}},()=>true,today);
+   const one=run('fs11',[21001]),same=run('m1',[21001]),other=run('fs03',[21002]);
+   const cases=reviewKeys.flatMap((l,i)=>l.map((k,j)=>'fs'+i+j));
+   for(const key of followKeys)for(let j=0;j<3;j++)cases.push(followCode({kind:'retry',key,j}),followCode({kind:'quiz',key,j}));
+   const plan=checks=>supportPlan(checks,today);
+   return cases.every(c=>interventionPrompt(run(c,[21001])[0])?.length>20)&&
+    plan([...one,...same]).length===1&&plan([...one,...same])[0].band==='check'&&
+    plan([...one,...other]).length===2&&plan(run('fs11',[21001,21002]))[0].band==='repeat'&&
+    plan(run('fs11',[21001,21002],{p1_21003:token})).length===0&&
+    plan(run('m1',[21001,21002],{p1_21003:token,h2_21009:token}))[0].band==='check'&&
+    plan(run('m1',[],{base_21000:'old'})).length===0&&plan(run('m1',[]))[0].band==='access'
+  }));
+  await testBuilder(t);
   assert.equal(await t.locator('#overview button').count(),6);
   assert.equal(await t.locator('#body tr').count(),8);
   await t.locator('#body button').first().click();
@@ -496,6 +561,7 @@ async function teacherCheck(browser,url,real){
   assert((await t.locator('#body tr').count())<8);
   await t.click('#reset');await t.fill('#search','8');assert.equal(await t.locator('#body tr').count(),1);
   await t.click('#exit');assert.equal(await t.locator('#body tr').count(),0);
+  assert.equal(await t.locator('#supportList .supportCard').count(),0);
   if(!real){console.log('Teacher dashboard sample OK, phone layout, filters, six realms and 22 lessons');return}
   await t.click('#newClass');const key=await t.inputValue('#secret');
   await t.click('#create');await t.waitForSelector('#desk');created=true;
@@ -910,6 +976,7 @@ async function live(){
   console.log('Production classroom and 66 checkpoints OK');
   await passportCheck(b,release);
   await cloudCheck(b,release);
+  await celebrationCheck(b,release);
   await revisionCheck(b,release,390);
   await teacherCheck(b,release,true);
   await checkLinks(p);
@@ -920,7 +987,7 @@ async function live(){
  else if(!local)await live();
  else{
   const b=await chromium.launch({channel:'chrome',args:['--disable-webgl']});
-  try{await check(b,390,760);await check(b,1280,960);await passportCheck(b,home,1280);await passportCheck(b,home);await revisionCheck(b,home,390);await revisionCheck(b,home,1280);await teacherCheck(b,home,false);await cloudCheck(b,home,true);await cloudCheck(b,home);
+  try{await check(b,390,760);await check(b,1280,960);await passportCheck(b,home,1280);await passportCheck(b,home);await celebrationCheck(b,home);await revisionCheck(b,home,390);await revisionCheck(b,home,1280);await teacherCheck(b,home,false);await cloudCheck(b,home,true);await cloudCheck(b,home);
    if(process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_EVENT_NAME==='push'&&process.env.GITHUB_REPOSITORY==='computingsg/world'){await cloudCheck(b,home,false,true);await teacherCheck(b,home,true)}
   }finally{await b.close()}
  }

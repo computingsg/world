@@ -950,7 +950,7 @@ for(const pair of labHints)assert.equal(new Set(pair).size,2);
             p.publish(report,Path(folder)/'site')
             site=Path(folder)/'site'
             self.assertEqual({x.name for x in site.iterdir()},
-                             {'index.html','dashboard.html','summary.json','python-to-recursion.mp4','trail-poster.jpg','orchid-worker.js','teacher.html'})
+                             {'index.html','dashboard.html','summary.json','world-2027.mp3','python-to-recursion.mp4','trail-poster.jpg','orchid-worker.js','teacher.html'})
             atlas=(site/'index.html').read_text(encoding='utf8')
             self.assertIn('<meta name="world-revision" content="demo">',atlas)
             self.assertIn('const selectedProjects=["example"]',atlas)
