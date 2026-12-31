@@ -290,6 +290,30 @@ async function revisionCheck(browser,url,width){
   assert.equal(await p.evaluate(()=>JSON.stringify(signalBook.sql)),before);
   console.log('Follow-up SQL OK',width,'px, separate result, original checkpoint unchanged');
   await p.evaluate(()=>{resting=true;myRevision()});assert.equal(await p.locator('.revCard').count(),0);
+  await p.goto(url+'#together/fs13');
+  await p.waitForSelector('.together');
+  assert(await p.isHidden('.pairReason'));
+  const snapshot=()=>p.evaluate(()=>JSON.stringify([signalBook,journey,rescueLevel,memory]));
+  const saved=await snapshot();
+  await p.click('.pairGo:visible');assert.match(await p.textContent('.pairReason'),/17 \/\/ 5/);
+  await p.click('.pairGo:visible');
+  await p.locator('.pairChoice b').filter({hasText:/^5$/}).click();
+  assert.match(await p.textContent('.pairFeedback'),/Try again/);
+  await p.locator('.pairChoice b').filter({hasText:/^4$/}).click();
+  await p.waitForSelector('.pairFeedback[data-done="yes"]');
+  assert.equal(await snapshot(),saved);
+  assert(await p.evaluate(()=>{
+   const keys=new Set();
+   for(const key of followKeys)for(let j=0;j<3;j++)for(const kind of ['retry','quiz']){
+    keys.add(togetherCode(decodeFollow(followCode({key,j,kind}))))
+   }
+   for(let i=0;i<6;i++)for(let j=0;j<5;j++)keys.add(togetherCode({stage:[i,j]}));
+   return keys.size===53&&[...keys].every(k=>{
+    const row=togetherCases[k];
+    return row?.length===8&&row.every(v=>v.length>0)&&new Set(row.slice(4,7)).size===3
+   })&&document.querySelector('#modal').scrollWidth<=document.querySelector('#modal').clientWidth+1
+  }));
+  console.log('Guided practice OK',width,'px, all 53 skills mapped, worked example, retry, independent question and progress isolation');
   console.log('Revision coverage OK',width,'px, 30 stages, 66 checkpoints, spaced review, priorities, private practice, solved and stale flags')
  }finally{await p.close()}
 }
@@ -495,6 +519,15 @@ async function testAssignments(t,p){
  await t.selectOption('#memoryFilter','');
  const advice='#supportList .supportAction[data-code=fs54]';
  assert.match(await t.textContent(advice),/Check in.*Usability testing.*1 day/);
+ assert.equal(await t.locator(advice+' .guidedTask a').getAttribute('href'),'./#together/fs54');
+ const progressBefore=await p.evaluate(()=>JSON.stringify(myRecall()));
+ await p.click(checkCard+' .recallPractice');await p.waitForSelector('.together');
+ assert.match(p.url(),/#together\/fs54$/);
+ await p.click('.pairGo:visible');await p.click('.pairGo:visible');
+ await p.locator('.pairChoice').filter({hasText:'It stays at 60%'}).click();
+ await p.waitForSelector('.pairFeedback[data-done="yes"]');
+ await p.click('.pairBack');await p.waitForSelector(checkCard,{state:'attached'});
+ assert.equal(await p.evaluate(()=>JSON.stringify(myRecall())),progressBefore);
  await advance(2);
  await p.click(checkCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
  await p.click('.xMain .lumiHint');await dial(2);
@@ -550,7 +583,9 @@ async function teacherCheck(browser,url,real){
   const group=t.locator('#practiceList .supportCard');
   assert.equal(await group.count(),1);
   assert.match(await group.textContent(),/Integer division.*2 students.*ReteachSeat 4.*Check inSeat 1.*17 cakes/);
-  assert.equal(await group.locator('a').count(),2);
+  assert.equal(await group.locator('a').count(),3);
+  assert.equal(await group.locator('.guidedTask a').getAttribute('href'),'./#together/fs13');
+  assert.equal(await t.locator('#supportList .guidedTask a').count(),3);
   await group.locator('button').first().click();
   assert.match(await t.textContent('#seatPlan .supportCard'),/Integer division/);
   await t.click('#dismiss');
@@ -561,7 +596,7 @@ async function teacherCheck(browser,url,real){
   assert.equal(await t.locator('#supportList .supportPrompt').count(),0);
   await t.selectOption('#supportFilter','check');
   assert.match(await first.textContent(),/Seat 7.*Loops/);
-  await t.selectOption('#supportFilter','repeat');await first.locator('button').click();
+  await t.selectOption('#supportFilter','repeat');await first.getByRole('button',{name:'Seat 4 →'}).click();
   assert.match(await t.textContent('#seatPlan .supportCard'),/Integer division/);
   await fit(t);await t.click('#dismiss');await t.selectOption('#supportFilter','');
   assert(await t.evaluate(()=>{

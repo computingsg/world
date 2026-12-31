@@ -79,6 +79,9 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 #supportSummary{margin:8px 0 0;color:#38586c}
 #practiceGroups{margin:12px 0;padding:10px 14px;border:1px solid #a2c9c6;border-radius:12px}
 #practiceGroups summary{font-weight:700;color:#075d59;cursor:pointer}
+.guidedTask{margin-top:10px}
+.guidedTask input{width:100%;min-width:0}
+.supportCard .guidedTask a{padding:9px 13px;background:#075d59;color:white;border-radius:10px}
 #practiceList{display:grid;gap:10px;max-height:26rem;overflow:auto}
 #practiceList .row{margin-top:6px}
 #practiceGroups small{display:block;margin:8px 0}
@@ -531,9 +534,29 @@ function supportSkill(x){
 function supportName(x,r){
  return x.stage?revisionSkills[x.stage[0]][x.stage[1]]:followFocus(x,r.records.find(t=>t.key===x.key).name)
 }
+// Stable public practice links contain only a stage or checkpoint code.
+function togetherCode(x){
+ return x.stage?'fs'+x.stage.join(''):followCode({kind:'retry',key:x.key,j:x.j})
+}
 function supportLinks(parent,x){
+ const task=el(parent,'div','','row guidedTask');
+ const example=el(task,'a','Guided practice ↗');
+ example.href='./#together/'+togetherCode(x);example.target='_blank';example.rel='noopener noreferrer';
+ const share=el(task,'button','Copy practice link');
+ share.onclick=async()=>{
+  try{await navigator.clipboard.writeText(example.href);share.textContent='Link copied'}
+  catch{
+   let field=task.querySelector('input');
+   if(!field){
+    field=el(task,'input');field.readOnly=true;field.value=example.href;
+    field.setAttribute('aria-label','Practice link')
+   }
+   field.select();share.textContent='Select and copy'
+  }
+ };
+ el(parent,'small','The practice link contains only the skill. It opens an example and a new question without recording a result.');
  const links=el(parent,'div','','row');
- for(const [label,route] of [['Open lesson','classroom/'+x.key],['Try together',x.stage?revisionPath(...x.stage):'signals/'+x.key+'/'+(x.j+1)]]){
+ for(const [label,route] of [['Open lesson','classroom/'+x.key], [x.stage?'Open mission':'Open checkpoint',x.stage?revisionPath(...x.stage):'signals/'+x.key+'/'+(x.j+1)]]){
   const link=el(links,'a',label+' ↗');link.href='./#'+route;link.target='_blank';link.rel='noopener'
  }
 }

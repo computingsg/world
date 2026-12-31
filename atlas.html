@@ -900,6 +900,30 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .assignedCard>small{display:block;color:#11675e;font-weight:650;margin:5px 0}
 .assignedCard>b{display:block;font-size:18px}.followBanner,.followOutcome{display:block;background:#d3fbef;color:#063d3c;border-radius:10px;font-size:14px;line-height:1.4;font-weight:650;margin:8px 0;padding:10px}
 #modal .backFollow,#modal .tryFollow{margin-top:8px;display:block;white-space:normal}
+#modal:has(.together){width:min(560px,94vw);margin:auto;max-height:92dvh}
+#modal:has(.together) #tag{margin-right:70px}
+#modal:has(.together) #modalTitle{margin-bottom:14px;outline:none}
+.together{line-height:1.5;overflow-wrap:anywhere}
+.pairSteps{display:flex;gap:6px;margin-bottom:12px}
+.pairSteps span{flex:1;border-top:4px solid #c5d5dc;padding:6px 0;color:#496274;font-size:14px;font-weight:700}
+.pairSteps [aria-current]{border-color:#058475;color:#006458}
+.pairCard{border-radius:18px;background:#102e49;color:white;padding:clamp(15px,3vw,24px)}
+.pairCard h3{font-size:clamp(18px,3vw,23px);margin:0 0 14px;line-height:1.35;outline:none;color:white}
+.pairReason{color:#b7ffed;font-size:17px;margin-bottom:18px}
+.pairGo,.pairChoice,.pairLink{font-size:16px;min-height:44px;border-radius:12px;padding:11px 14px;line-height:1.35}
+.pairGo{background:#ffe293;color:#1b2e44;font-weight:750;width:100%}
+.pairOptions{display:grid;gap:9px}
+.pairChoice{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;color:#102e49}
+.pairChoice span{border-radius:50%;width:28px;height:28px;flex:none;background:#dff1f2;display:grid;place-items:center;color:#105353}
+.pairChoice[data-mark=miss]{opacity:.65;text-decoration:line-through}
+.pairChoice[data-mark=right]{background:#a8f8dc;color:#073a35;opacity:1}
+.pairFeedback:not(:empty){margin:14px 0 0;color:#ffe3a6}
+.pairFeedback[data-done=yes]{color:#a8f8dc}
+.pairActions{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:10px}
+.pairLink{background:transparent;color:#c7f9ff;text-decoration:underline;text-underline-offset:4px;font-size:14px;padding:6px}
+.pairNote{display:block;color:#426177;margin:12px 0 0;font-size:13px}
+.together button:focus-visible{outline:3px solid #77f4ff;outline-offset:3px}
+.together button[hidden]{display:none}
 /* Seasonal controls. Remove #nyLaunch to retire the home replay. */
 #nyLaunch{position:absolute;z-index:4;right:4.3%;top:calc(4.3% + 124px);display:flex;align-items:center;gap:6px}
 #nyLaunch[hidden],.flying #nyLaunch,.inTransit #nyLaunch{display:none}
@@ -1050,7 +1074,7 @@ function show(n){
  }
 }
 function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopMission();
- if(location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
+ if(location.hash.startsWith('#together/')||location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(['#lumi','#world-map','#library','#passport','#transfer','#sync','#assignments','#revision'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
@@ -3324,23 +3348,144 @@ function queueEvidence(s,code,event,token){
 function scheduleRecall(s){
  for(const x of myRecall(s))if(!x.start)queueEvidence(s,x.code,'base_'+recallToday(),x.token)
 }
+// Stable public practice links contain only a stage or checkpoint code.
+function togetherCode(x){
+ return x.stage?'fs'+x.stage.join(''):followCode({kind:'retry',key:x.key,j:x.j})
+}
+// Guided practice is separate from assigned work and its evidence.
+const togetherCases={
+ fs00:["Sequence","A robot must photograph a flower, save the photo and send the saved file. Which action comes second?","Save the photo. The camera supplies the image, and sending needs a saved file.","A printer needs a finished design. The designer needs the measurements. Which order works?","Measure → design → print","Design → measure → print","Measure → print → design","The design depends on the measurements. Printing depends on the design."],
+ fs01:["Updating a variable","A rover has 6 energy units. It gains 4, then spends 3. What is stored now?","6 + 4 gives 10. Subtract 3 from that updated value to get 7.","Charge starts at 9. Set charge to charge − 5, then add 2. What is stored?","6","11","4","The first update stores 4. The second adds 2 to 4."],
+ fs02:["Decisions","A gate opens at 12 points or more. Does a score of 12 pass?","Yes. The comparison points >= 12 includes equality.","Which test admits scores of 7 and above but rejects 6?","score >= 7","score > 7","score <= 7","At 7 the test must be true. At 6 it must be false."],
+ fs03:["Loops","Which indices does range(4) visit?","It starts at 0 and stops before 4, giving 0, 1, 2, 3.","Which indices does range(2, 5) visit?","2, 3, 4","2, 3, 4, 5","0, 1, 2, 3, 4","Start at 2. The stop value 5 is excluded."],
+ fs04:["Recursion","A function stops at n = 0. Otherwise it calls itself with n − 1. Which calls occur from 2?","2 → 1 → 0. The call with 0 returns without making another call.","The same function starts at 4. How many calls occur, including the first and last?","5","4","3","The calls use 4, 3, 2, 1 and 0. The base case counts as a call."],
+ fs10:["Combining quantities","Two jars hold 7 and 4 scoops. Move 2 from the first to the second. What is the new total?","The jars now hold 5 and 6. Moving scoops keeps the total at 11.","Two trays hold 8 and 5 cakes. Move 3 from the second to the first. How many are there altogether?","13","16","10","One tray gains 3 and the other loses 3. The total stays at 8 + 5."],
+ fs11:["Repeated doubling","A batch of 4 doubles twice. How many pieces do you have?","4 → 8 → 16. Each bell doubles the latest number.","A batch of 5 doubles three times. What is the final count?","40","30","15","5 → 10 → 20 → 40. The loop runs three times."],
+ fs12:["Order of operations","Double 4 twice, then add 3 gifts once. What is the result?","4 → 8 → 16, then 16 + 3 = 19. The gifts stay outside the loop.","Start with 3, double twice and add 2 once at the end. How many cakes?","14","20","18","3 → 6 → 12. Add 2 after both doublings."],
+ fs13:["Integer division","A baker packs 17 cakes into boxes of 5. How many full boxes can be sealed?","3 × 5 = 15. Two cakes remain, too few for another full box. In Python, 17 // 5 gives 3.","A baker packs 29 cakes into boxes of 6. How many full boxes can be sealed?","4","5","6","4 × 6 = 24 and 5 × 6 = 30. The 5 left over cannot fill another box."],
+ fs14:["Remainders","Share 19 cakes equally among 4 tables, leaving any extras aside. How many are left?","4 tables get 4 each. The remainder is 19 − 16 = 3.","Share 26 cakes equally among 6 tables. What is 26 % 6?","2","4","6","Each table gets 4. Subtract 6 × 4 from 26 to find the 2 left over."],
+ fs20:["Distance","Which is closer to 7 on a number line, 3 or 9?","The distances are |3 − 7| = 4 and |9 − 7| = 2, so 9 is closer.","Which value is closest to 12?","9","16","7","The distances from 12 are 3, 4 and 5 respectively for 9, 16 and 7."],
+ fs21:["Nearest neighbours","The target is 8. Sort 3, 7 and 11 by distance from it.","The gaps are 5, 1 and 3. From nearest to furthest the order is 7, 11, 3.","For target 10 and samples 1, 6, 9 and 12, which two are nearest?","9 and 12","6 and 9","6 and 12","The gaps for 9 and 12 are 1 and 2. The other gaps are 4 and 9."],
+ fs22:["Majority vote","Three equally weighted neighbours are lime, pear and lime. Which label wins?","Lime wins by two votes to one. Each neighbour has one vote.","Five equally weighted neighbours are pear, plum, plum, pear and plum. What is the prediction?","Plum","Pear","A tie","Plum has 3 votes. Pear has 2."],
+ fs23:["Checking predictions","A model predicts A, B, B. The actual labels are A, A, B. Which positions match?","Positions 1 and 3 match. At position 2 the model predicted B instead of A.","Predicted labels are A, B, A, B. Actual labels are B, B, A, A. How many match?","2","3","1","Only positions 2 and 3 match when compared in order."],
+ fs24:["Accuracy","A classifier gets 6 of 8 labels right. What is its accuracy?","Divide the correct count by all predictions. 6 ÷ 8 = 0.75, or 75%.","A model makes 3 mistakes in 15 predictions. What is its accuracy?","80%","20%","75%","12 of 15 predictions were correct. 3 ÷ 15 gives the error rate."],
+ fs30:["Packet order","Packets arrive as 3 (T), 1 (C), 2 (A). What word was sent?","Sequence numbers restore 1, 2, 3, giving CAT.","Packets arrive as 2 (U), 3 (N), 1 (S). What was sent?","SUN","UNS","NSU","Put S first, U second and N third using the sequence numbers."],
+ fs31:["Missing packets","Expect packets 1 to 4. You receive 4, 2, 1, 2. Which packet is missing?","Packet 3. A duplicate of 2 still contains the data for 2.","Expect 1 to 5. You receive 5, 1, 3, 3, 2. Which packet needs resending?","4","3","5","The distinct numbers are 1, 2, 3 and 5. Only 4 is absent."],
+ fs32:["Boolean OR","A light switches on if it is dark OR raining. It is bright and raining. What happens?","The light switches on. A single true condition is sufficient for OR.","An alert uses hot OR wet. In which case is the alert off?","Neither hot nor wet","Hot only","Both hot and wet","An OR expression is false only when both conditions are false."],
+ fs33:["Boolean AND","A rover moves if the path is clear AND the battery is charged. The path is clear but the battery is flat. Can it move?","No. Both conditions must hold at once.","A bonus requires a badge AND at least 5 stars. Who qualifies?","Badge and 5 stars","Badge and 4 stars","No badge and 8 stars","Exactly 5 meets the threshold. The badge is also required."],
+ fs34:["Data minimisation","A screen only needs to show a ferry’s next departure and pier. Should it display passenger names?","No. Names do not help travellers find the time or pier.","A board needs to show free seats per room. Which fields are enough?","Room and free seat count","Room and pupil names","Room, free seat count and phone numbers","A room identifier and the count answer the question without revealing contact details."],
+ fs40:["Multiplication","Five ferries have 6 seats each. How many seats are there?","There are five equal groups of six, giving 5 × 6 = 30.","Seven pods have 4 seats each. One pod closes. How many seats remain?","24","28","21","6 pods remain. Each holds 4, so 6 × 4 = 24."],
+ fs41:["Ceiling division","A ferry holds 6 people. How many trips carry 25 people?","4 trips carry 24. The last person needs a fifth trip.","Each pod holds 8 people. How many pods are needed for 32 people?","4","5","3","4 × 8 is exactly 32, so no extra pod is needed."],
+ fs42:["Combinations","Crates weigh 2, 3 and 5 kg. Which two make 7 kg if each can be used once?","2 + 5 = 7. Using the same crate twice is forbidden.","Crates weigh 2, 4 and 7 kg. Which selection makes 11 kg using each at most once?","4 + 7","2 + 2 + 7","2 + 4 + 7","4 + 7 fits. Repeating the 2 kg crate is invalid, and all three total 13."],
+ fs43:["Path costs","Two routes take 1 + 9 or 4 + 3 minutes. Which finishes sooner?","The totals are 10 and 7. The second route wins despite its longer first leg.","Route A takes 3 + 7 minutes. Route B takes 6 + 2. Which is quicker?","B by 2 minutes","A by 3 minutes","Both take 10 minutes","A takes 10 minutes and B takes 8. Compare the whole paths."],
+ fs44:["Median","Find the median of 8, 2, 5, 12 and 4.","Sort to get 2, 4, 5, 8, 12. The third value is 5.","Times are 7, 3, 6, 2 and 20. Replace 20 with 40. What is the new median?","6","7","40","The sorted times are 2, 3, 6, 7, 40. The middle value is unchanged."],
+ fs50:["Sampling","A game is designed for beginners and experts. What is missing from a trial with only experts?","Beginners may struggle with instructions that experts find obvious. Include both groups.","A reading app is for children and adults. Which trial includes both audiences?","Children and adults","Adult developers only","Children only","Testing with both audiences gives each a chance to reveal different problems."],
+ fs51:["Input validation","Whole-number ratings from 1 to 5 are valid. Which of 0, 1, 5 and 6 pass?","1 and 5 pass because both endpoints are included.","Allowed values are integers from 3 to 8 inclusive. Which pair is valid?","3 and 8","2 and 3","8 and 8.5","Both 3 and 8 are whole numbers within the allowed range."],
+ fs52:["Boundary tests","Valid integers are 3 to 8 inclusive. Which values straddle the lower boundary?","2 is just outside and 3 is just inside.","Valid integers are 10 to 20 inclusive. Which pair straddles the upper boundary?","20 and 21","19 and 20","9 and 10","20 must pass and 21 must fail at the upper boundary."],
+ fs53:["Debugging","A lamp should turn on at 5 or above. The code tests x > 5. Which input exposes the bug?","At 5, the intended result is on but the code returns off.","A bell should ring below 8. The code tests x <= 8. Which value gives a wrong result?","8","7","9","The test incorrectly accepts 8. The intended comparison is x < 8."],
+ fs54:["Usability testing","4 of 10 beginners finish unaided before a change and 7 of 10 after. How many more finish?","7 − 4 = 3 more. Both groups have 10 beginners.","6 of 10 finish before a change and 12 of 20 after. What happens to the completion rate?","It stays at 60%","It doubles","It falls to 30%","Both fractions simplify to 3 out of 5. The raw count rose with the group size."],
+ fr060:["Bubble sort · First pair","Sort 7, 3, 5 into ascending order. What happens at the first comparison?","7 is greater than 3. Swap them to get 3, 7, 5.","Start with 2, 8, 1. What is the list after just the first comparison?","2, 8, 1","2, 1, 8","1, 2, 8","Compare only 2 and 8. They are already in ascending order."],
+ fr061:["Bubble sort · Next pair","After the first swap, 6, 2, 4 becomes 2, 6, 4. Which values are compared next?","Move one position to the right in the updated list. Compare 6 and 4.","In ascending bubble sort, start with 9, 1, 5, 4. What is the second pair compared?","9 and 5","1 and 5","5 and 4","The first swap gives 1, 9, 5, 4. The next pair is at positions 2 and 3."],
+ fr062:["Bubble sort · One pass","Make one left-to-right ascending pass on 4, 3, 2. What happens?","Swap 4 with 3, then 4 with 2. The list is 3, 2, 4.","Make one ascending pass from left to right on 8, 5, 1, 3. What is the result?","5, 1, 3, 8","1, 3, 5, 8","5, 8, 1, 3","8 moves past 5, 1 and 3. One pass places the largest value at the end."],
+ fr050:["Binary search · First probe","Find 11 in 1, 3, 5, 7, 9, 11, 13. Which value do you probe first?","Start with the middle value 7. Three values lie on each side.","Find 2 in 2, 4, 6, 8, 10. Which value is probed first?","6","2","8","There are five values. The middle position is the third."],
+ fr051:["Binary search · Narrowing","Search 2, 4, 6, 8, 10, 12, 14 for 14. After testing 8, which value comes next?","Keep 10, 12, 14. Their middle value is 12.","Search 1, 3, 5, 7, 9, 11, 13 for 1. After testing 7, which value comes next?","3","1","5","Only 1, 3 and 5 remain. Probe the middle value 3."],
+ fr052:["Binary search · Stopping","Search 2, 4, 6 for 5. Probe 4, then 6. Why stop?","The target is greater than 4 and less than 6. There are no positions left between them.","Using inclusive bounds, low is 5 and high is 4. What happens next?","Report no match","Probe position 4","Start over","An inclusive range is empty when low exceeds high."],
+ fr070:["Queues · First in","A, B and C join a queue in that order. Who leaves first?","A joined earliest. A queue serves its front first.","D, E and F join in order. After one removal, who is at the front?","E","D","F","D leaves, so E is the earliest remaining arrival."],
+ fr071:["Stacks · Last in","Push A, B, C onto an empty stack. What comes off first?","C is on top because it was pushed last.","Push D, E and F in order. Pop twice. Which value remains?","D","E","F","F comes off first and E next, leaving D."],
+ fr072:["Queue updates","From front to back a queue is A, B, C. Remove once and add D. What remains?","A leaves at the front and D joins at the back, giving B, C, D.","The queue is X, Y, Z from front to back. Remove twice and add W. What remains?","Z, W","W, Z","X, W","Remove X and Y. Z stays at the front and W joins the back."],
+ fr100:["Spreadsheet formulas","B2 holds quantity and C2 holds unit price. How do you calculate cost?","Enter =B2*C2. The cell references let the result update when a value changes.","D5 holds hours and E5 holds pay per hour. Which formula calculates pay?","=D5*E5","=D5+E5","=D5/E5","Multiply hours by the hourly rate."],
+ fr101:["Relative references","Copy =B2*C2 down one row. What changes?","Both relative row numbers increase by one, giving =B3*C3.","Copy =C4*D4 down two rows. What does it become?","=C6*D6","=C5*D5","=E4*F4","Moving down two rows adds 2 to both row numbers. Columns stay the same."],
+ fr102:["Fixed references","A tax rate is in F1. How can a formula keep using that cell when copied in any direction?","Write $F$1 to fix both the column and row.","Copy =B3*$G$2 down two rows. Which formula results?","=B5*$G$2","=B5*$G$4","=B3*$G$2","B3 moves to B5. The dollar signs hold G2 fixed."],
+ fr200:["SQL · Filtering","Seat counts are 3, 5 and 7. Which pass WHERE seats >= 5?","5 and 7 pass. The comparison includes the limit.","Seat counts are 4, 6 and 9. Which pass WHERE seats > 6?","9 only","6 and 9","4 and 6","Strictly greater than excludes 6 itself."],
+ fr201:["SQL · Combining conditions","The filter is pier = 2 AND seats >= 4. Does a boat at pier 2 with 3 seats pass?","No. Its pier matches, but it has too few seats.","Which row passes pier = 3 AND seats >= 5?","Pier 3, 5 seats","Pier 3, 4 seats","Pier 2, 8 seats","Both comparisons must hold in the same row."],
+ fr202:["SQL · Ordering results","Pier 1 has boats with 9 and 4 seats. Pier 2 has a boat with 2. Filter to pier 1 and sort by seats ascending.","Keep 9 and 4, then sort to get 4, 9.","Pier 1 has 6 and 8. Pier 2 has 12. What does WHERE pier = 1 ORDER BY seats DESC return for seats?","8, 6","6, 8","12, 8, 6","The filter excludes 12. Descending order puts 8 first."],
+ fr210:["Web requests","A browser needs today’s menu from a server. What must happen before the server can reply?","The browser sends a request for the menu. The server uses that request to prepare the response.","Which order displays a fresh weather reading from a server?","Request → response → display","Display → response → request","Response → request → display","The request asks for data. The response provides it for display."],
+ fr211:["Reading a URL","In GET /rain?pier=2, which part selects pier 2?","The query parameter pier=2 supplies the number. The path is /rain.","In GET /trips?day=5, what is the path?","/trips","GET","day=5","GET is the method. The path comes before the question mark."],
+ fr212:["Local and shared data","A tablet saves a draft only in its local browser storage. Why is it missing on a second tablet?","Local storage belongs to that browser profile. No draft has been transferred.","What would let another device retrieve the same saved draft?","Sync it through a shared account","Increase the screen brightness","Refresh the second device without syncing","Sync transfers the draft to storage the other signed-in device can access."],
+ fr120:["Checking an AI claim","An AI tool says a bus is delayed. What could verify this?","Check a current operator update for that bus and route. Confident wording alone is weak evidence.","An AI tool says a library closes early today. What is the strongest evidence?","A dated notice from the library","A confident answer from the same tool","A timetable from last year","A current notice from the library directly addresses today’s hours."],
+ fr121:["Testing on new examples","A detector works on its daytime training photos. How could you check its performance at night?","Test on unseen labelled night photos so the lighting matches the intended use.","A model must recognise wet roads. Which test is most informative?","New labelled photos of wet and dry roads","Only its training photos","Only new photos of dry roads","Unseen examples of both conditions let you check misses and false alarms."],
+ fr122:["Missed positives","One of 10 plants is sick. A model calls every plant healthy. How many sick plants does it find?","Zero. It still gets 9 of 10 labels right because most plants are healthy.","3 of 30 plants are sick. The model predicts healthy every time. How many sick plants does it miss?","3","0","27","All 3 sick plants are missed. The 27 correct healthy predictions hide that failure."],
+ fr150:["Network sequence","A browser needs a server address for a new hostname. Which step can supply it?","A DNS lookup can return an IP address for the hostname.","For a fresh HTTPS visit over TCP with no cached address, which simplified order makes sense?","DNS lookup → connect → request → response","Request → response → DNS lookup → connect","Connect → response → request → DNS lookup","Resolve the address, establish the connection, then send the request and receive a response."],
+ fr191:["Accessible status messages","A red dot alone indicates that a task failed. How could you make this clearer?","Add a visible label such as “Try again” and an icon with a distinct shape.","Which design distinguishes saved and unsaved work without relying on colour?","Text labels and distinct icons","A red dot and a green dot","Two shades of blue","Words and shapes remain meaningful when colours are hard to distinguish."]
+};
+function together(code,back=null){
+ if(!Object.hasOwn(togetherCases,code))return classroom();
+ const [name,model,steps,question,answer,other,third,why]=togetherCases[code];
+ const host=panel(name,'ComputingSG World  /  Practise together');
+ pinRoute('together/'+code);focusClassTitle();
+ const box=add(host,'section','','together');
+ const bar=add(box,'div','','pairSteps');
+ const first=add(bar,'span','1   Think together'),second=add(bar,'span','2   Try on your own');
+ first.setAttribute('aria-current','step');
+ const card=add(box,'div','','pairCard');
+ add(card,'h3',model);
+ const reasoning=add(card,'div',steps,'pairReason');reasoning.hidden=true;
+ const reveal=button(card,'Show the reasoning',()=>{
+  reasoning.hidden=false;reveal.hidden=true;next.hidden=false;
+  next.focus()
+ },'pairGo');
+ const next=button(card,'Try a new question →',solo,'pairGo');
+ next.hidden=true;
+ add(box,'small','Practice only. Your answer stays here. Scheduled memory checks are unchanged.','pairNote');
+ if(back)button(box,back===myRevision?'← My revision':'← My assignments',back,'revReturn pairBack');
+ function solo(){
+  first.removeAttribute('aria-current');second.setAttribute('aria-current','step');
+  card.replaceChildren();
+  const heading=add(card,'h3',question);heading.tabIndex=-1;
+  const options=add(card,'div','','pairOptions');
+  const result=add(card,'div','','pairFeedback');result.setAttribute('role','status');
+  const choices=[answer,other,third];
+  for(let i=2;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [choices[i],choices[j]]=[choices[j],choices[i]]
+  }
+  const buttons=choices.map((value,i)=>{
+   const b=button(options,'',()=>choose(b,value),'pairChoice');
+   add(b,'span','ABC'[i]);add(b,'b',value);return b
+  });
+  const actions=add(card,'div','','pairActions');
+  const restart=button(actions,'Review the example',()=>together(code,back),'pairLink');
+  button(actions,'Open lesson →',()=>classLesson(decodeFollow(code).key),'pairLink');
+  heading.focus();$('modal').scrollTop=0;
+  let misses=0;
+  function choose(b,value){
+   const correct=value===answer;
+   b.disabled=true;
+   if(!correct&&++misses===1){
+    b.dataset.mark='miss';
+    result.textContent='Try again. Recall the first example. '+steps;
+    buttons.find(item=>!item.disabled).focus();return
+   }
+   for(const [i,item] of buttons.entries()){
+    item.disabled=true;
+    if(choices[i]===answer)item.dataset.mark='right'
+   }
+   result.dataset.done=correct?'yes':'no';
+   result.textContent=(correct?'Correct. ':'The answer is '+answer+'. ')+why;
+   restart.focus()
+  }
+ }
+}
 function recallCards(host,items=myRecall()){
  if(!items.length)return;
  const section=add(host,'section','','assignedRevision recallDeck');
  add(section,'h3','Memory checks');
  add(section,'p','Try from memory on days 1, 7 and 30. A hint or missed check brings the skill back tomorrow. Your teacher sees dates and results. Dates follow Singapore time.');
- const later=items.filter(x=>!x.ready);
+ const later=items.filter(x=>!x.ready&&!x.retry);
  const list=add(section,'details','','recallLater');
  add(list,'summary','Upcoming and completed ('+later.length+')');
  list.hidden=!later.length;
  for(const x of items){
-  const card=add(x.ready?section:list,'article','','recallCard');
+  const card=add(x.ready||x.retry?section:list,'article','','recallCard');
   card.dataset.code=x.code;
   add(card,'small',recallSummary(x));
   add(card,'b',(x.realm>=0?missionLabel(x.realm)+' · ':'Follow-up · ')+followFocus(x,lookup[x.key][2]));
   if(x.ready)button(card,'Start memory check '+x.step+' →',()=>runFollow(x),'revFollow startRecall');
   else if(x.count===3)add(card,'p','You recalled this across three separate checks. Explain your approach to someone else.');
-  if(x.retry)button(card,'Revisit the lesson →',()=>lesson(x.key),'revReturn recallLesson')
+  if(x.retry){
+   button(card,'Practise with an example →',()=>together(togetherCode(x),location.hash==='#revision'?myRevision:myTasks),'revFollow recallPractice');
+   button(card,'Revisit the lesson →',()=>lesson(x.key),'revReturn recallLesson')
+  }
  }
  section.append(list)
 }
@@ -4335,6 +4480,7 @@ function openRoute(){
  if(regatta)return riverRace(+regatta[1]-1);
  const delivery=/^orchid-relay\/([1-6])$/.exec(route);
  if(delivery)return relayVisit(+delivery[1]-1);
+ if(route.startsWith('together/'))return together(route.slice(9));
  if(route==='revision')return myRevision();
  if(route==='assignments')return myTasks();
  if(route==='sync')return cloudPanel();
@@ -4383,7 +4529,7 @@ function openRoute(){
  }
 
  const index=routeNames.indexOf(location.hash.slice(1));
- if(index>=0){if($('modal').matches('.tracing,.rescuing,.expedition')||$('modal').querySelector('.xIndex,.lfChart,.sigList,.classGroup,.ptBox,.syncBox'))$('modal').close();if(inFlight)landAt(index);else show(index)}
+ if(index>=0){if($('modal').matches('.tracing,.rescuing,.expedition')||$('modal').querySelector('.xIndex,.lfChart,.sigList,.classGroup,.ptBox,.syncBox,.together'))$('modal').close();if(inFlight)landAt(index);else show(index)}
 }
 window.addEventListener('hashchange',openRoute);
 const clues=[

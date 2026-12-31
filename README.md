@@ -34,6 +34,14 @@ Open **Practise together** in Retention support to find two or more students wor
 
 Groups follow the current retention filter and include secondary recommendations. They exclude duplicate seats and access checks. Each seat appears once per skill. A group disappears when fewer than two distinct seats qualify. The dashboard builds these groups locally without creating assignments or saving a group roster.
 
+### Guided practice
+
+From **Retention support**, open **Guided practice** or use **Copy practice link** for a group or a single recommendation. Try [integer division](https://computing.sg/world/#together/fs13) or [fixed spreadsheet references](https://computing.sg/world/#together/fr102). These public links identify only the practice skill. Share the link instead of projecting the teacher dashboard.
+
+Ask learners to predict an answer before revealing the worked example. Then let them answer a different question on their own. A first miss brings back the example. After a second miss the activity explains the solution. There are 30 pairs for realm stages and 23 for additional Signal Run skills.
+
+Students can open **Practise with an example** from a pending retry in My assignments or My revision. The practice result stays on the current screen. It does not change badges, assigned follow-ups or memory checks. Use the scheduled independent check to see whether students retained the skill.
+
 ### Automatic memory checks
 
 After a class assignment earns a badge or a teacher-assigned follow-up passes independently, the next student sync starts a schedule. Previously completed work starts on first sync with this release. Students see due checks first in **My assignments** and **My revision**. The schedule is in-app only. Keep World open until results sync.
