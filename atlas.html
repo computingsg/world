@@ -842,6 +842,17 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 @media(max-width:760px){.wmDeck>section+section{margin-top:15px}.wmDeck .xIndex{grid-template-columns:repeat(2,minmax(0,1fr))}.wmDeck .xCard{font-size:14px;padding:9px}}
 .libFilters{display:flex;gap:7px;margin-bottom:10px}.libFilters select{min-width:0;flex:1;font:inherit;font-size:14px;color:inherit;background:white;border:1px solid #bdd4d6;border-radius:12px;padding:10px}.libFilters button,.libSave{font-size:14px;color:#136b6b;border:1px solid #b2d4cd;padding:8px;border-radius:12px}
 .libFilters [aria-pressed=true],.libSave[aria-pressed=true]{background:#114b54;color:#fff}.libRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;margin:7px 0}.libRow .resource{margin:0;overflow-wrap:anywhere}.libSave{min-width:45px;font-size:21px}.libStatus{font-size:13px;color:#47647a;display:block;margin-bottom:7px}.libMore{width:100%;padding:12px;background:#d5f4ee;border-radius:14px}.libHome{margin:0 0 10px;width:100%;padding:11px;border-radius:14px;background:#182047;color:#fff;text-align:center}.libHome:hover{background:#174760}
+#modal:has(.ptBox){width:min(510px,94vw);margin:auto;max-height:94dvh}
+.ptBox{font-size:15px}.ptBox h3{font-size:17px;margin:15px 0 5px}.ptBox p{margin:10px 0}
+.ptBox .classGoal{gap:9px}.ptDownload{background:#ffdb75;color:#132647;padding:11px 14px;border-radius:14px;justify-self:start}
+.ptBox .ptInput{font-size:14px;display:block;min-width:0;width:100%;margin:9px 0;padding:9px;border:1px dashed #46817c}
+.ptInput::file-selector-button{font:inherit;font-weight:700;padding:9px;border:0;background:#116257;color:white;border-radius:9px;cursor:pointer}
+.ptTable{width:100%;text-align:right;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ptTable th:first-child{text-align:left}.ptTable td,.ptTable th{padding:5px;border-bottom:1px solid #cfdfd9}
+.ptTable thead{background:#143950;color:white}.ptGain td:last-child{background:#d4f5dd;color:#135543;font-weight:800}
+.ptChoice{display:flex;align-items:center;gap:10px;font-weight:700}.ptBox .ptChoice input{margin:0;width:20px;height:20px;flex-shrink:0}
+.ptBox .ptStatus:not(:empty){padding:12px;background:#fff0bc;border-radius:12px;color:#563817}
+.ptBox .ptStatus:empty{margin:0}.ptBox .nodeButtons{align-items:center;gap:8px}.ptBox .ptConfirm{font-size:15px;padding:12px}
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
 <header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>ComputingSG</small>Atlas</div></div>
@@ -954,7 +965,7 @@ function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopM
  if(location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
- if(['#lumi','#world-map','#library'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
+ if(['#lumi','#world-map','#library','#passport','#transfer'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
  haltBoat();
  $('modalTitle').textContent=title;$('tag').textContent=tag;$('inside').replaceChildren();$('modal').scrollTop=0;
  if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0;
@@ -2587,6 +2598,7 @@ $('mapBtn').onclick=topicMap;
 // A queued close event can arrive after a new deep link. Clear the route
 // synchronously on browsers with dialog beforetoggle support.
 function leavePanel(){
+ const transfer=$('inside').querySelector('.ptBox');if(transfer)transfer.remove();
  const note=$('inside').querySelector('.classNote');if(note)note.value='';
  stopMission();stopRescue();stopTrace();stopTour();pinRoute(inFlight?'fly':routeNames[current]);selectedTopic='';
  if(readAloud)window.speechSynthesis?.cancel()
@@ -2625,9 +2637,236 @@ function lockerGame(){
  },'door');
  button(p,'Hide it again',lockerGame,'skip');if(islands[0][9].length)resource(p,islands[0][9].find(r=>r[0]==='h2book/ch07/')||islands[0][9][0])
 }
+const passportKey='atlas-flight-v2';const beacons=new Set();
+try{JSON.parse(localStorage.getItem(passportKey)||'[]').forEach(n=>{if(Number.isInteger(n)&&islands[n])beacons.add(n)})}catch{}
+let refreshLights=()=>{};
+// A versioned list of learning records. No arbitrary storage keys, source code or free text.
+const passportLimit=256*1024;
+function checkPassport(d,paths){
+ const valid=ok=>{if(!ok)throw Error('Invalid passport')};
+ function exact(obj,keys){
+  valid(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>Object.hasOwn(obj,k)))
+ }
+ const int=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;
+ const list=(a,n,fn)=>Array.isArray(a)&&a.length===n&&a.every(fn);
+ const unique=(a,max,fn)=>Array.isArray(a)&&a.length<=max&&a.length===new Set(a).size&&a.every(fn);
+ exact(d,'format version stamps fields finds lights visited trail saved lumi rescue journey lanterns flight mail labs relay river'.split(' '));
+ valid(d.format==='ComputingSG World'&&d.version===1);
+ for(const a of [d.stamps,d.fields,d.finds,d.lights])valid(unique(a,6,i=>int(i,5)));
+ const m=d.lumi;
+ exact(m,['solved','again','last','path','signals']);
+ for(const a of [m.solved,m.again,d.visited])valid(unique(a,topics.length,topicKey));
+ valid(unique(m.path,8,topicKey)&&unique(d.trail,8,topicKey)&&(m.last===''||topicKey(m.last)));
+ valid(unique(d.saved,3000,s=>typeof s==='string'&&s.length<=512&&/^[a-zA-Z0-9_./#-]*$/.test(s)));
+ exact(m.signals,signalKeys);
+ for(const k of signalKeys){
+  const r=m.signals[k];
+  exact(r,['bits','retry','turn','level','due']);
+  valid(int(r.bits,7)&&int(r.retry,7)&&int(r.turn,2999)&&int(r.level,3)&&int(r.due,8640000000000000-1));
+  valid(r.bits===7&&!r.retry?r.due>0&&r.level>0:!r.due&&!r.level)
+ }
+ exact(d.rescue,['level','launched']);
+ valid(int(d.rescue.level,5)&&typeof d.rescue.launched==='boolean');
+ valid(list(d.journey,6,v=>int(v,31))&&d.journey[0]===0&&int(d.lanterns,63));
+ const f=d.flight;
+ exact(f,['seed','tries','queue']);
+ valid(list(f.seed,6,n=>int(n,2))&&unique(f.queue,6,n=>int(n,5))&&
+  list(f.tries,6,(n,i)=>int(n,1000000)&&(n>0||f.queue.includes(i))));
+ exact(d.mail,['done','programs']);
+ valid(int(d.mail.done,63)&&list(d.mail.programs,6,(s,i)=>typeof s==='string'&&s.length<=mailRoutes[i].size&&!/[^URDL]/.test(s)));
+ valid(unique(d.labs,3,k=>typeof k==='string'&&Object.hasOwn(crossings,k)));
+ const a=d.relay,b=d.river;
+ exact(a,['stage','round','blooms','retry']);
+ valid(int(a.stage,6)&&int(a.round,2)&&int(a.blooms,6)&&a.blooms>=a.stage&&int(a.retry,Math.min(63,(2<<a.stage)-1)));
+ exact(b,['races','python','search','trip','step','retry','won']);
+ valid(int(b.races,7)&&typeof b.python==='boolean'&&int(b.search,63)&&int(b.trip,2)&&int(b.step,6)&&
+  int(b.retry,Math.min(63,(2<<b.step)-1))&&int(b.won,7)&&(b.step!==6||!!(b.won&(1<<b.trip))));
+ return {...d,saved:d.saved.filter(path=>paths.has(path))}
+}
+function combinePassports(a,b,useFileTrail=false){
+ const union=(x,y)=>[...new Set([...x,...y])];
+ const out={...a};
+ for(const key of ['stamps','fields','finds','lights','visited','saved','labs'])out[key]=union(a[key],b[key]);
+ if(!a.trail.length||useFileTrail)out.trail=b.trail;
+ const x=a.lumi,y=b.lumi,signals={};
+ for(const k of signalKeys){
+  const l=x.signals[k],r=y.signals[k],bits=l.bits|r.bits,retry=l.retry|r.retry;
+  // Preserve unresolved hints. Where two partial histories complete a set,
+  // queue an independent review immediately rather than awarding a long interval.
+  const due=bits===7&&!retry;
+  const candidates=[l,r].filter(v=>v.due).sort((u,v)=>u.due-v.due);
+  signals[k]={bits,retry,turn:Math.max(l.turn,r.turn),level:due?(candidates[0]?.level||1):0,due:due?(candidates[0]?.due||Date.now()):0}
+ }
+ const resume=(!x.last||useFileTrail)&&y.last?y:x;
+ out.lumi={solved:union(x.solved,y.solved),again:union(x.again,y.again),last:resume.last,path:resume.path,signals};
+ out.rescue={level:Math.max(a.rescue.level,b.rescue.level),launched:a.rescue.launched||b.rescue.launched};
+ out.journey=a.journey.map((mask,i)=>mask|b.journey[i]);
+ out.lanterns=a.lanterns|b.lanterns;
+ out.mail={done:a.mail.done|b.mail.done,programs:a.mail.programs.map((s,i)=>s||b.mail.programs[i])};
+ const f=a.flight,g=b.flight;
+ if(!f.tries.some(Boolean))out.flight=g;
+ else if(f.seed.every((n,i)=>n===g.seed[i])){
+  out.flight={seed:f.seed,queue:f.queue.filter(i=>g.queue.includes(i)),tries:f.tries.map((n,i)=>
+   f.queue.includes(i)===g.queue.includes(i)?Math.max(n,g.tries[i]):f.queue.includes(i)?g.tries[i]:n)}
+ }else if(g.queue.length<f.queue.length)out.flight=g;
+ const ar=a.relay,br=b.relay,av=a.river,bv=b.river;
+ // Keep an active replay over a completed, different route.
+ const active=(s,t)=>s===6?t>0&&t<6:t>s&&(s===0||t<6);
+ out.relay={...((ar.round===br.round?br.stage>ar.stage:active(ar.stage,br.stage))?br:ar),blooms:Math.max(ar.blooms,br.blooms)};
+ if(ar.round===br.round)out.relay.retry=ar.retry|br.retry;
+ out.river={...((av.trip===bv.trip?bv.step>av.step:active(av.step,bv.step))?bv:av),
+  races:av.races|bv.races,search:av.search|bv.search,won:av.won|bv.won,python:av.python||bv.python};
+ if(av.trip===bv.trip)out.river.retry=av.retry|bv.retry;
+ return out
+}
+function writePassport(storage,entries){
+ const previous=entries.map(([key])=>[key,storage.getItem(key)]);
+ let written=0;
+ try{
+  for(const [key,value] of entries){storage.setItem(key,JSON.stringify(value));written++}
+ }catch(error){
+  while(written){
+   const [key,value]=previous[--written];
+   if(value===null)storage.removeItem(key);else storage.setItem(key,value)
+  }
+  throw error
+ }
+}
+
+function passportData(){
+ const lumi={solved:[...solved],again:[...again],last:lastTopic,path:lastPath,signals:readSignals(signalBook)};
+ return {format:'ComputingSG World',version:1,stamps:[...marks],fields:[...medals],finds:[...found],lights:[...beacons],
+  visited:[...visited],trail:trail.slice(),saved:[...bookmarks],lumi,rescue:{level:rescueLevel,launched:rescued},
+  journey:journey.slice(),lanterns:litStops,flight:round,mail:mailLog,labs:Object.keys(crossings).filter(k=>crossings[k].won),relay,river:riverBook}
+}
+function passportEntries(d){
+ return [['atlas-v1',d.stamps],['atlas-labs-v1',d.fields],['atlas-secret-v1',d.finds],[passportKey,d.lights],
+  ['atlas-learn-v2',d.visited],['atlas-route-v2',d.trail],[bookmarkKey,d.saved],[lumiKey,{...d.lumi,resting}],
+  [rescueKey,d.rescue],[missionKey,d.journey],[lightKey,d.lanterns],[returnKey,d.flight],[mailKey,d.mail],
+  [relayKey,d.relay],[voyageKey,d.river],...Object.entries(crossings).map(([k,g])=>[g.key,Number(d.labs.includes(k))])]
+}
+let otherPassport=false;
+window.addEventListener('storage',e=>{
+ if(e.key===null||passportEntries(passportData()).some(([key])=>key===e.key))otherPassport=true
+});
+function applyPassport(d){
+ writePassport(localStorage,passportEntries(d));
+ for(const [set,values] of [[marks,d.stamps],[medals,d.fields],[found,d.finds],[beacons,d.lights],[visited,d.visited],
+  [solved,d.lumi.solved],[again,d.lumi.again],[bookmarks,d.saved]]){
+  set.clear();for(const v of values)set.add(v)
+ }
+ lastTopic=d.lumi.last;lastPath=d.lumi.path;trail=d.trail;signalBook=d.lumi.signals;
+ rescueLevel=d.rescue.level;rescued=d.rescue.launched;
+ journey.splice(0,6,...d.journey);litStops=d.lanterns;round=d.flight;mailLog=d.mail;relay=d.relay;riverBook=d.river;
+ for(const [k,g] of Object.entries(crossings)){g.won=d.labs.includes(k);g.stored=true}
+ localOnly=false;libraryLocal=rescueStored=journeyStored=lightStored=roundStored=mailStored=relayStored=riverStored=true;
+ $('badge').textContent=marks.size+' / 6';syncLumi();refreshGarden();refreshLights()
+}
+function passportStats(d){
+ const count=n=>n.toString(2).split('1').length-1;
+ return [
+  ['Guide stamps',d.stamps.length],['Realm badges',Number(d.rescue.launched)+d.journey.filter(n=>n===31).length],
+  ['Realm stages',(d.rescue.launched?5:d.rescue.level)+d.journey.reduce((n,v)=>n+count(v),0)],
+  ['Topic stars',d.lumi.solved.length],['Signal Run',signalKeys.reduce((n,k)=>n+count(d.lumi.signals[k].bits),0)],
+  ['First flight',count(d.lanterns)],['Return flight',6-d.flight.queue.length],['Night Mail',count(d.mail.done)],
+  ['Python badges',d.labs.length],['River journey',voyageStatus(d.river,d.relay).count],
+  ['Saved pages',d.saved.length],['Hidden finds',d.finds.length],['Flight lights',d.lights.length],['Field missions',d.fields.length]
+ ]
+}
+function passportSummary(){
+ const label=(n,name)=>n+' '+name+(n===1?'':'s');
+ return [label(marks.size,'stamp'),label(solved.size,'star'),label(signalTotal(),'checkpoint')].join('   ·   ')
+}
+function passportTransfer(){
+ const p=panel('Take your progress','ComputingSG  /  My passport');pinRoute('transfer');focusClassTitle();
+ const box=add(p,'div','','ptBox'),paths=new Set(catalogue.map(r=>r.path));
+ const status=add(box,'p','','ptStatus');status.setAttribute('role','status');
+ function notice(text){status.textContent=text;status.scrollIntoView({block:'nearest'})}
+ const card=add(box,'section','','classGoal');
+ add(card,'small','01   ·   ON THIS DEVICE');
+ add(card,'b',passportSummary());
+ add(card,'div','Save a passport file and take it to your other device. Keep it private on shared computers.');
+ button(card,'Download passport',()=>{
+  try{
+   const data=checkPassport(passportData(),paths);
+   const file=new Blob([JSON.stringify(data)],{type:'application/json'});
+   if(file.size>passportLimit)throw Error('size');
+   const link=add(card,'a','');link.href=URL.createObjectURL(file);
+   link.download='ComputingSG-passport-'+new Date().toISOString().slice(0,10)+'.json';
+   link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+   notice('Check Downloads for your ComputingSG passport file.')
+  }catch{notice('Could not create a passport. Your progress is unchanged.')}
+ },'ptDownload');
+ add(box,'p','Includes your trail, saved pages, Lumi reviews, missions and Night Mail arrows. Excludes typed answers, Python drafts and audio.');
+ add(box,'h3','02   ·   On the other device');
+ add(box,'p','Open ComputingSG World → My passport → Take your progress. Choose your own JSON file and review the changes before combining.');
+ const input=add(box,'input','','ptInput');input.type='file';input.accept='.json,application/json';input.setAttribute('aria-label','Choose passport file');
+ const area=add(box,'div','','ptPreview');
+ let request=0;
+ input.onchange=async()=>{
+  const seq=++request,file=input.files[0];
+  area.replaceChildren();notice('');
+  if(!file)return;
+  if(file.size>passportLimit){notice('That file is too large. Choose a passport under 256 KB.');return}
+  try{
+   const raw=JSON.parse(await file.text());
+   if(seq!==request||!box.isConnected||!$('modal').open)return;
+   const incoming=checkPassport(raw,paths),local=checkPassport(passportData(),paths);
+   const skipped=raw.saved.length-incoming.saved.length;
+   const merged=combinePassports(local,incoming);
+   add(area,'h3','Preview');
+   const table=add(area,'table','','ptTable');
+   table.setAttribute('aria-label','Progress before and after combining');
+   const head=add(table,'thead',''),titles=add(head,'tr','');
+   for(const title of ['Progress','Here','File','After'])add(titles,'th',title).scope='col';
+   const rows=add(table,'tbody',''),before=passportStats(local),fileStats=passportStats(incoming);
+   passportStats(merged).forEach(([label,total],i)=>{
+    const row=add(rows,'tr','');add(row,'th',label).scope='row';
+    for(const n of [before[i][1],fileStats[i][1],total])add(row,'td',n);
+    if(total>before[i][1])row.className='ptGain'
+   });
+   if(skipped)add(area,'p',skipped+' saved page(s) no longer in the library will be skipped.');
+   const names=keys=>keys.map(k=>lookup[k][2]).join(' → ')||'No trail';
+   add(area,'p','Your trail · '+names(local.trail));
+   add(area,'p','File trail · '+names(incoming.trail));
+   let prefer;
+   if(local.trail.length&&incoming.trail.length&&local.trail.join()!==incoming.trail.join()){
+    const label=add(area,'label','','ptChoice');
+    prefer=add(label,'input','');prefer.type='checkbox';label.append('Use the file’s trail and resume point instead of mine')
+   }
+   add(area,'p','Awards and saved pages are combined. Unfinished retries stay on your list. If two rounds differ, one round continues. Existing arrow sequences stay here.');
+   if(resting)add(area,'p','Lumi will stay asleep. Wake Lumi to track new answers.');
+   const actions=add(area,'div','','nodeButtons');
+   button(actions,'Combine progress',()=>{
+    if(otherPassport){notice('Progress changed in another tab. Reload the page before combining.');return}
+    try{
+     const result=checkPassport(combinePassports(local,incoming,prefer?.checked),paths);
+     applyPassport(result)
+    }catch{notice('Could not save in this browser. Check available storage and keep your file.');return}
+    box.replaceChildren();
+    const done=add(box,'div','','classGoal ptDone');
+    add(done,'small','PASSPORT SAVED');add(done,'b','Welcome back to ComputingSG World');
+    add(done,'div',passportSummary());
+    const [label,go]=nextWorldStep();
+    const next=button(box,label+' →',go,'askPrompt');
+    if(trail.length)button(box,'My trail →',trailPage,'choice');
+    button(box,'View my passport',passport,'lumiText');
+    $('modal').scrollTop=0;next.focus({preventScroll:true})
+   },'cta gold ptConfirm');
+   button(actions,'Cancel',passportTransfer,'chip ptCancel');
+   area.tabIndex=-1;area.focus({preventScroll:true});area.scrollIntoView({block:'start'})
+  }catch{
+   if(seq===request&&box.isConnected){area.replaceChildren();notice('This is not a supported ComputingSG passport. Choose the original JSON download. Nothing changed.')}
+  }
+ };
+ button(box,'Back to my passport',passport,'lumiText')
+}
+
 function passport(){
  let p=panel('My passport',marks.size+' of 6 stamps');add(p,'p',marks.size===6?'You’ve explored every realm. Try a guide’s recommended activity next.':'Solve a guide’s challenge to collect a stamp. Progress stays in this browser when storage is available.');
- let lights=0;try{lights=new Set(JSON.parse(localStorage.getItem('atlas-flight-v2')||'[]')).size}catch{}
+ pinRoute('passport');
+ button(p,'Take your progress →',passportTransfer,'askPrompt ptOpen');
+ const lights=beacons.size;
  add(p,'p','Flight lights · '+lights+' / 6. Tap Fly to steer the bumboat between ports.');
  if(rescued)add(p,'div','✦   Orchid Rescue   ·   Pilot badge','rBadge');
  missionList(p);mailEntry(p);
@@ -2719,7 +2958,8 @@ function classroom(){
  add(p,'p','Pick a lesson to share. Predict together, tackle three checkpoints, then explain one answer in your own words.','message');
  const bar=add(p,'div','','nodeButtons');
  button(bar,'World map',worldMap,'chip');
- if(!resting)button(bar,'Download my progress',()=>{
+ button(bar,'Transfer progress',passportTransfer,'chip');
+ if(!resting)button(bar,'Download practice report',()=>{
   const plan=signalPlan(signalBook,Date.now());
   saveText('progress',['ComputingSG World · My practice',new Date().toLocaleDateString('en-SG'),
    'Self-study record from this browser. A retry means a clue was used or an answer missed.',
@@ -2963,6 +3203,8 @@ function openRoute(){
  if(regatta)return riverRace(+regatta[1]-1);
  const delivery=/^orchid-relay\/([1-6])$/.exec(route);
  if(delivery)return relayVisit(+delivery[1]-1);
+ if(route==='passport')return passport();
+ if(route==='transfer')return passportTransfer();
  if(route==='classroom')return classroom();
  const cls=/^classroom\/([a-z]+)(?:\/([1-3]))?$/.exec(route);
  if(cls&&topicKey(cls[1]))return cls[2]?signalOpen(cls[1],Number(cls[2])-1,true):classLesson(cls[1]);
@@ -3006,7 +3248,7 @@ function openRoute(){
  }
 
  const index=routeNames.indexOf(location.hash.slice(1));
- if(index>=0){if($('modal').matches('.tracing,.rescuing,.expedition')||$('modal').querySelector('.xIndex,.lfChart,.sigList,.classGroup'))$('modal').close();if(inFlight)landAt(index);else show(index)}
+ if(index>=0){if($('modal').matches('.tracing,.rescuing,.expedition')||$('modal').querySelector('.xIndex,.lfChart,.sigList,.classGroup,.ptBox'))$('modal').close();if(inFlight)landAt(index);else show(index)}
 }
 window.addEventListener('hashchange',openRoute);
 const clues=[
@@ -5841,6 +6083,8 @@ function voicePanel(){haltBoat();
  if($('modal').open&&document.querySelector('.rfChoices'))$('tips').textContent='Try “option two” or “next stop”.';
  if($('modal').open&&document.querySelector('.sigDeck'))$('tips').textContent='Try “option two”, “check answer”, “reset”, “hint”, “next stage” or “all signals”.';
  if($('modal').open&&document.querySelector('.sigList'))$('tips').textContent='Try “signal one” through “signal twenty two”.';
+ if($('modal').open&&document.querySelector('.ptOpen'))$('tips').textContent='Try “transfer progress”, “world map” or “missions”.';
+ if($('modal').open&&document.querySelector('.ptBox'))$('tips').textContent='Choose a passport file on this device, or say “my passport” to go back.';
  if($('modal').open&&document.querySelector('.classRow'))$('tips').textContent='Say “lesson” and the topic, such as “lesson recursion”.';
  if($('modal').open&&document.querySelector('.classSheet'))$('tips').textContent='Try “start lesson”, “exit ticket” or “classroom”.';
  if($('modal').open&&document.querySelector('.relayDeck'))$('tips').textContent='Try “answer seven”, “check answer”, “hint”, “next stop” or “cargo log”.';
@@ -5927,6 +6171,7 @@ function execute(text){
  }
  if(/^(next|next island|next realm|go forward)$/.test(word))return act(()=>show(current+1));
  if(/^(back|previous|previous realm|go back)$/.test(word))return act(()=>show(current-1));
+ if(/^(transfer progress|take my progress|transfer passport)$/.test(word))return act(passportTransfer);
  if(/^(passport|my passport|show passport)$/.test(word))return act(passport);
  if(/^(hidden singapore|secret|look closer)$/.test(word))return act(discover);
  if(/^(close|cancel|exit)$/.test(word))return act(()=>{});
@@ -6298,8 +6543,7 @@ for(const land of lands)land.traverse(o=>{
  if(distant.has(geo))lod.push([o,geo,distant.get(geo)])
 });
 function flightDetail(active){for(let [mesh,full,small] of lod)mesh.geometry=active?small:full}
-const passportKey='atlas-flight-v2';const beacons=new Set();
-try{JSON.parse(localStorage.getItem(passportKey)||'[]').forEach(n=>{if(Number.isInteger(n)&&islands[n])beacons.add(n)})}catch{}
+refreshLights=updateStars;
 let manual=new Set(),spacePorts=[],dest=null,selected=-1,docking=-1,flightTime=0,arrival=0,velocity=new V(),aim=new V(),courseDir=0;
 let lastFacing=0,pressPoint=null,launchRealm=0,following=false,chase=0;
 $('follow').onclick=()=>{following=!following;$('follow').textContent=following?'Overview':'Follow';first=true};

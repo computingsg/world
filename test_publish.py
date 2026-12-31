@@ -11,6 +11,65 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_passport_validation_and_merge(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const passportLimit='):page.index('function passportData()')]
+        script="""
+const assert=require('node:assert/strict');
+const signalKeys=['python','testing'],topics=signalKeys,topicKey=k=>topics.includes(k);
+const mailRoutes=Array(6).fill({size:4}),crossings={tides:{}},paths=new Set(['','ctva/']);
+"""+model+"""
+const blank=()=>({bits:0,retry:0,level:0,due:0,turn:0});
+const a={format:'ComputingSG World',version:1,stamps:[0],fields:[],finds:[],lights:[2],visited:[],
+ trail:['python'],saved:['','gone/'],labs:[],lanterns:1,journey:[0,1,4,7,0,0],rescue:{level:1,launched:false},
+ lumi:{solved:[],again:['testing'],last:'python',path:['python'],signals:{python:{...blank(),bits:3},testing:{...blank(),retry:2}}},
+ flight:{seed:[0,0,0,0,0,0],queue:[1,2,3,4,5],tries:[1,0,0,0,0,0]},mail:{done:0,programs:['R','','','','','']},
+ relay:{stage:2,round:0,blooms:2,retry:1},river:{races:1,python:false,search:4,won:0,step:2,trip:1,retry:0}};
+assert.deepEqual(checkPassport(a,paths).saved,['']);
+for(const mutate of [
+ d=>d.version++,d=>d.storage={},d=>d.saved=[3],d=>d.stamps=[false],d=>d.finds=[6],
+ d=>d.fields=[1,1],d=>d.journey[1]=32,d=>d.trail=['__proto__'],d=>d.lumi.solved=['constructor'],
+ d=>d.lumi.signals.python.retry=8,d=>d.lumi.signals.testing.due=100,d=>d.lumi.signals.testing.level=3,
+ d=>d.flight.tries[0]=0,d=>d.flight.tries[3]=Number.MAX_SAFE_INTEGER,d=>d.mail.programs[2]='print(1)',
+ d=>d.relay.blooms=0,d=>d.river.retry=63,d=>d.labs=['echo'],d=>d.river.step=6
+]){
+ const t=structuredClone(a);mutate(t);assert.throws(()=>checkPassport(t,paths))
+}
+const b=structuredClone(a);
+b.lumi.signals.python.bits=4;b.lumi.signals.testing.bits=1;b.lumi.signals.testing.retry=0;
+b.lumi.solved=['testing'];b.trail=['testing'];b.lanterns=6;b.relay={stage:4,round:0,blooms:4,retry:4};
+b.river.races=2;b.river.won=1;b.river.python=true;b.journey[1]=4;
+b.flight.queue=[0,2,3,4,5];b.flight.tries=[0,1,0,0,0,0];
+const c=checkPassport(combinePassports(a,b),paths);
+assert.equal(c.lumi.signals.python.bits,7);assert(c.lumi.signals.python.due<=Date.now());
+assert.equal(c.lumi.signals.testing.retry,2);assert.equal(c.lumi.signals.testing.due,0);
+assert.deepEqual(c.flight.queue,[2,3,4,5]);assert.deepEqual(c.flight.tries,[1,1,0,0,0,0]);
+assert.deepEqual(c.trail,a.trail);assert.deepEqual(combinePassports(a,b,true).trail,b.trail);
+assert.equal(c.journey[1],5);assert.equal(c.relay.retry,5);assert.equal(c.lanterns,7);
+assert.equal(c.river.races,3);assert.equal(c.river.won,1);assert(c.river.python);
+assert.deepEqual(combinePassports(c,c),c);
+b.lumi.signals.python={bits:7,retry:0,turn:2,level:3,due:900};
+a.lumi.signals.python={bits:7,retry:0,turn:1,level:1,due:400};
+assert.equal(combinePassports(a,b).lumi.signals.python.due,400);
+"""
+        subprocess.run(['node'],input=script.encode('utf8'),check=True)
+
+    def test_passport_failed_write_rolls_back(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        script=page[page.index('function writePassport('):page.index('function passportData()')]+"""
+const assert=require('node:assert/strict');
+const values=new Map([['a','saved'],['z','untouched']]);
+const storage={
+ getItem:k=>values.get(k)??null,
+ setItem:(k,v)=>{if(k==='c')throw Error('quota');values.set(k,v)},
+ removeItem:k=>values.delete(k)
+};
+assert.throws(()=>writePassport(storage,[['b',1],['a',2],['c',3]]),/quota/);
+assert.deepEqual([...values],[['a','saved'],['z','untouched']]);
+"""
+        subprocess.run(['node'],input=script.encode('utf8'),check=True)
+
+
     def test_release_waits_for_both_snapshots(self):
         smoke=(p.ROOT/'world-smoke.cjs').read_text(encoding='utf8')
         probe=smoke[smoke.index('async function waitForRelease'):smoke.index('async function live()')]

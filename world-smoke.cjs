@@ -7,6 +7,62 @@ const home=local?'http://127.0.0.1:8123/':'https://computing.sg/world/';
 const projects=JSON.parse(fs.readFileSync('public-projects.json'));
 const errors=[];
 let page;
+async function passportCheck(browser,url,width=390){
+ const open=async()=>{
+  const p=await browser.newPage({viewport:{width,height:760},reducedMotion:'reduce'});
+  p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(url+'#passport');await p.click('.ptOpen');await p.waitForSelector('.ptInput');
+  return p
+ };
+ const read=p=>p.evaluate(()=>passportData());
+ const download=async p=>{
+  const [file]=await Promise.all([p.waitForEvent('download'),p.click('.ptDownload')]);
+  return fs.readFileSync(await file.path())
+ };
+ const source=await open(),dest=await open();
+ try{
+  await source.evaluate(()=>{
+   marks.add(3);beacons.add(2);medals.add(1);found.add(4);litStops=3;journey[4]=7;
+   trail=['steps','python'];solved.add('python');again.add('loops');visited.add('data');lastTopic='python';lastPath=trail.slice();
+   signalBook.sql=markSignal(null,1,false,Date.now());
+   for(let j=0;j<3;j++)signalBook.python=markSignal(signalBook.python,j,true,Date.now());
+   mailLog.done=1;mailLog.programs[0]='R';crossings.echo.won=true;bookmarks.add(catalogue[0].path);
+   riverBook=voyageRead({search:3,python:true,step:2});relay=relayRead({stage:4});
+   round.queue.shift();round.tries[0]=1;rescueLevel=4;
+   localStorage.setItem('another-site','PRIVATE');crossings.echo.draft='PRIVATE'
+  });
+  const file=await download(source);
+  assert(!file.toString().includes('PRIVATE'));
+  assert.deepEqual(JSON.parse(file),await read(source));
+  const upload=async buffer=>dest.setInputFiles('.ptInput',{name:'passport.json',mimeType:'application/json',buffer});
+  const before=await read(dest);
+  await upload(Buffer.from('{"invalid":1}'));
+  await dest.waitForSelector('.ptStatus:not(:empty)');
+  assert.equal(await dest.locator('.ptConfirm').count(),0);
+  await upload(file);await dest.waitForSelector('.ptConfirm');
+  assert.deepEqual(await read(dest),before);
+  assert(await dest.locator('#modal').evaluate(m=>m.scrollWidth<=m.clientWidth+2));
+  await dest.click('.ptCancel');assert.deepEqual(await read(dest),before);
+  await upload(file);await dest.click('.ptConfirm');await dest.waitForSelector('.ptDone');
+  assert.deepEqual(await read(dest),await read(source));
+  await dest.reload();await dest.waitForSelector('.ptInput');
+  assert.deepEqual(await read(dest),await read(source));
+  await dest.evaluate(()=>{
+   marks.add(5);solved.add('design');trail=['design'];resting=true;journey[4]=8;
+   mailLog.programs[0]='U';localStorage.setItem('another-site','keep')
+  });
+  await upload(file);await dest.waitForSelector('.ptChoice');
+  await dest.click('.ptConfirm');await dest.waitForSelector('.ptDone');await dest.reload();
+  const combined=await read(dest);
+  assert.deepEqual(combined.stamps,[3,5]);assert.deepEqual(combined.trail,['design']);
+  assert.equal(combined.journey[4],15);assert.equal(combined.mail.programs[0],'U');
+  assert.deepEqual(combined.lumi.solved,['python','design']);
+  assert(await dest.evaluate(()=>resting&&localStorage.getItem('another-site')==='keep'));
+  await upload(file);await dest.check('.ptChoice input');await dest.click('.ptConfirm');await dest.waitForSelector('.ptDone');
+  assert.deepEqual((await read(dest)).trail,['steps','python']);
+  console.log('Portable passport OK',width,'px, two isolated profiles, preview, cancel, restore, merge, persistence')
+ }finally{await source.close();await dest.close()}
+}
 async function lessons(p,visit,fit){
  const keys=await p.evaluate(()=>topics.map(t=>t[0]));
  assert.equal(keys.length,22);
@@ -285,6 +341,7 @@ async function live(){
   await p.click('.classStart');await p.waitForSelector('.sigDeck');
   assert.match(p.url(),/#classroom\/recursion\/1$/);
   console.log('Production classroom and 66 checkpoints OK');
+  await passportCheck(b,release);
   await checkLinks(p);
  }finally{await b.close()}
 }
@@ -293,7 +350,7 @@ async function live(){
  else if(!local)await live();
  else{
   const b=await chromium.launch({channel:'chrome',args:['--disable-webgl']});
-  try{await check(b,390,760);await check(b,1280,960)}finally{await b.close()}
+  try{await check(b,390,760);await check(b,1280,960);await passportCheck(b,home,1280);await passportCheck(b,home)}finally{await b.close()}
  }
  assert.deepEqual(errors,[])
 })().catch(e=>{console.error(page?.url(),errors,e);process.exitCode=1});

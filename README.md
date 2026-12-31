@@ -8,6 +8,17 @@ A quality checker for ComputingSG books, learning activities and assessment bank
 
 Open **Explore all → World map** for a next step and the six realm badges. The map reads existing progress in the current browser. Retry and review prompts take priority, followed by unfinished work. Each of the six learning trails opens a shareable topic sequence. Try the Python walkthrough first if you are new. Say or type **world map**, **continue learning**, **library** or **saved resources** in Voice.
 
+### [Transfer your passport](https://computing.sg/world/#transfer)
+
+1. Choose **My passport → Take your progress → Download passport** on the first device. You can also say “transfer progress”.
+2. Bring the JSON file to the second device. Open the same screen and choose the file.
+3. Compare **Here**, **File** and **After**. If trails differ, keep the current trail or choose the file’s trail. Select **Combine progress** to save, or **Cancel** to leave your progress unchanged.
+
+The file contains learning progress, saved pages, trail, review schedule and Night Mail arrows. It excludes audio, typed code and exit tickets. Keep it private. It is a personal record and can be edited. The text practice report in Classroom is for reading only.
+
+The merge keeps earned stamps and badges, combines solved checkpoints, and keeps unresolved retries and the earlier review date. A new review is due when two partial sets complete a topic. When rounds differ, only one active round continues. Existing arrow sequences and the receiving device’s Lumi sleep setting stay in place. A page removed from the resource library is skipped. Download a fresh file after studying. There is no automatic sync.
+
+
 ### [Resource library](https://computing.sg/world/#library)
 
 Choose a project, search by title, heading, path or guide, or use the star beside a link to save it on this device. Search includes all published catalogue entries and the guides’ picks. Project roots stay available even when a site has no indexable lesson titles. Stars and study progress stay in the browser. They may disappear when site data is cleared or storage is blocked.
