@@ -728,6 +728,13 @@ async function testAssignments(t,p){
    await p.click('.probeStart');await p.click('.probeLeave');await p.waitForSelector('.probeStart');
    assert(!await p.evaluate(()=>myRecall().find(x=>x.original).probes));
    await p.click('.probeStart');
+   // A routine poll replaces the room object while a question is open.
+   assert(await p.evaluate(()=>{
+    const s=syncSession,room=s.room;
+    s.room=structuredClone(room);
+    return sameRecoverySeat(s,room)&&!sameRecoverySeat(s,{...room,row:{...room.row,seat:'different'}})&&
+     !sameRecoverySeat(s,{...room,owner:'different'})&&!sameRecoverySeat(s,{...room,code:'different'})&&!sameRecoverySeat({...s},room)
+   }));
    for(const answer of ['13','4/10','18','4 of 10']){
     await p.locator('.foundationQuiz .pairChoice b').getByText(answer,{exact:true}).click();
     await p.click('.probeNext')

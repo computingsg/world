@@ -3755,11 +3755,18 @@ const reviewBank={
  access:[["What can describe an image to someone who cannot see it?","Alternative text","A brighter border","More colour"],["A form rejects a date. Which feedback is most usable without colour?","Linked text explaining the required date format","Red line alone","Flashing icon alone"]]
 };
 
+// Background sync replaces the room object on every poll. Preserve a quiz
+// only for the same signed-in learner, class owner, class and seat. The
+// assignment tokens and eligibility are checked again at each step.
+function sameRecoverySeat(s,room){
+ return !!(s&&s===syncSession&&room?.code&&room.row?.seat&&s.room?.row&&
+  s.room.code===room.code&&s.room.owner===room.owner&&s.room.row.seat===room.row.seat)
+}
 function guidedRecovery(x){
  const s=syncSession,room=s?.room,plan=recoveryPlan(x);
  const steps=[...plan.gaps.map(p=>'base-'+p.id),plan.skill];
  function open(i){
-  if(!s||s!==syncSession||s.room!==room||!myRecall(s).some(y=>y.token===x.token&&y.original?.token===x.original.token&&!y.path&&y.probes?.join()===x.probes.join()))return myTasks();
+  if(!sameRecoverySeat(s,room)||!myRecall(s).some(y=>y.token===x.token&&y.original?.token===x.original.token&&!y.path&&y.probes?.join()===x.probes.join()))return myTasks();
   if(i===steps.length)return startFoundations(x,true);
   together(steps[i],myTasks,()=>open(i+1));
   const host=document.querySelector('.together');
@@ -3795,7 +3802,7 @@ function recoveryCard(host,x,plan){
 }
 function startFoundations(x,review=false){
  const s=syncSession,room=s?.room;
- const current=()=>s&&s===syncSession&&s.room===room&&room?.row&&myRecall(s).find(y=>y.token===x.token&&y.code===x.code&&y.original?.token===x.original.token&&(review?y.probes?.join()===x.probes.join()&&!y.path:y.retry&&y.step===x.step&&!y.probes));
+ const current=()=>sameRecoverySeat(s,room)&&myRecall(s).find(y=>y.token===x.token&&y.code===x.code&&y.original?.token===x.original.token&&(review?y.probes?.join()===x.probes.join()&&!y.path:y.retry&&y.step===x.step&&!y.probes));
  if(!current())return myTasks();
  const plan=recoveryPlan(x);
  const title=panel(review?'Recheck my foundations':'Check my foundations','ComputingSG World  /  '+togetherCases[plan.skill][0]);
