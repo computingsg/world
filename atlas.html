@@ -922,6 +922,10 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .pairActions{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:10px}
 .pairLink{background:transparent;color:#c7f9ff;text-decoration:underline;text-underline-offset:4px;font-size:14px;padding:6px}
 .pairNote{display:block;color:#426177;margin:12px 0 0;font-size:13px}
+.together button{transition:none}
+.together button:is(:hover,:active){transform:none}
+.together .pairChoice:enabled:hover{background:#dff7f3}
+.together .pairGo:hover{background:#ffefba}
 .together button:focus-visible{outline:3px solid #77f4ff;outline-offset:3px}
 .together button[hidden]{display:none}
 /* Seasonal controls. Remove #nyLaunch to retire the home replay. */
