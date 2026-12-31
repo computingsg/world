@@ -693,7 +693,7 @@ function renderPracticeGroups(list){
   supportLinks(card,x)
  }
 }
-function supportAction(parent,r,{x,days,band,late}){
+function supportAction(parent,r,{x,days,band,late},individual){
  const block=el(parent,'div','','supportAction');
  block.dataset.band=band;block.dataset.code=x.code;
  const access=band==='access',repeat=band==='repeat';
@@ -730,11 +730,11 @@ function supportCard(parent,r,plan,individual=false){
   const seat=el(heading,'button','Seat '+r.seat+' →');seat.onclick=()=>detail(r);
   if(rows.some(other=>other!==r&&other.seat===r.seat))el(heading,'span','Duplicate seat','tag warn')
  }
- supportAction(card,r,plan[0]);
+ supportAction(card,r,plan[0],individual);
  if(plan.length>1){
   const more=el(card,'details');
   el(more,'summary','More recommendations ('+(plan.length-1)+')');
-  for(const item of plan.slice(1))supportAction(more,r,item)
+  for(const item of plan.slice(1))supportAction(more,r,item,individual)
  }
 }
 // Keep the original assignment and its evidence intact. Use an available

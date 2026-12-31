@@ -637,6 +637,12 @@ async function teacherCheck(browser,url,real){
   await t.selectOption('#altFilter','');
   assert(await t.evaluate(()=>{
    const seat=rows.find(r=>Number(r.seat)===8);
+   const original=decodeFollow('fr102'),plan=[{x:original,days:2,band:'repeat'}];
+   const group=document.createElement('div'),single=document.createElement('div');
+   supportCard(group,seat,plan);
+   supportCard(single,seat,plan,true);
+   if(!group.querySelector('.altJump')||single.querySelector('.altJump')||
+    !single.textContent.includes('Support recorded'))return false;
    rows.push({...seat,id:'duplicate'});
    try{
     renderAlternatives();
