@@ -903,6 +903,17 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 #modal:has(.together){width:min(560px,94vw);margin:auto;max-height:92dvh}
 #modal:has(.together) #tag{margin-right:70px}
 #modal:has(.together) #modalTitle{margin-bottom:14px;outline:none}
+.recoverPath{padding:14px;margin:10px 0;border-radius:13px;text-align:left;background:#e5f7f0;color:#123f3d;line-height:1.45;overflow-wrap:anywhere}
+.recoverPath h3,.pairCard .recoverPath h3,.recoverPath p{margin:5px 0 9px;color:#123f3d}
+.recoverPath ol{padding-left:23px;margin:9px 0}
+.recoverPath li{margin:5px 0}
+.recoverPath .pairLink{background:#fff;color:#095e5d;border:1px solid #8cbeb9;text-align:left;width:100%;white-space:normal}
+.recoverPath .pairLink:hover{background:#f7fffd}
+.recoverPath small{color:#244d51}
+.foundationQuiz .pairChoice[aria-pressed=true]{background:#ffecac;box-shadow:inset 0 0 0 3px #ffbf3d}
+.foundationQuiz .probeNext{margin-top:14px}
+.foundationQuiz .probeNext:disabled{opacity:.55}
+.foundationQuiz .probeBack{margin-top:12px}
 .together{line-height:1.5;overflow-wrap:anywhere}
 .pairSteps{display:flex;gap:6px;margin-bottom:12px}
 .pairSteps span{flex:1;border-top:4px solid #c5d5dc;padding:6px 0;color:#496274;font-size:14px;font-weight:700}
@@ -3307,6 +3318,132 @@ function followFocus(item,name){
 // Count Singapore calendar days, even when a learner is abroad.
 function recallToday(){return Math.floor((Date.now()+28800000)/86400000)}
 const recallDate=d=>new Date(d*86400000).toISOString().slice(0,10);
+// Two foundations per skill. The first two questions check understanding.
+// The worked example and third question are private recovery practice.
+const prerequisiteMap={
+ fs00:["order","dependency"],
+ fs01:["update","arithmetic"],
+ fs02:["compare","limits"],
+ fs03:["sequence","limits"],
+ fs04:["update","stop"],
+ fs10:["arithmetic","conservation"],
+ fs11:["update","doubling"],
+ fs12:["doubling","order"],
+ fs13:["groups","multiply"],
+ fs14:["groups","remainder"],
+ fs20:["ordernum","difference"],
+ fs21:["difference","ordernum"],
+ fs22:["tally","compare"],
+ fs23:["align","tally"],
+ fs24:["tally","ratio"],
+ fs30:["labels","ordernum"],
+ fs31:["labels","missing"],
+ fs32:["compare","either"],
+ fs33:["compare","both"],
+ fs34:["purpose","identify"],
+ fs40:["multiply","arithmetic"],
+ fs41:["groups","remainder"],
+ fs42:["unique","arithmetic"],
+ fs43:["arithmetic","compare"],
+ fs44:["ordernum","centre"],
+ fs50:["population","bias"],
+ fs51:["whole","limits"],
+ fs52:["limits","neighbour"],
+ fs53:["compare","neighbour"],
+ fs54:["difference","ratio"],
+ fr060:["adjacent","ordernum"],
+ fr061:["adjacent","swap"],
+ fr062:["swap","ordernum"],
+ fr050:["index","groups"],
+ fr051:["ordernum","index"],
+ fr052:["limits","stop"],
+ fr070:["order","front"],
+ fr071:["order","top"],
+ fr072:["front","update"],
+ fr100:["cells","multiply"],
+ fr101:["cells","shift"],
+ fr102:["shift","lock"],
+ fr200:["compare","row"],
+ fr201:["row","both"],
+ fr202:["row","ordernum"],
+ fr210:["dependency","source"],
+ fr211:["path","labels"],
+ fr212:["source","location"],
+ fr120:["source","freshness"],
+ fr121:["population","unseen"],
+ fr122:["align","positive"],
+ fr150:["dependency","names"],
+ fr191:["purpose","access"]
+};
+const foundationBank={
+ order:["Order of events","Lay out A, B, C from left to right. B happens after A and before C.",["Read, edit, save. Which comes second?","Edit","Read","Save"],["Press, wait, collect. What immediately follows waiting?","Collect","Press","Wait"],["Start, scan, pay, leave. Which action immediately precedes paying?","Scan","Start","Leave","Scan is directly to the left of pay."]],
+ dependency:["Dependencies","Draw an arrow from each required input to its use. You need a photo before you can crop it.",["A receipt needs a total. Which must happen first?","Calculate the total","Print the receipt","File the receipt"],["Which needs an existing file?","Rename it","Create it","Choose the folder for it"],["A chart needs a saved table. Which order works?","Collect, save, plot","Plot, collect, save","Save, plot, collect","The table must contain the collected data before plotting."]],
+ update:["Tracking changes","Cross out the old value at each step. With x = 3, setting x to x + 4 leaves 7.",["Start at 6. Add 2 then subtract 1. What remains?","7","8","5"],["Set x to 9, then replace it with 4. What value is stored?","4","9","13"],["Start with 5. Add 3 and then double the result. What is stored?","16","13","10","The new value is 8 before doubling."]],
+ arithmetic:["Running totals","Keep a subtotal after each change. A route of 3 km then 5 km totals 8 km.",["Add 5 and 8. What is the total?","13","3","40"],["A box holds 15 tiles. Remove 6. How many remain?","9","21","11"],["Two stops add 7 and 6 passengers, then 4 leave. How many remain from these stops?","9","17","13","There were 13 passengers before 4 left."]],
+ compare:["Comparing numbers","Read each symbol aloud. 5 > 4 is true, but 5 > 5 is false because the values are equal.",["Which is larger, 8 or 12?","12","8","They are equal"],["Which statement is true?","3 < 5","5 < 3","5 > 5"],["Which test is true when x is 6?","x > 5","x < 5","x > 6","Six exceeds five but does not exceed itself."]],
+ limits:["Inclusive limits","Circle an included endpoint and cross out an excluded one. The test x ≤ 4 includes 4.",["Which rule accepts 8 at its upper limit?","x ≤ 8","x < 8","x > 8"],["What is the smallest integer greater than 6?","7","6","5"],["Which integers pass 2 ≤ x < 5?","2, 3, 4","3, 4, 5","2, 3, 4, 5","The lower endpoint is included and the upper endpoint is excluded."]],
+ sequence:["Counting in steps","Write one value per step. From 1 in steps of 3 the values are 1, 4, 7.",["Which comes next after 2, 4, 6 in equal steps?","8","7","10"],["Start at 10 and step down by 2 twice. Where do you land?","6","8","4"],["Start at 3 and add 2 on each move. Where are you after three moves?","9","7","6","The three moves go to 5, 7 and 9."]],
+ stop:["Stopping conditions","Trace the condition before each action. Starting at 2 and subtracting 1 while positive stops at 0.",["Start at 1. Subtract 1 while positive. How many subtractions occur?","1","2","0"],["Which condition stops as soon as the value is zero or negative?","x ≤ 0","x = 0 only","x > 0"],["Starting at 5, subtract 2 until the value is at most zero. Where do you stop?","−1","0","1","The values are 5, 3, 1 and −1. The final value crosses zero."]],
+ conservation:["Transfers and totals","Move one counter from a group of 4 to a group of 2. Both groups now have 3 and the total stays 6.",["Two jars hold 5 and 2 beans. Move 2 between them. What is the new total?","7","9","5"],["Which action increases the combined total?","Add a new bean","Swap the jars","Move a bean between jars"],["Move 3 from A with 8 to B with 4. How many are in A and B now?","5 and 7","8 and 7","5 and 4","Subtract 3 from A and add 3 to B. The total remains 12."]],
+ doubling:["Repeated doubling","Draw a copy of the current group each time. Two doublings take 3 to 6 and then 12.",["What is double 7?","14","9","49"],["Double 2 twice. What is the result?","8","6","4"],["Double 5 three times. What is the result?","40","30","20","The successive totals are 10, 20 and 40."]],
+ groups:["Integer division","Pack full groups first. Eleven items fill two groups of 4 with 3 left. The integer quotient is 2.",["How many full groups of 3 fit in 14?","4","5","2"],["What is 9 // 2 in Python?","4","5","4.5"],["How many complete groups of 2 fit in 13?","6","7","6.5","Six groups use 12. One item remains."]],
+ multiply:["Equal groups","Draw 3 rows with 4 dots in each. Counting 4 + 4 + 4 gives 3 × 4 = 12.",["Four packs hold 5 each. How many altogether?","20","9","25"],["How much is 6 × 3?","18","9","12"],["A grid has 7 rows of 4. How many cells?","28","11","24","Seven groups of four make 28."]],
+ remainder:["Leftovers","After packing full groups, subtract the number packed. With 17 items in groups of 5, 17 − 15 leaves 2.",["How many are left over when 10 is divided by 4?","2","1","3"],["Which number leaves no remainder when divided by 3?","12","13","14"],["Pack 23 into groups of 6. How many do not fit in full groups?","5","3","4","Three complete groups use 18, leaving 5."]],
+ ordernum:["Numerical order","Line values up from smallest to largest. The order of 8, 2, 5 is 2, 5, 8.",["Which is in ascending order?","3, 8, 12","12, 8, 3","12, 3, 8"],["Which comes first in descending order of 5, 14, 9?","14","5","9"],["Where does 6 belong in 1, 4, 9, 12 in ascending order?","Between 4 and 9","Before 1","After 12","Six is larger than 4 and smaller than 9."]],
+ difference:["Comparing counts","Mark both values on a number line. From 3 to 8 the increase is 8 − 3 = 5.",["Completions rise from 4 to 9. How many more finished?","5","13","4"],["What is the gap between 12 and 6?","6","18","2"],["The same number finished in both trials. What is the change?","0","1","The original count","Subtracting a number from itself gives zero."]],
+ tally:["Counting categories","Put one mark in the matching column for each item. A, B, A gives two marks for A and one for B.",["How many B votes are in B, A, B, B, A?","3","2","5"],["Which label occurs most often in X, Y, Y, Z?","Y","X","Z"],["Which label has more votes in R, S, S, R, S?","S","R","Tie","S has three votes and R has two."]],
+ align:["Matching by position","Write the expected and observed values in aligned rows. A, B versus B, B matches at position 2 only.",["Compare A, B, A with A, A, B. Which position matches?","First","Second","Third"],["Compare 1, 0, 1 with 1, 1, 1. How many positions match?","2","1","3"],["Compare X, Y, Y to X, Y, X. Where is the mismatch?","Third","First","Second","Only the final column differs."]],
+ ratio:["Part and whole","Divide successes by all attempts. Three of six is one half, the same rate as five of ten.",["What fraction of 10 is 4?","4/10","10/4","4/6"],["Which rate equals 2 of 5?","4 of 10","2 of 10","5 of 10"],["Which is the higher success rate?","3 of 4","6 of 10","They are equal","Three quarters is 75%. Six tenths is 60%."]],
+ labels:["Matching labels","Pair each key with its value before rearranging. In 2(B), 1(A), B belongs to 2.",["In 3(K), 1(P), 2(D), what belongs to 1?","P","K","D"],["In stop=4 and bus=7, which key holds 7?","bus","stop","Both"],["Given 4(U), 1(S), 3(N), what stays with 4 after sorting?","U","S","N","Changing the order keeps each key and value together."]],
+ missing:["Missing and duplicate items","Give each expected item one slot. In 1, 1, 3 the extra 1 cannot fill slot 2.",["Expect 1 to 4. Which is missing from 3, 2, 4?","1","2","4"],["Which value repeats in 2, 5, 3, 5?","5","2","3"],["Expect 1 to 5. Which is missing from 2, 4, 1, 2, 5?","3","2","None","Five arrivals include two copies of 2 and no 3."]],
+ either:["At least one condition","Mark each condition true or false. With OR, any true condition is enough.",["One condition is true and one false. What is their OR?","True","False","Unknown"],["How many true inputs are needed at minimum for A OR B?","1","2","0"],["A flag needs rain OR wind. It is windy and dry. What happens?","Flag on","Flag off","Wait for rain","Wind alone satisfies the rule."]],
+ both:["All conditions required","Check each requirement separately. For AND, one false condition rules out the case.",["A is true and B is false. What is A AND B?","False","True","Unknown"],["Which pair passes A AND B?","True, true","True, false","False, true"],["A door needs a valid pass AND an open gate. The pass expired. Can the person enter?","No","Yes","Only if the gate is open","An expired pass fails one required condition."]],
+ purpose:["Choosing relevant information","State the decision first. To tell whether a room is full, a free-seat count is useful.",["Which tells a visitor when a lesson starts?","Start time","Room colour","Teacher initials"],["Which message explains a failed upload?","File exceeds 5 MB","Error","Try again"],["Which information answers whether a ticket is still valid today?","Expiry date","Seat colour","Printer model","Compare the expiry date with today."]],
+ identify:["Personal identifiers","Separate information about a person from a group total. A name identifies a pupil, a class size does not.",["Which directly identifies a person?","Full name","Mean score","Group size"],["Which can show turnout without naming visitors?","Total attendance","A contact list","Email addresses"],["Which field could be removed from a public table showing only room occupancy?","Visitor name","Room number","Number present","Occupancy needs a room and count, without the visitor’s identity."]],
+ unique:["Using items once","Cross out a selected card. With one 2 and one 5, 2 + 2 would need an extra 2.",["Use each card once at most. With 3, 5, 8 which sum is allowed?","3 + 8","5 + 5","3 + 3"],["You have one card marked 4. If cards cannot be reused, how often can you use it in one sum?","Once","Twice","Three times"],["Use each of 2, 3, 7 at most once. Which makes 10?","3 + 7","2 + 2 + 3 + 3","7 + 3 + 2","The first sum uses two distinct available cards and totals 10."]],
+ centre:["Middle position","Cross off one item at each end of an ordered list until the centre remains. In five items the third remains.",["Which position is central in seven ordered items?","Fourth","Third","Fifth"],["Which sits in the middle of 1, 5, 8?","5","1","8"],["How many items are on each side of the centre in nine ordered items?","4","5","3","Remove the centre and split the other eight equally."]],
+ population:["Intended users","Name everyone the result is meant to describe. Testing a school app for all pupils must account for every year group.",["An app is for all pupils. Who belongs to the target population?","All pupils","Only volunteers","Only senior pupils"],["A game is for novices and experts. Which group is missing if only experts play?","Novices","Experts","Neither"],["A poll covers all bus users but samples only weekday riders. Who might be missed?","Weekend-only riders","Weekday riders","Every rider","Weekend-only riders cannot be reached in a weekday sample."]],
+ bias:["Sampling coverage","Compare the sample with the intended group. Asking more club members alone still excludes non-members.",["Which sample covers both new and experienced users?","A mix of both","Only experts","Only new users"],["Does doubling a morning-only sample include evening-only visitors?","No","Yes","Only if it is large"],["Which change improves a survey aimed at every year group?","Include each year","Ask the same year twice","Ask only the oldest students","A larger sample from one year still misses other years."]],
+ whole:["Whole numbers","Separate number type from range. A quantity of 3.5 lies between 1 and 5 but is not a whole number.",["Which is a whole number?","4","4.5","0.2"],["A field accepts whole numbers only. Which fails?","2.7","2","7"],["A booking needs a whole number from 1 to 4. Which passes?","3","2.5","5","Three meets both the number type and the range."]],
+ neighbour:["Testing near a boundary","Write the integer below, at and above the cut-off. Around 5, test 4, 5 and 6.",["Which integer is just below 10?","9","10","11"],["Which value distinguishes x > 7 from x ≥ 7?","7","6","8"],["Which pair straddles the lower boundary of x ≥ 4 for integers?","3 and 4","4 and 5","2 and 3","Three fails and four passes at the cut-off."]],
+ adjacent:["Adjacent positions","Slide a two-position window one place at a time. A, B, C gives A–B then B–C.",["Which pair is adjacent in 4, 7, 1, 9?","7 and 1","4 and 1","4 and 9"],["What is the second pair scanning left to right in A, B, C, D?","B and C","A and B","C and D"],["How many adjacent pairs are in a line of five cards?","4","5","3","Start the window at positions 1, 2, 3 and 4."]],
+ swap:["Updating after a swap","Exchange only the marked pair, then read the updated list. Swapping 6 and 2 in 6, 2, 5 gives 2, 6, 5.",["Swap the last two in 4, 8, 1. What results?","4, 1, 8","1, 8, 4","8, 4, 1"],["Swap the first two in 7, 3, 4. Which is now in the middle?","7","3","4"],["Swap the first pair in 8, 1, 6. What are the last two now?","8 and 6","1 and 6","1 and 8","The updated order is 1, 8, 6."]],
+ index:["Zero-based indexing","Write indices above values. In [6, 9, 12] the indices are 0, 1, 2.",["Which index holds the first item in a Python list?","0","1","−2"],["In [4, 8, 3], which value is at index 1?","8","4","3"],["An array has six items indexed from zero. What is the last index?","5","6","4","Starting at 0 gives indices 0 through 5."]],
+ front:["Queue order","Label the front and back. New arrivals join the back and service removes the front.",["A arrives before B. Who leaves the queue first?","A","B","Both"],["A queue has P then Q. R joins at the back. Who is at the front?","P","Q","R"],["The queue is J, K, L from front to back. Serve one, then add M. Who is next?","K","J","M","J left and M joined behind L."]],
+ top:["Stack order","Draw cards on top of one another. The last card placed is the first removed.",["Push A, then B. Which is on top?","B","A","Neither"],["Push X, Y, Z. Pop once. Which is now on top?","Y","X","Z"],["Push 4, push 6, pop, push 8. Which value does the next pop return?","8","4","6","Six left earlier and eight is now on top."]],
+ cells:["Cell addresses","Trace the column letter first, then the row number. D3 is in column D and row 3.",["Which cell is at column B, row 5?","B5","E2","5B"],["Which cell is in the same row as C4?","F4","C5","D3"],["Which cell is one row below E7 in the same column?","E8","F7","E6","Moving down increases the row number by one."]],
+ shift:["Relative movement","Follow the direction of the copy. A relative B3 moves to B4 when copied down one row.",["Copy a relative A1 right one column. What results?","B1","A2","B2"],["Copy relative C4 down two rows. What results?","C6","E4","C2"],["Copy a relative D2 one column right and one row down. What results?","E3","D3","E2","Both the column and row shift by one."]],
+ lock:["Fixed cell references","Place a finger on the part after each dollar sign. In $B3 the column stays B while the row can change.",["Which part is fixed in A$4?","Row 4","Column A","Both"],["Which reference fixes both parts?","$C$5","$C5","C$5"],["Copy $D6 one column right and one row down. What results?","$D7","$E7","$D6","The column stays D and the relative row increases by one."]],
+ row:["Reading records","Read across one row before testing its values. In A with 3 and B with 7, only B has over 5.",["Rows are A with 2 and B with 6. Which row has 6?","B","A","Both"],["Rows are P with red and Q with blue. What colour is stored for P?","Red","Blue","Both"],["Rows are X with 4, Y with 8 and Z with 3. Which has the largest value?","Y","X","Z","The largest value is 8, stored with Y."]],
+ source:["Finding the source","Separate the display from the source. A bus app can show a time supplied by the transport operator.",["Where can a school closure claim be checked most directly?","A school notice","An undated repost","A guess"],["Where would a browser request live bus times from?","The operator’s data service","A screenshot","An old printout"],["Which is the best starting point for checking a course deadline?","The course provider’s current page","A cached advert","A friend’s estimate","The provider publishes the official deadline."]],
+ path:["Parts of an address","Split /shop?item=3 at the question mark. The path is /shop and the query is item=3.",["In GET /bus?stop=2 what is the path?","/bus","GET","stop=2"],["In GET /rain?day=5 what is the query?","day=5","/rain","GET"],["Which part changes from /trip?id=2 to /trip?id=7?","Query value","Path","Server name","The path stays /trip while the value of id changes."]],
+ location:["Storage location","Draw separate boxes for a device and server. A local draft stays in its box until a transfer occurs.",["Where is an unsynced phone draft stored?","On the phone","On every device","On the server"],["What puts a local file on a server?","Uploading","Renaming","Zooming"],["A laptop is offline when a new note is saved locally. Can a different tablet fetch that note from the server now?","No","Yes","Only after signing in again","The note has yet to reach the server."]],
+ freshness:["Checking dates","Match the year and effective date to the question. Last year’s timetable may have changed.",["Which source best checks today’s closure?","Today’s dated notice","Last year’s notice","An undated screenshot"],["What should be checked first on an old timetable?","Effective dates","Font size","File colour"],["A 2025 note lists rules for 2025 only. What would confirm the 2027 rule?","A current 2027 notice","The same 2025 note","An undated copy","Only a source covering the relevant period can confirm the current rule."]],
+ unseen:["Independent test data","Keep evaluation examples separate from training. A repeat of a training picture cannot test a new case.",["Which photo tests a new case?","A different unused photo","A training photo","A renamed training photo"],["Does renaming a training file make its contents new?","No","Yes","Only for images"],["Which set helps assess night-time use after training on daylight images?","Unseen labelled night photos","Daytime training photos","Copies of one training photo","New night examples test the conditions of actual use."]],
+ positive:["Recognising the target class","Name the target first. If the target is illness, a sick patient labelled healthy is a missed positive.",["Target is spam. Which is an actual positive?","A spam message","A normal message","An empty inbox"],["Target is a fault. Which is a missed positive?","Fault called normal","Normal called faulty","Fault called faulty"],["A model calls every fruit fresh. Three are rotten. How many rotten fruits are missed?","3","0","1","All three target cases were called fresh."]],
+ names:["Names and addresses","A hostname is a readable label. An address lookup can supply the IP address used for a connection.",["Which is a hostname?","example.org","192.0.2.1","/news"],["What does a DNS address lookup provide for a hostname?","An IP address","The page text","A login name"],["The browser already has a current cached address. Which step might it skip?","A new address lookup","Sending the page request","Reading the response","A current cached result can supply the address."]],
+ access:["Accessible alternatives","Pair a visual cue with text. A red border plus “Enter your name” identifies the action without colour.",["Which tells a user what to fix without colour?","Enter a valid date","A red outline only","A green dot"],["What makes an icon-only error understandable to a screen reader?","An accessible error message","A larger red dot","A different colour"],["A required email field is empty. Which feedback helps most?","Text linked to the field saying “Enter your email”","A flashing border alone","A red asterisk alone","The linked message identifies the field and the action."]]
+};
+// These paired support slots never host ordinary follow-up tasks. Reserve their
+// undated started/help/pass flags for the two short checks. Dated recall events
+// remain separate, including the frozen original schedule.
+function foundationScores(x,history){
+ const scores=[x.original,x].map(s=>{
+  const f=matchingFlags(history?.[s.code],s.token);
+  if(!f.started||(!f.pass&&!f.help))return null;
+  return f.help?(f.pass?1:0):2
+ });
+ return scores.includes(null)?null:scores
+}
+function recoveryPlan(x){
+ if(!x.original?.failed||!x.failed)return null;
+ const skill=togetherCode(x),ids=prerequisiteMap[skill];
+ if(!ids)return null;
+ const parts=ids.map((id,i)=>({id,name:foundationBank[id][0],model:foundationBank[id][1],score:x.probes?.[i]??null}));
+ const gaps=parts.filter(p=>p.score!==null&&p.score<2).sort((a,b)=>a.score-b.score);
+ const band=!x.retry?'cleared':!x.probes?'check':gaps.length?'practise':'transfer';
+ return {band,skill,parts,gaps}
+}
 // A second support series has its own slot and evidence. Match by assignment
 // prefix AND skill within this seat. Never schedule the earlier series again.
 function pairChecks(out,work,history,completed,today){
@@ -3319,7 +3456,8 @@ function pairChecks(out,work,history,completed,today){
   const first=matches[0];
   const [original]=recallPlan({[first.code]:first.token},history,completed,Math.min(today,x.start));
   hidden.add(first);
-  x.original={...original,ready:false,due:null,state:'Ended at switch'}
+  x.original={...original,ready:false,due:null,state:'Ended at switch'};
+  x.probes=foundationScores(x,history)
  }
  return out.filter(x=>!hidden.has(x))
 }
@@ -3445,8 +3583,14 @@ const togetherCases={
  fr191:["Accessible status messages","A red dot alone indicates that a task failed. How could you make this clearer?","Add a visible label such as “Try again” and an icon with a distinct shape.","Which design distinguishes saved and unsaved work without relying on colour?","Text labels and distinct icons","A red dot and a green dot","Two shades of blue","Words and shapes remain meaningful when colours are hard to distinguish."]
 };
 function together(code,back=null){
- if(!Object.hasOwn(togetherCases,code))return classroom();
- const [name,model,steps,question,answer,other,third,why]=togetherCases[code];
+ let row=Object.hasOwn(togetherCases,code)?togetherCases[code]:null;
+ const id=code.startsWith('base-')?code.slice(5):'';
+ if(id&&Object.hasOwn(foundationBank,id)){
+  const [title,model,,,exercise]=foundationBank[id];
+  row=[title,'Think through this example',model,...exercise]
+ }
+ if(!row)return classroom();
+ const [name,model,steps,question,answer,other,third,why]=row;
  const host=panel(name,'ComputingSG World  /  Practise together');
  pinRoute('together/'+code);focusClassTitle();
  const box=add(host,'section','','together');
@@ -3481,7 +3625,7 @@ function together(code,back=null){
   });
   const actions=add(card,'div','','pairActions');
   const restart=button(actions,'Review the example',()=>together(code,back),'pairLink');
-  button(actions,'Open lesson →',()=>classLesson(decodeFollow(code).key),'pairLink');
+  if(!id)button(actions,'Open lesson →',()=>classLesson(decodeFollow(code).key),'pairLink');
   heading.focus();$('modal').scrollTop=0;
   let misses=0;
   function choose(b,value){
@@ -3501,6 +3645,87 @@ function together(code,back=null){
    restart.focus()
   }
  }
+}
+function recoveryCard(host,x,plan){
+ const box=add(host,'section','','recoverPath');
+ add(box,'h3','Your recovery path');
+ if(!x.probes){
+  add(box,'p','Try four short questions on '+plan.parts.map(p=>p.name.toLowerCase()).join(' and ')+'. Your teacher will see two scores out of 2 after you finish. Your choices stay private. This does not count as a memory check.');
+  button(box,'Check my foundations →',()=>startFoundations(x),'pairGo probeStart');
+  return
+ }
+ add(box,'p','First check · '+plan.parts.map(p=>p.name+' '+p.score+'/2').join(' · '));
+ if(!plan.gaps.length)add(box,'p','Both foundations look secure. Explain how they fit together, then try the skill in a new situation.');
+ const steps=add(box,'ol');
+ for(const gap of plan.gaps){
+  const li=add(steps,'li');
+  add(li,'p',gap.model);
+  button(li,'Practise '+gap.name.toLowerCase()+' →',()=>together('base-'+gap.id,myTasks),'pairLink foundationLink')
+ }
+ const target=add(steps,'li');
+ button(target,'Apply it · '+togetherCases[plan.skill][0]+' →',()=>together(plan.skill,myTasks),'pairLink targetLink');
+ add(steps,'li',(x.ready?'Try the memory check below now':'Return on '+recallDate(x.due)+' SGT')+' and try independently.');
+ add(box,'small','Practice stays private. Your next independent pass clears this plan.')
+}
+function startFoundations(x){
+ const s=syncSession,room=s?.room;
+ const current=()=>s&&s===syncSession&&s.room===room&&room?.row&&myRecall(s).find(y=>y.token===x.token&&y.code===x.code&&y.original?.token===x.original.token&&y.retry&&y.step===x.step&&!y.probes);
+ if(!current())return myTasks();
+ const plan=recoveryPlan(x);
+ const title=panel('Check my foundations','ComputingSG World  /  '+togetherCases[plan.skill][0]);
+ pinRoute('assignments');focusClassTitle();
+ const box=add(title,'section','','together foundationQuiz');
+ const scores=[0,0];
+ function ask(i){
+  if(!current())return myTasks();
+  box.replaceChildren();
+  const part=plan.parts[i%2],bank=foundationBank[part.id];
+  const [prompt,answer,b,c]=bank[i<2?2:3];
+  const card=add(box,'div','','pairCard');
+  add(card,'small','Question '+(i+1)+' of 4 · '+part.name);
+  const heading=add(card,'h3',prompt);heading.tabIndex=-1;
+  const list=add(card,'div','','pairOptions'),choices=[answer,b,c];
+  for(let j=2;j>0;j--){
+   const k=Math.floor(Math.random()*(j+1));
+   [choices[j],choices[k]]=[choices[k],choices[j]]
+  }
+  let selected=null;
+  const buttons=choices.map((text,index)=>{
+   const choice=button(list,'',()=>{
+    selected=text;
+    buttons.forEach(e=>e.setAttribute('aria-pressed',String(e===choice)));
+    next.disabled=false
+   },'pairChoice');
+   choice.setAttribute('aria-pressed','false');
+   add(choice,'span','ABC'[index]);add(choice,'b',text);return choice
+  });
+  const next=button(card,i===3?'Finish and share scores':'Next question →',()=>{
+   if(selected===null||next.disabled)return;
+   next.disabled=true;
+   if(!current())return myTasks();
+   if(selected===answer)scores[i%2]++;
+   if(i<3)return ask(i+1);
+   for(const [j,item] of [x.original,x].entries()){
+    queueEvidence(s,item.code,'started',item.token);
+    if(scores[j]<2)queueEvidence(s,item.code,'help',item.token);
+    if(scores[j]>0)queueEvidence(s,item.code,'pass',item.token)
+   }
+   sendStageEvents(s);
+   box.replaceChildren();
+   const result=add(box,'div','','pairCard');
+   const h=add(result,'h3','Check complete');h.tabIndex=-1;
+   const record={...x,probes:scores};
+   recoveryCard(result,record,recoveryPlan(record));
+   add(result,'small','Keep World open while your two scores sync.','taskState');
+   button(result,'My assignments →',myTasks,'pairGo probeBack');
+   h.focus();$('modal').scrollTop=0
+  },'pairGo probeNext');
+  next.disabled=true;
+  add(box,'small','Finish all four to share only the two scores with your teacher. Leaving now discards these answers.','pairNote');
+  button(box,'Leave without sharing',myTasks,'revReturn probeLeave');
+  heading.focus();$('modal').scrollTop=0
+ }
+ ask(0)
 }
 function recallCards(host,items=myRecall()){
  if(!items.length)return;
@@ -3522,6 +3747,8 @@ function recallCards(host,items=myRecall()){
   add(card,'b',(x.support?'After support · ':x.realm>=0?missionLabel(x.realm)+' · ':'Follow-up · ')+followFocus(x,lookup[x.key][2]));
   if(x.support){
    card.dataset.support='true';
+   const plan=recoveryPlan(x);
+   if(plan&&x.retry)recoveryCard(card,x,plan);
    add(card,'small',(x.original?'New support on ':'Support on ')+recallDate(x.start)+' · Your teacher sees the check date and whether you needed help.')
   }
   if(paired&&items.some(o=>o!==x&&o.ready&&togetherCode(o)===togetherCode(x)))add(card,'small','One attempt counts for both checks of this skill today.');
@@ -3600,7 +3827,7 @@ function runFollow(item){
  const existing=matchingFlags(s.stageHistory?.[code],token);
  if(!memory&&existing.pass)return myTasks();
  const roundKey=code+token;
- const n=memory?item.step+item.failed+Number(!!existing.help):((s.rounds??={})[roundKey]??(existing.help?1:0));
+ const n=memory?item.step+item.failed+Number(!item.support&&!!existing.help):((s.rounds??={})[roundKey]??(existing.help?1:0));
  if(!memory)s.rounds[roundKey]=n+1;
  const round={
   assisted:false,turnOffset:n+1,

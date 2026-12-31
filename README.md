@@ -71,6 +71,17 @@ In the sample class, Seat 3 improves, Seat 5 still needs help and Seat 6 is wait
 
 World keeps one original and one alternative per skill. **Remove both support records** stops the series and removes both tracking entries. Export first to preserve the comparison.
 
+### Recovery after two interventions
+
+World checks each shared pair of interventions for the same student and skill. If the student needed help after the original approach and still has an unresolved hint or error after the alternative, **Recovery after two interventions** appears. One such error opens a check, without assuming a cause. Missing attempts do not count. Resolve duplicate seat numbers before using a pathway. Open the sample class and look at Seat 5 for an example.
+
+1. The student opens **My assignments → Memory checks → Check my foundations**. All 53 target skills have two mapped prerequisites. Four short questions check the two prerequisites twice each. Students can leave before finishing without sharing the partial attempt.
+2. The teacher and student see two scores out of two after completion. Start with 0/2, then examine 1/2 by asking the student to explain their reasoning. Two correct answers are limited evidence. If both scores are 2/2, work on combining the skills in a new context.
+3. Use the worked examples and private practice in the suggested order, then return to the original target. For example, the first binary search check asks about zero-based indexing and integer division separately. A student who gets both indexing questions right can focus on integer division before trying the midpoint again.
+4. Use the next scheduled memory check to see whether the student can apply the skill independently. Practice and diagnostic answers do not advance this schedule. A pass clears the active flag. Select **Cleared by independent pass** to see past pathways. A later difficulty reopens the pathway using the initial prerequisite scores for that intervention pair.
+
+The dashboard filters by the next action. **Export pathways** saves the selected seats, evidence dates, prerequisite scores, recommendations and retry dates. Keep the file private. The two scores use the paired support records’ separate, undated follow-up fields. Individual choices stay on the device. Dated retention results stay separate. Removing the pair withdraws the pathway with it.
+
 ### Guided practice
 
 From **Retention support**, open **Guided practice** or use **Copy practice link** for a group or a single recommendation. Try [integer division](https://computing.sg/world/#together/fs13) or [fixed spreadsheet references](https://computing.sg/world/#together/fr102). These public links identify only the practice skill. Share the link instead of projecting the teacher dashboard.

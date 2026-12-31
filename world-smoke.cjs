@@ -310,9 +310,24 @@ async function revisionCheck(browser,url,width){
    for(let i=0;i<6;i++)for(let j=0;j<5;j++)keys.add(togetherCode({stage:[i,j]}));
    return keys.size===53&&[...keys].every(k=>{
     const row=togetherCases[k];
+    if(new Set(prerequisiteMap[k]).size!==2||!prerequisiteMap[k].every(id=>Object.hasOwn(foundationBank,id)))return false;
     return row?.length===8&&row.every(v=>v.length>0)&&new Set(row.slice(4,7)).size===3
    })&&document.querySelector('#modal').scrollWidth<=document.querySelector('#modal').clientWidth+1
   }));
+  assert(await p.evaluate(()=>{
+   const ids=Object.keys(foundationBank);
+   return ids.length===47&&new Set(Object.values(prerequisiteMap).flat()).size===47&&ids.every(id=>{
+    const [name,model,q1,q2,q3]=foundationBank[id];
+    return name&&model&&q3[4]&&new Set([q1[0],q2[0],q3[0]]).size===3&&[q1,q2,q3].every(q=>q.every(Boolean)&&new Set(q.slice(1,4)).size===3)
+   })
+  }));
+  await p.goto(url+'#together/base-index');
+  await p.waitForSelector('.pairGo:visible');
+  await p.click('.pairGo:visible');await p.click('.pairGo:visible');
+  await p.locator('.pairChoice b').getByText('5',{exact:true}).click();
+  await p.waitForSelector('.pairFeedback[data-done="yes"]');
+  assert.equal(await snapshot(),saved);
+  console.log('Prerequisites OK',width,'px, 53 targets, 47 foundations, 141 distinct items within their sets, private practice');
   console.log('Guided practice OK',width,'px, all 53 skills mapped, worked example, retry, independent question and progress isolation');
   console.log('Revision coverage OK',width,'px, 30 stages, 66 checkpoints, spaced review, priorities, private practice, solved and stale flags')
  }finally{await p.close()}
@@ -347,7 +362,7 @@ async function testAssignments(t,p){
  async function update(){
   await t.waitForFunction(()=>!session.reading);await t.evaluate(()=>refresh());
  }
- const shared=()=>[pairChecks.toString(),readSupport.toString(),supportStamp.toString(),recallPlan.toString(),recallDate.toString(),followKeys,decodeFollow.toString(),followCode.toString(),followList.toString(),revisionPlan.toString(),revisionPath.toString(),matchingFlags.toString(),revisionSkills,reviewKeys,revisionStages];
+ const shared=()=>[prerequisiteMap,foundationBank,recoveryPlan.toString(),foundationScores.toString(),pairChecks.toString(),readSupport.toString(),supportStamp.toString(),recallPlan.toString(),recallDate.toString(),followKeys,decodeFollow.toString(),followCode.toString(),followList.toString(),revisionPlan.toString(),revisionPath.toString(),matchingFlags.toString(),revisionSkills,reviewKeys,revisionStages];
  assert.deepEqual(await t.evaluate(shared),await p.evaluate(shared));
  await t.click('#compose');await t.click('#chooseAll');await save();
  assert.equal(await t.locator('#jobSelect option').count(),6);
@@ -605,12 +620,52 @@ async function testAssignments(t,p){
   return items.length===1&&items[0].original.count===2&&items[0].count===0&&!items[0].ready
  }));
  const altCard='.recallCard[data-support=true]';
- for(const [day,v,count] of [[36,6,1],[42,0,2],[65,2,3]]){
+ for(const [day,v,count] of [[36,6,1],[42,0,1],[43,2,2],[66,6,3]]){
   await advance(day);
   await p.click(altCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
+  if(day===42){
+   await p.click('.xMain .lumiHint');await dial(0);await p.waitForSelector('.backFollow');await ready();
+   await p.click('.backFollow');await update();
+   assert.match(await t.textContent('#recoveryList'),/Usability testing.*Awaiting prerequisite check/);
+   assert.equal(await t.locator('#recoveryList .review').count(),0);
+   await p.click('.probeStart');await p.click('.probeLeave');await p.waitForSelector('.probeStart');
+   assert(!await p.evaluate(()=>myRecall().find(x=>x.original).probes));
+   await p.click('.probeStart');
+   for(const answer of ['13','4/10','18','4 of 10']){
+    await p.locator('.foundationQuiz .pairChoice b').getByText(answer,{exact:true}).click();
+    await p.click('.probeNext')
+   }
+   await p.waitForSelector('.probeBack');await ready();await update();
+   assert.match(await t.textContent('#recoveryList'),/Comparing counts0\/2.*Part and whole2\/2/);
+   assert.equal(await t.locator('#recoveryList .review').count(),1);
+   assert.equal(await t.locator('#recoveryList a').first().getAttribute('href'),'./#together/base-difference');
+   const [pathwayFile]=await Promise.all([t.waitForEvent('download'),t.click('#recoveryCSV')]);
+   const pathway=fs.readFileSync(await pathwayFile.path(),'utf8');
+   assert.match(pathway,/"Comparing counts","0","Part and whole","2".*together\/fs54/);
+   assert(!/[a-f0-9]{16}:\d{8}/.test(pathway));
+   await p.click('.probeBack');
+   await p.click('.recoverPath .foundationLink');
+   await p.click('.pairGo:visible');await p.click('.pairGo:visible');
+   await p.locator('.pairChoice b').filter({hasText:/^0$/}).click();
+   await p.waitForSelector('.pairFeedback[data-done="yes"]');
+   await p.click('.pairBack');await p.waitForSelector('.recoverPath .targetLink');
+   await p.waitForFunction(()=>!syncBusy&&!syncSession.classBusy&&!syncSession.sending);
+   await p.evaluate(async()=>{const s=syncSession;s.stageHistory={};await fetchTasks(s,await s.backend.identity(),s.room)});
+   assert(await p.evaluate(()=>{
+    const x=myRecall().find(x=>x.original);
+    return x.probes?.join()==='0,2'&&x.original.count===2&&x.count===1&&x.retry&&!x.ready
+   }));
+   continue
+  }
   await dial(v);await p.waitForSelector('.backFollow');await ready();
   await p.click('.backFollow');await update();
-  assert.equal(await t.locator('#outList .outPath .yes').count(),count);
+  assert.equal(await t.locator('#outList .outPath .yes').count(),count===1?1:count-1);
+  if(day===43){
+   assert.equal(await t.locator('#recoveryList .pathway').count(),0);
+   await t.selectOption('#recoveryFilter','cleared');
+   assert.match(await t.textContent('#recoveryList'),/Independent retry passed/);
+   await t.selectOption('#recoveryFilter','')
+  }
   assert.equal(await p.evaluate(()=>myRecall().find(x=>x.original).count),count);
   assert(await t.evaluate(()=>{
    const [x]=tracked(rows[0]);
@@ -646,6 +701,8 @@ async function testAssignments(t,p){
  assert.equal(await t.locator('#outList .outCard').count(),0);
  assert.match(await t.textContent(memoryRow),/Retained at 30/);
  assert.equal(await t.locator('#compareList .pairCard').count(),0);
+ assert(!await t.isVisible('#recovery'));
+ console.log('Recovery pathways OK',local?'staged':'live','two interventions, incomplete exit, split diagnosis, guided practice, synced reload, filtered CSV, independent recovery');
  console.log('Intervention comparisons OK',local?'staged':'live','same skill, original 30-day hint, alternative independent, shared retry, reload, CSV and paired removal');
  console.log('Alternative interventions OK',local?'staged':'live','watch, repeated help, guided practice, independent recovery and clearance');
  console.log('Support outcomes OK',local?'staged':'live','recording, shared due checks, days 1/7/30, CSV, reload and removal with original results preserved');
@@ -739,6 +796,14 @@ async function teacherCheck(browser,url,real){
     const helped={...passed,h3_21060:second,p3_21061:second};
     const original=hist[slot],success={...original};delete success.h3_21030;
     const [record]=pair(original,passed);
+    const signal={p1_21031:second,h2_21037:second};
+    const pending=pair(original,signal)[0];
+    if(recoveryPlan(record)||recoveryPlan(pair(original,{})[0])||recoveryPlan(pair(success,signal)[0])||
+      recoveryPlan(pending)?.band!=='check'||recoveryPlan(pair(original,helped)[0])?.band!=='cleared')return false;
+    const both=pair({...original,started:token,pass:token},{...signal,started:second,pass:second})[0];
+    const missedBoth=pair({...original,started:token,help:token,pass:token},{...signal,started:second,help:second})[0];
+    if(recoveryPlan(both)?.band!=='transfer'||recoveryPlan(missedBoth)?.gaps.map(p=>p.score).join()!=='0,1'||
+      recoveryPlan(pair({...original,started:'old',help:'old'},{...signal,started:second,help:second})[0])?.band!=='check')return false;
     if(!record.original||record.original.count!==2||record.count!==3||compareStep(record,2)!=='improved'||
       compareStep(pair(original,helped)[0],2)!=='help'||compareStep(pair(success,passed)[0],2)!=='steady'||
       compareStep(pair(success,helped)[0],2)!=='declined'||compareStep(pair(original,{})[0],2)!=='waiting'||
@@ -757,6 +822,15 @@ async function teacherCheck(browser,url,real){
      outcome(at(21031))==='help'&&at(21031).count===3
    })
   }));
+  assert.equal(await t.locator('#recoveryList .pathway').count(),1);
+  assert.match(await t.textContent('#recoveryList'),/Seat 5.*Majority vote.*Counting categories1\/2.*Comparing numbers2\/2/);
+  assert.equal(await t.locator('#recoveryList .pathway a').first().getAttribute('href'),'./#together/base-tally');
+  await t.click('#recoveryList .pathway button');
+  assert.match(await t.textContent('#seatPlan .pathway'),/Review prerequisites/);await fit(t);
+  await t.click('#dismiss');
+  await t.selectOption('#recoveryFilter','check');
+  assert(await t.isDisabled('#recoveryCSV'));
+  await t.selectOption('#recoveryFilter','');
   assert.match(await t.textContent('#compareStats'),/2 matched.*Original 0\/2.*Alternative 1\/2.*1 improved.*1 still needed help.*1 awaiting/);
   assert.equal(await t.locator('#compareList .pairCard').count(),3);
   await t.selectOption('#pairMethod','Reteaching → Guided practice');
@@ -830,6 +904,7 @@ async function teacherCheck(browser,url,real){
   assert.equal(await t.locator('#practiceList button').count(),0);
   assert.equal(await t.locator('#outList .outCard').count(),0);
   assert.equal(await t.locator('#compareList .pairCard').count(),0);
+  assert.equal(await t.locator('#recoveryList .pathway').count(),0);
   if(!real){console.log('Teacher dashboard sample OK, phone layout, filters, six realms and 22 lessons');return}
   await t.click('#newClass');const key=await t.inputValue('#secret');
   await t.click('#create');await t.waitForSelector('#desk');created=true;
