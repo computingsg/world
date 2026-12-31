@@ -31,6 +31,17 @@ Open the [teacher dashboard](https://computing.sg/world/teacher.html) and choose
 
 The panel excludes duplicate seat numbers until resolved. It reads the same shared summaries as the existing reports, including the first three suggested revision topics per seat. It creates no assignments or new shared data. Private adaptive practice remains on the learner’s device. A blank view does not establish mastery.
 
+### Knowledge Dependency Map
+
+In the [teacher dashboard](https://computing.sg/world/teacher.html), open **Explore a sample class → Knowledge map**. Select **Seat 5**. Counting categories scored 1/2 while comparing numbers scored 2/2. Ask the student to tally a new set of labels before returning to Majority vote. Select **Nearest neighbours** to step back or **Checking predictions** to go forward. **Map skill** on a teaching priority opens that skill in the whole-class view.
+
+- **All teaching paths** shows the 53 skills and 52 suggested teaching links. A skill may appear on several paths. The arrows indicate teaching choices. They do not lock activities or establish a cause for difficulty. **Suggested teaching order** puts earlier skills before their dependants when several paths converge.
+- Each skill has two foundation checks drawn from 47 foundations. Expand **Also used by** to see where a foundation recurs. Select a skill or open a practice link. Project only the practice page.
+- **Teach first** uses shared scores for unresolved retries. A completed recovery review takes precedence over the initial check. For each foundation we count distinct seats at 0/2 first, then distinct seats below 2/2, then affected skills. An alphabetical tie-break keeps equal priorities stable. Use **View evidence** to inspect the task and score. Two items provide limited evidence, so confirm with a fresh example.
+- **Check first** is a suggestion to investigate when a target retry has no foundation scores. Private adaptive practice, missing work and duplicate seats do not count. When both scores reach 2/2 but the target still needs a retry, check how the student combines the steps. A resolved retry leaves the current list.
+
+Maintain the teaching links in `teachingEdges` in `teacher.html`. Keep them acyclic and explain each link. The student and teacher apps share the diagnostic pairs in `prerequisiteMap`. The map reads existing results locally and does not change schedules, assignments or shared data.
+
 ### Retention support for teachers
 
 The teacher dashboard shows a prioritised list by seat with dated evidence, a short teaching activity, a lesson and a practice link. Select **Explore a sample class** to try the filters. In a real class, recommendations update with each refresh using only the current shared memory checks.

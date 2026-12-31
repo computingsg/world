@@ -938,6 +938,77 @@ async function testIntelligence(t,fit){
  await mode('teach');
  console.log('Teacher intelligence OK',t.viewportSize().width,'53 skills, priorities, groups, seat detail, CSV and Singapore schedule');
 }
+function knowledgeCases(){
+ const codes=new Set(mapSkills),covered=new Set(),edges=new Set();
+ for(const path of skillTrails()){
+  for(const [i,k] of path.entries()){
+   covered.add(k);
+   if(i)edges.add(path[i-1]+'>'+k)
+  }
+ }
+ if(codes.size!==53||covered.size!==53||edges.size!==teachingEdges.length||
+    !teachingEdges.every(([a,b,why])=>codes.has(a)&&codes.has(b)&&a!==b&&edges.has(a+'>'+b)&&why.length>10))return false;
+ for(const k of codes){
+  const order=teachingRoute(k),ids=prerequisiteMap[k];
+  if(!covered.has(k)||order.at(-1)!==k||new Set(order).size!==order.length||
+     !insightNames[k]||!interventionPrompt(decodeFollow(k))||new Set(ids).size!==2||
+     ids.some(id=>!foundationBank[id]?.[1]))return false;
+  for(const [a,b] of teachingEdges)if(order.includes(b)&&(!order.includes(a)||order.indexOf(a)>=order.indexOf(b)))return false
+ }
+ const miss={retry:true,rounds:[{misses:[21001]}]};
+ const caseFor=(code,scores)=>({...decodeFollow(code),...miss,probes:scores});
+ const seat=(seat,...checks)=>({seat,checks});
+ const target=caseFor('fs22',[1,2]),other=caseFor('fs23',[2,1]);
+ const result=foundationOrder(mapEvidence([seat('1',target,target,other),seat('2',target),seat('3',caseFor('fs13',[2,0]))]));
+ const recheck={...target,path:{...miss,scores:[2,2]}};
+ const untested=caseFor('fs13',null);
+ const unscored=foundationOrder(mapEvidence([seat('1',untested),seat('2',untested)]));
+ const reopened=mapEvidence([seat('4',{...target,retry:false,path:{...miss,scores:[0,2]}})]);
+ return result.length===2&&result[0].base==='multiply'&&result[1].base==='tally'&&result[1].seats===2&&
+  result[1].breadth===2&&result[1].needs.length===3&&
+  unscored.length===2&&unscored.every(o=>!o.observed)&&
+  !foundationOrder(mapEvidence([seat('1',recheck)])).length&&
+  !mapEvidence([seat('1',{...target,retry:false})]).length&&
+  reopened[0].score===0&&reopened[0].source==='Review'&&
+  teachingRoute('fr052').join(',')==='fs40,fs13,fr050,fr051,fr052'
+}
+async function testKnowledge(t,fit){
+ assert(await t.evaluate(knowledgeCases));
+ await t.click('#openKnowledge');await fit(t);
+ assert.equal(await t.locator('#kmSkill option').count(),53);
+ assert.match(await t.textContent('#kmPriority'),/Teach firstCounting categories.*1 seat below 2\/2/);
+ assert.equal(await t.getAttribute('#kmPriority a','href'),'./#together/base-tally');
+ await t.click('#kmPriority summary');
+ await t.click('#kmPriority .kmProof button:first-child');
+ assert.equal(await t.textContent('#who'),'Seat 5');await t.click('#dismiss');
+ await t.selectOption('#kmOrder','groups');
+ assert.match(await t.textContent('#kmPriority .kmPlan>div:last-child'),/Integer division.*3 seats.*2 skills/);
+ await t.selectOption('#kmSeat','5');
+ assert.equal(await t.inputValue('#kmSkill'),'fs22');
+ assert.match(await t.textContent('#kmGraph .kmGap'),/Counting categories.*1 seat at 1\/2/);
+ await t.click('#kmGraph .kmSides:first-child button');
+ assert.equal(await t.inputValue('#kmSkill'),'fs21');
+ await t.selectOption('#kmSkill','fr052');await t.click('#kmRoute summary');await fit(t);
+ assert.match(await t.textContent('#kmRoute'),/Multiplication.*Integer division.*First probe.*Narrowing.*Stopping/);
+ await t.click('#kmAll summary');await fit(t);
+ await t.locator('#kmAll button').first().click();
+ assert.equal(await t.inputValue('#kmSkill'),'fs00');
+ await t.selectOption('#kmSeat','3');
+ assert.match(await t.textContent('#kmPriority'),/No current foundation flags/);
+ await t.selectOption('#kmSeat','1');
+ assert.match(await t.textContent('#kmPriority'),/Check first/);
+ assert(await t.evaluate(()=>{
+  const prev=rows;
+  try{
+   rows=[...rows,{...rows[0],id:'dup'}];renderKnowledge();
+   return !$('kmSeat').value&&!$('kmSeat').querySelector('option[value="1"]')&&$('kmNotice').textContent.includes('Duplicate')
+  }finally{rows=prev;renderKnowledge()}
+ }));
+ await t.locator('#intelList .kmJump').first().click();await fit(t);
+ assert.equal(await t.inputValue('#kmSkill'),'fs22');
+ await t.click('#knowledge>summary');
+ console.log('Knowledge map OK',t.viewportSize().width,'53 skills, 52 connections, 106 prerequisites, gap ordering, rechecks, seat isolation and duplicate exclusion')
+}
 async function teacherCheck(browser,url,real){
  const link=new URL('teacher.html',url);link.search=new URL(url).search;
  const open=async(width,path)=>{
@@ -955,7 +1026,7 @@ async function teacherCheck(browser,url,real){
  };
  try{
   await t.click('#demo');await fit(t);
-  await testIntelligence(t,fit);
+  await testIntelligence(t,fit);await testKnowledge(t,fit);
   assert(await t.isVisible('#insList'));
   await t.selectOption('#insSkill','fs44');await fit(t);
   assert.match(await t.textContent('#insStats'),/7 of 8/);
@@ -1174,6 +1245,8 @@ async function teacherCheck(browser,url,real){
   assert((await t.locator('#body tr').count())<8);
   await t.click('#reset');await t.fill('#search','8');assert.equal(await t.locator('#body tr').count(),1);
   await t.click('#exit');assert.equal(await t.locator('#body tr').count(),0);
+  assert.equal(await t.textContent('#kmGraph'),'');assert.equal(await t.textContent('#kmPriority'),'');
+  assert.equal(await t.textContent('#kmSeat'),'');assert(!await t.locator('#knowledge').evaluate(n=>n.open));
   assert.equal(await t.textContent('#intelList'),'');
   assert.equal(await t.textContent('#intelSkills'),'');
   assert.equal(await t.textContent('#insList'),'');

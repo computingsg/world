@@ -274,6 +274,53 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
  #intelList article>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
  #intelList strong,#intelList .tag{margin:0}
 }
+#intelList .kmJump{margin:4px 0 4px 6px;border:0;text-decoration:underline;font-size:13px}
+#knowledge{margin:18px 0;border-top:4px solid #087768;overflow-wrap:anywhere}
+#knowledge>summary{font-size:21px;letter-spacing:-.025em;padding:4px 0;font-weight:720}
+#kmSummary{margin-left:18px;font-weight:500;letter-spacing:0}
+.kmTools{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin:12px 0}
+.kmTools label,#kmPriority label{min-width:0;margin:0;font-size:14px}
+#knowledge select{display:block;width:100%;margin-top:5px;font-size:15px}
+#kmPriority{padding:16px;background:#edf6f4;border-radius:13px;margin:16px 0}
+#kmPriority h3,#kmGraph h3{margin:0 0 5px}
+#kmPriority p,#kmGraph p{margin:5px 0}
+#kmPriority details,#kmGraph details,#kmExplain{margin:10px 0 0}
+.kmPlan{display:grid;grid-template-columns:1fr 1.2fr;gap:20px}
+.kmPlan>div{min-width:0}
+#knowledge .kmChips{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.kmChips button,#knowledge .kmProof button{min-height:36px;padding:5px 9px;color:#075f56}
+#knowledge .kmChips [aria-pressed=true]{background:#10675f;color:white}
+#knowledge .kmProof{max-height:245px;overflow:auto}
+#knowledge .kmProof>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #c5deda}
+.kmFlow{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1.1fr) 42px minmax(0,1fr);align-items:center;gap:0;margin:18px 0}
+.kmFlow .kmNode{background:#103653;color:white;padding:20px;border-radius:15px;text-align:center}
+#kmGraph .kmNode h3{font-size:21px;margin:6px 0 12px}
+.kmNode small,.kmNode a{color:#91f3db}
+.kmSides{display:grid;gap:8px;max-height:360px;overflow:auto;padding:5px}
+.kmSides button{display:block;text-align:left;background:#f3f7fc;border-color:#ccdaeb}
+.kmSides button:hover{border-color:#067568;background:#eef9f6}
+.kmSides small{display:block;font-weight:400;margin-top:3px}
+.kmArrow{height:3px;background:#46867f;position:relative;margin:0 8px}
+.kmArrow:after{position:absolute;content:"";right:-3px;top:-5px;border:solid transparent;border-width:6.5px 0 6.5px 10px;border-left-color:#46867f}
+.kmBases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kmBases>div{background:#f2f6f8;border-radius:12px;padding:14px;border-left:4px solid #acc4d2}
+.kmBases>div.kmGap{background:#fff6e5;border-color:#d98f1b}
+#kmGraph .kmBases small{display:block;margin:5px 0}
+#kmGraph a,#kmPriority a{font-size:14px;font-weight:650}
+#kmGraph:focus{outline-offset:5px}
+@media(max-width:760px){
+ .kmTools,.kmPlan,.kmBases,.kmFlow{grid-template-columns:minmax(0,1fr)}
+ .kmTools,.kmPlan{gap:10px}
+ #kmSummary{display:block;margin:4px 0 0 18px}
+ .kmArrow{width:24px;margin:17px auto;transform:rotate(90deg)}
+ #kmPriority{padding:12px}
+ .kmSides{max-height:280px}
+}
+#kmAll{padding:8px 0;border-top:1px solid #dae5e9}
+.kmTrails{max-height:420px;overflow:auto;padding:0 5px}
+.kmTrails .kmChips{padding-bottom:8px;border-bottom:1px solid #e1e8ea}
+.kmTrails .tag{margin-left:6px}
+.kmTrails .kmChips>span{color:#087568;font-weight:bold}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
@@ -327,8 +374,23 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <p>Each view counts distinct seats. A seat can appear under several skills or views. Each seat and skill appears once per view, with the highest teaching priority or earliest check. Groups need two or more seats with unresolved memory checks and no recorded support on that skill. Check dates follow Singapore time. A missing attempt gives no evidence of difficulty.</p>
 <p>These views use the whole class, independently of the filters below. Exports include the selected seat numbers and all matching rows. Keep them private.</p>
 </details>
-<nav class="row" aria-label="Jump to class reports"><a href="#support">Retention support</a><a href="#mastery">Long-term mastery</a><a href="#assigned">Assignments</a><a href="#roster">Student progress</a></nav>
+<nav class="row" aria-label="Jump to class reports"><a href="#knowledge" id="openKnowledge">Knowledge map</a><a href="#support">Retention support</a><a href="#mastery">Long-term mastery</a><a href="#assigned">Assignments</a><a href="#roster">Student progress</a></nav>
 </section>
+<details class="panel" id="knowledge">
+<summary><span>Knowledge Dependency Map</span><small id="kmSummary"></small></summary>
+<div class="kmTools">
+<label>Evidence for<select id="kmSeat"></select></label>
+<label>Explore a skill<select id="kmSkill"></select></label>
+</div>
+<p class="notice" id="kmNotice"></p>
+<div id="kmPriority"></div>
+<div id="kmGraph" tabindex="-1"></div>
+<details id="kmExplain"><summary>How to read the map and priorities</summary>
+<p>Arrows suggest one teaching sequence. Select a connected skill to see why it matters and follow the next link. Teachers can skip familiar steps. The two foundation checks for each skill give separate evidence.</p>
+<p>We use shared memory checks that still need a retry. For each seat and skill, the completed recovery review replaces the initial scores. A 0/2 suggests modelling the foundation. At 1/2 ask the student to explain a new example. At 2/2 check how they combine ideas. Two questions give limited evidence.</p>
+<p>Measured gaps come first. We sort by the number of distinct seats with 0/2, then seats with a gap, then the number of affected skills. Ties use alphabetical order. Unchecked foundations are listed separately for investigation, ordered by seats and then skills. The dates show when help was needed on the target skill. Missing work and private practice are excluded.</p>
+</details>
+</details>
 <details class="panel followPanel" id="insights" hidden>
 <summary><span>Intervention insights</span><small id="insHeading"></small></summary>
 <div class="insTools">
@@ -2096,6 +2158,9 @@ function renderIntelligence(){
   const left=el(card,'div');
   el(left,'strong',insightNames[e.skill]);
   if(!groups)seatButton(left,e);
+  const jump=el(left,'button','Map skill','kmJump');
+  jump.setAttribute('aria-label','Map '+insightNames[e.skill]);
+  jump.onclick=()=>mapFocus(e.skill,true);
   const right=el(card,'div');
   if(groups){
    const buttons=el(right,'div','','row');
@@ -2119,6 +2184,289 @@ for(const b of $('intelModes').children)b.onclick=()=>{
  intelMode=b.dataset.mode;intelSkill='';intelLimit=4;renderIntelligence()
 };
 $('intelMore').onclick=()=>{intelLimit+=8;renderIntelligence()};
+// Teaching sequences, separate from the two diagnostic probes in prerequisiteMap.
+// Each edge explains one way to build on an earlier World activity.
+const teachingEdges=[
+ ['fs00','fs01','Read the instructions in order to find the last value stored.'],
+ ['fs01','fs03','Track the counter as each iteration changes it.'],
+ ['fs02','fs03','Use a comparison to decide when to leave a loop.'],
+ ['fs02','fs04','Identify the base case that stops further calls.'],
+ ['fs01','fs04','Trace how the argument changes between calls.'],
+ ['fs01','fs10','Track what each container gains or loses.'],
+ ['fs03','fs11','Repeat the doubling step once for each bell.'],
+ ['fs11','fs12','Compare adding before the doublings with adding afterwards.'],
+ ['fs40','fs13','Find the largest multiple that fits into the total.'],
+ ['fs13','fs14','Subtract the amount in full groups to find the leftovers.'],
+ ['fs14','fs41','Check whether leftovers require another trip.'],
+ ['fs10','fs42','Keep a running total for each selection of crates.'],
+ ['fs10','fs43','Add the cost of each leg to the route total.'],
+ ['fs02','fs43','Compare complete route totals to choose the shorter journey.'],
+ ['fs20','fs21','Rank the distances to select the nearest examples.'],
+ ['fs21','fs22','Count the labels of the selected neighbours.'],
+ ['fs22','fs23','Compare each majority prediction with the actual label.'],
+ ['fs23','fs24','Divide the number of correct predictions by the total checked.'],
+ ['fs23','fr122','Find actual positives that the model labelled negative.'],
+ ['fs50','fr121','Choose unseen examples that represent the intended population.'],
+ ['fr120','fr121','Turn a claim about performance into a check on new examples.'],
+ ['fs50','fs54','Compare results for groups that represent the intended users.'],
+ ['fr191','fs54','Test whether an accessible change helps people finish the task.'],
+ ['fs00','fs30','Distinguish the intended packet sequence from arrival order.'],
+ ['fs30','fs31','Use the sequence numbers to locate gaps.'],
+ ['fs02','fs32','Evaluate each condition before combining them with OR.'],
+ ['fs02','fs33','Evaluate each condition before combining them with AND.'],
+ ['fs02','fs51','Check whether a value lies inside the allowed limits.'],
+ ['fs51','fs52','Use the validation rule to choose values just inside and outside the limits.'],
+ ['fs52','fs53','Compare predicted and observed results at the boundary to locate the error.'],
+ ['fs13','fr050','Use integer division to find a middle index.'],
+ ['fr050','fr051','Compare the first probe with the target to choose which half remains.'],
+ ['fr051','fr052','Trace the shrinking interval until a match or an empty range.'],
+ ['fs02','fr060','Compare adjacent values to decide whether to swap.'],
+ ['fr060','fr061','Use the values after the first swap in the next comparison.'],
+ ['fr061','fr062','Repeat adjacent comparisons to the end of the pass.'],
+ ['fr062','fs44','Repeat passes to sort the values before finding the middle.'],
+ ['fs00','fr070','Use arrival order to identify the front of a queue.'],
+ ['fs00','fr071','Trace the push order to identify the top card.'],
+ ['fr070','fr072','Remove the front item before tracing the next arrival.'],
+ ['fs40','fr100','Replace the factors in a cost calculation with cell addresses.'],
+ ['fr100','fr101','Track how cell addresses move when a formula is copied.'],
+ ['fr101','fr102','Choose which part of a moving reference needs to stay fixed.'],
+ ['fs02','fr200','Apply a comparison to each row to decide which records qualify.'],
+ ['fr200','fr201','Combine two filters on the same row.'],
+ ['fs33','fr201','Use AND to keep only rows passing both tests.'],
+ ['fr200','fr202','Sort only the rows left after filtering.'],
+ ['fs00','fr150','Place address lookup, connection and request in order.'],
+ ['fr150','fr210','Trace the response that follows a network request.'],
+ ['fr210','fr211','Locate the path and query in the request.'],
+ ['fr210','fr212','Trace which changes have reached the server.'],
+ ['fr212','fs34','Decide which fields actually need to leave the device.']
+];
+const mapSkills=Object.keys(prerequisiteMap).sort((a,b)=>insightNames[a].localeCompare(insightNames[b]));
+function teachingRoute(skill){
+ const order=[],seen=new Set();
+ function visit(code){
+  if(seen.has(code))return;
+  seen.add(code);
+  for(const [from,to] of teachingEdges)if(to===code)visit(from);
+  order.push(code)
+ }
+ visit(skill);
+ return order
+}
+// Keep target contexts separate. Within one context a completed review replaces
+// the original scores. An open retry without a probe is only a reason to check.
+function mapEvidence(records){
+ const unique=new Map();
+ for(const {seat,checks} of records)for(const x of checks){
+  const active=x.path?.retry?x.path:x.retry?x:null;
+  if(!active)continue;
+  const skill=togetherCode(x),key=seat+'-'+skill;
+  const scores=x.path?.scores||x.probes||null;
+  const source=x.path?'Review':scores?'Initial check':'Unchecked';
+  const day=lastHelp(active),old=unique.get(key);
+  const rank=x.path?2:scores?1:0;
+  if(!old||rank>old.rank||rank===old.rank&&day>old.day)
+   unique.set(key,{seat,skill,scores,source,day,rank})
+ }
+ return [...unique.values()].flatMap(({seat,skill,scores,source,day})=>
+  prerequisiteMap[skill].map((base,i)=>({seat,skill,base,score:scores?.[i]??null,source,day})))
+}
+function foundationOrder(evidence){
+ const groups=new Map();
+ for(const e of evidence){
+  if(!groups.has(e.base))groups.set(e.base,[]);
+  groups.get(e.base).push(e)
+ }
+ const list=[];
+ for(const [base,events] of groups){
+  const gaps=events.filter(e=>e.score!==null&&e.score<2);
+  const assess=events.filter(e=>e.score===null);
+  const needs=gaps.length?gaps:assess;
+  if(!needs.length)continue;
+  const seats=intelSeats(needs),zero=intelSeats(gaps.filter(e=>e.score===0));
+  const breadth=new Set(needs.map(e=>e.skill)).size;
+  list.push({base,observed:!!gaps.length,needs,seats,zero,breadth})
+ }
+ return list.sort((a,b)=>b.observed-a.observed||b.zero-a.zero||b.seats-a.seats||b.breadth-a.breadth||
+  foundationBank[a.base][0].localeCompare(foundationBank[b.base][0]))
+}
+let mapSignature='';
+function mapChoice(parent,value,name){
+ const item=el(parent,'option',name);item.value=value
+}
+function mapPractice(parent,code,title){
+ const a=el(parent,'a',title+' ↗');a.href='./#together/'+code;a.target='_blank';a.rel='noopener noreferrer'
+}
+function mapFocus(code,open=false){
+ const panel=$('knowledge');
+ if(open){panel.open=true;$('kmSeat').value=''}
+ $('kmSkill').value=code;
+ renderKnowledge(true);
+ const target=$('kmGraph');target.focus({preventScroll:true});target.scrollIntoView({block:'start'})
+}
+function mapButton(parent,code,why=''){
+ const b=el(parent,'button',insightNames[code]);
+ if(why)el(b,'small',why);
+ b.onclick=()=>mapFocus(code);
+ return b
+}
+function showProof(parent,events){
+ if(!events.length)return;
+ const box=el(parent,'details');
+ el(box,'summary','View evidence ('+events.length+')');
+ const list=el(box,'div','','kmProof');
+ for(const e of [...events].sort((a,b)=>(a.score??3)-(b.score??3)||a.seat-b.seat)){
+  const line=el(list,'div');
+  el(line,'button','Seat '+e.seat+' →').onclick=()=>{
+   const r=rows.find(v=>v.seat===e.seat);if(r)detail(r)
+  };
+  mapButton(line,e.skill);
+  el(line,'span',e.source+(e.score===null?'':' · '+e.score+'/2'),'tag '+(e.score===null?'doing':e.score===2?'done':'warn'));
+  el(line,'small','Help on '+recallDate(e.day))
+ }
+}
+function showPriority(host,ordered,evidence,choice){
+ host.replaceChildren();
+ if(!ordered.length){
+  el(host,'h3',evidence.length?'Try combining the foundations':'No current foundation flags');
+  el(host,'p',evidence.length?'Both checks scored 2/2. Ask the student to explain how the steps fit together in a fresh problem.':'Explore the teaching links below. A shared memory check with an unresolved retry will bring up the relevant foundations.');
+  return
+ }
+ const first=ordered[0],layout=el(host,'div','','kmPlan'),left=el(layout,'div'),right=el(layout,'div');
+ el(left,'div',first.observed?'Teach first':'Check first','kicker');
+ el(left,'h3',foundationBank[first.base][0]);
+ el(left,'p',first.observed?intelCount(first.seats)+' below 2/2'+(first.zero?' · '+first.zero+' scored 0/2.':'.'):
+  'No diagnostic result yet for '+intelCount(first.seats)+'. Check understanding before reteaching.');
+ const label=el(left,'label','Explore priorities'),select=el(label,'select');select.id='kmOrder';
+ for(const row of ordered)mapChoice(select,row.base,(row.observed?'Review':'Check')+' · '+foundationBank[row.base][0]+' ('+row.seats+')');
+ const item=ordered.find(g=>g.base===choice)||first;
+ select.value=item.base;
+ select.onchange=()=>{renderKnowledge(true);$('kmOrder').focus({preventScroll:true})};
+ const {base,observed,needs,seats,zero,breadth}=item,[name,model]=foundationBank[base];
+ el(right,'h3',name+' · '+intelCount(seats)+' · '+breadth+' skill'+(breadth===1?'':'s'));
+ el(right,'p',!observed?'Ask for a prediction before showing the example.':zero?'Model the first step, then let the student try a different case.':'Ask the student to explain a new example before offering help.');
+ el(right,'p',model);
+ mapPractice(right,'base-'+base,'Practise '+name);
+ const related=el(right,'div','','kmChips');
+ for(const skill of new Set(needs.map(e=>e.skill)))mapButton(related,skill);
+ showProof(right,needs)
+}
+function showMapGraph(host,skill,evidence){
+ host.replaceChildren();
+ el(host,'small',($('kmSeat').value?'Seat '+$('kmSeat').value:'Whole class')+' · Select an earlier or later skill to follow a suggested path.');
+ const flow=el(host,'div','','kmFlow');
+ const side=before=>{
+  const column=el(flow,'div','','kmSides');
+  el(column,'div',before?'Builds on':'Leads to','kicker');
+  const edges=teachingEdges.filter(([a,b])=>(before?b:a)===skill);
+  if(!edges.length)el(column,'small',before?'Start with the two foundations below.':'Try the skill in a new context.');
+  for(const [a,b,reason] of edges)mapButton(column,before?a:b,reason)
+ };
+ function arrow(before){
+  const linked=teachingEdges.some(([a,b])=>(before?b:a)===skill);
+  el(flow,'div','',linked?'kmArrow':'').setAttribute('aria-hidden','true')
+ }
+ side(true);arrow(true);
+ const middle=el(flow,'div','','kmNode');
+ el(middle,'small','Selected skill');
+ el(middle,'h3',insightNames[skill]);
+ mapPractice(middle,skill,'Open guided practice');
+ arrow(false);side(false);
+ const route=teachingRoute(skill);
+ if(route.length>1){
+  const sequence=el(host,'details');sequence.id='kmRoute';
+  el(sequence,'summary','Suggested teaching order · '+route.length+' skills');
+  const chips=el(sequence,'div','','kmChips');
+  for(const code of route){
+   el(chips,'span',(route.indexOf(code)+1)+'.');
+   if(code===skill)el(chips,'b',insightNames[code]);else mapButton(chips,code)
+  }
+ }
+ el(host,'p',interventionPrompt(decodeFollow(skill)),'muted');
+ const bases=el(host,'div','','kmBases');
+ for(const base of prerequisiteMap[skill]){
+  const [name,example]=foundationBank[base],items=evidence.filter(e=>e.base===base&&e.skill===skill);
+  const count=n=>items.filter(e=>e.score===n).length;
+  const card=el(bases,'div','',count(0)+count(1)?'kmGap':'');
+  el(card,'b',name);
+  const results=[0,1,2,null].filter(n=>count(n)).map(n=>intelCount(count(n))+(n===null?' unchecked':' at '+n+'/2'));
+  el(card,'small',results.join(' · ')||'No unresolved memory check for this skill.');
+  el(card,'p',example);mapPractice(card,'base-'+base,'Practise foundation');
+  showProof(card,items);
+  const others=mapSkills.filter(k=>k!==skill&&prerequisiteMap[k].includes(base));
+  if(others.length){
+   const other=el(card,'details');el(other,'summary','Also used by '+others.length+' other skill'+(others.length===1?'':'s'));
+   const chips=el(other,'div','','kmChips');for(const k of others)mapButton(chips,k)
+  }
+ }
+}
+function renderKnowledge(force=false){
+ const seats=$('kmSeat'),skills=$('kmSkill'),panel=$('knowledge');
+ if(!session){
+  for(const id of ['kmSeat','kmSkill','kmPriority','kmGraph','kmNotice','kmSummary'])$(id).replaceChildren();
+  panel.open=false;$('kmExplain').open=false;mapSignature='';return
+ }
+ const counts=new Map();
+ for(const r of rows)counts.set(r.seat,(counts.get(r.seat)||0)+1);
+ const roster=rows.filter(r=>counts.get(r.seat)===1).sort((a,b)=>a.seat-b.seat);
+ const previous=seats.value,selected=roster.some(r=>r.seat===previous)?previous:'';
+ const evidence=mapEvidence(roster.filter(r=>!selected||r.seat===selected).map(r=>({seat:r.seat,checks:seatChecks(r)})));
+ const signature=JSON.stringify([Array.from(counts),selected,evidence]);
+ if(!force&&mapSignature===signature)return;
+ mapSignature=signature;
+ const order=foundationOrder(evidence),number=order.filter(o=>o.observed).length;
+ const focus=(previous===selected&&skills.value)||order[0]?.needs[0].skill||'fr051';
+ const choice=force&&previous===selected?$('kmOrder')?.value:null;
+ if(!skills.children.length){
+  if(location.hash==='#knowledge')panel.open=true;
+  for(const k of mapSkills)mapChoice(skills,k,insightNames[k])
+ }
+ skills.value=focus;
+ seats.replaceChildren();mapChoice(seats,'','Whole class');
+ for(const r of roster)mapChoice(seats,r.seat,'Seat '+r.seat);
+ seats.value=selected;
+ $('kmSummary').textContent='53 skills · '+(selected?'Seat '+selected:'Whole class')+' · '+number+' foundation'+(number===1?'':'s')+' to review';
+ const duplicate=[...counts].filter(([,n])=>n>1).map(([seat])=>seat);
+ $('kmNotice').textContent=(previous&&!selected?'Seat unavailable. Showing the whole class. ':'')+(duplicate.length?'Duplicate seats excluded · '+duplicate.join(', '):'');
+ showPriority($('kmPriority'),order,evidence,choice);
+ showMapGraph($('kmGraph'),focus,evidence);
+ showSkillTrails($('kmGraph'),focus,evidence)
+}
+$('kmSeat').onchange=()=>{ $('kmSkill').value='';renderKnowledge() };
+$('kmSkill').onchange=()=>renderKnowledge(true);
+function skillTrails(){
+ const pending=new Set(teachingEdges);
+ const paths=[];
+ while(pending.size){
+  const start=[...pending].find(([a])=>![...pending].some(([,b])=>a===b));
+  if(!start)throw Error('Cycle in teaching links');
+  let edge=start;
+  const chain=[edge[0]];
+  while(edge){
+   pending.delete(edge);chain.push(edge[1]);
+   edge=[...pending].find(([from])=>from===chain.at(-1))
+  }
+  paths.push(chain)
+ }
+ return paths
+}
+// Draw each direct connection once. Branching skills reappear in different paths.
+function showSkillTrails(host,skill,evidence){
+ const box=el(host,'details');box.id='kmAll';
+ el(box,'summary','All teaching paths · '+mapSkills.length+' skills · '+teachingEdges.length+' links');
+ el(box,'p','Select any skill to explore it. A skill can appear on several paths. Amber labels show how many seats have a foundation score below 2/2 on that skill.','muted');
+ const list=el(box,'div','','kmTrails');
+ for(const path of skillTrails()){
+  const line=el(list,'div','','kmChips');
+  for(const [i,code] of path.entries()){
+   if(i)el(line,'span','→');
+   const b=mapButton(line,code);
+   b.setAttribute('aria-pressed',code===skill);
+   const count=intelSeats(evidence.filter(e=>e.skill===code&&e.score!==null&&e.score<2));
+   if(count)el(b,'span',intelCount(count),'tag warn')
+  }
+ }
+}
+$('openKnowledge').onclick=()=>{$('knowledge').open=true};
 function renderRecall(){
  renderInsights();
  renderEffects();renderRecovery();renderAlternatives();renderComparisons();renderSupport();renderOutcomes();
@@ -2531,7 +2879,7 @@ function resetFilters(){
  $('realm').value=-1;$('search').value='';$('filter').value='all';$('sort').value='seat'
 }
 function render(){
- renderJobs();renderFollow();renderRecall();renderIntelligence();
+ renderJobs();renderFollow();renderRecall();renderIntelligence();renderKnowledge();
  const i=+$('realm').value,n=rows.length,all=rows.map(r=>totals(r));
  $('stats').replaceChildren();
  for(const [name,value] of [['Sharing',n],['Mission stages',sum(all,t=>t.stage)+' / '+n*30],['Badges',sum(all,t=>t.badge)+' / '+n*6],['Checkpoints',sum(all,t=>t.bits)+' / '+n*66],['Students with retries',all.filter(t=>t.retry).length]]){
