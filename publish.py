@@ -218,6 +218,9 @@ def learning_pages(inputs):
         source=blob.read_text(encoding='utf8',errors='replace')
         if re.search(r'<meta\b[^>]*(?:noindex|http-equiv\s*=\s*["\x27]?refresh)',source,re.I):
             continue
+        # Keep normal online lessons. Omit embedded document viewers and PDF redirects.
+        if re.search(r'<(?:object|embed|iframe)\b[^>]*(?:\.pdf\b|application/pdf)|(?:location(?:\.href)?\s*=|location\.(?:assign|replace)\s*\()[^;\n]{0,256}\.pdf\b',source,re.I):
+            continue
         def label(tag):
             m=re.search(r'<'+tag+r'\b[^>]*>(.*?)</'+tag+r'\s*>',source,re.S|re.I)
             if not m:return ''
@@ -254,6 +257,9 @@ def publish(report,destination,inputs=()):
     if revision:
         stamp='<meta name="world-revision" content="'+html.escape(revision,quote=True)+'">'
         page=page.replace('<meta charset="utf-8">','<meta charset="utf-8">'+stamp,1)
+    for view in (page,(ROOT/'teacher.html').read_text(encoding='utf8'),(ROOT/'index.html').read_text(encoding='utf8')):
+        if re.search(r'\.pdf\b|application/pdf',view,re.I):
+            raise ValueError('World must not offer PDF downloads')
     (destination/'index.html').write_text(page,encoding='utf8')
     sources.dump(destination/'summary.json',report)
     # The source dashboard.html is the offline audit template. Keep it private.

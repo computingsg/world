@@ -158,7 +158,7 @@ async function revisionCheck(browser,url,width){
    const paths=[...pageIndex,...topics.flatMap(linksFor),...islands.flatMap(r=>r[9])].map(r=>r[0]);
    return allowed.size===26&&selectedProjects.length===26&&new Set(catalogue.map(r=>r.site)).size===26&&
     paths.every(path=>path===''||allowed.has(path.split('/')[0]))&&catalogue.every(r=>allowed.has(r.site))&&
-    ['goto/invite/','unlisted/page.html','h2book/../other/','//example.org/','staffa.html'].every(path=>!projectName(path))
+    ['goto/invite/','h2book/book.PDF','g0book/guide.pdf#page=2','unlisted/page.html','h2book/../other/','//example.org/','staffa.html'].every(path=>!projectName(path))
   },projects));
   console.log('Topics OK',width,'px, only 26 selected projects, no main-site redirect folders');
   await p.goto(url+'#revision');await p.waitForSelector('.revisionPlan');
@@ -404,6 +404,7 @@ async function testAssignments(t,p){
  assert.match(await t.textContent('#followStats'),/2 of 3 passed independently · 2 also solved/);
  await t.selectOption('#followFilter','open');assert.equal(await t.locator('#followRows tr').count(),1);
  assert.match(await t.textContent('#followRows tr'),/Assigned.*Solved/);
+ await t.waitForFunction(()=>!session.reading);
  t.once('dialog',d=>d.accept());await t.locator('#followRows tr button').last().click();
  await t.waitForFunction(()=>!session.editing&&document.querySelectorAll('#followRows tr').length===0);
  await t.selectOption('#followFilter','passed');assert.equal(await t.locator('#followRows tr').count(),2);
@@ -786,12 +787,14 @@ async function checkLinks(p){
   let url=new URL(path,'https://computing.sg/');
   for(let hops=0;hops<5;hops++){
    if(url.origin!=='https://computing.sg'||url.username||url.password||url.search)return 'redirect outside catalogue';
+   if(/\.pdf\b/i.test(decodeURIComponent(url.pathname))||url.pathname!=='/'&&!projects.includes(url.pathname.split('/')[1]))return 'unlisted or document redirect';
    const options={redirect:'manual',signal:AbortSignal.timeout(8000)};
    let r=await fetch(url,{...options,method:'HEAD'});
    if([405,501].includes(r.status)){
     r=await fetch(url,options);await r.body?.cancel()
    }
-   if(r.ok)return '';
+   const mime=r.headers.get('content-type')||'';
+   if(r.ok)return /^text\/html\b/i.test(mime)&&!/attachment|\.pdf\b/i.test(r.headers.get('content-disposition')||'')?'':'expected an online HTML page';
    if(r.status>=300&&r.status<400&&r.headers.has('location')){
     url=new URL(r.headers.get('location'),url);continue
    }

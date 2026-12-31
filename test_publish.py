@@ -980,6 +980,18 @@ for(const pair of labHints)assert.equal(new Set(pair).size,2);
             self.assertEqual(p.learning_pages([('h2book','start/index.html',f)]),[])
 
 
+    def test_online_lessons_only(self):
+        with tempfile.TemporaryDirectory() as folder:
+            f=Path(folder)/'lesson.html'
+            for tag in ['<iframe src="book.PDF#page=3"></iframe>','<object type="application/pdf"></object>',
+                        '<script>location.replace("book.pdf")</script>','<embed src="book.pdf">']:
+                f.write_text('<title>Book</title>'+tag)
+                self.assertEqual(p.learning_pages([('h2book','lesson.html',f)]),[])
+            f.write_text('<title>Online lesson</title><button>Try it</button>')
+            self.assertEqual(p.learning_pages([('h2book','lesson.html',f),('h2book','book.pdf',f)]),
+                             [['h2book/lesson.html','Online lesson','']])
+
+
     def test_map_metadata_only(self):
         with tempfile.TemporaryDirectory() as folder,patch.object(p,'CATALOG',['example']):
             f=Path(folder)/'page.html'

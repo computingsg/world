@@ -480,7 +480,7 @@ async function saveFollow(r,items,remove=false){
  s.editing=true;controls.forEach(b=>b.disabled=true);
  let result;
  try{
-  if(s.reading)throw Error('refresh');
+  if(s.reading){await s.reading.catch(()=>{});if(s!==session)return}
   if(!s.demo){const data=await loadRoom(s);if(session!==s)return;rows=data}
   const row=rows.find(v=>v.id===r.id&&v.seat===r.seat);
   if(!row)throw Error('changed');
@@ -498,7 +498,7 @@ async function saveFollow(r,items,remove=false){
   for(const [k,v] of Object.entries(values)){if(remove)delete work[k];else work[k]=v}
   result=(s.demo?'Sample only · ':'')+(remove?'Revision withdrawn.':'Assigned to seat '+r.seat+'. Open My assignments in World.')
  }catch(e){
-  result=e.message==='changed'?'Progress changed. Review the updated suggestions.':e.message==='refresh'?'Refresh in progress. Please try again.':'Save unconfirmed. Refresh the class before retrying.'
+  result=e.message==='changed'?'Progress changed. Review the updated suggestions.':'Save unconfirmed. Refresh the class before retrying.'
  }finally{
   s.editing=false;controls.forEach(b=>b.disabled=false);
   if(s===session){
@@ -670,7 +670,7 @@ async function changeJobs(pairs,remove=false){
  const controls=['saveJobs','withdraw','compose','cancelJobs','exit','closeClass'];
  s.editing=true;for(const id of controls)$(id).disabled=true;
  try{
-  if(s.reading)throw Error('refresh');
+  if(s.reading){await s.reading.catch(()=>{});if(s!==session)return}
   if(!s.demo){const data=await loadRoom(s);if(session!==s)return;rows=data}
   const patch={};
   for(const [audience,mission,value] of pairs){
@@ -839,10 +839,10 @@ async function loadRoom(s){
 async function refresh(){
  const s=session;
  if(!s||s.demo||s.reading||s.closing||s.editing)return;
- $('refresh').disabled=true;s.reading=true;
+ $('refresh').disabled=true;s.reading=loadRoom(s);
  try{
-  const data=await loadRoom(s);
-  if(s!==session||s.closing)return;
+  const data=await s.reading;
+  if(s!==session||s.closing||s.editing)return;
   rows=data;render();$('time').textContent='Checked '+when(Date.now());$('msg').textContent=''
  }catch{
   if(s===session){$('msg').textContent='Could not refresh this class. Check your connection or reopen with the teacher key.';$('time').textContent='Update failed · Showing earlier results'}
