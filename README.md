@@ -12,7 +12,7 @@ Open **Explore all → World map** for a next step and the six realm badges. The
 
 Choose a project, search by title, heading, path or guide, or use the star beside a link to save it on this device. Search includes all published catalogue entries and the guides’ picks. Project roots stay available even when a site has no indexable lesson titles. Stars and study progress stay in the browser. They may disappear when site data is cleared or storage is blocked.
 
-The public resource dashboard separates publication time from the last successful monitor run. It checks the public GitHub Actions history when open, with a fallback link for network errors or rate limits. The dashboard flags a check older than 15 minutes. A timer and an independent cron trigger share one publishing workflow. Both use GitHub Actions and can be affected by a service outage.
+The public resource dashboard separates publication time from the last successful monitor run. It checks the public GitHub Actions history when open, and remembers the most recent confirmed successful run locally. If GitHub rate-limits a classroom or browser, the dashboard labels the last confirmed run or published report and links to the run history. The dashboard flags a check older than 15 minutes. A timer and an independent cron trigger share one publishing workflow. Both use GitHub Actions and can be affected by a service outage.
 
 ### [First flight](https://computing.sg/world/#first-flight)
 

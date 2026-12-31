@@ -41,7 +41,7 @@ details{margin:18px 0;padding:16px 20px}summary{font-weight:660}details p{margin
 <table aria-label="Public repository status"><thead><tr><th>Repository ↗</th><th>Latest commit · SGT</th><th class="num">Files read</th><th class="num">HTML</th><th class="num">Source flags</th><th class="num">Review</th><th>Status</th></tr></thead><tbody id="table"></tbody></table><p class="head" id="none" hidden>No repositories match. Try another name or reset the filters.</p></section>
 </div>
 <details id="scope" class="box"><summary>What the checks cover</summary>
-<p>Each square represents one public repository. A 13-minute GitHub timer leaves two minutes for queueing and startup. Each check reads the latest commit on every selected default branch. A separate 15-minute schedule checks for changes and restarts a missing timer. A change triggers a fresh report across the collection. Runs can be delayed or skipped. The monitor status comes from the public GitHub Actions history. Refresh status reads that history and the published report without starting a new scan. The report time stays the same when there are no changes.</p>
+<p>Each square represents one public repository. A 13-minute GitHub timer leaves two minutes for queueing and startup. Each check reads the latest commit on every selected default branch. A separate 15-minute schedule checks for changes and restarts a missing timer. A change triggers a fresh report across the collection. Runs can be delayed or skipped. The monitor status comes from the public GitHub Actions history. If GitHub limits requests, the dashboard labels the latest time it can confirm from this browser or the published report. Refresh status reads that history and the published report without starting a new scan. The report time stays the same when there are no changes.</p>
 <p><b>Source flags</b> indicate discrepancies such as a missing local target or a duplicate element ID. The published site may generate a different route. <b>Review</b> covers potential issues such as missing page language or a title. <b>No flags</b> applies only to the selected checks. A clean result cannot certify teaching quality or answer accuracy.</p>
 <p>Checks use selected public text files up to 500 KB, plus an inventory of asset paths. They cover links, markup, code syntax, selected assessment banks and approved examples. Private manuscripts and local PDF books are excluded. No student submissions are collected.</p>
 <div class="detail" id="metrics"></div><p id="dynamic"></p></details>
@@ -56,7 +56,7 @@ const labels={clean:'No flags',review:'Review',error:'Source flags',empty:'No fi
 const node=(tag,text,cls)=>{let e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const total=k=>rows.reduce((v,p)=>v+p[k],0);
 const hint='Select a square to filter the table. Each square represents one repository, ordered A–Z.';
-let rows=[],chosen='',revision='';
+let rows=[],chosen='',revision='',publishedAt=0;
 function draw(){
  const q=$('q').value.trim().toLowerCase(),status=$('status').value,sort=$('sort').value;
  const a=rows.filter(p=>(chosen?p.name===chosen:p.name.toLowerCase().includes(q))&&(!status||statusOf(p)===status));
@@ -74,6 +74,7 @@ function draw(){
 }
 function render(data){
  if(data.schema!==1||!Array.isArray(data.projects)||!data.projects.length||data.projects.some(p=>!/^[-a-z0-9_.]+$/i.test(p.name)||!Number.isFinite(Date.parse(p.date))||['files','html','error','review','dynamic'].some(k=>!Number.isSafeInteger(p[k])||p[k]<0)))throw Error('Invalid data');
+ publishedAt=Date.parse(data.published)||0;
  if(revision===data.revision)return;
  rows=data.projects.slice().sort((a,b)=>a.name.localeCompare(b.name));
  $('date').textContent=when(data.published);$('totals').replaceChildren();$('legend').replaceChildren();$('blocks').replaceChildren();$('metrics').replaceChildren();
@@ -103,7 +104,7 @@ function render(data){
 }
 async function load(){
  try{
-  let r=await fetch('summary.json?check='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('Unavailable');
+  let r=await fetch('summary.json?check='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Unavailable');
   render(await r.json());$('notice').hidden=true
  }catch{
   $('notice').hidden=false;$('notice').textContent=rows.length?'Refresh unavailable. Showing the last loaded report.':'The summary could not be loaded. Check the workflow history or reload this page.';
@@ -123,11 +124,27 @@ function monitorState(runs,now){
  const status=failed?'Latest run '+newest.conclusion:working?'Check in progress':late?'Over 15 minutes since a successful check':'Monitor current';
  return [failed?'failed':late?'late':'current',status+'  /  '+stamp]
 }
+function knownCheck(reportTime,stored,now){
+ const recent=stored>0&&stored<=now?stored:0;
+ const latest=Math.max(reportTime,recent);
+ if(!latest)return ['unknown','Monitor time unavailable. See run history.'];
+ const source=recent>reportTime?'Last confirmed run':'Published report';
+ const label=now-latest>15*60000?'No newer check confirmed':'Live history unavailable';
+ return [now-latest>15*60000?'late':'unknown',label+'  /  '+source+' · '+when(latest)+' SGT']
+}
 async function monitor(){
- let state='unknown',message='Monitor time unavailable. See run history.';
+ const key='world-last-monitor-v1';
+ let stored=0;
+ try{stored=Number(localStorage.getItem(key))}catch{}
+ let [state,message]=knownCheck(publishedAt,stored,Date.now());
  try{
   const res=await fetch('https://api.github.com/repos/computingsg/world/actions/workflows/monitor.yml/runs?branch=main&per_page=30',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(12000)});
-  if(res.ok)[state,message]=monitorState((await res.json()).workflow_runs,Date.now())
+  if(res.ok){
+   const runs=(await res.json()).workflow_runs;
+   [state,message]=monitorState(runs,Date.now());
+   const last=runs.find(r=>r.conclusion==='success');
+   if(last)localStorage.setItem(key,String(Date.parse(last.updated_at)))
+  }
  }catch{}
  $('activity').dataset.state=state;
  $('checkTime').textContent=message
@@ -136,7 +153,7 @@ let lastRead=0;
 async function refresh(){
  if($('reload').disabled)return;
  $('reload').disabled=true;lastRead=Date.now();
- try{await Promise.all([load(),monitor()])}finally{$('reload').disabled=false}
+ try{await load();await monitor()}finally{$('reload').disabled=false}
 }
 $('reload').onclick=refresh;
 refresh();setInterval(()=>{if(!document.hidden)refresh()},120000);

@@ -46,6 +46,11 @@ assert.equal(monitorState([good],t+15*60000+1)[0],'late');
 assert.equal(monitorState([{status:'completed',conclusion:'failure'},good],t)[0],'failed');
 assert.match(monitorState([{status:'queued'},good],t)[1],/progress/);
 assert.throws(()=>monitorState([],t));
+assert.match(knownCheck(t,0,t+60_000)[1],/Published report/);
+assert.match(knownCheck(t,t+60_000,t+120_000)[1],/Last confirmed run/);
+assert.equal(knownCheck(t,0,t+16*60_000)[0],'late');
+assert.equal(knownCheck(t,t+3_600_000,t+16*60_000)[0],'late');
+assert.equal(knownCheck(0,0,t)[0],'unknown');
 """
         subprocess.run(['node'],input=script.encode('utf8'),check=True)
 

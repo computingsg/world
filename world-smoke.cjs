@@ -68,9 +68,20 @@ async function check(browser,width,height){
  await visit('library','.libFilters');
  const stats=await p.evaluate(()=>[pageIndex.length,catalogue.length,pageIndex.every(([path])=>catalogue.some(r=>r.path===path))]);
  assert(stats[0]>0&&stats[2],JSON.stringify(stats));
+ let calls=0;
+ await p.route('https://api.github.com/repos/computingsg/world/actions/workflows/monitor.yml/runs**',r=>{
+  const headers={'access-control-allow-origin':'*'};
+  if(++calls!==2)return r.fulfill({status:403,headers,body:'limited'});
+  return r.fulfill({headers,json:{workflow_runs:[{status:'completed',conclusion:'success',updated_at:new Date().toISOString()}]}})
+ });
  await p.goto(home+'dashboard.html');await p.waitForSelector('#blocks button');
  await count('#blocks button',projects.length);
  await p.fill('#q','h2book');await p.click('#reset');await p.waitForFunction(()=>!document.querySelector('#reload').disabled);
+ assert.match(await p.textContent('#checkTime'),/Published report/);
+ await p.click('#reload');await p.waitForFunction(()=>!document.querySelector('#reload').disabled);
+ assert.match(await p.textContent('#checkTime'),/Monitor current/);
+ await p.click('#reload');await p.waitForFunction(()=>!document.querySelector('#reload').disabled);
+ assert.match(await p.textContent('#checkTime'),/Last confirmed run/);
  console.log(width+'px',stats,'guide stamps, missions, signals, topics, video, library, dashboard OK',await p.textContent('#checkTime'));
  await p.close()
 }
