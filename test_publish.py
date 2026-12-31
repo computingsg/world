@@ -11,6 +11,39 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_midnight_regatta(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const relayKey='):page.index('let relay,relayStored')]
+        tests="""
+const assert=require('node:assert/strict');
+for(const [round,minimum] of [9,8,8].entries()){
+ const d=relayData(round),goal=riverGoal(round),base=riverPlan(round,d.size);
+ assert.equal(base.last,d.last);
+ assert.equal(base.count,d.packets);
+ assert.equal(base.reef,d.fast);
+ assert.equal(base.sky,d.slow);
+ assert.equal(goal.minimum,minimum);
+ const plus=riverPlan(round,d.size+1);
+ assert.equal(plus.route,['Reef','Reef','Sky'][round]);
+ assert.equal(plus.last,[48,44,47][round]);
+ for(let size=3;size<=13;size++){
+  const v=riverPlan(round,size);
+  assert.equal(v.loads.reduce((a,b)=>a+b),d.healthy);
+  assert(v.loads.every(n=>n>0&&n<=size));
+  assert.equal(v.count,v.loads.length);
+  assert.equal(v.last>=goal.minute,size>=minimum);
+  assert.equal(v.last,60-Math.min((d.x+d.y)*v.count,d.u+d.w+d.z*v.count));
+  assert.notEqual(v.route,'Either');
+  assert.deepEqual(riverRaceFrame(v,0),[0,0]);
+  assert.equal(riverRaceFrame(v,v.setup)[1],0);
+  assert.equal(riverRaceFrame(v,v.reef)[0],1);
+  assert.equal(riverRaceFrame(v,v.sky)[1],1);
+  assert.deepEqual(riverRaceFrame(v,100),[1,1]);
+ }
+}
+"""
+        subprocess.run(['node'],input=(model+tests).encode('utf8'),check=True)
+
     def test_orchid_relay(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         model=page[page.index('const relayKey='):page.index('let relay,relayStored')]

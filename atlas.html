@@ -660,6 +660,35 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
  .relayForm .xRun{font-size:14px;padding:13px 8px}
  .relayForm b{font-size:14px}
 }
+.rgView{background:#090e2c;border:1px solid #737baa66;border-radius:20px;overflow:hidden}
+.rgView svg{width:100%;display:block;height:auto}
+.rgStats{padding:12px 16px;display:grid;gap:8px;grid-template-columns:1fr 1fr;font-size:14px}
+.rgStats div:last-child{grid-column:1/-1;color:#ffdc89;border-top:1px solid #ffffff23;padding-top:9px}
+.rgStats b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.rgStats small{display:block;margin-top:3px;color:#d3d9fa;font-size:13px}
+.rgStats div:first-child{color:#83ffed}.rgStats div:nth-child(2){color:#ffaddf}
+.rgBins{display:flex;gap:5px;margin-top:12px;align-items:center}
+.rgBins span{display:flex;justify-content:center;align-items:center;flex:1;min-width:0;border:1px solid #82eed991;border-radius:7px;background:linear-gradient(to top,#1f6d74 var(--fill),#0c1833 var(--fill));font-weight:bold;font-size:14px;height:34px}
+.rgDeck h3{font-size:22px;line-height:1.18}
+.rgDeck .xTools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rgDeck .xTools button{min-height:45px}
+.rgNote{font-size:15px;color:#eff5ff;line-height:1.42;padding:12px 15px;border-radius:13px;background:#19284a;border-left:3px solid #83ffed;margin:10px 0}
+.rgNote b{color:#93ffe5;display:block;margin-bottom:4px}
+.rgNote:empty{display:none}
+.rgDial{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:14px}
+.rgDial .xDial{min-width:0}.rgDial button{font-size:20px;padding:7px 0;height:44px}
+.rgDeck .xOption:disabled{opacity:.87}
+.rgReplay{display:flex;align-items:center;justify-content:space-between;min-height:38px}
+.rgReplay .xText{margin:0}.rgReplay span{font-size:13px;font-variant-numeric:tabular-nums}
+@media(max-width:790px),(max-aspect-ratio:1/1){
+ .rgView{border-radius:14px}.rgStats{padding:8px 10px;gap:6px}.rgStats b,.rgDeck .xOption{font-size:14px}
+ .rgStats small,.rgReplay span{font-size:12px}.rgStats div:last-child{padding-top:5px}
+ .rgDeck h3{font-size:18px}.rgDeck .xTools{gap:6px}
+ .rgNote{font-size:14px;padding:8px 11px;margin:6px 0}
+ .rgBins{margin-top:6px;gap:3px}.rgBins span{height:26px;font-size:12px}
+ .rgDeck .xDial{margin:2px 0}.rgDeck .xRun{font-size:15px}
+ .rgReplay{min-height:27px}.rgReplay .xText{padding:5px 0}
+}
 
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
@@ -2325,6 +2354,9 @@ var routeReady=false,routeReadyForLumi=false;const routeNames=['parcel-moon','gl
 function openRoute(){
  const route=location.hash.slice(1);
  if(route==='orchid-relay')return relayMap();
+ if(route==='orchid-relay/race')return riverRace();
+ const regatta=/^orchid-relay\/race\/([123])$/.exec(route);
+ if(regatta)return riverRace(+regatta[1]-1);
  const delivery=/^orchid-relay\/([1-6])$/.exec(route);
  if(delivery)return relayVisit(+delivery[1]-1);
  if(route==='signals')return signalHub();
@@ -3761,6 +3793,26 @@ function relayNumber(s){
  const ones=second?low.indexOf(second):0;
  return tens<0||extra||ones<0||ones>9||second&&ones===0?-1:(2+tens)*10+ones
 }
+// Keep the loading rule and route prices identical to Nori's manifest.
+function riverPlan(round,size){
+ const d=relayData(round),count=Math.ceil(d.healthy/size);
+ const reefRate=d.x+d.y,setup=d.u+d.w,skyRate=d.z;
+ const reef=count*reefRate,sky=setup+count*skyRate;
+ const last=60-Math.min(reef,sky);
+ const loads=Array.from({length:count},(_,i)=>Math.min(size,d.healthy-i*size));
+ return {size,loads,count,reefRate,setup,skyRate,reef,sky,last,route:reef<sky?'Reef':sky<reef?'Sky':'Either'}
+}
+function riverGoal(round){
+ const minute=[51,44,49][round];
+ let minimum=3;
+ while(minimum<13&&riverPlan(round,minimum).last<minute)minimum++;
+ return {minute,minimum}
+}
+function riverRaceFrame(plan,time){
+ const {reef,sky,setup}=plan,clamp=x=>Math.max(0,Math.min(1,x));
+ return [clamp(time/reef),clamp((time-setup)/(sky-setup))]
+}
+
 let relay,relayStored=true,refreshGarden=()=>{};
 try{relay=relayRead(JSON.parse(localStorage.getItem(relayKey)))}catch{relay=relayRead();relayStored=false}
 function relaySave(next){
@@ -3786,6 +3838,172 @@ function relayTrail(p,stage){
 function relayNote(p){
  add(p,'span',relayStored?'Progress stays in this browser':'Progress lasts for this visit','xMuted')
 }
+function riverScene(host){
+ const view=add(host,'div','','rgView');
+ // Fixed vector artwork. Only the two vessel transforms change during a race.
+ view.innerHTML=`<svg viewBox="0 0 600 264" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <linearGradient id="rgDusk" x2="0" y2="1"><stop stop-color="#1c1b55"/><stop offset=".63" stop-color="#854286"/><stop offset="1" stop-color="#ff9675"/></linearGradient>
+   <linearGradient id="rgWater" x2="0" y2="1"><stop stop-color="#235689"/><stop offset="1" stop-color="#091932"/></linearGradient>
+   <radialGradient id="rgHalo"><stop stop-color="#ffd38a" stop-opacity=".65"/><stop offset="1" stop-color="#ffb695" stop-opacity="0"/></radialGradient>
+   <pattern id="rgLights" width="16" height="13" patternUnits="userSpaceOnUse"><path d="M1 3h5m5 6h2" stroke="#ffce89" stroke-width="3"/></pattern>
+   <pattern id="rgRipples" width="145" height="39" patternUnits="userSpaceOnUse"><path d="M7 6h28m29 6h61M0 28h60m34 4h17" stroke="#7befe4" opacity=".24" stroke-width="2"/></pattern>
+   <g id="rgBoat">
+    <path d="M-32 3h-21m29 6h-18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <path d="M-27 -1v-15h32l10 15" fill="#ffe3a0"/><path d="M-23 -12h7v9h-7zm11 0h7v9h-7zm11 0h5l5 9H-1z" fill="#362d5e"/>
+    <path d="M-32 -14l5 -7H5l5 7z" fill="currentColor"/>
+    <path d="M-32 -2H8l27 -8L21 10h-45z" fill="#0f1536" stroke="currentColor" stroke-width="3"/>
+    <path d="M-23 4H8l15 -5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="2" r="3" fill="#fff"/>
+   </g>
+  </defs>
+  <path fill="url(#rgDusk)" d="M0 0h600v125H0z"/>
+  <circle cx="398" cy="63" r="95" fill="url(#rgHalo)"/><circle cx="398" cy="63" r="36" fill="#ffe2a4"/>
+  <path d="M30 18h3m50 20h2m56 -22h4m54 16h3m68 -12h2m46 31h3m148 -30h3m61 8h3m27 -18h3M23 62h2" stroke="#ffedbb" stroke-width="3"/>
+  <path fill="#443365" d="M0 123V76h37V53h22v29h35V71h49v29h18V76h56V52h20v25h45V55h18v31h37V66h24v27h65V72h24v25h59V61h54V43h26v38h11v42z"/>
+  <g stroke="#161c46" stroke-width="20"><path d="M109 117l8 -68m39 68 4 -68m43 68 -1 -68"/></g>
+  <path d="M81 43q74 9 155 -5l-14 14H99z" fill="#191639" stroke="#ffc785" stroke-width="2"/>
+  <path fill="#171d46" d="M0 121V89h19V72h34v24h30V75h20v40h127V86h27V67h18v27h29v-8h27v21h61V96h13v9h78V70h25v18h31V65h20v22h41v34z"/>
+  <path fill="url(#rgLights)" d="M21 77h27v29H21zM109 93l4 -34h9l-4 34zm44 2 2 -36h10l-2 36zm44 0V59h10v36zM240 91h12v17h-12zm61 2h26v17h-26zm189 -18h12v26h-12zm54 -6h12v34h-12z"/>
+  <path d="M0 104Q72 86 147 99T300 108T446 99T600 100" stroke="#ffcd93" stroke-width="4" fill="none"/>
+  <path d="M0 119H600V264H0Z" fill="url(#rgWater)"/><path d="M0 119H600V264H0Z" fill="url(#rgRipples)"/>
+  <path d="M361 125h81m-68 6h47m-62 8h48m-23 7h50m-26 9h22" stroke="#ffe6a7" stroke-width="3" opacity=".6"/>
+  <path d="M60 169H543M60 234H543" stroke="#e3faff" stroke-width="2" stroke-dasharray="5 9" opacity=".6"/>
+  <path d="M543 125v128" stroke="#fff2ae" stroke-width="3" stroke-dasharray="7 5"/>
+  <path d="M543 129h35l-10 9 10 9h-35z" fill="#ffce68"/>
+  <g font-family="Segoe UI,sans-serif" font-size="19" font-weight="800" text-anchor="middle">
+   <text x="57" y="142" fill="#94ffec">REEF</text><text x="57" y="207" fill="#ffbfe7">SKY</text>
+  </g>
+  <use href="#rgBoat" color="#6fffee" x="60" y="169"/><use href="#rgBoat" color="#ff91cf" x="60" y="234"/>
+ </svg>`;
+ const boats=view.querySelectorAll('use');
+ return {view,position:fractions=>fractions.forEach((v,i)=>boats[i].setAttribute('x',60+483*v))}
+}
+
+function riverRace(round=relay.round){
+ const d=relayData(round),base=riverPlan(round,d.size),goal=riverGoal(round);
+ const p=returnShell('Midnight Regatta','Nori  /  '+relayRoutes[round],4,'orchid-relay/race/'+(round+1));
+ const deck=add(p,'div','','xDeck rgDeck'),left=add(deck,'div','','xLeft');
+ const {view,position}=riverScene(left),stats=add(view,'div','','rgStats');
+ const rows=['Reef','Sky','Departure'].map(()=>{
+  const row=add(stats,'div','');
+  return [add(row,'b',''),add(row,'small','')]
+ });
+ const bins=add(left,'div','','rgBins');bins.setAttribute('aria-hidden','true');
+ const caption=add(left,'div','','xMuted');
+ const controls=add(left,'div','','rgReplay'),clock=add(controls,'span','');
+ const replay=button(controls,'Replay race',()=>race(plan),'xText');
+ const main=add(deck,'section','','xMain');
+ const foot=add(p,'div','','xFoot');
+ button(foot,'Cargo log',relayMap,'');button(foot,'All missions',allMissions,'');
+ button(foot,'Start over',()=>riverRace(round),'');
+ let frame=0,plan=base,step=0,choices=[],go,dial;
+ stopReturn(()=>cancelAnimationFrame(frame));
+ function draw(t){
+  position(riverRaceFrame(plan,t));
+  const win=Math.min(plan.reef,plan.sky);
+  clock.textContent=t>=win?plan.route+' wins in '+win+' min':Math.floor(t)+' min · '+(t<plan.setup?'Sky setting up':'Both sailing')
+ }
+ function race(next,animate=true){
+  cancelAnimationFrame(frame);plan=next;
+  const {size,reef,sky,count,reefRate,setup,skyRate,last,loads,route}=plan;
+  const items=[
+   ['Reef · '+reef+' min',count+' × '+reefRate+' min'],
+   ['Sky · '+sky+' min',setup+' min setup + '+count+' × '+skyRate+' min'],
+   [route+' · Leave by 23:'+last,'Midnight minus '+Math.min(reef,sky)+' minutes']
+  ];
+  items.forEach((pair,i)=>pair.forEach((label,j)=>rows[i][j].textContent=label));
+  bins.replaceChildren();
+  loads.forEach(n=>add(bins,'span',n).style.setProperty('--fill',100*n/size+'%'));
+  caption.textContent=d.healthy+' records · '+count+' packets · '+size+' per packet at most';
+  const end=Math.max(reef,sky),start=performance.now();
+  if(!animate||still||reduce){draw(end);return}
+  function tick(now){
+   const t=Math.min(end,Math.max(0,now-start)*end/3200);
+   draw(t);if(t<end)frame=requestAnimationFrame(tick)
+  }
+  draw(0);frame=requestAnimationFrame(tick)
+ }
+ function heading(tag,title,body){
+  main.replaceChildren();choices=[];go=null;dial=null;
+  add(main,'div',tag,'xKicker');
+  const h=add(main,'h3',title);h.tabIndex=-1;h.focus({preventScroll:true});
+  add(main,'p',body,'xIntro');say(title+' '+body)
+ }
+ function note(){
+  const n=add(main,'div','','rgNote');n.setAttribute('role','status');return n
+ }
+ function tell(n,title,body){
+  n.replaceChildren();add(n,'b',title);add(n,'span',body);say(title+' '+body)
+ }
+ function predict(){
+  const size=d.size+1;
+  heading('01 / Predict','Which route will win with bigger packets?',
+   'We have '+d.healthy+' records. Raise capacity from '+d.size+' to '+size+' records per packet. Reef takes '+base.reefRate+' minutes per packet. Sky needs '+base.setup+' minutes to set up once, then '+base.skyRate+(base.skyRate===1?' minute':' minutes')+' per packet.');
+  const options=add(main,'div','','xTools'),msg=note();
+  choices=['Reef','Sky'].map(name=>button(options,name,()=>{
+   const next=riverPlan(round,size);
+   choices.forEach(b=>{b.disabled=true;if(b.textContent===name)b.textContent='You chose '+name});
+   race(next);
+   tell(msg,name===next.route?'You called it. '+name+' wins.':next.route+' wins this time.',
+    'You need '+next.count+' packets instead of '+base.count+'. '+(next.route!==base.route?'With fewer packets, Sky’s setup costs more time than it saves.':next.route==='Sky'?'Sky saves '+((next.reefRate-next.skyRate)*next.count)+' minutes in transit and spends only '+next.setup+' on setup.':'Sky’s setup still outweighs the time saved.')+' You can leave '+(next.last-base.last)+' min later, at 23:'+next.last+'.');
+   go=button(main,'Find the smallest capacity →',optimise,'xRun');go.focus({preventScroll:true});go.scrollIntoView({block:'nearest'})
+  },'xOption'));
+ }
+ function optimise(){
+  step=1;
+  heading('02 / Optimise','The boat leaves at 23:'+goal.minute+'.',
+   'Find the smallest capacity that gets all '+d.healthy+' records to the gate by midnight. You have '+(60-goal.minute)+' minutes. Arriving exactly at midnight counts.');
+  const label=add(main,'label','','xData');label.htmlFor='rgCapacity';
+  const wrap=add(main,'div','','rgDial');
+  const less=button(wrap,'−',()=>change(-1),'xOption');less.setAttribute('aria-label','Decrease capacity');
+  dial=add(wrap,'input','','xDial');dial.id='rgCapacity';dial.type='range';dial.min='3';dial.max='13';dial.value=String(plan.size);
+  const more=button(wrap,'+',()=>change(1),'xOption');more.setAttribute('aria-label','Increase capacity');
+  const msg=note();
+  function change(by){
+   dial.value=String(+dial.value+by);dial.oninput()
+  }
+  function describe(){
+   label.textContent='Capacity · '+dial.value+' records per packet';
+   less.disabled=dial.value===dial.min;more.disabled=dial.value===dial.max
+  }
+  describe();
+  dial.oninput=()=>{
+   describe();race(riverPlan(round,+dial.value),false);msg.replaceChildren()
+  };
+  go=button(main,'Check capacity',()=>{
+   race(plan);
+   const {size,last,route}=plan;
+   if(last<goal.minute){
+    tell(msg,'Late by '+(goal.minute-last)+' min.','Try carrying more records per packet. Watch when the packet count drops.');return
+   }
+   if(size>goal.minimum){
+    tell(msg,'On time. Can you use less?','Lower the capacity by one. If the boat can still make it, keep going.');return
+   }
+   step=2;
+   const prev=riverPlan(round,size-1);
+   heading('03 / Prove it',size+' is the smallest capacity.',
+    'At '+size+', '+route+' takes '+(60-last)+' minutes. At '+(size-1)+', even the faster route needs '+(60-prev.last)+' minutes. Reducing capacity again cannot reduce the number of packets.');
+   const row=add(main,'div','','xTools');
+   choices=[prev,plan].map(v=>button(row,'Capacity '+v.size,()=>{
+    race(v);choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(v.size===size))));
+    tell(result,'Leave by 23:'+v.last,'With '+v.count+' packets, '+v.route+' '+(v.last>=goal.minute?'meets the deadline.':'misses the deadline.'))
+   },'xOption'));
+   const result=note();
+   choices[1].setAttribute('aria-pressed','true');
+   go=button(main,'Race at '+relayRoutes[(round+1)%3]+' →',()=>riverRace((round+1)%3),'xRun');
+   button(main,'Explore networks →',()=>lesson('networks'),'xText');
+   go.scrollIntoView({block:'nearest'})
+  },'xRun')
+ }
+ race(base,false);predict();
+ missionCommand=word=>{
+  const match=/^capacity (.+)$/.exec(word),value=match?relayNumber(match[1]):-1;
+  let b=word==='replay'||word==='replay race'?replay:word==='option one'||word==='reef'&&step===0?choices[0]:word==='option two'||word==='sky'&&step===0?choices[1]:['continue','next race','check answer','check capacity'].includes(word)?go:null;
+  if(step===1&&value>=3&&value<=13){dismissVoice();dial.value=String(value);dial.oninput();dial.focus();return true}
+  if(!b||b.disabled)return false;dismissVoice();b.click();return true
+ }
+}
+
 function relayMap(){
  const {stage,round,retry}=relay,done=stage===6,d=relayData(round);
  const p=returnShell(done?'The river blooms':'Orchid Relay','Singapore River  /  '+relayRoutes[round],Math.min(stage,5),'orchid-relay');
@@ -3808,6 +4026,7 @@ function relayMap(){
  if(revisit!==undefined)button(log,'Revisit '+lookup[relayTopics[revisit]][2]+' →',()=>lesson(relayTopics[revisit]),'xText');
  const foot=add(p,'div','','xFoot');button(foot,'All missions',allMissions,'');relayNote(foot);
  if(done)button(foot,'My passport',passport,'');
+ button(done?log:foot,done?'Race the routes · Midnight Regatta →':'Midnight Regatta →',()=>riverRace(),'xText');
  go.focus({preventScroll:true});
  missionCommand=word=>{
   if(!['start relay','continue','next stop','visit garden'].includes(word))return false;
@@ -4405,7 +4624,8 @@ function voicePanel(){haltBoat();
  if($('modal').open&&document.querySelector('.sigDeck'))$('tips').textContent='Try “option two”, “check answer”, “reset”, “hint”, “next stage” or “all signals”.';
  if($('modal').open&&document.querySelector('.sigList'))$('tips').textContent='Try “signal one” through “signal seven”.';
  if($('modal').open&&document.querySelector('.relayDeck'))$('tips').textContent='Try “answer seven”, “check answer”, “hint”, “next stop” or “cargo log”.';
- if($('modal').open&&document.querySelector('.relayMap'))$('tips').textContent='Say “continue” to take the next flight.';
+ if($('modal').open&&document.querySelector('.relayMap'))$('tips').textContent='Say “continue” to take the next flight or “river race” to compare routes.';
+ if($('modal').open&&document.querySelector('.rgDeck'))$('tips').textContent='Try “Reef”, “Sky”, “replay”, “continue”, “capacity eight”, “check capacity”, “option one” or “cargo log”.';
  voice.showModal()
 }
 $('mic').onclick=$('mic2').onclick=voicePanel;
@@ -4420,6 +4640,7 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if(/^(midnight regatta|river race|packet race)$/.test(word))return act(()=>riverRace());
  if(/^(orchid relay|orchid race|cargo log)$/.test(word))return act(relayMap);
  if(/^(signal run|all signals|signals)$/.test(word))return act(signalHub);
  if(/^(echo strait|echo straight|echo straits)$/.test(word))return act(echoStrait);

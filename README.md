@@ -82,6 +82,12 @@ Use **Cargo log** to resume, review the results or revisit an earlier stop. Afte
 
 Voice controls accept “orchid relay”, “continue”, “answer twenty five”, “check answer”, “hint”, “next stop” and “cargo log”. Check the number before submitting it. The current delivery, unlocked flowers and stops needing review stay in this browser under `atlas-orchid-relay-v1`. Replaying a completed stop leaves the shipment intact. Existing badges, Signal Run and Lumi’s memory stay separate.
 
+#### [Midnight Regatta](https://computing.sg/world/#orchid-relay/race/1)
+
+Open **Midnight Regatta** from the cargo log to try Nori’s two routes with the same shipment. Predict which will win when each packet can carry one more record. Watch Sky wait during setup, then compare the times. Move the capacity slider to find the smallest value that meets the midnight deadline. Compare that value with the one below it to show why it works. The boats represent the time to send all packets in sequence. Reduced motion shows the result immediately.
+
+Try [Clarke Quay](https://computing.sg/world/#orchid-relay/race/1), [Boat Quay](https://computing.sg/world/#orchid-relay/race/2) and [Marina Bay](https://computing.sg/world/#orchid-relay/race/3). Which changes of capacity leave the packet count unchanged? Voice commands include "river race", "Reef", "Sky", "continue", "capacity eight", "check capacity", "replay" and "cargo log". Each race is independent and leaves delivery progress untouched.
+
 ### [Signal Run](https://computing.sg/world/#signals)
 
 Choose **Signal Run** in Missions, My passport or a related topic guide. Each signal has three checkpoints. Tap choices in order, or select every matching row when prompted. Tap a choice again to remove it. **Reset** clears your selection. **Check answer** gives feedback. Choose **Topic guide** for an explanation and related resources.
