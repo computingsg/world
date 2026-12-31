@@ -4,8 +4,12 @@ import json
 
 def _check(source, level, inputs):
     custom = level==5
-    mail = level==6
-    if mail:
+    mail = level in (6,7)
+    if level==7:
+        name, arity = 'deliver', 1
+        tools = ('up','right','down','left')
+        cases = [(gap,) for gap in range(1,6)]
+    elif mail:
         repeats = inputs['laps']
         if type(repeats)!=int or not 1<=repeats<=3:
             raise ValueError('Unknown delivery.')

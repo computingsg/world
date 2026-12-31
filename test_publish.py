@@ -11,6 +11,45 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_changing_tides(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const mailKey='):page.index('let mailCamera=')]
+        worker=(p.ROOT/'orchid-worker.js').read_text(encoding='utf8')
+        runner=worker.split('const orchidRunner=String.raw`',1)[1].split('`;',1)[0]
+        def run(source):
+            scope={'_level':7,'_student':source,'_practice':'null'}
+            exec(runner,scope)
+            return json.loads(scope['_result'])['rows']
+        starter=subprocess.check_output(['node'],input=(model+'console.log(tideStarter)').encode()).decode()
+        solution="""def deliver(gap):
+    print(gap)
+    for i in range(3-gap): up()
+    for i in range(gap-3): down()
+    for i in range(4): right()
+    for i in range(3-gap): down()
+    for i in range(gap-3): up()
+"""
+        tests=[run(starter),run(solution),run('def deliver(gap):\n    pass'),
+               run('def deliver(gap):\n    print(1//(gap-2))\n    right()')]
+        script=model+'const data='+json.dumps(tests)+';'+"""
+const assert=require('node:assert/strict');
+const [start,good,empty,fail]=data.map(tideResults);
+assert.deepEqual(start.map(t=>t.passed),[false,true,true,false,false]);
+assert.equal(start[0].frames.at(-1).error,'rock');
+assert.equal(start[0].frames.at(-1).line,5);
+for(const [j,t] of good.entries()){
+ assert(t.passed);
+ assert.equal(t.output,String(j+1));
+ assert.equal(t.frames.length,4+2*Math.abs(j-2));
+ assert.equal(t.frames.find(f=>f.stamp).pos,j*10+2);
+ assert.equal(t.frames.at(-1).pos,24)
+}
+assert(empty.every(t=>!t.passed&&t.error));
+assert(fail[1].error.includes('zero'));
+assert.equal(fail[2].code,'R');
+"""
+        subprocess.run(['node'],input=script.encode('utf8'),check=True)
+
     def test_night_mail_python(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         model=page[page.index('const mailKey='):page.index('let mailCamera=')]

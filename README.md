@@ -41,6 +41,14 @@ For [Baya](https://computing.sg/world/#night-mail/1/python), use **Step** to see
 
 On [Taro’s route](https://computing.sg/world/#night-mail/4/python), [Nori’s route](https://computing.sg/world/#night-mail/5/python) and [Lux’s route](https://computing.sg/world/#night-mail/6/python), write `deliver(laps)`. The checks compare the trip with zero passes and a single pass. For Nori, try replacing `range(laps)` with `range(3)` after a successful delivery. Why does the boat still reach the dock while the zero-pass check fails?
 
+#### [Changing Tides](https://computing.sg/world/#changing-tides)
+
+Nori needs one Python function to pilot the bumboat across five maps. The boat starts at A3 and must dock at E3 within 12 moves. The star marks the only gap in the reef. The argument in `deliver(gap)` gives its row, counting from the top.
+
+Before pressing **Test all**, predict which crossings will work. The first missed crossing plays automatically. Compare maps 1 and 2 with **Step**. Which line sends the boat into a reef? Change the function and test again. When all five pass, explain why the boat can go straight across map 3.
+
+Try the voice commands “changing tides”, “test all”, “map two”, “step” and “hint”. The Tide pilot badge is saved separately from Night Mail. Your draft stays in memory until you reload or leave the page.
+
 ### [Six realm missions](https://computing.sg/world/#missions)
 
 Choose **Missions** from the Parcel Moon or the passport. Each guide has a five-stage mission. Select **Mission** in the other realms to start or resume that guide’s journey. The original shorter activities are available under **Quick challenge**. The Parcel Moon still has its **Rescue** shortcut.
