@@ -1579,6 +1579,108 @@ async function testTeachingTools(t,fit){
  console.log('Simulation and assessment OK',t.viewportSize().width,'G3 and H2, replay, recovery, 6 papers, offline responses, marking, missing data, file restore, isolation')
 }
 
+function checkReadinessRules(){
+ const a=fs.readFileSync('atlas.html','utf8'),t=fs.readFileSync('teacher.html','utf8');
+ const bank=s=>s.slice(s.indexOf('const rdSkills='),s.indexOf('const ssUnits='));
+ assert.equal(bank(a),bank(t));
+ const logic=a.slice(a.indexOf('const readiness=(()=>'),a.indexOf('function ssPick()'));
+ const store=new Map();
+ const {rdSkills,rdLessons,readiness}=Function('localStorage','const resting=false,window={addEventListener(){}};'+bank(a)+logic+';return {rdSkills,rdLessons,readiness}')(store);
+ store.getItem=k=>store.get(k);store.removeItem=k=>store.delete(k);
+ let seen=0;
+ for(const c of ['g3','h2']){
+  assert.equal(rdSkills[c].length,5);assert.equal(rdLessons[c].length,6);
+  if(c==='g3')assert(!/recurs|countdown/i.test(JSON.stringify([rdSkills[c],rdLessons[c]])));
+  for(const [name,a,b,model,bridge] of rdSkills[c]){
+   assert(name&&model&&a[0]!==b[0]&&bridge[3]);
+   for(const [prompt,choices,answer] of [a,b,bridge])assert(prompt&&new Set(choices).size===3&&choices[answer])
+  }
+  const slot='world-learning-check-v1-'+c;
+  for(const bad of ['invalid','{}','{"counts":[2,2,2,2,8]}']){
+   readiness.clear(c);store.set(slot,bad);assert.equal(readiness.recommend(c,0).mode,2)
+  }
+  for(let n=0;n<243;n++){
+   const counts=Array.from({length:5},(_,j)=>Math.floor(n/3**j)%3);
+   readiness.clear(c);store.set(slot,JSON.stringify({counts}));
+   rdLessons[c].forEach(([needs,steps,q],i)=>{
+    assert(needs.length&&needs.every(j=>j>=0&&j<5)&&steps.length===3&&q[1][q[2]]&&q[3]);
+    const suggested=readiness.recommend(c,i).mode;
+    const lowest=Math.min(...needs.map(j=>counts[j]));
+    const expected=lowest===0?1:lowest===2&&counts.reduce((a,b)=>a+b)>=9?3:2;
+    assert.equal(suggested,expected);seen++
+   })
+  }
+ }
+ console.log('Learning readiness rules OK',seen,'G3 and H2 combinations, content parity and invalid local data')
+}
+checkReadinessRules();
+
+async function readinessJourney(p,t,c){
+ const fit=async()=>assert(await p.locator('#modal').evaluate(m=>m.scrollWidth<=m.clientWidth+2),'Diagnostic overflow');
+ const snapshot=()=>p.evaluate(c=>JSON.stringify([ssProgress(c),signalBook,!!syncSession]),c);
+ const before=await snapshot();
+ await t.goto(new URL('teacher.html#differentiate/'+c,home).href);
+ await t.waitForSelector('#rdDefault');
+ assert.equal(await t.inputValue('#lpCourse'),c);
+ for(let i=0;i<6;i++){
+  await t.selectOption('#lpUnit',''+i);
+  assert.equal(await t.getAttribute('#rdCheck','href'),'./#diagnostic/'+c+'/'+(i+1));
+  if(c==='g3')assert(!/recurs/i.test(await t.textContent('#rdPlan')));
+  for(let m=1;m<=3;m++){
+   await t.selectOption('#rdDefault',''+m);
+   assert.equal(await t.getAttribute('#rdLesson','href'),'./#lesson/'+c+'/'+(i+1)+'/'+m);
+   assert((await t.textContent('#rdPreview')).length>20)
+  }
+ }
+ assert(await t.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+ await t.selectOption('#lpUnit','0');await t.selectOption('#rdDefault','1');
+ await p.goto(await t.locator('#rdCheck').evaluate(a=>a.href));await p.waitForSelector('.rdBegin');await fit();
+ const attempt=async gap=>{
+  await p.click('.rdBegin');assert(await p.isDisabled('.rdNext'));
+  const key=await p.evaluate(c=>[1,2].flatMap(k=>rdSkills[c].map(s=>s[k][2])),c);
+  for(let j=0;j<10;j++){
+   const choice=gap&&j%5===0?3:key[j];
+   if(c==='g3')assert(!/recurs/i.test(await p.textContent('.ssSheet')));
+   await p.locator('.rdPick').nth(choice).click();await p.click('.rdNext');
+   if(j===0){
+    await p.click('.rdBack');assert.equal(await p.locator('.rdPick').nth(choice).getAttribute('aria-pressed'),'true');
+    await p.click('.rdNext')
+   }
+  }
+  await p.waitForSelector('.rdSuggest');await fit()
+ };
+ await attempt(true);
+ assert.deepEqual(await p.locator('.rdCount').allTextContents(),['0/2','2/2','2/2','2/2','2/2']);
+ assert.match(await p.textContent('.rdSuggest'),/Supported/);
+ await p.selectOption('.rdUnit','1');assert.equal(await p.inputValue('.rdUnit'),'1');
+ await p.selectOption('.rdUnit','0');await p.reload();await p.waitForSelector('.rdFirst');
+ await p.click('.rdGo');await p.waitForSelector('.rdPractice[data-mode="1"]');
+ await p.click('.rdReveal');await p.click('.rdReveal');assert.equal(await p.locator('.rdTrace li').count(),3);
+ await p.locator('.ssTiles button').first().click();
+ await p.locator('.rdMode').nth(2).click();await p.waitForSelector('.rdPractice[data-mode="3"]');
+ assert.equal(await p.locator('.ssTiles button[aria-pressed=true]').count(),1);
+ await p.locator('.rdTry').nth(await p.evaluate(c=>rdLessons[c][0][2][2],c)).click();
+ assert.match(await p.textContent('.rdFeedback'),/Correct/);await fit();
+ await p.locator('.rdMode').nth(1).click();assert.equal(await p.locator('.rdTry').count(),0);
+ await p.goto(home+'#diagnostic/'+c);await p.click('.rdFirst');
+ const right=await p.evaluate(c=>rdSkills[c][0][4][2],c);
+ await p.locator('.rdTry').nth((right+1)%3).click();assert.match(await p.textContent('.rdFeedback'),/Try again/);
+ await p.locator('.rdTry').nth(right).click();await p.click('.rdReturn');
+ assert.match(await p.textContent('.rdSuggest'),/Standard/);
+ assert.equal(await p.locator('.rdCount').first().textContent(),'0/2');
+ assert(await p.evaluate(c=>{
+  const x=JSON.parse(localStorage.getItem('world-learning-check-v1-'+c));
+  return x.bridges===1&&Object.keys(x).sort().join(',')==='bridges,counts'
+ },c));
+ await p.click('.rdRetake');await attempt(false);assert.match(await p.textContent('.rdSuggest'),/Extension/);
+ await p.goto(await t.locator('#rdLesson').evaluate(a=>a.href));await p.waitForSelector('.rdPractice[data-mode="1"]');
+ await p.goto(home+'#student/'+c);await p.click('.rdOpen');
+ p.once('dialog',d=>d.accept());await p.click('.rdClear');await p.waitForSelector('.rdBegin');
+ assert(await p.evaluate(c=>!localStorage.getItem('world-learning-check-v1-'+c),c));
+ assert.equal(await snapshot(),before);
+ console.log('Student learning diagnostic OK',local?'staged':'production',c,'offline questions, bridge, retake, lesson links, 3 modes, answer preserved, private reset and no mastery changes')
+}
+
 function checkMisconceptions(){
  const a=fs.readFileSync('atlas.html','utf8'),t=fs.readFileSync('teacher.html','utf8');
  const shared=s=>s.slice(s.indexOf('const mcBank='),s.indexOf('\n}',s.indexOf('function mcFeedback('))+2);
@@ -1696,6 +1798,7 @@ async function liveClassTest(browser,t,url,fit){
  try{
   for(const c of ['g3','h2']){
    await t.click('#deskLaunch');await t.selectOption('#lpCourse',c);await t.fill('#lpSize','23');
+   await t.click('#rdPlan summary');await t.selectOption('#rdDefault','1');
    await t.click('#lpCreate');await t.waitForSelector('#lpSlide canvas');
    const id=await t.evaluate(()=>new URL(document.getElementById('lpUrl').href).hash.slice(6));
    assert(await t.evaluate(id=>id!==session.room&&id.length===16,id));
@@ -1740,6 +1843,19 @@ async function liveClassTest(browser,t,url,fit){
     await t.context().setOffline(false);await t.click('#lpRestore');await t.waitForSelector('#lpPrivate')
    }else await stage();
    await p.click('.lsStart');
+   await p.waitForSelector('.rdPractice[data-mode="1"]');
+   await t.click('#rdRoom summary');await t.selectOption('#rdAudience',{label:'Seat 14'});
+   await t.selectOption('#rdSendMode','3');await t.click('#rdSend');
+   await p.waitForSelector('.rdPractice[data-mode="3"]');
+   assert.match(await t.textContent('#rdStatus'),/Seat 14/);
+   assert(!/Supported|Extension|Seat 14|learning check/i.test(await t.textContent('#lpSlide')));
+   await p.locator('.rdMode').nth(1).click();await p.waitForSelector('.rdPractice[data-mode="2"]');
+   await t.selectOption('#rdSendMode','-1');await t.click('#rdSend');
+   await p.waitForSelector('.rdPractice[data-mode="1"]');
+   await t.selectOption('#rdAudience','all');await t.selectOption('#rdSendMode','2');await t.click('#rdSend');
+   await p.waitForSelector('.rdPractice[data-mode="2"]');
+   assert(await p.evaluate(()=>!localStorage.getItem('world-learning-check-v1-g3')&&!localStorage.getItem('world-learning-check-v1-h2')));
+   console.log('Differentiated classroom OK',local?'staged':'production',c,'class default, private seat change, student switch, reset, projector privacy')
    for(const step of [1,2,3]){
     const a=await p.evaluate(([c,step])=>ssQuestion(c,0,step).answer,[c,step]);
     for(const i of a)await p.click('.ssTiles button[data-tile="'+i+'"]');
@@ -2484,7 +2600,7 @@ async function continuityCheck(browser,url){
    await t.click('#mcAsk');assert.equal(await board.locator('.option strong').count(),0);
    await t.click('#lpNext');await t.click('#lpStep');await board.waitForSelector('.trace');
    await t.click('#lpNext');await t.click('#lpNext');await t.click('#lpNext');await board.waitForSelector('.work');
-   await t.click('#lpClose');await t.waitForSelector('#lp',{state:'hidden'});await t.close();
+   await t.click('#lpClose');await t.waitForSelector('#lp',{state:'hidden'});await readinessJourney(p,t,c);await t.close();
    await p.goto(home+'#ready/'+c);await run(true);assert.match(await p.textContent('.lcOutcome'),/Lesson Continuity Mode/);
    await ctx.setOffline(false);await p.reload();await packStatus();
    assert.equal(await p.locator('meta[name=world-fallback]').count(),0);

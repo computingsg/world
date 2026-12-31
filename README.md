@@ -20,6 +20,20 @@ The dashboard checks for updates every 30 seconds while visible. Click a realm t
 
 **Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
 
+### Student Learning Readiness Diagnostic and Differentiated Classroom Mode
+
+| Pathway | Before lesson one | Teacher planning |
+|---|---|---|
+| Sec 3 G3 | [Check my starting point](https://computing.sg/world/#diagnostic/g3) | [Plan G3 practice](https://computing.sg/world/teacher.html#differentiate/g3) |
+| JC1 H2 | [Check my starting point](https://computing.sg/world/#diagnostic/h2) | [Plan H2 practice](https://computing.sg/world/teacher.html#differentiate/h2) |
+
+1. In a classroom trial, administer the independent baseline first. In Teacher Starter Mode, choose the lesson and **Differentiate practice**. Alternatively open the planning link above. Choose the lesson and copy the learning check link. Run the technical device check separately.
+2. Allow 5–8 minutes before the lesson. Students can choose **Not sure** and revisit earlier answers. G3 checks instructions, logic, variable tracing, decisions and repeating patterns without requiring prior coding. H2 checks expressions, parameters, list indexing, iteration and return values before introducing recursion.
+3. Students see five results out of two and can practise a short bridge with a worked example and a different question. Ask each learner to explain a step. A bridge never rewrites an original score. Students can change the lesson to see which foundations matter. The learning check is optional. It does not award mastery, alter revision schedules or contribute trial marks.
+4. **Automatic** uses the private check. A relevant skill at 0/2 without a completed bridge suggests **Supported**, with a step-by-step example. **Extension** adds a transfer challenge when all relevant skills have 2/2 and the overall result is at least 9/10. **Standard** provides independent practice with hints in all other cases, including no result. These are provisional teaching suggestions. The ten items repeat on a retake, so retakes cannot measure independent retention.
+5. Teach the same prediction, three common checks and exit question. Share an individual practice link privately or start a live room in Classroom Launchpad. Open the private **Differentiated Classroom Mode** controls to suggest practice for the class or a unique seat before or during practice. A seat selection overrides the class default until **Use class default** is sent. Students can switch paths without clearing their current common answer. The projector never displays assignments.
+6. Online suggestions last for the temporary room. The teacher does not receive diagnostic scores, item responses or student path choices. Completed skill counts and bridge flags stay in the student browser when storage is available and Lumi is awake. Use **Clear learning check** before changing users on a shared device. The path picker, diagnostic and bridges work in an updated offline lesson copy. Without live connectivity, give the practice instructions verbally.
+
 ### Classroom Readiness Checker and Lesson Continuity Mode
 
 | Pathway | Before class | Student lessons | Teacher slides |

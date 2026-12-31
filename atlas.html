@@ -608,6 +608,20 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .ssSheet .ssChoice:hover:not(:disabled){outline:2px solid #008878}
 .ssSheet .ssChoice:disabled{cursor:default;opacity:.8}
 #modal:has(.lcChecks){width:min(650px,95vw);max-height:94dvh}
+.rdSummary,.rdPractice{background:#e6f4f2;color:#103c40;border:1px solid #aed6ce;border-radius:16px;padding:14px 16px;margin:12px 0}
+.rdSummary b,.rdPractice small{display:block}
+.rdSummary b{font-size:20px}
+.rdHeader,.rdCount{font-size:14px;font-weight:750;color:#075f58}
+.rdUnit{max-width:100%;padding:9px 6px;font:inherit;border:1px solid #8ebeb7;border-radius:9px;background:white;color:#103c40}
+.rdLine,.rdBar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:9px 0}
+.rdLine{padding:6px 0;border-bottom:1px solid #dae5e5}
+.rdLine b{flex:1 1 105px;font-size:15px}
+.rdLine .chip{padding:6px 9px;font-size:13px}
+.rdBar .chip{flex:1 1 78px;min-width:0;font-size:13px;padding:7px 4px;border:1px solid #8ebeb7;background:#fff;color:#144349}
+.rdBar .chip[aria-pressed=true]{color:#fff;background:#12645f;border-color:#12645f}
+.rdBody summary{cursor:pointer;font-weight:bold;padding:8px 0}
+.rdBody h3{font-size:16px}.rdTrace{padding-left:24px;margin:6px 0}
+.rdFeedback:not(:empty){font-weight:bold;color:#0c6058}
 .lcSwitch,.lcRow,.lcOpt{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .lcSwitch button,.lcRow .lcStart{flex:1 1 170px;min-width:0}
 .lcOpt{font-size:14px;margin-top:12px}
@@ -1152,7 +1166,7 @@ function show(n){
  }
 }
 function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopMission();
- if(location.hash.startsWith('#ready')||location.hash.startsWith('#continuity')||location.hash.startsWith('#check')||location.hash.startsWith('#live')||location.hash.startsWith('#student')||location.hash.startsWith('#together/')||location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
+ if(location.hash.startsWith('#diagnostic')||location.hash.startsWith('#lesson/')||location.hash.startsWith('#ready')||location.hash.startsWith('#continuity')||location.hash.startsWith('#check')||location.hash.startsWith('#live')||location.hash.startsWith('#student')||location.hash.startsWith('#together/')||location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(['#lumi','#world-map','#library','#passport','#transfer','#sync','#assignments','#revision'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
@@ -5033,6 +5047,96 @@ function focusClassTitle(){
 }
 // Guided student lessons. Only genuine Signal Run questions enter the shared record.
 const ssNames={g3:'Sec 3 G3 · Python',h2:'JC1 H2 · Recursion'};
+// Each foundation has two independent prompts, a worked example and a fresh bridge check.
+// The last number on each question is the zero-based correct option.
+const rdSkills={
+ g3:[
+  ['Instruction order',
+   ['A robot must collect a parcel before sealing it and seal it before posting. What is second?',['Post','Seal','Collect'],1],
+   ['A till displays the change. It needs the cost and cash received before it can do what?',['Calculate change','Read the cost','Read the cash'],0],
+   'Start with the result and work backwards. To display a double, you first need the double. To double a value, you first need the value.\nRead → double → display',
+   ['A label shows twice the mass. The mass is read. What comes just before display?',['Read the mass again','Display the mass','Double the mass'],2,'Display needs the calculated value.']],
+  ['Logical reasoning',
+   ['You need a ticket AND a wristband. You have just the ticket. Can you enter?',['Yes','Only with two tickets','No'],2],
+   ['A light comes on if either switch is on, including when both are on. When is it off?',['Only when both are off','When one is on','When both are on'],0],
+   'AND needs both conditions. OR needs at least one.\nWith rain but no wind, “rain AND wind” is false. “Rain OR wind” is true.',
+   ['The alarm sounds for heat OR smoke. There is smoke without heat. What happens?',['It stays silent','It sounds','It waits for heat'],1,'Smoke alone satisfies OR.']],
+  ['Variable tracing',
+   ['A box holds 4. Add 3, then double its new value. What is in the box now?',['10','11','14'],2],
+   ['A counter starts at 5. Replace it with 2, then increase it by 1. What is stored?',['3','6','8'],0],
+   'Record one value after each instruction. Replacing a value discards the old one.\nStart 6 → add 2 gives 8 → replace with 3 gives 3.',
+   ['Start at 9. Replace with 4, then double. What is stored?',['18','8','26'],1,'Only 4 remains when doubling begins.']],
+  ['Decisions',
+   ['A ticket is free for ages below 12. What happens at exactly 12?',['Free','Pay','Free until age 13'],1],
+   ['A reward needs at least 6 points. Which is the smallest qualifying score?',['7','5','6'],2],
+   'Test the edge and its neighbours.\nAt least 5 means 4 fails, 5 passes, 6 passes.\nAbove 5 means 4 and 5 fail, 6 passes.',
+   ['The lift accepts at most 8 people. Which is the largest allowed group?',['8','7','9'],0,'At most includes the boundary.']],
+  ['Repeating patterns',
+   ['Repeat the three colours red, blue, green. What is the fifth colour?',['Blue','Green','Red'],0],
+   ['Start at 1 and add 3 exactly four times. Where do you finish?',['10','13','16'],1],
+   'Label the start as step 0. Then count each change.\nAdd 2 three times from 4.\nStep   0   1   2   3\nValue  4   6   8  10',
+   ['Start at 2 and add 4 exactly three times. What is the result?',['10','12','14'],2,'The three new values are 6, 10 and 14.']]
+ ],
+ h2:[
+  ['Python expressions',
+   ['What is printed?\nx = 3\nx = 2 * x + 1\nprint(x)',['6','7','9'],1],
+   ['Which expression is true when n = 0?',['n > 0','n < 0','n == 0'],2],
+   'Evaluate the right side before replacing a value. Use == for a comparison.\nx = 4\nx = x - 1    # now 3\nx == 3       # True',
+   ['After n = 2 and then n = n - 2, what does n == 0 evaluate to?',['True','False','None'],0,'The new value is zero. The comparison is true.']],
+  ['Functions and parameters',
+   ['Which value is bound to b?\ndef gap(a, b):\n    return a - b\ngap(8, 3)',['3','8','5'],0],
+   ['What is printed?\ndef twice(x):\n    return 2 * x\nx = 5\nprint(twice(x + 1))',['10','11','12'],2],
+   'Evaluate arguments first. Match positional arguments from left to right.\ndef mix(a, b):\n    return a + 2 * b\nmix(3 + 1, 5)   # a = 4, b = 5 → 14',
+   ['What does mix(2, 3 + 1) return using the function above?',['8','10','12'],1,'a is 2 and b is 4. The result is 2 + 8.']],
+  ['Lists and indexing',
+   ['What is a[1]?\na = [9, 4, 7]',['9','4','7'],1],
+   ['What is a[1:3]?\na = [2, 5, 8, 9]',['[5, 8]','[2, 5, 8]','[5, 8, 9]'],0],
+   'Index from zero. A slice includes the start and excludes the stop.\nIndex  0  1  2  3\nValue  7  4  2  8\na[0:2] gives [7, 4].',
+   ['For a = [7, 4, 2, 8], what is a[2:]?',['[4, 2, 8]','[2]','[2, 8]'],2,'Start at index 2 and continue to the end.']],
+  ['Iteration',
+   ['How many times does print run?\nfor i in range(1, 4):\n    print(i)',['4','2','3'],2],
+   ['What is printed?\ns = 1\nfor x in [2, 3]:\n    s = s * x\nprint(s)',['5','6','7'],1],
+   'Write the visited values, then trace the accumulator.\ns = 0\nfor k in range(2, 5):\n    s += k\n# k visits 2, 3, 4. Totals are 2, 5, 9.',
+   ['With s starting at 0, add each k in range(1, 4). What is s at the end?',['6','10','4'],0,'The visited values are 1, 2 and 3.']],
+  ['Return values',
+   ['What is stored in y?\ndef show(x):\n    print(x)\ny = show(4)',['None','4','0'],0],
+   ['What is returned?\ndef f(x):\n    if x < 2:\n        return 8\n    return x + 1\nf(1)',['1','2','8'],2],
+   'A return ends that call and hands a value to the caller. Printing only displays text.\ndef inc(n):\n    return n + 1\n2 * inc(3) → 2 * 4 → 8',
+   ['Using inc above, what is inc(inc(2))?',['3','4','None'],1,'The inner call returns 3. The outer call returns 4.']]
+ ]
+};
+const rdNames=['Automatic','Supported','Standard','Extension'];
+// Relevant foundation indexes, modelled steps and an optional transfer problem.
+const rdLessons={
+ g3:[
+  [[0,1],['To show a trip cost, first find the fare.','Read fare 3 → add fee 1 → show 4.','Cover the result. Which earlier step supplies each input?'],
+   ['A label printer reads mass, prints the price, then calculates price from mass. Which repair works for every mass?',['Print twice before calculating','Calculate before reading','Move printing after the calculation'],2,'Both inputs must be available before their results are used.']],
+  [[0,2],['Start with 3 counters.','Add 4 → 7. Cross out 3.','Triple the current value → 21.'],
+   ['Start at x. Add 2 then double, or double then add 2. How much larger is the first result?',['Always 2','Always 4','It depends on x'],0,'The expressions are 2x + 4 and 2x + 2.']],
+  [[1,3],['A locker opens for a code below 6.','Try 5 → open. Try 6 → closed.','Try 7 → closed. Test either side of the boundary.'],
+   ['A gate accepts 3 ≤ x < 8. Which pair would expose either single mistake of excluding 3 or including 8?',['4 and 7','3 and 8','2 and 9'],1,'Each boundary input distinguishes one mistake from the intended test.']],
+  [[2,4],['Trace range(1, 4) with a finger.','Visit 1 → 2 → 3. Stop before 4.','Count visits separately from the last value.'],
+   ['Which range visits 2, 5 and 8 exactly?',['range(2, 8, 3)','range(2, 12, 3)','range(2, 9, 3)'],2,'The step is 3. Stop 9 includes 8 while excluding 11.']],
+  [[2,3,4],['Count values above 2 in [3, 1, 4]. Start once at 0.','3 matches → 1. The 1 is skipped → still 1.','4 matches → 2. Each match changes the count by one.'],
+   ['A bug resets the count before each value. Which input exposes it when counting positive values?',['[1, 2]','[0, 2]','[-1, -2]'],0,'Two positives should give 2. Resetting leaves only the final match.']],
+  [[1,2,3,4],['Sum values over 4 in [6, 2, 5]. Start at 0.','Add 6 → 6. Skip 2 → 6.','Add 5 → 11. Compare the sum with the two matches.'],
+   ['Sum values that are at least 3. Which input distinguishes the correct result from both counting matches and using a strict > 3 test?',['[0, 1]','[3, 4]','[5, 6]'],1,'The sum is 7. Counting gives 2 and the strict test gives 4.']]
+ ],
+ h2:[
+  [[0,1,4],['Trace a function that removes the first item until a list is empty.','[7, 1] → [1] → []. Length decreases by one.','For [], return 0 immediately. No smaller list is needed.'],
+   ['For non-negative n, a function calls itself with n - 2 while n > 1. Which complete base test covers both odd and even starts?',['n == 0','n < 0','n <= 1'],2,'Odd starts reach 1. Even starts reach 0. Both need a direct result.']],
+  [[1,2],['Start with f([6, 7]). Each call uses the tail.','f([6, 7]) → f([7]) → f([]).','Label the three calls separately. The first two wait.'],
+   ['f(n) calls f(n // 2) until n == 0. How many calls including the first for f(9)?',['4','5','6'],1,'The arguments are 9, 4, 2, 1 and 0.']],
+  [[1,4],['Let f(0) = 1 and f(n) = 3 * f(n - 1).','For f(2), wait for f(1), then f(0).','Return 1 → 3 → 9, applying one waiting multiplication each time.'],
+   ['g(0) = 2. For n > 0, g(n) = n - g(n - 1). What is g(3)?',['0','2','4'],0,'Work outwards. g(1) = -1, g(2) = 3 and g(3) = 0.']],
+  [[0,1,3],['A list search should stop at an empty list.','Passing the whole list again leaves its length unchanged.','Pass a[1:] instead. Trace lengths 2 → 1 → 0.'],
+   ['A function stops only at n == 0 and otherwise calls itself with n - 2. Which non-negative starting value exposes the fault?',['0','6','5'],2,'5 → 3 → 1 → -1 skips zero. Check the argument and the stopping condition together.']],
+  [[0,3,4],['Let f(0) = 4 and f(n) = f(n - 1) + 3.','Start a loop at total = 4. Add 3 exactly n times.','For n = 2 the totals are 4 → 7 → 10. For zero iterations keep 4.'],
+   ['f(0) = 2 and f(n) = 2 * f(n - 1) + 1. Starting with t = 2, which update repeated n times matches f(n)?',['t += 3','t = 2 * t + 1','t = 2 * (t + 1)'],1,'One iteration reproduces one outer call. For n = 2 the values are 2, 5, 11.']],
+  [[0,1,2,3,4],['Count even entries in a list. For an empty list return 0.','For [2, 5], add 1 to the count for [5].','5 contributes 0. Unwind 0 → 0 → 1.'],
+   ['To multiply all values in a list recursively, what should the product of the empty list be?',['1','0','None'],0,'Multiplying by 1 preserves the last value. A base of 0 would make every product zero.']]
+ ]
+};
 const ssUnits={
  g3:[
   ['Sequence','steps','Use the result of one instruction in the next.','A kiosk must read a price, double it and display the total. Which step comes first?',['Read the price','Double the price','Display the total'],0,'The calculation needs the price. The screen needs the result.','A machine must read a weight, add 2 and show the new weight. Put the steps in order. Why does the order matter?','Read → add 2 → show. The addition needs the input, and the screen needs the new value.'],
@@ -5068,12 +5172,193 @@ function ssWrite(course,data){
  try{localStorage.setItem(ssSlot,JSON.stringify(ssMemory))}catch{ssLocal=false}
 }
 function ssClear(){
+ readiness.clear('g3');readiness.clear('h2');
  ssMemory={};try{localStorage.removeItem(ssSlot)}catch{}
 }
 function ssScreen(title,route,tag){
  const p=panel(title,tag);pinRoute(route);focusClassTitle();
  return add(p,'section','','classSheet ssSheet')
 }
+const readiness=(()=>{
+ const slot=c=>'world-learning-check-v1-'+c;
+ const profiles={},chosen={},shared={};
+ window.addEventListener('storage',event=>{
+  for(const c of ['g3','h2'])if(!event.key||event.key===slot(c)){
+   delete profiles[c];delete chosen[c];delete shared[c]
+  }
+ });
+ function read(c){
+  if(!profiles[c]||profiles[c].resting!==resting){
+   if(profiles[c]){delete chosen[c];delete shared[c]}
+   let saved;
+   if(!resting)try{saved=JSON.parse(localStorage.getItem(slot(c)))}catch{}
+   const ok=Array.isArray(saved?.counts)&&saved.counts.length===5&&saved.counts.every(n=>Number.isInteger(n)&&n>=0&&n<=2);
+   profiles[c]={resting,counts:ok?saved.counts:null,bridges:ok&&Number.isInteger(saved.bridges)?saved.bridges&31:0,saved:ok}
+  }
+  return profiles[c]
+ }
+ function write(c){
+  const x=read(c);x.saved=false;
+  if(resting)return;
+  try{localStorage.setItem(slot(c),JSON.stringify({counts:x.counts,bridges:x.bridges}));x.saved=true}catch{}
+ }
+ function clear(c){
+  delete profiles[c];delete chosen[c];delete shared[c];
+  try{localStorage.removeItem(slot(c))}catch{}
+ }
+ function recommend(c,i){
+  const {counts,bridges}=read(c);
+  if(!counts)return {mode:2,why:'Start with the common checks or choose a worked example.'};
+  const needs=rdLessons[c][i][0];
+  const gap=needs.find(j=>!counts[j]&&!(bridges>>j&1));
+  if(gap!==undefined)return {mode:1,why:rdSkills[c][gap][0]+' needs another look. Try the worked steps first.'};
+  if(needs.every(j=>counts[j]===2)&&counts.reduce((a,b)=>a+b,0)>=9)return {mode:3,why:'Both checks were correct for each foundation here. Try a new case.'};
+  return {mode:2,why:'Start with the common checks. Ask for a hint if needed.'}
+ }
+ function index(c){return resting?0:ssProgress(c).lesson}
+ const selected={};
+ function route(c){return 'diagnostic/'+c+(selected[c]===undefined?'':'/'+(selected[c]+1))}
+ function enter(c='g3',lesson){
+  selected[c]=lesson===undefined?undefined:Number(lesson)-1;open(c)
+ }
+ function menu(p,c){
+  const has=read(c).counts;
+  button(p,has?'My learning check · '+rdNames[recommend(c,index(c)).mode]+' suggested':'Check my starting point · 5–8 min',()=>enter(c),'chip rdOpen')
+ }
+ function open(c='g3',again=false){
+  const p=ssScreen('Student Learning Readiness Diagnostic',route(c),c==='g3'?'Sec 3 G3 / Starting point':'JC1 H2 / Starting point');
+  const x=read(c);
+  if(x.counts&&!again)return results(p,c);
+  add(p,'h3',c==='g3'?'How do instructions work?':'Ready to work with functions?');
+  add(p,'p','Try ten short questions in about 5–8 minutes. Choose “Not sure” instead of guessing. You can go back before finishing. There is no timer.');
+  add(p,'p',rdSkills[c].map(s=>s[0]).join(' · '),'rdSummary');
+  add(p,'small','Optional and ungraded. Complete any teacher-set baseline first. Answers stay in this tab. Only skill counts and completed bridges can be saved in this browser. Clear them on shared devices.','ssNote');
+  button(p,'Start learning check',()=>quiz(c),'cta gold rdBegin');
+  button(p,x.counts?'Keep previous result':'Go to my lessons',()=>x.counts?open(c):ssHome(c),'chip rdSkip')
+ }
+ function quiz(c){
+  const answers=[],bank=rdSkills[c];let pos=0;
+  function render(){
+   const p=ssScreen(bank[pos%5][0],route(c),c.toUpperCase()+' / Question '+(pos+1)+' of 10');
+   const meter=add(p,'progress');meter.max=10;meter.value=pos+1;meter.setAttribute('aria-label','Question '+(pos+1)+' of 10');
+   const q=bank[pos%5][pos<5?1:2];
+   prompt(p,q[0]);
+   const buttons=[...q[1],'Not sure'].map((label,i)=>{
+    const b=button(p,label,()=>{answers[pos]=i;update()},'choice ssChoice rdPick');return b
+   });
+   const row=add(p,'div','','nodeButtons');
+   if(pos)button(row,'Back',()=>{pos--;render()},'chip rdBack');
+   const next=button(row,pos===9?'See my starting point':'Next →',()=>{
+    if(pos<9){pos++;render();return}
+    const x=read(c);
+    x.counts=bank.map((skill,j)=>Number(answers[j]===skill[1][2])+Number(answers[j+5]===skill[2][2]));
+    x.bridges=0;write(c);delete chosen[c];delete shared[c];open(c)
+   },'cta gold rdNext');
+   function update(){
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===answers[pos]));
+    next.disabled=answers[pos]===undefined
+   }
+   update();
+   button(p,'Leave without saving',()=>open(c),'chip')
+  }
+  render()
+ }
+ function prompt(p,s){
+  const [question,...code]=s.split('\n');add(p,'h3',question);
+  if(code.length)add(p,'pre',code.join('\n'),'ssCode')
+ }
+ function results(p,c){
+  const x=read(c),i=selected[c]??index(c),rec=recommend(c,i);
+  const label=add(p,'label','Choose your lesson ','rdLabel'),select=add(label,'select','','rdUnit');
+  ssUnits[c].forEach((u,j)=>{add(select,'option',(j+1)+' · '+u[0]).value=j});
+  select.value=i;select.onchange=()=>{selected[c]=Number(select.value);open(c)};
+  const card=add(p,'section','','rdSummary');
+  add(card,'small','LESSON '+(i+1)+' · '+ssUnits[c][i][0]);
+  add(card,'b',rdNames[rec.mode]+' practice suggested','rdSuggest');add(card,'p',rec.why);
+  const missing=rdLessons[c][i][0].filter(j=>x.counts[j]<2&&!(x.bridges>>j&1)).sort((a,b)=>x.counts[a]-x.counts[b]);
+  if(missing.length)button(p,'First bridge · '+rdSkills[c][missing[0]][0],()=>bridge(c,missing[0]),'cta gold rdFirst');
+  button(p,'Open lesson '+(i+1)+' →',()=>linked(c,i,0),'chip rdGo');
+  add(p,'p','Two questions per skill. “Not sure” earns no point. A bridge gives you extra practice and leaves the original result intact.');
+  for(const [j,s] of rdSkills[c].entries()){
+   const row=add(p,'div','','rdLine');
+   add(row,'b',s[0]);add(row,'span',x.counts[j]+'/2','rdCount');
+   button(row,x.bridges>>j&1?'✓ Practised':x.counts[j]===2?'Review':'Try bridge',()=>bridge(c,j),'chip rdBridge')
+  }
+  add(p,'small',x.saved?'Saved only in this browser. Clear before handing over a shared device.':'This result lasts for this page only.','ssNote');
+  const tools=add(p,'div','','nodeButtons');
+  button(tools,'My lessons',()=>ssHome(c),'chip');
+  button(tools,'Try again',()=>open(c,true),'chip rdRetake');
+  button(tools,'Clear learning check',()=>{
+   if(confirm('Clear this pathway’s learning check and practice choices here? Your lessons and checkpoints stay.')){clear(c);open(c)}
+  },'chip rdClear')
+ }
+ function challenge(p,q,done){
+  prompt(p,q[0]);
+  const options=add(p,'div'),reply=add(p,'p','','rdFeedback');reply.setAttribute('role','status');
+  q[1].forEach((label,i)=>{
+   const b=button(options,label,()=>{
+    if(i!==q[2]){b.disabled=true;reply.textContent='Try again. '+q[3];return}
+    for(const v of options.children)v.disabled=true;
+    b.setAttribute('aria-pressed','true');reply.textContent='Correct. '+q[3];done()
+   },'choice ssChoice rdTry')
+  })
+ }
+ function bridge(c,j){
+  const s=rdSkills[c][j],p=ssScreen(s[0],route(c),c.toUpperCase()+' / Short bridge');
+  add(p,'pre',s[3],'ssCode');
+  challenge(p,s[4],()=>{
+   read(c).bridges|=1<<j;write(c);
+   back.textContent='✓ Bridge complete · See next step';back.focus()
+  });
+  const back=button(p,'Back to my results',()=>open(c),'chip rdReturn')
+ }
+ function linked(c,i,m){
+  (shared[c]??={})[i]=m;
+  if(chosen[c])delete chosen[c][i];
+  ssLesson(c,i,!resting&&ssProgress(c).lesson===i?ssProgress(c).step:0)
+ }
+ function practice(p,c,i,step){
+  const rec=recommend(c,i),box=add(p,'section','','rdPractice');
+  const header=add(box,'div','','rdHeader');
+  const desc=add(box,'small','','rdWhy');desc.setAttribute('role','status');
+  const bar=add(box,'div','','rdBar');bar.setAttribute('role','group');bar.setAttribute('aria-label','Choose practice');
+  const body=add(box,'div','','rdBody');
+  const [,steps,q]=rdLessons[c][i];
+  const live=liveStudent.seat(c,i);
+  let current=-1;
+  const picks=rdNames.slice(1).map((label,k)=>button(bar,label,()=>{
+   if(live&&liveStudent.seat(c,i))live.choice=k+1;
+   else (chosen[c]??={})[i]=k+1;
+   refresh()
+  },'chip rdMode'));
+  function refresh(){
+   const l=liveStudent.seat(c,i);
+   const pref=l?l.choice:chosen[c]?.[i];
+   const teacher=l?l.suggestion:shared[c]?.[i];
+   const mode=pref||teacher||rec.mode;
+   header.textContent='Practice · '+(pref?'Your choice':teacher?'Teacher suggestion':'Suggested');
+   desc.textContent=(teacher?'Teacher suggests '+rdNames[teacher]+'. ':pref?'You can switch at any time. ':rec.why+' ')+'Same lesson goal for everyone.';
+   if(current===mode)return;
+   current=mode;box.dataset.mode=mode;
+   picks.forEach((b,j)=>b.setAttribute('aria-pressed',j+1===mode));body.replaceChildren();
+   if(mode===1){
+    add(body,'b','Worked example · '+(step===1?'One step at a time':'Review'));
+    if(step>1)add(body,'small',step===2?'Predict the next step before you reveal it.':'Try the common check on your own first. Reveal the steps if needed.');
+    let j=0;
+    const trace=add(body,'ol','','rdTrace');trace.setAttribute('aria-live','polite');
+    const reveal=button(body,'Show next step',()=>{add(trace,'li',steps[j++]);reveal.hidden=j===steps.length},'chip rdReveal');
+    if(step<3)add(trace,'li',steps[j++]);else reveal.textContent='Review example';
+   }else if(mode===3){
+    const d=add(body,'details');d.open=step===1;
+    add(d,'summary','Extra challenge · Try a different case');
+    challenge(d,q,()=>add(d,'small','Explain why to a partner. Continue with the common check below.','ssNote'))
+   }else add(body,'small','Try independently. Use the hint or feedback below if you get stuck.');
+  }
+  box.refreshMode=refresh;refresh()
+ }
+ return {menu,enter,clear,practice,linked,recommend,rememberChoice:(c,i,m)=>(chosen[c]??={})[i]=m}
+})();
+
 function ssPick(){
  const p=ssScreen('Student Starter Mode','student','Computing World  /  First lesson');
  add(p,'p','Choose your class. Predict a result, practise with feedback, then explain it yourself. You can begin without an account.','message');
@@ -5100,6 +5385,7 @@ function ssHome(course){
  const intro=add(p,'div','','classGoal');add(intro,'small','YOUR FIRST LESSON');
  add(intro,'b','Predict · 3 min   →   Practise · 9 min   →   Explain · 3 min');
  add(intro,'span',course==='g3'?'No coding experience needed. Start by putting instructions in order.':'Use functions, lists and loops first. Then learn how a function calls itself.');
+ readiness.menu(p,course);
  const index=resting?0:progress.lesson;
  const go=button(p,(count===6?'Revisit':progress.step&&!resting?'Resume':'Start')+' · '+lessons[index][0]+' →',()=>ssLesson(course,index,resting?0:progress.step),'cta gold ssGo');
  const meter=add(p,'progress','');meter.max=6;meter.value=count;meter.setAttribute('aria-label','Lessons completed');
@@ -5167,6 +5453,7 @@ function ssLesson(course,index,step=0){
  const card=add(p,'div','','classGoal');
  add(card,'small',!step?'3 MIN · START HERE':step===4?'3 MIN · WORK ALONE':'9 MIN · CHECK '+step+' OF 3');
  add(card,'b',goal);
+ if(step>0&&step<4)readiness.practice(p,course,index,step);
  if(!step){
   add(p,'p','Make a prediction before checking. In pairs, explain your choice and swap roles after each check.');
   if(!index)add(p,'p',course==='h2'?'A recursive function calls itself on a smaller problem. The base case gives an immediate result.':'A sequence is a list of instructions carried out in order. Think about what each step needs.')
@@ -5679,8 +5966,24 @@ const liveStudent=(()=>{
    score:(('1'+l.votes[0]+Number(l.help)+Number(l.started)+Number(l.done)).padEnd(13,'0')+l.votes[1]+l.votes[2]).padEnd(79,'0')}
  }
  async function phase(l){
-  const value=await request(l,'tasks/all/m0');
+  const tasks=await request(l,'tasks/all'),value=tasks?.m0;
   if(!/^4c56[0-9][a-f0-9]{11}:[0-9]{8}$/.test(value)||value.slice(5,16)!==l.id.slice(-11))throw Error('closed');
+  // Only fetch a private suggestion when the room signals a changed inbox.
+  if(value[4]==='3'){
+   try{
+    const valid=v=>/^d1[0-3][0-9a-f]{13}:[0-9]{8}$/.test(v)&&v.slice(16)===value.slice(16);
+    const revision=tasks.m2||'';
+    if(revision!==l.revision){
+     l.personal=revision?await request(l,'tasks/'+l.who.uid+'/m1'):null;
+     l.revision=revision
+    }
+    const token=valid(l.personal)?l.personal:valid(tasks.m1)?tasks.m1:'';
+    if(l.modeToken!==token){
+     l.modeToken=token;l.suggestion=Number(token[2])||0;l.choice=0;
+     if(current===l)document.querySelector('.rdPractice')?.refreshMode()
+    }
+   }catch{/* A delayed suggestion must never block the lesson. */}
+  }
   return Number(value[4])
  }
  function liveActions(parent,l){
@@ -5700,6 +6003,7 @@ const liveStudent=(()=>{
     if(field&&compare){compare.textContent='Compare my reasoning';field.oninput()}
     for(const item of parent.querySelectorAll('.ssNote'))if(item.textContent.includes('Live seat status'))item.textContent='Live sharing stopped. Your usual passport settings still apply.'
    }else ssLesson(l.c,l.i,l.phase>=4?4:l.phase>=2?1:0);
+   if(l.choice||l.suggestion)readiness.rememberChoice(l.c,l.i,l.choice||l.suggestion);
    const banner=document.querySelector('.ssSheet .lcBanner');
    if(banner){banner.dataset.force='yes';continuity.update()}
   },'chip lsLocal');
@@ -5867,7 +6171,7 @@ const liveStudent=(()=>{
   button(p,'Practise without live sharing',()=>{const r=ssProgress(c);ssLesson(c,i,!resting&&r.lesson===i?r.step:0)},'choice ssChoice lsPrivate');
   add(p,'small','Choose Leave live room before closing. An interrupted sign-in can leave a temporary record. Rejoining from this tab retries cleanup.','ssNote')
  }
- return {open,attach,gate,checked:(c,i,j)=>{if(current?.c===c&&current.i===i&&current.started)current.checks|=1<<(j-1)},
+ return {open,attach,gate,seat:(c,i)=>current?.c===c&&current.i===i?current:null,checked:(c,i,j)=>{if(current?.c===c&&current.i===i&&current.started)current.checks|=1<<(j-1)},
  leave:()=>{if(current)retire(current)},active:()=>!!current}
 })();
 
@@ -5989,6 +6293,7 @@ const continuity=(()=>{
   const p=ssScreen('Lesson Continuity Mode','continuity/'+c,'Classroom / Local lessons');
   choose(p,c,home);banner(p,true);
   const progress=ssProgress(c);
+  readiness.menu(p,c);
   add(p,'p','Use your teacher’s lesson number. Read the code, predict, practise and explain. No live vote is required.','ssNote');
   for(const [i,u] of ssUnits[c].entries()){
    const row=add(p,'div','','lcRow');
@@ -6090,6 +6395,10 @@ const continuity=(()=>{
 })();
 
 function openRoute(){
+ const academic=/^#diagnostic(?:\/(g3|h2)(?:\/([1-6]))?)?$/.exec(location.hash);
+ if(academic)return readiness.enter(academic[1],academic[2]);
+ const plan=/^#lesson\/(g3|h2)\/([1-6])\/([0-3])$/.exec(location.hash);
+ if(plan)return readiness.linked(plan[1],+plan[2]-1,+plan[3]);
  const prepared=/^#(ready|continuity)(?:\/(g3|h2))?$/.exec(location.hash);
  if(prepared)return prepared[1]==='ready'?continuity.ready(prepared[2]):continuity.home(prepared[2]);
  const diagnostic=/^#check(?:\/(g3|h2)(?:\/([1-6]))?)?$/.exec(location.hash);

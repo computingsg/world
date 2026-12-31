@@ -509,6 +509,13 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 #lpSetup ol{padding-left:21px}
 .lpColumns{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:18px;align-items:start}
 .lpTools{margin:12px 0}
+.rdPanel{margin:12px 0;background:#f0f7fb;border:1px solid #c4dae7;border-radius:14px;padding:12px 14px;color:#173955;overflow-wrap:anywhere}
+.rdPanel summary{cursor:pointer;font-weight:720;padding:5px 0}
+.rdPanel label,.rdPanel select,.rdPanel button{min-width:0;max-width:100%}
+.rdPanel select{display:block;margin:5px 0;padding:8px;font-size:14px}
+.rdPanel p,.rdPanel li{font-size:15px;line-height:1.45}
+#rdPreview{padding:12px 14px;border-left:4px solid #007967;background:#fff;margin:12px 0}
+#rdPreview p{margin:6px 0}
 #lpPrivate{margin:0;min-width:0}
 #lpCount{margin:10px 0}
 #lpAdvice{background:#e0f4ee;padding:14px;border-radius:14px;margin-bottom:14px}
@@ -552,6 +559,18 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <label>Lesson<select id="lpUnit"></select></label><label>Students expected<input id="lpSize" type="number" min="1" max="9999" value="20"></label></div>
 <p id="lpAim"></p>
 <div id="rhSetup" hidden><label>Teacher Rehearsal Mode<select id="rhCase"><option value="">Standard walkthrough</option></select></label><p id="rhHint"></p></div>
+<details id="rdPlan" class="rdPanel">
+<summary>Differentiated Classroom Mode</summary>
+<p>Give everyone the same objective and exit question. In a trial, finish the independent baseline before any learning check or practice.</p>
+<div class="row"><a id="rdCheck" target="_blank" rel="noopener">Student Learning Readiness Diagnostic ↗</a><button id="rdCopyCheck">Copy check link</button></div>
+<p id="rdNeeds"></p>
+<p>Allow 5–8 minutes before the lesson. Students answer two questions per foundation, then try short bridges privately. Ask them to show you their next step if they want help.</p>
+<label>Starting practice<select id="rdDefault"></select></label>
+<div id="rdPreview"></div>
+<div class="row"><a id="rdLesson" target="_blank" rel="noopener">Preview student lesson ↗</a><button id="rdCopyLesson">Copy lesson link</button></div>
+<p>Share individual links privately. In a live room this sets the class default. You can suggest another path to a seat during practice. Learners can switch at any time. Local lessons use the link or a verbal instruction.</p>
+<details><summary>How automatic practice works</summary><p>A relevant skill with 0/2 and no completed bridge suggests Supported. Extension needs 2/2 on each relevant skill and at least 9/10 overall. Other results and skipped checks start on Standard. These starting rules are provisional. Ask for an explanation before changing support.</p></details>
+</details>
 <details id="mcLibrary"><summary>Student Misconception Engine · Preview teaching moves</summary><div id="mcPreview"></div></details>
 <ol id="lpOnlineSteps"><li>Open the projector on a second screen. Keep this dashboard private.</li><li>Invite students to scan the QR code or type the lesson code. Assign each a different seat number.</li><li>Start the prediction, discuss the vote, then practise and explain. You control every transition.</li></ol>
 <p class="muted" id="lpPolicy"></p>
@@ -576,6 +595,14 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <p id="lcCount"></p><p id="lcAdvice"></p><small>Manual counts clear with each new question. They never enter a class record.</small>
 </section>
 <div class="panel" id="lpPrivate">
+<details class="rdPanel" id="rdRoom" hidden>
+<summary>Differentiated Classroom Mode · Private</summary>
+<p id="rdNow"></p>
+<p>Suggest a starting path for the common practice. Seat suggestions take priority over the class default. Students can change their own path. Their choices and diagnostic results stay private.</p>
+<div class="row"><label>Send to<select id="rdAudience"></select></label><label>Practice<select id="rdSendMode"></select></label><button id="rdSend">Send suggestion</button></div>
+<p id="rdStatus" role="status"></p>
+</details>
+
 <div class="kicker">Private · Teacher only</div>
 <h2 id="lpCount"></h2><p id="lpStats"></p>
 <div id="lpAdvice"></div>
@@ -728,7 +755,7 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <section class="panel"><h2>Start a class</h2><p>Get a private teacher key and a separate class code. Assign each student a seat number. Keep your seating list offline.</p><button id="newClass" class="primary">Create a class</button></section>
 <section class="panel"><h2>Return to your class</h2><label>Private teacher key<input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Enter your saved teacher key"></label><button id="openClass" class="primary">Open dashboard</button></section>
 </div>
-<div class="row lcPrep"><a href="./#ready" target="_blank" rel="noopener">Classroom Readiness Checker ↗</a><button id="entryLocal">Lesson Continuity Mode</button></div>
+<div class="row lcPrep"><a href="./#ready" target="_blank" rel="noopener">Classroom Readiness Checker ↗</a><button id="entryLocal">Lesson Continuity Mode</button><button id="entryRD">Differentiated Classroom Mode</button></div>
 <div class="row kitLinks"><button id="entryRehearse">Teacher Rehearsal Mode</button><button id="entryLaunch">Classroom Launchpad</button><button id="entrySim">Classroom Simulation Lab</button><button id="entryExam">Independent Assessment Engine</button><button id="entryFeedback">Teacher Feedback Centre</button></div>
 <p class="muted">One key per class. Anyone with the teacher key can see and close that class. The key stays in this tab until you sign out or reload. Only students who choose to share appear.</p>
 </div>
@@ -761,6 +788,7 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <h2 id="stTitle"></h2>
 <p id="stAim"></p>
 <div class="row"><a id="ssLink" class="primary" target="_blank" rel="noopener">Student Starter Mode ↗</a><button id="ssCopy">Copy guided lesson link</button></div>
+<div class="row"><a id="rdStarter" target="_blank" rel="noopener">Learning readiness check ↗</a><button id="rdStarterPlan">Differentiate practice</button></div>
 <details class="ssDirect"><summary>Original activity</summary><div class="row"><a id="stLink" target="_blank" rel="noopener">Open activity ↗</a><button id="stCopy">Copy activity link</button></div></details>
 </div>
 <section id="stPlan">
@@ -4286,6 +4314,7 @@ function renderStarter(rebuild){
  for(const b of $('stSteps').children)b.setAttribute('aria-pressed',Number(b.dataset.step)===step);
  $('stLabel').textContent='Lesson '+(unit+1)+' of 6 · 15 minutes';
  $('stTitle').textContent=lesson[0];$('stAim').textContent=lesson[3];
+ $('rdStarter').href='./#diagnostic/'+course+'/'+(unit+1);
  $('ssLink').href='./#student/'+course+'/'+(unit+1);$('ssCopy').textContent='Copy guided lesson link';
  $('stLink').href='./#'+lesson[2];$('stCopy').textContent='Copy activity link';
  $('stSetup').textContent=(s.demo?'Sample only. Try the activity, then review fictional seats. ':'Check your class code and seats before teaching. ')+
@@ -5425,6 +5454,96 @@ const feedbackCentre=(()=>{
  return {reset,slot}
 })();
 
+// Each foundation has two independent prompts, a worked example and a fresh bridge check.
+// The last number on each question is the zero-based correct option.
+const rdSkills={
+ g3:[
+  ['Instruction order',
+   ['A robot must collect a parcel before sealing it and seal it before posting. What is second?',['Post','Seal','Collect'],1],
+   ['A till displays the change. It needs the cost and cash received before it can do what?',['Calculate change','Read the cost','Read the cash'],0],
+   'Start with the result and work backwards. To display a double, you first need the double. To double a value, you first need the value.\nRead → double → display',
+   ['A label shows twice the mass. The mass is read. What comes just before display?',['Read the mass again','Display the mass','Double the mass'],2,'Display needs the calculated value.']],
+  ['Logical reasoning',
+   ['You need a ticket AND a wristband. You have just the ticket. Can you enter?',['Yes','Only with two tickets','No'],2],
+   ['A light comes on if either switch is on, including when both are on. When is it off?',['Only when both are off','When one is on','When both are on'],0],
+   'AND needs both conditions. OR needs at least one.\nWith rain but no wind, “rain AND wind” is false. “Rain OR wind” is true.',
+   ['The alarm sounds for heat OR smoke. There is smoke without heat. What happens?',['It stays silent','It sounds','It waits for heat'],1,'Smoke alone satisfies OR.']],
+  ['Variable tracing',
+   ['A box holds 4. Add 3, then double its new value. What is in the box now?',['10','11','14'],2],
+   ['A counter starts at 5. Replace it with 2, then increase it by 1. What is stored?',['3','6','8'],0],
+   'Record one value after each instruction. Replacing a value discards the old one.\nStart 6 → add 2 gives 8 → replace with 3 gives 3.',
+   ['Start at 9. Replace with 4, then double. What is stored?',['18','8','26'],1,'Only 4 remains when doubling begins.']],
+  ['Decisions',
+   ['A ticket is free for ages below 12. What happens at exactly 12?',['Free','Pay','Free until age 13'],1],
+   ['A reward needs at least 6 points. Which is the smallest qualifying score?',['7','5','6'],2],
+   'Test the edge and its neighbours.\nAt least 5 means 4 fails, 5 passes, 6 passes.\nAbove 5 means 4 and 5 fail, 6 passes.',
+   ['The lift accepts at most 8 people. Which is the largest allowed group?',['8','7','9'],0,'At most includes the boundary.']],
+  ['Repeating patterns',
+   ['Repeat the three colours red, blue, green. What is the fifth colour?',['Blue','Green','Red'],0],
+   ['Start at 1 and add 3 exactly four times. Where do you finish?',['10','13','16'],1],
+   'Label the start as step 0. Then count each change.\nAdd 2 three times from 4.\nStep   0   1   2   3\nValue  4   6   8  10',
+   ['Start at 2 and add 4 exactly three times. What is the result?',['10','12','14'],2,'The three new values are 6, 10 and 14.']]
+ ],
+ h2:[
+  ['Python expressions',
+   ['What is printed?\nx = 3\nx = 2 * x + 1\nprint(x)',['6','7','9'],1],
+   ['Which expression is true when n = 0?',['n > 0','n < 0','n == 0'],2],
+   'Evaluate the right side before replacing a value. Use == for a comparison.\nx = 4\nx = x - 1    # now 3\nx == 3       # True',
+   ['After n = 2 and then n = n - 2, what does n == 0 evaluate to?',['True','False','None'],0,'The new value is zero. The comparison is true.']],
+  ['Functions and parameters',
+   ['Which value is bound to b?\ndef gap(a, b):\n    return a - b\ngap(8, 3)',['3','8','5'],0],
+   ['What is printed?\ndef twice(x):\n    return 2 * x\nx = 5\nprint(twice(x + 1))',['10','11','12'],2],
+   'Evaluate arguments first. Match positional arguments from left to right.\ndef mix(a, b):\n    return a + 2 * b\nmix(3 + 1, 5)   # a = 4, b = 5 → 14',
+   ['What does mix(2, 3 + 1) return using the function above?',['8','10','12'],1,'a is 2 and b is 4. The result is 2 + 8.']],
+  ['Lists and indexing',
+   ['What is a[1]?\na = [9, 4, 7]',['9','4','7'],1],
+   ['What is a[1:3]?\na = [2, 5, 8, 9]',['[5, 8]','[2, 5, 8]','[5, 8, 9]'],0],
+   'Index from zero. A slice includes the start and excludes the stop.\nIndex  0  1  2  3\nValue  7  4  2  8\na[0:2] gives [7, 4].',
+   ['For a = [7, 4, 2, 8], what is a[2:]?',['[4, 2, 8]','[2]','[2, 8]'],2,'Start at index 2 and continue to the end.']],
+  ['Iteration',
+   ['How many times does print run?\nfor i in range(1, 4):\n    print(i)',['4','2','3'],2],
+   ['What is printed?\ns = 1\nfor x in [2, 3]:\n    s = s * x\nprint(s)',['5','6','7'],1],
+   'Write the visited values, then trace the accumulator.\ns = 0\nfor k in range(2, 5):\n    s += k\n# k visits 2, 3, 4. Totals are 2, 5, 9.',
+   ['With s starting at 0, add each k in range(1, 4). What is s at the end?',['6','10','4'],0,'The visited values are 1, 2 and 3.']],
+  ['Return values',
+   ['What is stored in y?\ndef show(x):\n    print(x)\ny = show(4)',['None','4','0'],0],
+   ['What is returned?\ndef f(x):\n    if x < 2:\n        return 8\n    return x + 1\nf(1)',['1','2','8'],2],
+   'A return ends that call and hands a value to the caller. Printing only displays text.\ndef inc(n):\n    return n + 1\n2 * inc(3) → 2 * 4 → 8',
+   ['Using inc above, what is inc(inc(2))?',['3','4','None'],1,'The inner call returns 3. The outer call returns 4.']]
+ ]
+};
+const rdNames=['Automatic','Supported','Standard','Extension'];
+// Relevant foundation indexes, modelled steps and an optional transfer problem.
+const rdLessons={
+ g3:[
+  [[0,1],['To show a trip cost, first find the fare.','Read fare 3 → add fee 1 → show 4.','Cover the result. Which earlier step supplies each input?'],
+   ['A label printer reads mass, prints the price, then calculates price from mass. Which repair works for every mass?',['Print twice before calculating','Calculate before reading','Move printing after the calculation'],2,'Both inputs must be available before their results are used.']],
+  [[0,2],['Start with 3 counters.','Add 4 → 7. Cross out 3.','Triple the current value → 21.'],
+   ['Start at x. Add 2 then double, or double then add 2. How much larger is the first result?',['Always 2','Always 4','It depends on x'],0,'The expressions are 2x + 4 and 2x + 2.']],
+  [[1,3],['A locker opens for a code below 6.','Try 5 → open. Try 6 → closed.','Try 7 → closed. Test either side of the boundary.'],
+   ['A gate accepts 3 ≤ x < 8. Which pair would expose either single mistake of excluding 3 or including 8?',['4 and 7','3 and 8','2 and 9'],1,'Each boundary input distinguishes one mistake from the intended test.']],
+  [[2,4],['Trace range(1, 4) with a finger.','Visit 1 → 2 → 3. Stop before 4.','Count visits separately from the last value.'],
+   ['Which range visits 2, 5 and 8 exactly?',['range(2, 8, 3)','range(2, 12, 3)','range(2, 9, 3)'],2,'The step is 3. Stop 9 includes 8 while excluding 11.']],
+  [[2,3,4],['Count values above 2 in [3, 1, 4]. Start once at 0.','3 matches → 1. The 1 is skipped → still 1.','4 matches → 2. Each match changes the count by one.'],
+   ['A bug resets the count before each value. Which input exposes it when counting positive values?',['[1, 2]','[0, 2]','[-1, -2]'],0,'Two positives should give 2. Resetting leaves only the final match.']],
+  [[1,2,3,4],['Sum values over 4 in [6, 2, 5]. Start at 0.','Add 6 → 6. Skip 2 → 6.','Add 5 → 11. Compare the sum with the two matches.'],
+   ['Sum values that are at least 3. Which input distinguishes the correct result from both counting matches and using a strict > 3 test?',['[0, 1]','[3, 4]','[5, 6]'],1,'The sum is 7. Counting gives 2 and the strict test gives 4.']]
+ ],
+ h2:[
+  [[0,1,4],['Trace a function that removes the first item until a list is empty.','[7, 1] → [1] → []. Length decreases by one.','For [], return 0 immediately. No smaller list is needed.'],
+   ['For non-negative n, a function calls itself with n - 2 while n > 1. Which complete base test covers both odd and even starts?',['n == 0','n < 0','n <= 1'],2,'Odd starts reach 1. Even starts reach 0. Both need a direct result.']],
+  [[1,2],['Start with f([6, 7]). Each call uses the tail.','f([6, 7]) → f([7]) → f([]).','Label the three calls separately. The first two wait.'],
+   ['f(n) calls f(n // 2) until n == 0. How many calls including the first for f(9)?',['4','5','6'],1,'The arguments are 9, 4, 2, 1 and 0.']],
+  [[1,4],['Let f(0) = 1 and f(n) = 3 * f(n - 1).','For f(2), wait for f(1), then f(0).','Return 1 → 3 → 9, applying one waiting multiplication each time.'],
+   ['g(0) = 2. For n > 0, g(n) = n - g(n - 1). What is g(3)?',['0','2','4'],0,'Work outwards. g(1) = -1, g(2) = 3 and g(3) = 0.']],
+  [[0,1,3],['A list search should stop at an empty list.','Passing the whole list again leaves its length unchanged.','Pass a[1:] instead. Trace lengths 2 → 1 → 0.'],
+   ['A function stops only at n == 0 and otherwise calls itself with n - 2. Which non-negative starting value exposes the fault?',['0','6','5'],2,'5 → 3 → 1 → -1 skips zero. Check the argument and the stopping condition together.']],
+  [[0,3,4],['Let f(0) = 4 and f(n) = f(n - 1) + 3.','Start a loop at total = 4. Add 3 exactly n times.','For n = 2 the totals are 4 → 7 → 10. For zero iterations keep 4.'],
+   ['f(0) = 2 and f(n) = 2 * f(n - 1) + 1. Starting with t = 2, which update repeated n times matches f(n)?',['t += 3','t = 2 * t + 1','t = 2 * (t + 1)'],1,'One iteration reproduces one outer call. For n = 2 the values are 2, 5, 11.']],
+  [[0,1,2,3,4],['Count even entries in a list. For an empty list return 0.','For [2, 5], add 1 to the count for [5].','5 contributes 0. Unwind 0 → 0 → 1.'],
+   ['To multiply all values in a list recursively, what should the product of the empty list be?',['1','0','None'],0,'Multiplying by 1 preserves the last value. A base of 0 would make every product zero.']]
+ ]
+};
 const ssUnits={
  g3:[
   ['Sequence','steps','Use the result of one instruction in the next.','A kiosk must read a price, double it and display the total. Which step comes first?',['Read the price','Double the price','Display the total'],0,'The calculation needs the price. The screen needs the result.','A machine must read a weight, add 2 and show the new weight. Put the steps in order. Why does the order matter?','Read → add 2 → show. The addition needs the input, and the screen needs the new value.'],
@@ -5599,6 +5718,90 @@ const note=v=>$('lpNotice').textContent=v;
 const set=(id,txt)=>$(id).textContent=txt;
 const show=(id,on)=>$(id).hidden=!on;
 const stamp=()=>Math.floor(Date.now()/60000);
+// Suggestions exist only in the temporary lesson room. Use the existing owner-only
+// task writes and the learner's own private audience for individual suggestions.
+const rdOptions=['Automatic · use private check','Supported · worked steps','Standard · common checks','Extension · transfer'];
+rdOptions.forEach((name,i)=>mapChoice($('rdDefault'),i,name));
+function rdPrepare(){
+ const c=$('lpCourse').value,i=Number($('lpUnit').value),m=Number($('rdDefault').value);
+ const [skills,steps,q]=rdLessons[c][i];
+ set('rdNeeds','For this lesson, look for '+skills.map(k=>rdSkills[c][k][0].toLowerCase()).join(', ')+'.');
+ $('rdCheck').href='./#diagnostic/'+c+'/'+(i+1);
+ $('rdLesson').href='./#lesson/'+c+'/'+(i+1)+'/'+m;
+ set('rdCopyLesson','Copy lesson link');set('rdCopyCheck','Copy check link');
+ const box=$('rdPreview');box.replaceChildren();
+ if(!m)el(box,'p','Each device suggests practice from the private learning check. No check yet? Begin with Standard.');
+ if(!m||m===1){
+  el(box,'b','Supported · Reveal one step at a time');
+  const list=el(box,'ol');for(const step of steps)el(list,'li',step)
+ }
+ if(!m||m===2)el(box,'p','Standard · Predict independently. Try the three common checks with hints and feedback.');
+ if(!m||m===3){
+  el(box,'b','Extension · Ask for a justification');el(box,'p',q[0]);
+  el(box,'p',q[1][q[2]]+' · '+q[3])
+ }
+}
+$('rdDefault').onchange=rdPrepare;
+$('rdCopyLesson').onclick=()=>copy($('rdCopyLesson'),$('rdLesson').href);
+$('rdCopyCheck').onclick=()=>copy($('rdCopyCheck'),$('rdCheck').href);
+function rdToken(mode,l){
+ return 'd1'+mode+syncHex(crypto.getRandomValues(new Uint8Array(7))).slice(0,13)+':'+l.minute
+}
+function rdSeats(records){
+ const seen=new Map();
+ for(const [uid,row] of Object.entries(records||{})){
+  const seat=String(row.seat);
+  if(/^[1-9]\d{0,3}$/.test(seat))seen.set(seat,seen.has(seat)?null:uid)
+ }
+ return [...seen].filter(([,uid])=>uid).sort((a,b)=>a[0]-b[0])
+}
+function rdTarget(){
+ const uid=$('rdAudience').value,select=$('rdSendMode'),l=live;
+ if(!l||!uid)return;
+ select.replaceChildren();
+ if(uid!=='all')mapChoice(select,-1,'Use class default');
+ rdOptions.forEach((name,i)=>mapChoice(select,i,name));
+ select.value=l.modes?.[uid]??(uid==='all'?0:-1)
+}
+$('rdAudience').onchange=rdTarget;
+function rdControls(l){
+ const enabled=!!l.target&&!l.local&&l.phase<=3;
+ show('rdRoom',enabled);
+ if(!enabled)return;
+ const pairs=rdSeats(l.records);
+ const sig=JSON.stringify(pairs),select=$('rdAudience');
+ if(l.rdSig!==sig){
+  l.rdSig=sig;const old=select.value;
+  select.replaceChildren();mapChoice(select,'all','Class default');
+  for(const [seat,uid] of pairs)mapChoice(select,uid,'Seat '+seat);
+  if(pairs.some(([,uid])=>uid===old))select.value=old;
+  if(old&&select.value!==old){
+   select.selectedIndex=-1;set('rdStatus','Seat no longer available. Select a new recipient.')
+  }else if(!old)rdTarget()
+ }
+ set('rdNow','Class default · '+rdNames[l.modes.all]+'. '+pairs.filter(([,uid])=>l.modes[uid]!==undefined).length+' individual suggestions. Resolve duplicate seats before sending to them.');
+ $('rdSend').disabled=busy
+}
+$('rdSend').onclick=async()=>{
+ const l=live,uid=$('rdAudience').value,m=Number($('rdSendMode').value);
+ if(busy||!l?.target||l.local||l.phase>3||!uid||!Number.isInteger(m)||m<(uid==='all'?0:-1)||m>3)return;
+ const seat=l.records[uid]?.seat;
+ lock(true);set('rdStatus','Sending…');
+ try{
+  const r=await teacherRoom(l.target);
+  if(l!==live||r?.tasks?.all?.m0!==token(l,l.phase))throw Error();
+  if(uid!=='all'&&!rdSeats(r.rows).some(([n,id])=>id===uid&&n===String(seat)))throw Error();
+  const patch={['tasks/'+uid+'/m1']:m<0?null:rdToken(m,l)};
+  // An opaque revision alerts other clients to check only their own inbox.
+  if(uid!=='all')patch['tasks/all/m2']=rdToken(0,l);
+  await teacherRoom(l.target,'PATCH',patch);
+  if(l!==live)return;
+  if(m<0)delete l.modes[uid];else l.modes[uid]=m;
+  set('rdStatus',(uid==='all'?'Class default':'Seat '+seat)+' · '+(m<0?'Class default':rdNames[m])+' sent. Students see it in practice.')
+ }catch{set('rdStatus','Could not confirm. Refresh and check the connection and seat before retrying.')}
+ finally{lock(false);if(l===live){draw();poll()}}
+};
+
 // Only the sample workspace can select a scenario. All counts are scripted practice data.
 const rehearsals=[
  ['Fast progress','Most pairs are already correct. A few finish before you give the next instruction.',12,0,2,88,
@@ -5862,13 +6065,14 @@ window.addEventListener('offline',()=>{
 });
 
 function setup(){
+ $('rdDefault').value='0';
  const c=$('lpCourse').value;
  $('lpUnit').replaceChildren();
  ssUnits[c].forEach((u,i)=>mapChoice($('lpUnit'),i,(i+1)+' · '+u[0]));
  $('lpUnit').value=session?.st?.units[c]??0;
  $('lpSize').value=session?.st?.trials[c]?.sizes[0]||20;aim()
 }
-function aim(){$('lpReady').href='./#ready/'+$('lpCourse').value;preview();set('lpAim',ssUnits[$('lpCourse').value][+$('lpUnit').value][2])}
+function aim(){rdPrepare();$('lpReady').href='./#ready/'+$('lpCourse').value;preview();set('lpAim',ssUnits[$('lpCourse').value][+$('lpUnit').value][2])}
 function open(){
  if(!session||busy||session.closing||session.editing)return;
  show('lp',true);document.body.classList.add('lpOpen');
@@ -5883,7 +6087,8 @@ function open(){
  $('lpTitle').focus();window.scrollTo(0,0)
 }
 function reset(){
- if(location.hash.startsWith('#continuity'))history.replaceState(null,'',location.pathname+location.search);
+ $('rdAudience').replaceChildren();$('rdSendMode').replaceChildren();$('rdRoom').open=$('rdPlan').open=false;set('rdStatus','');
+ if(location.hash.startsWith('#continuity')||location.hash.startsWith('#differentiate'))history.replaceState(null,'',location.pathname+location.search);
  live=null;busy=reading=false;
  if(project&&!project.closed)project.close();project=null;
  document.body.classList.remove('lpOpen');show('lp',false);show('lpSetup',true);show('lpRunning',false);
@@ -5893,7 +6098,7 @@ function reset(){
 }
 function lock(on){
  busy=on;
- for(const id of ['lpNext','lpRestore','lpToLocal','lpLocalStart','mcAsk','lpCreate','lpClose','lpRefresh','lpCourse','lpSize','lpUnit'])$(id).disabled=on
+ for(const id of ['rdDefault','rdSend','rdSendMode','rdAudience','lpNext','lpRestore','lpToLocal','lpLocalStart','mcAsk','lpCreate','lpClose','lpRefresh','lpCourse','lpSize','lpUnit'])$(id).disabled=on
 }
 function token(l,phase,j=l.round){return '4c56'+wire(phase,j)+l.id.slice(-11)+':'+l.minute}
 function key(s){return s.stSlot+'-launch'}
@@ -5939,7 +6144,8 @@ async function start(){
    const auth=await teacherAuth(l.target);
    localStorage.setItem(key(s),seed);
    await teacherRoom(l.target,'PUT',{owner:auth.uid});
-   await teacherRoom(l.target,'PATCH',{'tasks/all/m0':token(l,0)})
+   l.modes={all:Number($('rdDefault').value)};
+   await teacherRoom(l.target,'PATCH',{'tasks/all/m0':token(l,0),'tasks/all/m1':rdToken(l.modes.all,l)})
   }
   if(s!==session)return;
   l.url=new URL('./#'+(l.demo?'student/'+c+'/'+(i+1):'live/'+l.id),location.href).href;
@@ -6056,7 +6262,7 @@ function draw(){
  show('lpStep',l.phase===2&&l.step<l.example.length);
  show('mcAsk',l.phase===1&&l.round<2);set('mcAsk','Ask a fresh question · '+(l.round+2)+'/3');
  if(!l.local){evidence(l,r);coach(l,r)}
- localControls(l);
+ localControls(l);rdControls(l);
  const sig=JSON.stringify([l.phase,l.round,l.step,l.show,l.offline,r.ready,r.counts,r.started,r.done]);
  if(sig!==l.last){
   board($('lpSlide'),l,r);if(project&&!project.closed)board(project.document.body,l,r);
@@ -6118,6 +6324,7 @@ $('lpProject').onclick=()=>{
  doc.head.append(style);doc.body.className='lpBoard';
  live.last='';draw();note('Project only the new window. Keep this one private.')
 };
+$('rdStarterPlan').onclick=()=>{open();$('rdPlan').open=true;$('rdPlan').querySelector('summary').focus()};
 $('deskLaunch').onclick=open;$('lpCourse').onchange=setup;$('lpUnit').onchange=aim;
 $('lpCreate').onclick=()=>session?start():localStart();$('lpClose').onclick=end;$('lpRefresh').onclick=poll;$('lpNext').onclick=next;
 $('lpCopy').onclick=()=>copy($('lpCopy'),live.url);
@@ -6135,9 +6342,18 @@ return {reset,cleanup,report,open,localSetup}
 })();
 
 function localLessonRoute(){
+ const plan=/^#differentiate(?:\/(g3|h2)(?:\/([1-6]))?)?$/.exec(location.hash);
+ if(plan&&!session){
+  launchpad.localSetup(plan[1]||'g3',plan[2]?Number(plan[2])-1:0);
+  $('lpTitle').textContent='Differentiated Classroom Mode';
+  $('lpMode').textContent='Plan practice · No sign-in';
+  $('lpPolicy').textContent='Share a private lesson link or start local slides below. To send suggestions to live seats, open your class and use Classroom Launchpad.';
+  $('rdPlan').open=true;return
+ }
  const p=/^#continuity(?:\/(g3|h2)(?:\/([1-6]))?)?$/.exec(location.hash);
  if(p)launchpad.localSetup(p[1]||'g3',p[2]?Number(p[2])-1:0)
 }
+$('entryRD').onclick=()=>{location.hash='differentiate/'+($('stEntry').value||'g3')};
 window.addEventListener('hashchange',localLessonRoute);
 localLessonRoute();
 $('entryRehearse').onclick=()=>{location.hash='rehearse';$('demo').click()};
