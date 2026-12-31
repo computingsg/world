@@ -196,7 +196,7 @@ def summarise(heads,inputs,revision):
 def learning_pages(inputs):
     """Only public site navigation metadata goes into the learning map."""
     rows=[]
-    excluded=re.compile(r'(^|[-_./])(answers?|solutions?|keys?|drafts?|private|admin|archive|backup|dist|templates?|tests?|samples?|404|confirm|reviewer|debug|reports?|preview)(?=$|[-_./])',re.I)
+    excluded=re.compile(r'(^|[-_./])(answers?|solutions?|keys?|drafts?|private|admin|staff|archive|backup|dist|templates?|tests?|samples?|404|confirm|reviewer|debug|reports?|preview)(?=$|[-_./])',re.I)
     for repo,path,blob in inputs:
         if (repo not in CATALOG or not blob or not NAME.fullmatch(repo)
                 or not re.fullmatch(r'(?:[A-Za-z0-9][-A-Za-z0-9_]*/)*[A-Za-z0-9][-A-Za-z0-9_]*\.html?',path)
@@ -211,7 +211,7 @@ def learning_pages(inputs):
             value=' '.join(html.unescape(re.sub(r'<[^>]+>',' ',m[1])).split())
             return re.sub(r'\bcomputing[.]sg\b','ComputingSG',value,flags=re.I)[:110]
         title=label('title') or label('h1')
-        if not title or re.search(r'\b(answer key|answer book|solutions|draft|not found)\b',title,re.I):continue
+        if not title or re.search(r'\b(answer keys?|answer books?|solutions?|staff only|draft|not found)\b',title,re.I):continue
         prefix='' if repo=='computingsg.github.io' else repo+'/'
         route=prefix+(path[:-10] if path.split('/')[-1]=='index.html' else path)
         rows.append([route,title,label('h1')])

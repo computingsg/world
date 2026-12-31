@@ -36,6 +36,16 @@ jobs:
       - name: Verify all public sources
         if: steps.plan.outputs.update == 'yes'
         run: python3 publish.py build
+      - name: Test student journeys and public dashboard before publishing
+        if: steps.plan.outputs.update == 'yes'
+        run: |
+          python3 -m unittest test_publish
+          npm install --ignore-scripts --no-save --package-lock=false playwright@1.61.0
+          python3 -m http.server 8123 --bind 127.0.0.1 --directory _site &
+          server=$!
+          trap 'kill "$server"' EXIT
+          node world-smoke.cjs
+          node world-smoke.cjs flight
       - uses: actions/cache/save@v4
         if: steps.plan.outputs.update == 'yes' && steps.cache.outputs.cache-hit != 'true'
         with:
@@ -59,3 +69,46 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: pages
+  verify-live:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify production assets and test Python and speech with a synthetic microphone
+        run: |
+          npm install --ignore-scripts --no-save --package-lock=false playwright@1.61.0
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng
+          espeak-ng -v en-us -s 130 -w speech.wav "Find Python."
+          python3 - <<'PY'
+          import wave
+          with wave.open('speech.wav') as src, wave.open('command.wav','wb') as dst:
+              dst.setparams(src.getparams())
+              silence=bytes(src.getframerate()*src.getsampwidth())
+              dst.writeframes(silence[:len(silence)//2//2*2]+src.readframes(src.getnframes())+silence*7)
+          PY
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+          from publish import fingerprint
+          base='https://computing.sg/world/'
+          for attempt in range(15):
+              try:
+                  url=base+'summary.json?release='+os.environ['GITHUB_SHA']+'&attempt='+str(attempt)
+                  data=json.load(urllib.request.urlopen(url,timeout=15))
+                  heads={p['name']:{k:p[k] for k in ('sha','date')} for p in data['projects']}
+                  if data['revision']==fingerprint(heads,os.environ['GITHUB_SHA']):
+                      print('Verified release',data['revision'],len(heads),'projects')
+                      break
+              except OSError:
+                  pass
+              time.sleep(8)
+          else:
+              raise RuntimeError('Waiting for updated Pages summary timed out')
+          for path in ('','dashboard.html','python-to-recursion.mp4','trail-poster.jpg','orchid-worker.js'):
+              with urllib.request.urlopen(urllib.request.Request(base+path,method='HEAD'),timeout=20) as r:
+                  print(path or 'index',r.status,r.headers.get('content-type'))
+          PY
+          node world-smoke.cjs live

@@ -1,0 +1,122 @@
+// Run against a built site or a deployed release. No sign-in or learner data.
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const fs=require('node:fs');
+const local=process.argv[2]!=='live';
+const home=local?'http://127.0.0.1:8123/':'https://computing.sg/world/';
+const projects=JSON.parse(fs.readFileSync('public-projects.json'));
+const errors=[];
+let page;
+async function check(browser,width,height){
+ const p=page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
+ p.setDefaultTimeout(10000);
+ p.on('pageerror',e=>errors.push(e.message));
+ const count=async(sel,n)=>assert.equal(await p.locator(sel).count(),n,sel);
+ async function visit(hash,sel){
+  await p.goto(home+'#'+hash,{waitUntil:'domcontentloaded'});
+  await p.locator(sel).first().waitFor({state:'visible'});
+ }
+ async function fit(){
+  const diff=await p.locator('#modal').evaluate(m=>m.scrollWidth-m.clientWidth);
+  assert(diff<=2,'overflow at '+p.url()+' by '+diff)
+ }
+ await visit('world-map','.wmNext');
+ await fit();await count('.wmDeck .xCard',6);await count('.wmTrips button',5);
+ await p.click('.wmNext');await p.waitForSelector('.lfStatus');
+ await p.click('#close');
+ await p.click('#all');await p.waitForSelector('.libHome');await fit();
+ await count('.visit',6);await count('.libFilters option',projects.length+1);
+ for(const name of projects){
+  await p.selectOption('.libFilters select',name);
+  const href=await p.locator('.libRow a').first().getAttribute('href');
+  assert(href.startsWith('https://computing.sg/'+(name==='computingsg.github.io'?'':name+'/')),name)
+ }
+ await p.selectOption('.libFilters select','');
+ await p.fill('#inside input','Python');await fit();
+ await p.locator('.libSave').first().click();
+ const saved=await p.locator('.libRow a').first().getAttribute('href');
+ await p.reload();await p.click('.libFilters button');await count('.libRow',1);
+ assert.equal(await p.locator('.libRow a').getAttribute('href'),saved);
+ await p.click('.libSave');await count('.libRow',0);
+ await p.click('.libHome');await p.click('#mic2');
+ await p.fill('#heard','find Python');await p.click('#go');
+ assert.equal(await p.inputValue('#inside input'),'python');
+ await p.click('.libHome');
+ await p.locator('.wmNav button').first().click();
+ assert.equal(await p.locator('#tourVideo').getAttribute('src'),'python-to-recursion.mp4');
+ await p.click('#openTrail');await count('.trailName',5);
+ await p.locator('.trailName').last().click();await p.waitForSelector('.tutor');
+ assert.equal(await p.textContent('#modalTitle'),'Recursion');
+ await visit('world-map','.wmNext');assert.match(await p.textContent('.wmNext'),/Recursion/);
+ for(let i=0;i<6;i++){
+  await visit('world-map','.wmNext');
+  await p.locator('.wmDeck .xCard').nth(i).click();
+  const stage=i?'.xStages button':'.rStrip button';
+  await p.waitForSelector(stage);await count(stage,5);
+  await p.click('#close');
+  await p.click('#talk');
+  const right=await p.evaluate(()=>islands[current][6]);
+  await p.locator('#inside .choice').nth(right).click();
+  await p.waitForSelector('.feedback.win');
+  await p.click('#close');
+ }
+ assert.equal(await p.textContent('#badge'),'6 / 6');
+ const routes={'first-flight':'.lfGo','return-flight':'.rfChoices','night-mail':'.nmDeck','changing-tides':'.nmPython','reef-radar':'.nmPython','echo-strait':'.nmPython','signals':'.sigList','orchid-relay':'.relayMap','orchid-relay/race':'.rgDeck','orchid-relay/python':'.dpDeck','orchid-relay/search':'.bqDeck','orchid-relay/journey':'.rvChart','trace':'.traceGrid','missions':'.xIndex'};
+ for(const [route,selector] of Object.entries(routes))await visit(route,selector);
+ for(const key of await p.evaluate(()=>signalKeys))await visit('signals/'+key+'/1','.sigDeck');
+ for(const key of await p.evaluate(()=>topics.map(t=>t[0])))await visit('topic/'+key,'.tutor');
+ await visit('library','.libFilters');
+ const stats=await p.evaluate(()=>[pageIndex.length,catalogue.length,pageIndex.every(([path])=>catalogue.some(r=>r.path===path))]);
+ assert(stats[0]>0&&stats[2],JSON.stringify(stats));
+ await p.goto(home+'dashboard.html');await p.waitForSelector('#blocks button');
+ await count('#blocks button',projects.length);
+ await p.fill('#q','h2book');await p.click('#reset');await p.waitForFunction(()=>!document.querySelector('#reload').disabled);
+ console.log(width+'px',stats,'guide stamps, missions, signals, topics, video, library, dashboard OK',await p.textContent('#checkTime'));
+ await p.close()
+}
+async function flight(){
+ const gl=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+ try{
+  const p=page=await gl.newPage({viewport:{width:900,height:650}});
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(home,{timeout:90000});
+  await p.click('#launch');await p.waitForSelector('body.flying');
+  await p.click('#exitFlight');await p.waitForSelector('body:not(.flying)');
+  await p.click('#next');await p.waitForSelector('#jump:not([hidden])');
+  await p.waitForSelector('#jump[hidden]',{state:'attached',timeout:90000});
+  assert.equal(await p.textContent('#who'),'Kopi');
+  console.log('WebGL flight and arrival OK')
+ }finally{await gl.close()}
+}
+async function live(){
+ const b=await chromium.launch({channel:'chrome',args:['--disable-webgl','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+process.cwd()+'/command.wav']});
+ try{
+  const p=page=await b.newPage({permissions:['microphone']});p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(home+'?release='+process.env.GITHUB_SHA+'#world-map');
+  await p.waitForSelector('.wmNext');
+  await p.goto(home+'#orchid-relay/python');await p.waitForSelector('.dpDeck');
+  const code=p.locator('.dpDeck textarea');
+  await code.fill((await code.inputValue()).replace('n // c','(n + c - 1) // c').replace('max(reef, sky)','min(reef, sky)').replace(' < t:', ' <= t:'));
+  await p.locator('.dpDeck button').filter({hasText:'Run Python'}).first().click();
+  await p.getByText('6 / 6 passed.',{exact:false}).first().waitFor({timeout:90000});
+  console.log('Live Pyodide OK');
+  await p.click('#close');await p.click('#mic');await p.click('#listen');
+  await p.waitForFunction(()=>!document.querySelector('#listen').disabled,null,{timeout:180000});
+  assert.equal(await p.textContent('#listen'),'Start speaking',await p.textContent('#stateText'));
+  await p.click('#listen');await p.waitForFunction(()=>document.querySelector('#listen').textContent.includes('Stop'));
+  await p.waitForTimeout(4100);await p.click('#listen');
+  await p.waitForFunction(()=>!document.querySelector('#listen').disabled,null,{timeout:60000});
+  const heard=await p.inputValue('#heard');console.log('TinyASR heard',heard);
+  assert.match(heard,/find python/i);await p.click('#go');
+  await p.waitForSelector('.libRow');assert.equal(await p.inputValue('#inside input'),'python')
+ }finally{await b.close()}
+}
+(async()=>{
+ if(process.argv[2]==='flight')await flight();
+ else if(!local)await live();
+ else{
+  const b=await chromium.launch({channel:'chrome',args:['--disable-webgl']});
+  try{await check(b,390,760);await check(b,1280,960)}finally{await b.close()}
+ }
+ assert.deepEqual(errors,[])
+})().catch(e=>{console.error(page?.url(),errors,e);process.exitCode=1});

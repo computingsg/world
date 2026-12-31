@@ -11,6 +11,43 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_world_navigation(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        site=page[page.index('const islands='):page.index('const marks=')]
+        site=site.replace('/*PUBLIC_PROJECTS*/null',json.dumps(p.CATALOG))
+        site+=page[page.index('const topics='):page.index('const pageIndex=')]
+        site+=page[page.index('const starter='):page.index('const starter=')+page[page.index('const starter='):].index(';')+1]
+        site+=page[page.index('const worldPaths='):page.index('function nextWorldStep')]
+        site+=page[page.index('function catalogueText'):page.index('const catalogue=catalogueRows')]
+        script='const document={};'+site+"""
+const assert=require('node:assert/strict');
+assert.deepEqual(new Set(worldPaths.flatMap(p=>p[1])),new Set(topics.map(t=>t[0])));
+assert.ok(worldPaths.every(p=>p[1].length<=8));
+const rows=catalogueRows(islands,[['h2book/','H2','New heading'],['h2book/rain/','Tropical rain','Rainfall'],['about.html','Main site',''],['community/','Meet us','']]);
+assert.deepEqual(new Set(rows.map(r=>r.site)),new Set(selectedProjects));
+assert.equal(rows.filter(r=>r.path==='h2book/').length,1);
+assert.equal(rows.find(r=>r.path==='community/').site,'computingsg.github.io');
+assert.equal(rows.find(r=>r.path==='about.html').site,'computingsg.github.io');
+assert.ok(rows.find(r=>r.path==='h2book/').search.includes('new heading'));
+assert.equal(catalogueText('  H2 / Python  学习 '),'h2 python 学习');
+assert.ok(rows.some(r=>r.search.includes('rainfall')));
+"""
+        subprocess.run(['node'],input=script.encode('utf8'),check=True)
+
+    def test_monitor_status(self):
+        page=(p.ROOT/'index.html').read_text(encoding='utf8')
+        script=page[page.index('function monitorState'):page.index('async function monitor()')]+"""
+const assert=require('node:assert/strict'),when=s=>s;
+const good={status:'completed',conclusion:'success',updated_at:'2026-11-01T00:00:00Z'};
+const t=Date.parse(good.updated_at);
+assert.equal(monitorState([good],t+60000)[0],'current');
+assert.equal(monitorState([good],t+31*60000)[0],'late');
+assert.equal(monitorState([{status:'completed',conclusion:'failure'},good],t)[0],'failed');
+assert.match(monitorState([{status:'queued'},good],t)[1],/progress/);
+assert.throws(()=>monitorState([],t));
+"""
+        subprocess.run(['node'],input=script.encode('utf8'),check=True)
+
     def test_river_journey(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         model=page[page.index('const relayKey='):page.index('let relay,relayStored')]
@@ -794,7 +831,7 @@ for(const pair of labHints)assert.equal(new Set(pair).size,2);
             f=Path(folder)/'page.html'
             f.write_text('<title>Card tricks</title><h1>Count <b>cards</b></h1>Detailed solution')
             inputs=[('example',path,f) for path in ['play/index.html','answers.html',
-                'draft/demo.html','../bad.html','admin/index.html','notes.pdf','keys/a.html']]
+                'staff/index.html','draft/demo.html','../bad.html','admin/index.html','notes.pdf','keys/a.html']]
             inputs.append(('unselected','index.html',f))
             self.assertEqual(p.learning_pages(inputs),[['example/play/','Card tricks','Count cards']])
             f.write_text('<meta name="robots" content="noindex"><title>Hidden</title>')

@@ -825,6 +825,15 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
  .rvFinal .sigData{font-size:14px}
 }
 
+
+.wmDeck>section{min-width:0}.wmDeck h3{font-size:17px;margin:16px 0 7px}.wmDeck .xCard{overflow-wrap:anywhere;min-width:0}
+.wmMeter{display:flex;gap:4px;width:100%;margin:4px 0}.wmMeter i{flex:1;height:5px;background:#ffffff29;border-radius:6px}.wmMeter i.lit{background:var(--x)}
+.wmTrips,.wmPaths{display:grid;gap:6px;margin-top:7px}.wmTrips button,.wmPaths button{background:#ffffff0e;border:1px solid #ffffff26;border-radius:13px;display:grid;grid-template-columns:1fr auto;text-align:left;column-gap:10px;padding:11px 13px;align-items:center}
+.wmTrips button:hover,.wmPaths button:hover{background:#255064}.wmTrips span,.wmPaths span{color:#89f4db;font-size:13px}.wmTrips small{grid-column:1/-1;color:#d4daf8;font-weight:450;margin-top:3px}
+.wmPaths button{font-size:14px;padding:9px 12px}.wmNav{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0}.wmNav button{font-size:14px;color:#a6fcff;min-height:34px;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.wmDeck>section+section{margin-top:15px}.wmDeck .xIndex{grid-template-columns:repeat(2,minmax(0,1fr))}.wmDeck .xCard{font-size:14px;padding:9px}}
+.libFilters{display:flex;gap:7px;margin-bottom:10px}.libFilters select{min-width:0;flex:1;font:inherit;font-size:14px;color:inherit;background:white;border:1px solid #bdd4d6;border-radius:12px;padding:10px}.libFilters button,.libSave{font-size:14px;color:#136b6b;border:1px solid #b2d4cd;padding:8px;border-radius:12px}
+.libFilters [aria-pressed=true],.libSave[aria-pressed=true]{background:#114b54;color:#fff}.libRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;margin:7px 0}.libRow .resource{margin:0;overflow-wrap:anywhere}.libSave{min-width:45px;font-size:21px}.libStatus{font-size:13px;color:#47647a;display:block;margin-bottom:7px}.libMore{width:100%;padding:12px;background:#d5f4ee;border-radius:14px}.libHome{margin:0 0 10px;width:100%;padding:11px;border-radius:14px;background:#182047;color:#fff;text-align:center}.libHome:hover{background:#174760}
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
 <header><div class="brand"><svg class="logo" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24" fill="#10334b"/><g stroke="#fafdf8" stroke-width="1.7" fill="none"><circle cx="25" cy="25" r="16"/><ellipse cx="25" cy="25" rx="8" ry="16"/><path d="M10 20h30M10 30h30"/></g><path d="m25 37-8-12 8-12 8 12Z" fill="#ffcc46" stroke="#153651" stroke-width="2" transform="rotate(32 25 25)"/></svg><div><small>ComputingSG</small>Atlas</div></div>
@@ -904,7 +913,11 @@ THE SOFTWARE.
 ['aseanmath/teach/workflow.html','Teacher workshop','Design a maths lesson with AI.']]]];
 const $=id=>document.getElementById(id),base='https://computing.sg/';
 const selectedProjects=/*PUBLIC_PROJECTS*/null;
-const projectName=path=>path.split('/')[0]||'computingsg.github.io';
+const projectName=path=>{
+ const prefix=path.split('/')[0];
+ if(!path.includes('/')||!prefix)return 'computingsg.github.io';
+ return prefix
+};
 if(selectedProjects){
  const available=new Set(selectedProjects),placed=new Set();
  for(let island of islands)island[9]=island[9].filter(([path])=>{let n=projectName(path);if(!available.has(n))return false;placed.add(n);return true});
@@ -933,7 +946,7 @@ function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopM
  if(location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
- if(location.hash==='#lumi')pinRoute(inFlight?'fly':routeNames[current]);
+ if(['#lumi','#world-map','#library'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
  haltBoat();
  $('modalTitle').textContent=title;$('tag').textContent=tag;$('inside').replaceChildren();$('modal').scrollTop=0;
  if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0;
@@ -1233,6 +1246,7 @@ function companion(){
   lesson(next,again.has(next)?'quiz':'idea')
  },'lumiGo');
  else button(hero.lastChild,'Explore topics →',topicMap,'lumiGo');
+ button(p,'World map · My next stop  →',worldMap,'libHome');
  if(!resting)signalEntry(p,true);
  if(relay.stage&&relay.stage<6&&!resting)relayLink(p);
  if(!resting&&lastPath.length)button(p,'Reopen my last trail ('+lastPath.length+') →',()=>{trail=lastPath.slice();trailPage()},'lumiText');
@@ -1458,12 +1472,13 @@ function trailPage(){
 function topicMap(){
  const p=panel('Knowledge map',topics.length+' topics · '+(selectedProjects?.length||26)+' projects');
  selectedTopic='';pinRoute('topics');
+ button(p,'World map · My next stop  →',worldMap,'libHome');
  button(p,'▶  Start here · Python to Recursion',startTour,'askPrompt');
  button(p,'Learning trail · '+trail.length+' / 8   →',trailPage,'choice trailBtn');
  let input=add(p,'input','');input.type='search';input.placeholder='Find a topic, guide or resource';input.setAttribute('aria-label',input.placeholder);
  const out=add(p,'div','');
  function render(){
-  out.replaceChildren();let q=normal(input.value);
+  out.replaceChildren();let q=catalogueText(input.value);
   islands.forEach(([place,who,,color],i)=>{
    let list=topics.filter(t=>t[1]===i&&(!q||normal([place,who,t[2],t[4]].join(' ')).includes(q)));
    if(!list.length)return;
@@ -1472,9 +1487,10 @@ function topicMap(){
    list.forEach(t=>button(group,t[2]+(visited.has(t[0])?' ✓':''),()=>lesson(t[0]),'chip'))
   });
   if(q){
-   const pages=pageIndex.filter(r=>normal(r.join(' ')).includes(q));
+   const pages=pageIndex.filter(r=>catalogueText(r.join(' ')).includes(q));
    if(pages.length) add(out,'div','From the sites · '+pages.length,'label');
-   for(let [path,title] of pages.slice(0,35))resource(out,[path,title,projectName(path)]);
+   for(let [path,title] of pages.slice(0,6))resource(out,[path,title,projectName(path)]);
+   if(pages.length)button(out,'See results in the library →',()=>directory(false,input.value),'libMore');
    if(!out.children.length)add(out,'p','Try loops, Python or data. You can also browse by realm.')
   }
  }
@@ -2461,21 +2477,192 @@ function passport(){
  button(p,'Knowledge map · '+visited.size+' self-checks revealed   →',topicMap,'askPrompt');
  add(p,'p','Field missions · '+medals.size+' / 6. Tap a realm below to visit its guide. A diamond marks each completed mission.');add(p,'p','Hidden Singapore · '+found.size+' / 6. Look for a gold sparkle near each guide. Tap the object below it.');islands.forEach(([title,guide,,color],i)=>{let b=button(p,(marks.has(i)?'✓  ':'○  ')+title+'   ·   '+guide+(medals.has(i)?'  ◆':''),()=>{$('modal').close();show(i)},'choice');b.style.borderLeft='7px solid '+color});
 }
-function directory(local=false){
- let p=panel(local?islands[current][0]:'Explore the realms',local?'Resource shelf':'6 guides   /   '+(selectedProjects?.length||26)+' projects');
- let q=add(p,'input','');q.type='search';q.placeholder='Search all realms, topics and resources';q.setAttribute('aria-label',q.placeholder);let list=add(p,'section','');
- function render(){
-  list.replaceChildren();let word=q.value.trim().toLowerCase();
-  islands.forEach(([title,guide,cap,color,,,,,,links],i)=>{
-   if(!word&&local&&i!==current)return;
-   let items=links.filter(r=>([title,guide,cap,...r].join(' ')).toLowerCase().includes(word));if(!items.length&&word)return;
-   let block=add(list,'div','','block');let b=button(block,title+'   ·   '+guide+'  →',()=>{$('modal').close();show(i)},'visit');b.style.borderLeft='6px solid '+color;
-   if(!items.length){add(block,'small','No linked resources yet. Try the mission.');return}if(local||word)items.forEach(r=>resource(block,r));else button(block,'Resources ('+items.length+')',()=>{show(i);directory(true)},'shelf')
-  });if(!list.children.length)add(list,'p','No matches. Try Python, AI or maths.');
-  if(local&&!word)button(list,'All realms  →',()=>directory(),'skip')
+// One view of the existing activity records. Do not mint a second progress score.
+const worldPaths=[
+ ['Python to Recursion',starter],
+ ['Algorithms & structures',['steps','python','decisions','loops','order','search','structures','graphs']],
+ ['Data & AI',['numbers','sheets','data','ai','knn','evaluation']],
+ ['Networks & safety',['steps','networks','safety','privacy']],
+ ['Web & databases',['python','decisions','data','sql','networks','web']],
+ ['Design & testing',['steps','decisions','testing','design']]
+];
+function nextWorldStep(){
+ const plan=!resting&&signalPlan(signalBook,Date.now());
+ if(plan&&plan[2]!=='start')return [signalLabel(plan),()=>signalOpen(plan[0],plan[1])];
+ if(!resting){
+  const key=[...again][0]||(lastTopic&&!solved.has(lastTopic)?lastTopic:lastPath.find(k=>!solved.has(k)));
+  if(key)return [(again.has(key)?'Retry ':'Resume ')+lookup[key][2],()=>{
+   if(lastPath.includes(key))trail=lastPath.slice();
+   lesson(key,again.has(key)?'quiz':'idea')
+  }]
  }
- q.oninput=render;render();
- button(p,'Explore the knowledge map →',topicMap,'askPrompt');;
+ const pending=islands.map((_,i)=>i?journeyCount(i)<5:!rescued);
+ const active=pending.findIndex((open,i)=>open&&journeyCount(i)>0);
+ if(active>=0)return ['Resume '+missionLabel(active),()=>travelToMission(active)];
+ if(mailCount()>0&&mailCount()<6)return ['Continue Night Mail',()=>nightMail()];
+ const river=voyageStatus(riverBook,relay).count;
+ if((river||relay.stage)&&river<5)return ['Continue River journey',voyageMap];
+ if(round.tries.some(Boolean)&&round.queue.length)return ['Continue Return flight',returnFlight];
+ const light=nextLight();
+ if(light>=0)return [lightCount()?'Next lantern · '+islands[light][1]:'Start First flight',()=>visitLight(light)];
+ if(round.queue.length)return ['Try Return flight',returnFlight];
+ const realm=pending.indexOf(true);
+ if(realm>=0)return [missionLabel(realm),()=>travelToMission(realm)];
+ if(plan)return [signalLabel(plan),()=>signalOpen(plan[0],plan[1])];
+ if(mailCount()<6)return ['Start Night Mail',()=>nightMail()];
+ if(river<5)return ['Start River journey',voyageMap];
+ for(const [g,fn] of [[crossings.tides,changingTides],[crossings.radar,reefRadar],[crossings.echo,echoStrait]])
+  if(!g.won)return [g.title,fn];
+ const topic=!resting&&topics.find(([k])=>!solved.has(k));
+ if(topic)return ['Learn '+topic[2],()=>lesson(topic[0])];
+ return ['Explore the library',()=>directory()]
+}
+function worldMap(){
+ const p=returnShell('World map','ComputingSG  /  My journey',0,'world-map');stopReturn();
+ const deck=add(p,'div','','xDeck wmDeck'),left=add(deck,'section',''),right=add(deck,'section','');
+ const [label,go]=nextWorldStep(),stages=islands.map((_,i)=>journeyCount(i));
+ const badges=stages.filter((s,i)=>i?s===5:rescued).length;
+ add(left,'small','Your next stop','xKicker');
+ button(left,label+'  →',go,'xRun wmNext');
+ const nav=add(left,'div','','wmNav');
+ button(nav,'▶  Walkthrough · 2:04',startTour,'');
+ button(nav,'Resource library',()=>directory(),'');
+ button(nav,'My passport',passport,'');
+ add(left,'h3','Six realm missions');
+ const realms=add(left,'div','','xIndex');
+ islands.forEach(([place,name,,color],i)=>{
+  const b=button(realms,'',()=>travelToMission(i),'xCard');b.style.setProperty('--x',color);
+  add(b,'small',name+'  ·  '+place);add(b,'b',missionLabel(i));
+  const meter=add(b,'div','','wmMeter');meter.setAttribute('aria-hidden','true');
+  for(let j=0;j<5;j++)add(meter,'i','',j<stages[i]?'lit':'');
+  add(b,'span',!i&&!rescued&&stages[i]===5?'Ready to launch →':stages[i]===5?'✦ Badge earned':stages[i]+' / 5 stages →')
+ });
+ add(left,'div',badges+' / 6 badges  ·  '+marks.size+' / 6 guide stamps  ·  '+found.size+' / 6 hidden discoveries','xMuted');
+ add(left,'h3','Pick a learning trail');
+ const paths=add(left,'div','','wmPaths');
+ for(const [name,keys] of worldPaths){
+  const done=keys.filter(k=>solved.has(k)).length;
+  const b=button(paths,name,()=>{trail=keys.slice();trailPage()},'');
+  add(b,'span',resting?keys.length+' topics →':done+' / '+keys.length+'  ★')
+ }
+ add(right,'small','Island crossings','xKicker');
+ const trips=add(right,'div','','wmTrips');
+ function trip(title,task,score,open){
+  const b=button(trips,'',open,'');add(b,'b',title);add(b,'span',score);add(b,'small',task)
+ }
+ trip('First flight','Try one puzzle with each guide.',lightCount()+' / 6',lanternMap);
+ trip('Return flight','Use what you remember on a fresh problem.',6-round.queue.length+' / 6',returnFlight);
+ trip('Signal Run','Practise seven skills and revisit tricky questions.',resting?'Practice':signalTotal()+' / 21',signalHub);
+ trip('Night Mail','Plot a delivery route with arrows or Python.',mailCount()+' / 6',()=>nightMail());
+ trip('River journey','Race boats, repair code and find the smallest load that works.',voyageStatus(riverBook,relay).count+' / 5',voyageMap);
+ add(right,'h3','Python challenges');
+ const labs=add(right,'div','','wmPaths');
+ for(const [name,g,fn] of [['Changing Tides · Functions',crossings.tides,changingTides],['Reef Radar · Loops',crossings.radar,reefRadar],['Echo Strait · Recursion',crossings.echo,echoStrait]]){
+  const b=button(labs,name,fn,'');add(b,'span',g.won?'✦ Earned':'Try →')
+ }
+ const foot=add(right,'div','','wmNav');
+ button(foot,'Trace recursion',stackLab,'');button(foot,'All missions',allMissions,'');button(foot,resting?'Wake Lumi':'Lumi · '+solved.size+' / '+topics.length+' stars',companion,'');
+ add(right,'div',resting?'Lumi is resting. New topic and signal answers are not saved.':'Progress stays in this browser when storage is available. Try a question without hints, then explain your answer aloud.','xMuted');
+ missionCommand=word=>{if(word!=='continue')return false;dismissVoice();go();return true}
+}
+function catalogueText(value){
+ return value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+}
+function catalogueRows(realms,pages){
+ const rows=new Map();
+ function include([path,title,note],i){
+  const prefix=projectName(path);
+  // Nested folders on the main site have no project prefix in the published index.
+  const site=i===undefined&&selectedProjects&&!selectedProjects.includes(prefix)?'computingsg.github.io':prefix;
+  if(selectedProjects&&!selectedProjects.includes(site))return;
+  const row=rows.get(path)||{path,site,title,note,search:'',guides:new Set()};
+  row.search+=' '+catalogueText([site,path,title,note].join(' '));
+  if(i!==undefined){
+   row.guides.add(i);
+   row.search+=' '+catalogueText(realms[i].slice(0,3).join(' '))
+  }
+  rows.set(path,row)
+ }
+ realms.forEach((r,i)=>r[9].forEach(link=>include(link,i)));
+ pages.forEach(r=>include(r));
+ return Array.from(rows.values())
+}
+const catalogue=catalogueRows(islands,pageIndex);
+const bookmarkKey='atlas-library-v1';
+let bookmarks=new Set(),libraryLocal=true;
+try{
+ const saved=JSON.parse(localStorage.getItem(bookmarkKey)||'[]');
+ if(Array.isArray(saved)){
+  const paths=new Set(catalogue.map(r=>r.path));
+  bookmarks=new Set(saved.filter(s=>paths.has(s)))
+ }
+}catch{libraryLocal=false}
+function directory(local=false,initial='',onlyStars=false){
+ const p=panel(local?islands[current][0]:'Explore the realms',local?'Resource shelf':'6 guides   /   '+(selectedProjects?.length||26)+' projects');
+ if(!local)pinRoute('library');
+ button(p,'World map · What should I try next?  →',worldMap,'libHome');
+ const q=add(p,'input','');q.type='search';q.placeholder='Search all realms, topics and resources';q.setAttribute('aria-label',q.placeholder);q.value=initial;
+ const controls=add(p,'div','','libFilters'),sites=add(controls,'select','');
+ sites.setAttribute('aria-label','Filter by project');
+ add(sites,'option','All projects').value='';
+ const projects=new Set(catalogue.map(r=>r.site));
+ for(const site of [...projects].sort())add(sites,'option',site).value=site;
+ const fav=button(controls,'',()=>{onlyStars=!onlyStars;render()},'');
+ const status=add(p,'small','','libStatus');status.setAttribute('role','status');
+ const list=add(p,'section','');
+ function update(){
+  fav.textContent='★ Saved ('+bookmarks.size+')';fav.setAttribute('aria-pressed',String(onlyStars))
+ }
+ function render(){
+  list.replaceChildren();update();
+  const word=catalogueText(q.value),tokens=word.split(' '),site=sites.value,browse=!word&&!site&&!onlyStars;
+  if(!site&&!onlyStars){
+   islands.forEach(([title,guide,cap,color,,,,,,links],i)=>{
+    if(browse&&local&&i!==current)return;
+    if(!browse&&!tokens.every(t=>catalogueText([title,guide,cap].join(' ')).includes(t)))return;
+    const block=add(list,'div','','block');
+    const b=button(block,title+'   ·   '+guide+'  →',()=>navigateRealm(i),'visit');b.style.borderLeft='6px solid '+color;
+    if(browse&&!local)button(block,'Resources ('+links.length+')',()=>{show(i);directory(true)},'shelf')
+   });
+   if(word)for(const [key,i,title,,aliases] of topics){
+    const s=catalogueText([key,title,aliases,islands[i][1]].join(' '));
+    if(tokens.every(t=>s.includes(t)))button(list,title+'  ·  '+islands[i][1],()=>lesson(key),'chip')
+   }
+  }
+  const rows=catalogue.filter(r=>(!site||r.site===site)&&(!onlyStars||bookmarks.has(r.path))&&
+   (!browse||!local||r.guides.has(current))&&tokens.every(t=>r.search.includes(t)));
+  status.textContent=rows.length+' resource'+(rows.length===1?'':'s')+'  ·  '+(libraryLocal?'★ saves in this browser':'★ saves for this visit only');
+  if(browse&&!local)button(list,'Explore the knowledge map →',topicMap,'askPrompt');
+  if(!rows.length){
+   add(list,'p',onlyStars&&!bookmarks.size?'Tap ☆ beside a resource to save it.':'No matching resources. Try a different topic or project.');
+   button(list,'Browse all projects',()=>directory(),'libMore')
+  }
+  let from=0;
+  function more(){
+   const start=from;
+   for(const r of rows.slice(from,from+16)){
+    const row=add(list,'div','','libRow');
+    resource(row,[r.path,r.title,[r.site,r.note&&r.note!==r.title?r.note:''].filter(Boolean).join(' · ')]);
+    const save=button(row,'',()=>{
+     if(bookmarks.has(r.path))bookmarks.delete(r.path);else bookmarks.add(r.path);
+     try{localStorage.setItem(bookmarkKey,JSON.stringify([...bookmarks]))}catch{libraryLocal=false;status.textContent='Saved for this visit only.'}
+     if(onlyStars){render();fav.focus()}else{sync();update()}
+    },'libSave');
+    function sync(){
+     const on=bookmarks.has(r.path);save.textContent=on?'★':'☆';
+     save.setAttribute('aria-pressed',String(on));save.setAttribute('aria-label','Save '+r.title)
+    }
+    sync();from++;
+    if(start&&from===start+1)row.firstChild.focus()
+   }
+   if(from<rows.length){
+    const b=button(list,'Show more  ·  '+(rows.length-from)+' remaining',()=>{b.remove();more()},'libMore')
+   }
+  }
+  more();
+  if(local&&browse)button(list,'All realms  →',()=>directory(),'skip')
+ }
+ q.oninput=sites.onchange=render;render()
 }
 $('talk').onclick=$('guide').onclick=talk;$('all').onclick=()=>directory();$('browse').onclick=()=>directory(true);$('pass').onclick=passport;
 $('close').onclick=()=>$('modal').close();$('modal').onclick=e=>{if(e.target===$('modal')){let r=$('modal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('modal').close()}};
@@ -2509,6 +2696,8 @@ function openRoute(){
  const mail=/^night-mail(?:\/([1-6])(\/python)?)?$/.exec(route);
  if(mail)return nightMail(mail[1]?Number(mail[1])-1:undefined,!!mail[2]);
  if(route==='return-flight')return returnFlight();
+ if(route==='world-map')return worldMap();
+ if(route==='library')return directory();
  if(route==='missions')return allMissions();
  if(route.startsWith('first-flight')){
   const match=/^first-flight\/([1-6])(\/python)?$/.exec(route);
@@ -4840,6 +5029,7 @@ function relayBoard(i){
 
 
 function missionList(p){
+ button(p,'World map · My next stop  →',worldMap,'libHome');
  flightEntry(p);relayLink(p);voyageEntry(p);signalEntry(p);
  const n=journey.slice(1).filter(mask=>mask===31).length+Number(rescued);
  add(p,'div','Realm missions · '+n+' / 6 badges','mapLabel');
@@ -5315,7 +5505,7 @@ function prepare(){
   if(m.status)stateText.textContent=m.status;
   if(m.ready){ready=true;setButton('Ready. Tap the button, speak, then tap Stop.','Start speaking')}
   if('transcript' in m){
-   if(!voice.open){setButton('Ready. Tap Start speaking to use your microphone.','Start speaking');return}heard.value=m.transcript;
+   if(!voice.open||pendingSpeech!==requestID){setButton('Ready. Tap Start speaking to use your microphone.','Start speaking');return}heard.value=m.transcript;
    setButton(m.transcript?'Check the words, then select Go.':'No speech detected. Try again closer to the microphone.','Speak again');
    if(m.transcript)$('go').focus()
   }
@@ -5332,9 +5522,9 @@ function stopListening(){
  if(!recording)return;
  const pcm=Float32Array.from(pieces.flatMap(x=>Array.from(x)));pieces=[];releaseMic();
  if(pcm.length<3200)return setButton('That was very short. Try a full command.','Start speaking');
- setButton('Transcribing locally…','Working…',true);worker.postMessage({pcm},[pcm.buffer])
+ pendingSpeech=requestID;setButton('Transcribing locally…','Working…',true);worker.postMessage({pcm},[pcm.buffer])
 }
-let pieces=[];
+let pieces=[],pendingSpeech=-1;
 async function startListening(){
  if(!navigator.mediaDevices?.getUserMedia||!window.isSecureContext)return setButton('Your browser needs a secure context for the microphone. Try opening the file directly in Chrome or Brave.','Try again');
  let id=++requestID;setButton('Waiting for microphone permission…','Waiting…',true);
@@ -5374,10 +5564,11 @@ function voicePanel(){haltBoat();
  if($('modal').open&&document.querySelector('.bqDeck'))$('tips').textContent='Try “lantern eight”, “smaller”, “larger”, “hint”, “undo”, “show Python”, “run Python”, “back” or “next shipment”.';
  if($('modal').open&&document.querySelector('.dpDeck'))$('tips').textContent='Try “packets”, “route”, “deadline”, “run Python”, “stop Python”, “hint” or “guided race”.';
  if($('modal').open&&document.querySelector('.rgDeck'))$('tips').textContent='Try “Reef”, “Sky”, “replay”, “continue”, “capacity eight”, “check capacity”, “option one” or “cargo log”.';
+ if($('modal').open&&document.querySelector('.wmDeck'))$('tips').textContent='Try “continue”, “library”, “saved resources” or a guide’s name.';
  voice.showModal()
 }
 $('mic').onclick=$('mic2').onclick=voicePanel;
-function dismissVoice(){heard.value='';if(recording||audioCtx){releaseMic();pieces=[];setButton('Recording cancelled.','Start speaking')}voice.close()}
+function dismissVoice(){requestID++;heard.value='';if(recording||audioCtx){releaseMic();pieces=[];setButton('Recording cancelled.','Start speaking')}voice.close()}
 $('dismissVoice').onclick=dismissVoice;voice.oncancel=e=>{e.preventDefault();dismissVoice()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&voice.open)dismissVoice()});window.addEventListener('pagehide',releaseMic);
 const numbers='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen'.split(' ');
@@ -5388,6 +5579,10 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if(/^(world map|my journey|my progress|show world map)$/.test(word))return act(worldMap);
+ if(/^(library|resource library|open library)$/.test(word))return act(()=>directory());
+ if(/^(saved|saved resources|bookmarks)$/.test(word))return act(()=>directory(false,'',true));
+ if(/^(continue learning|resume learning)$/.test(word))return act(nextWorldStep()[1]);
  if(/^(river journey|journey log)$/.test(word))return act(voyageMap);
  if(/^(final crossing|last crossing)$/.test(word))return act(crossingVisit);
  if(/^(lantern quay|lantern key)$/.test(word))return act(()=>binaryQuay());
@@ -5445,7 +5640,7 @@ function execute(text){
  if(/^(resources|show resources|open resources)$/.test(word))return act(()=>directory(true));
  if(/^(all|explore all|map|directory)$/.test(word))return act(()=>directory());
  if(/^(play lockers|play the locker game|locker game)$/.test(word))return act(()=>{show(0);lockerGame()});
- if(/^(mission|play mission|start mission|start the mission)$/.test(word))return act(lab);
+ if(/^(mission|play mission|start mission|start the mission)$/.test(word))return act(()=>travelToMission(current));
  if(/^(field mission|quick challenge)$/.test(word))return act(quickLab);
  if(/^(hint|help|give me a hint)$/.test(word)){
   if(!$('modal').open)talk();

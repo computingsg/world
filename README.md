@@ -4,6 +4,16 @@ A quality checker for ComputingSG books, learning activities and assessment bank
 
 ## Atlas and the public dashboard
 
+### [World map](https://computing.sg/world/#world-map)
+
+Open **Explore all → World map** for a next step and the six realm badges. The map reads existing progress in the current browser. Retry and review prompts take priority, followed by unfinished work. Each of the six learning trails opens a shareable topic sequence. Try the Python walkthrough first if you are new. Say or type **world map**, **continue learning**, **library** or **saved resources** in Voice.
+
+### [Resource library](https://computing.sg/world/#library)
+
+Choose a project, search by title, heading, path or guide, or use the star beside a link to save it on this device. Search includes all published catalogue entries and the guides’ picks. Project roots stay available even when a site has no indexable lesson titles. Stars and study progress stay in the browser. They may disappear when site data is cleared or storage is blocked.
+
+The public resource dashboard separates publication time from the last successful monitor run. It checks the public GitHub Actions history when open, with a fallback link for network errors or rate limits. The 15-minute cron is a target. Delays and skipped schedules can occur.
+
 ### [First flight](https://computing.sg/world/#first-flight)
 
 Take the last bumboat home. Light one lantern in each realm by solving a short task. Try **Guided** or **Edit Python**. After a successful attempt, explain the result before flying on. The next stop keeps the mode you just used. Choose **First flight** in Missions, the passport or the video guide to return to the harbour. Select any lantern to revisit its task. The main button leads to the first unlit lantern.

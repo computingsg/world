@@ -18,12 +18,18 @@ main{padding:34px 0}h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,43px);letter
 details{margin:18px 0;padding:16px 20px}summary{font-weight:660}details p{margin-top:11px;color:var(--gray);max-width:90ch}.detail{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}.detail b{display:block;color:var(--ink);font-size:19px}.detail div{color:var(--gray);font-size:13px}.note{background:#fff3d9;border-radius:9px;padding:14px;margin-top:17px;color:#694200}.bottom{margin-top:18px;font-size:13px;color:var(--gray)}[hidden]{display:none!important}
 @media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.stamp{text-align:left}.filter{width:100%}.filter input{flex:1}th,td{padding:12px 9px}#blocks{grid-template-columns:repeat(min(10,var(--columns,10)),1fr)}.detail{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:690px){main{padding:22px 0}.wrap{width:92%}header .wrap{padding:14px 0;gap:10px}.brand{font-size:16px;gap:8px}.brand span{padding-left:9px}.tabs{gap:14px}.tabs a{font-size:13px}.cards{gap:9px;margin-top:18px}.metric{padding:12px}.metric strong{font-size:28px}.metric span{font-size:12px}.map,.head{padding:15px}.legend{gap:10px;font-size:12px}#blocks{gap:5px}.filter>*{min-width:0!important;flex:1 1 40%;width:100%}.filter input{flex-basis:100%}.filter button{flex-basis:24%}table,tbody,td{display:block}thead{display:none}tr{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;gap:9px 4px;border-top:1px solid var(--border);padding:13px 15px}td{border:none;padding:0;font-size:13px}td:first-child{grid-column:1/4;font-size:15px}td:nth-child(2){grid-column:1/5;grid-row:3;font-size:12px;color:var(--gray)}td:nth-child(2)::before{content:'Updated '}td:last-child{grid-column:4;grid-row:1;justify-self:end}.num{text-align:left}.num:before{display:block;content:attr(data-label);font-size:11px;color:var(--gray)}.badge{font-size:11px}.bartext{min-height:38px}h2{font-size:19px}}
+#activity{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:15px 0;font-size:14px;color:#36536b}
+#activity i{width:10px;height:10px;border-radius:50%;background:#90a8bd}
+#activity[data-state=current] i{background:#007e70}#activity[data-state=late] i{background:#d48300}#activity[data-state=failed] i{background:#bd3b2b}
+#activity button{border:1px solid #bbcad3;border-radius:18px;padding:6px 12px;background:white;font-size:13px}
+#activity a{font-weight:600}
 </style>
 </head><body>
 <header><div class="wrap"><div class="brand"><a class="mark" href="https://computing.sg/" aria-label="ComputingSG home"><svg width="27" height="27" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14" cy="14" r="12"/><ellipse cx="14" cy="14" rx="5" ry="12"/><path d="M3 10h22M3 18h22"/></svg>ComputingSG</a><span>World</span></div>
 <nav class="tabs"><a href="./">Explore Atlas</a><a href="#scope">Method</a><a href="https://github.com/computingsg/world/actions/workflows/monitor.yml">Check history ↗</a></nav></div></header>
 <main class="wrap">
 <div class="flex"><div><h1>Resource checks</h1><p class="subtitle">Automated checks of selected ComputingSG learning resources.</p></div><div class="stamp">Last report · Singapore time<b id="date">Loading…</b></div></div>
+<div id="activity"><i aria-hidden="true"></i><span id="checkTime" role="status">Checking the monitor…</span><button id="reload" type="button">Refresh status</button><a href="https://github.com/computingsg/world/actions/workflows/monitor.yml" rel="noreferrer">Run history ↗</a></div>
 <div id="notice" class="note" role="status" hidden></div>
 <noscript>Enable JavaScript to explore this report or open <a href="summary.json">the summary data</a>.</noscript>
 <div id="content" hidden>
@@ -35,7 +41,7 @@ details{margin:18px 0;padding:16px 20px}summary{font-weight:660}details p{margin
 <table aria-label="Public repository status"><thead><tr><th>Repository ↗</th><th>Latest commit · SGT</th><th class="num">Files read</th><th class="num">HTML</th><th class="num">Source flags</th><th class="num">Review</th><th>Status</th></tr></thead><tbody id="table"></tbody></table><p class="head" id="none" hidden>No repositories match. Try another name or reset the filters.</p></section>
 </div>
 <details id="scope" class="box"><summary>What the checks cover</summary>
-<p>Each square represents one public repository. Every 15 minutes, a GitHub Actions workflow checks the latest commit on each default branch. A change triggers a fresh report across the collection. Runs can be delayed. The report time stays the same when there are no changes.</p>
+<p>Each square represents one public repository. A GitHub Actions workflow is scheduled every 15 minutes to check the latest commit on each default branch. A change triggers a fresh report across the collection. Runs can be delayed or skipped. The monitor status comes from the public GitHub Actions history. Refresh status reads that history and the published report without starting a new scan. The report time stays the same when there are no changes.</p>
 <p><b>Source flags</b> indicate discrepancies such as a missing local target or a duplicate element ID. The published site may generate a different route. <b>Review</b> covers potential issues such as missing page language or a title. <b>No flags</b> applies only to the selected checks. A clean result cannot certify teaching quality or answer accuracy.</p>
 <p>Checks use selected public text files up to 500 KB, plus an inventory of asset paths. They cover links, markup, code syntax, selected assessment banks and approved examples. Private manuscripts and local PDF books are excluded. No student submissions are collected.</p>
 <div class="detail" id="metrics"></div><p id="dynamic"></p></details>
@@ -107,5 +113,32 @@ async function load(){
 $('q').oninput=$('status').onchange=()=>{chosen='';$('hint').textContent=hint;draw()};
 $('sort').onchange=draw;$('reset').onclick=()=>{chosen='';$('q').value=$('status').value='';$('sort').value='new';$('hint').textContent=hint;draw()};
 document.querySelector('a[href="#scope"]').onclick=()=>$('scope').open=true;
-load();setInterval(()=>{if(!document.hidden)load()},300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+function monitorState(runs,now){
+ const newest=runs[0],good=runs.find(r=>r.conclusion==='success');
+ if(!newest)throw Error('No run history');
+ const working=newest.status!=='completed',failed=!working&&newest.conclusion!=='success';
+ const date=good&&Date.parse(good.updated_at);
+ const late=!date||now-date>30*60000;
+ const stamp=date?'Last successful run · '+when(date)+' SGT':'No recent successful run found';
+ const status=failed?'Latest run '+newest.conclusion:working?'Check in progress':late?'Over 30 minutes since a successful check':'Monitor current';
+ return [failed?'failed':late?'late':'current',status+'  /  '+stamp]
+}
+async function monitor(){
+ let state='unknown',message='Monitor time unavailable. See run history.';
+ try{
+  const res=await fetch('https://api.github.com/repos/computingsg/world/actions/workflows/monitor.yml/runs?branch=main&per_page=30',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(res.ok)[state,message]=monitorState((await res.json()).workflow_runs,Date.now())
+ }catch{}
+ $('activity').dataset.state=state;
+ $('checkTime').textContent=message
+}
+let lastRead=0;
+async function refresh(){
+ if($('reload').disabled)return;
+ $('reload').disabled=true;lastRead=Date.now();
+ try{await Promise.all([load(),monitor()])}finally{$('reload').disabled=false}
+}
+$('reload').onclick=refresh;
+refresh();setInterval(()=>{if(!document.hidden)refresh()},300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastRead>120000)refresh()});
 </script></body></html>
