@@ -541,6 +541,10 @@ async function testAssignments(t,p){
  await t.click(log+' button');
  await t.waitForFunction(()=>!session.editing);
  assert.match(await t.textContent('#outMsg'),/Reteaching recorded/);
+ assert.equal(await t.locator(advice+'[data-band=tracked]').count(),1);
+ await t.selectOption('#supportFilter','repeat');
+ assert.equal(await t.locator(advice).count(),0);
+ await t.selectOption('#supportFilter','');
  await update();
  assert.match(await t.textContent('#outList'),/Usability testing.*Reteaching.*Needed help on 2 or more days/);
  assert.equal(await t.locator(log).count(),0);
@@ -643,6 +647,8 @@ async function teacherCheck(browser,url,real){
    supportCard(single,seat,plan,true);
    if(!group.querySelector('.altJump')||single.querySelector('.altJump')||
     !single.textContent.includes('Support recorded'))return false;
+   const pair=[{r:seat,plan:[{x:original,band:'tracked'}]},{r:rows[0],plan}];
+   if(sharedPractice(pair,rows).length)return false;
    rows.push({...seat,id:'duplicate'});
    try{
     renderAlternatives();

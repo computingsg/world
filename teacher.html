@@ -196,11 +196,11 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <section class="panel followPanel" id="support" aria-labelledby="supportTitle">
 <div class="row"><h2 id="supportTitle">Retention support</h2>
 <select class="end" id="supportFilter" aria-label="Filter retention support">
-<option value="">All recommendations</option><option value="repeat">Reteach</option><option value="check">Check in</option><option value="access">Check access</option></select></div>
+<option value="">All recommendations</option><option value="repeat">Reteach</option><option value="check">Check in</option><option value="access">Check access</option><option value="tracked">Support recorded</option></select></div>
 <p id="supportSummary" role="status"></p>
 <details id="practiceGroups" hidden>
 <summary id="practiceTitle">Practise together</summary>
-<small>Use these groups privately. They follow the filter above and exclude duplicate seat numbers and access checks. After the example, change the inputs and ask each student to try independently.</small>
+<small>Use these groups privately. They follow the filter above and exclude duplicate seat numbers, access checks and skills already receiving support. After the example, change the inputs and ask each student to try independently.</small>
 <div id="practiceList"></div>
 </details>
 <div id="supportList"></div>
@@ -625,7 +625,7 @@ function supportPlan(checks,today=recallToday()){
  if(late.length)plan.push({x:late[0],band:'access',late:late.length});
  return plan
 }
-const supportBands={repeat:'Reteach',check:'Check in',access:'Check access'};
+const supportBands={repeat:'Reteach',check:'Check in',access:'Check access',tracked:'Support recorded'};
 function supportSkill(x){
  return x.stage?'stage'+x.stage.join('-'):x.key+'-'+x.j
 }
@@ -665,7 +665,7 @@ function sharedPractice(list,roster){
  for(const {r,plan} of list){
   if(counts.get(r.seat)!==1)continue;
   for(const {x,band} of plan){
-   if(band==='access')continue;
+   if(band==='access'||band==='tracked')continue;
    const key=supportSkill(x);
    if(!groups.has(key))groups.set(key,{x,seats:new Map()});
    groups.get(key).seats.set(r.seat,{r,band})
@@ -1049,16 +1049,26 @@ $('outCSV').onclick=()=>{
  a.href=URL.createObjectURL(new Blob([lines.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
  a.download=(session.demo?'sample-':'')+'retention-after-support.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 };
+// Keep a supported skill out of new reteaching counts and practice groups.
+function currentSupport(r){
+ const checks=seatChecks(r);
+ const active=new Set(checks.filter(x=>x.support).map(supportSkill));
+ const plan=supportPlan(checks.filter(x=>!x.support));
+ for(const entry of plan){
+  if(entry.band!=='access'&&active.has(supportSkill(entry.x)))entry.band='tracked'
+ }
+ return plan.sort((a,b)=>Number(a.band==='tracked')-Number(b.band==='tracked'))
+}
 function renderSupport(){
  const host=$('supportList'),filter=$('supportFilter').value;
- const items=rows.map(r=>({r,plan:supportPlan(seatRecall(r))})).filter(o=>o.plan.length);
+ const items=rows.map(r=>({r,plan:currentSupport(r)})).filter(o=>o.plan.length);
  const count=band=>items.filter(o=>o.plan[0].band===band).length;
  const list=items.map(({r,plan})=>({r,plan:plan.filter(x=>!filter||x.band===filter)})).filter(o=>o.plan.length);
- const priority={repeat:0,check:1,access:2};
+ const priority={repeat:0,check:1,access:2,tracked:3};
  list.sort((a,b)=>priority[a.plan[0].band]-priority[b.plan[0].band]||a.plan[0].x.due-b.plan[0].x.due||a.r.seat-b.r.seat);
  const summary=!items.length?'No shared memory checks need attention yet.':filter?
   list.length+' student'+(list.length===1?'':'s')+' · '+supportBands[filter]:
-  count('repeat')+' to reteach · '+count('check')+' to check in with · '+count('access')+' with overdue work only';
+  count('repeat')+' to reteach · '+count('check')+' to check in with · '+count('access')+' with overdue work only · '+count('tracked')+' already receiving support';
  $('supportSummary').textContent=summary;
  const signature=JSON.stringify([recallToday(),filter,list.map(({r,plan})=>[r.id,r.seat,plan,tracked(r),session.tasks?.[r.id],rows.some(other=>other!==r&&other.seat===r.seat)])]);
  if(host.view===signature)return;
@@ -1194,7 +1204,7 @@ function showSeatRevision(r){
  const checks=tracked(r);
  if(checks.length){el(box,'h3','Retention after support');for(const x of checks)outcomeCard(box,r,x,true)}
  const recall=seatRecall(r);
- const advice=supportPlan(recall);
+ const advice=currentSupport(r);
  if(advice.length)supportCard(box,r,advice,true);
  if(recall.length){
   const section=el(box,'section','','memoryHistory');

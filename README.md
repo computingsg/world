@@ -32,7 +32,7 @@ Overlapping assignments for a skill count once per date. A pass clears the corre
 
 Open **Practise together** in Retention support to find two or more students working on the same pending skill. In the sample class, seats 1 and 4 both need integer division practice. Choose a seat to inspect the evidence, or use **Try together** to model an example. Change the inputs and ask each student to try independently. Keep the seat list private.
 
-Groups follow the current retention filter and include secondary recommendations. They exclude duplicate seats and access checks. Each seat appears once per skill. A group disappears when fewer than two distinct seats qualify. The dashboard builds these groups locally without creating assignments or saving a group roster.
+Groups follow the current retention filter and include secondary recommendations. They exclude duplicate seats, access checks and skills already receiving support. Use **Support recorded** to find original recommendations that are being followed up. Each seat appears once per skill. A group disappears when fewer than two distinct seats qualify. The dashboard builds these groups locally without creating assignments or saving a group roster.
 
 ### Retention after support
 
