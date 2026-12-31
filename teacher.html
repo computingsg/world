@@ -415,10 +415,138 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
  #trial .row label{flex:1 1 120px}#trial input{width:100%}
  #trScores fieldset{padding:8px}
 }
+body.kitOpen main.wrap> :not(#cwKit){display:none!important}
+#cwKit{max-width:990px;margin:auto;overflow-wrap:anywhere}
+#cwKit h1{font-size:clamp(26px,4vw,38px);margin:10px 0}
+#cwKit h1:focus{outline:0}
+#cwKit .panel,.kitTop,#examNav{margin-bottom:14px}
+#cwKit .grid{margin:0;gap:0 14px}
+#cwKit label{margin:5px 0;font-size:14px;min-width:0;max-width:100%}
+#cwKit input,#cwKit select{display:block;margin:3px 0 0;width:100%;font-weight:400}
+#cwKit input[type=number]{max-width:105px}
+#cwKit .row{align-items:flex-end}
+#cwKit .kitTop{align-items:center;margin:14px 0}
+#cwKit .kitBanner,.kitBand{padding:14px 16px;border-radius:12px;background:#dff3ef}
+#simView .kitBanner{background:#fff0d7;color:#70400d}
+#cwKit .kitBand{margin:14px 0}
+#cwKit pre{padding:12px;background:#f2f6f8;border-radius:9px;font:14px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#cwKit .kitTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px;margin:18px 0}
+.kitTiles div{background:#edf4f6;padding:13px;border-radius:12px}
+.kitTiles b{display:block;font-size:23px;letter-spacing:-.04em;color:#103653}
+#cwKit .kitBar{display:grid;grid-template-columns:65px 1fr 96px;align-items:center;gap:9px;font-size:14px}
+#cwKit .kitBar small{text-align:right}
+#cwKit button[aria-pressed=true]{background:#103653;color:white}
+#cwKit #simSlider{accent-color:#006b60;padding:0}
+#cwKit details{margin:9px 0}
+#cwKit .kitScroll{max-height:370px;overflow:auto}
+#cwKit .kitScroll thead th{background:white;position:sticky;top:0;z-index:1}
+#cwKit .kitScroll thead th:first-child{z-index:2}
+#cwKit .kitResponse{background:#fff4db}
+#cwKit .kitMark{margin:12px 0;border-bottom:1px solid #c9dce0;padding-bottom:14px}
+#cwKit .kitMark label{display:flex;align-items:center;gap:10px}
+#cwKit .kitMark input{max-width:76px}
+#cwKit .kitMark li{margin-bottom:6px}
+#entry .kitLinks,#trial .kitLinks{margin:14px 0}
+@media(max-width:580px){
+ #cwKit .row{gap:8px}
+ #cwKit .row label{flex:1 1 128px}
+ #cwKit .kitTiles{grid-template-columns:1fr 1fr}
+ #cwKit .kitBar{grid-template-columns:54px 1fr 82px}
+ #cwKit select{padding:9px}
+}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
 <main class="wrap">
+<section id="cwKit" hidden>
+<div class="row"><div class="kicker">Computing World · Teacher tools</div><button class="end" id="kitBack">← Back to teachers</button></div>
+<h1 id="kitTitle" tabindex="-1"></h1>
+<div class="row kitTop">
+<label>Pathway<select id="kitCourse"><option value="g3">Sec 3 G3 · Python</option><option value="h2">JC1 H2 · Recursion</option></select></label>
+<button class="end" id="kitOther"></button>
+</div>
+<section id="simView" hidden>
+<p class="kitBanner"><b>Simulation only.</b> Rehearse a term with fictional students. No real class data, assignments or thresholds are changed. These numbers cannot tell you whether World works.</p>
+<div class="panel">
+<div class="row">
+<label>Scenario<select id="simScenario"><option value="mixed">Mixed readiness</option><option value="fade">Rapid forgetting</option><option value="gaps">Foundational gaps</option><option value="absent">Frequent absences</option></select></label>
+<label>Response to warnings<select id="simPolicy"><option value="recall">Recall practice</option><option value="watch">Observe only</option><option value="guided">Guided practice</option></select></label>
+<label>Classes<select id="simArms"><option value="1">One</option><option value="2">Two</option></select></label>
+<label>World size<input type="number" id="simN" min="1" max="200" value="20"></label>
+<label id="simCompare" hidden>Comparison size<input type="number" id="simM" min="1" max="200" value="20"></label>
+<label>Seed<input type="number" id="simSeed" min="1" max="999999" value="2027"></label>
+<button id="simRun" class="primary">Run 90 days</button>
+</div>
+<p id="simError" role="alert" class="notice"></p>
+<details><summary>What does this simulate?</summary>
+<p>Keep the seed to replay the same fictional pupils. A new seed changes readiness, absences and attempts. Try changing just one response. Each class can have 1–200 simulated learners. This limit applies only to the lab.</p>
+<p>Both groups receive six equal practice blocks with the same assumed gains. Only World generates memory checks, retries and warnings. The comparison class has ordinary practice and three independent papers. The model assigns no automatic advantage to World.</p>
+<p>After the last lesson, the real scheduling and warning rules run on invented responses. A missed day moves the attempt back. A failed attempt triggers a retry. Under the two active policies a warning adds an assumed 12 or 20 percentage points to the next chance of success. Repeated difficulty triggers simulated prerequisite probes. These are illustrative assumptions, not estimates.</p>
+<p>Independent paper scores use separate fictional draws with a common difficulty scale. They never come from badges or memory checks. No assumed effect of intervention is added to these scores. Use the response comparison to rehearse teacher decisions. Use classroom trials to measure actual impact.</p></details>
+</div>
+<div id="simOutput" hidden>
+<div class="row kitTop"><b id="simCaption"></b><button id="simCSV" class="end">Export simulation CSV</button></div>
+<section class="panel">
+<div class="row"><h2>Replay the class</h2><b id="simDay" class="end"></b></div>
+<input type="range" aria-label="Day after lesson six" id="simSlider" min="0" max="90" value="90">
+<div id="simTicks" class="row"></div>
+<div id="simStats" class="kitTiles" aria-live="polite"></div>
+<div id="simChart"></div>
+<p class="muted">First attempts by memory round, including only students who attempted that round by the selected day. A missed check stays unscored. Retries can shift later checks beyond day 90.</p>
+</section>
+<div class="grid">
+<section class="panel"><h2>What should I teach next?</h2><div id="simTeach"></div></section>
+<section class="panel"><h2>Warnings and follow-up</h2><div id="simEffect"></div><details><summary>How thresholds changed</summary><div id="simCuts"></div></details></section>
+</div>
+<section class="panel"><div class="row"><h2>Follow one learner</h2><label class="end">Fictional student<select id="simSeat"></select></label></div><div id="simHistory"></div></section>
+<section class="panel"><details><summary>Rehearse alternative interventions and recovery</summary><div id="simAlt"></div></details></section>
+<section class="panel"><h2>Independent papers · simulated</h2><div id="simPapers"></div></section>
+</div>
+</section>
+<section id="examView" hidden>
+<p class="kitBanner"><b>Teacher workspace.</b> Give students only the downloaded activity. This public page contains marking guides. Use supervised, low-stakes assessment. The forms share a blueprint and need classroom validation.</p>
+<nav id="examNav" class="row" aria-label="Assessment steps"><button id="examPrepare">1 · Prepare papers</button><button id="examMark">2 · Mark responses</button><button id="examReview">3 · Review results</button></nav>
+<div class="row kitTop"><b id="examMeta"></b><button id="examSave" class="end">Save markbook</button><button id="examRestore">Open markbook</button><input type="file" id="examBackup" hidden accept=".json"></div>
+<p class="muted">This tab holds marks until reload, class change or sign-out. Save the markbook now and after marking. Reopen the same file for later papers. Keep files in approved private storage. Use anonymous numbers only.</p>
+<div id="examNotice" class="notice" role="status"></div>
+<section class="panel" id="examBuild">
+<h2>Prepare a balanced set</h2>
+<p id="examScope"></p>
+<div class="row">
+<label>Classes<select id="examArms"><option value="1">One</option><option value="2">Two</option></select></label>
+<label>World size<input type="number" id="examN" min="1" max="500"></label>
+<label id="examComp">Comparison size<input type="number" id="examM" min="1" max="500"></label>
+<button id="examNew">Generate new set</button>
+</div>
+<p class="muted">Keep the same study number and set across all three sittings. Use each class’s own list. Do not renumber after an absence. Markbook capacity is 500 per class.</p>
+<div class="kitBand">
+<div class="row"><label>Sitting<select id="examTime"></select></label><label>Form<select id="examForm"><option>A</option><option>B</option><option>C</option></select></label><button class="primary" id="examDownload">Download student activity</button><button id="examRoster">Form allocation CSV</button></div>
+<p id="examGroups"></p>
+</div>
+<details><summary>How to administer the papers</summary><ol>
+<li>Save a private markbook for this cohort. Use the allocation CSV to distribute A, B and C for each sitting. Use different forms at each sitting. Rotate ABC, BCA and CAB within each group.</li>
+<li>Give the baseline before instruction, the immediate paper the day after lesson 6 and the delayed paper around day 90, before any hints or reviews. Keep timing and assistance consistent.</li>
+<li>Distribute the three student HTML files through your school’s approved channel. Open in a browser, offline if desired. Students type answers and save a response file for private return. Alternatively print the student page and mark by hand.</li>
+<li>Use the guide to mark without seeing identities. Keep the class list separately. Withhold solutions until after the last assessment. Check missing responses before comparing learning gains.</li>
+</ol></details>
+<div id="examPaper"></div>
+</section>
+<section class="panel" id="examScoring" hidden>
+<h2>Mark one script</h2>
+<p>Choose the class and sitting, then open a student response or select a study number to mark a paper copy. Check the assigned form. Submitted code is shown as plain text and never runs here.</p>
+<div class="row"><label>Group<select id="examGroup"></select></label><label>Sitting<select id="examStage"></select></label><label>Study number<select id="examWho"></select></label><button id="examLoad">Open response</button><input id="examFile" type="file" hidden accept=".json"></div>
+<div id="examScript"></div>
+<div class="row"><button class="primary" id="examRecord">Record marks</button><button id="examAbsent">Record absence</button><button id="examRemove">Clear entry</button><strong id="examTotal"></strong></div>
+</section>
+<section class="panel" id="examSummary" hidden>
+<h2>Learning and retention</h2>
+<div id="examResults"></div>
+<div class="row"><button id="examCSV">Export results CSV</button><button id="examTransfer" class="primary" hidden>Use matched means in trial</button></div>
+<p id="examTransferHint" class="muted"></p>
+</section>
+</section>
+</section>
+
 <div id="entry">
 <section class="hero">
 <svg viewBox="0 0 520 290" aria-hidden="true" id="mapArt">
@@ -436,6 +564,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <section class="panel"><h2>Start a class</h2><p>Get a private teacher key and a separate class code. Assign each student a seat number. Keep your seating list offline.</p><button id="newClass" class="primary">Create a class</button></section>
 <section class="panel"><h2>Return to your class</h2><label>Private teacher key<input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Enter your saved teacher key"></label><button id="openClass" class="primary">Open dashboard</button></section>
 </div>
+<div class="row kitLinks"><button id="entrySim">Classroom Simulation Lab</button><button id="entryExam">Independent Assessment Engine</button></div>
 <p class="muted">One key per class. Anyone with the teacher key can see and close that class. The key stays in this tab until you sign out or reload. Only students who choose to share appear.</p>
 </div>
 <section id="access" class="panel" hidden>
@@ -493,6 +622,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <section class="panel" id="trial" hidden>
 <div class="kicker" id="trLabel"></div><h2>Classroom trial</h2>
 <p id="trStorage"></p>
+<div class="row kitLinks"><button id="trialSim">Classroom Simulation Lab</button><button id="trialExam">Independent Assessment Engine</button></div>
 <div id="trForm">
 <label>Design <select id="trDesign"><option value="1">One class · track progress</option><option value="2">Two classes · compare gains</option></select></label>
 <p id="trAdvice"></p>
@@ -4199,6 +4329,7 @@ function clearStarter(){
 }
 
 function showDesk(s){
+ clearTeachingTools();
  session=s;resetFilters();$('insights').open=!!s.demo;if(s.demo){taskSample(s);peSample(s,recallToday())}
  if(location.hash==='#effectiveness')$('effectiveness').open=true;
  $('statusFilter').value='';$('jobMessage').textContent='';
@@ -4213,6 +4344,7 @@ function showDesk(s){
  starterState(s);render()
 }
 function exitDesk(){
+ clearTeachingTools();
  clearStarter();$('stEntry').value='';
  intelMode='teach';intelSkill='';intelLimit=4;$('intelInfo').open=false;
  $('insights').open=false;$('insMode').value='first';$('insDay').value='2';$('insSkill').value=$('insBase').value='';
@@ -4307,5 +4439,591 @@ setInterval(()=>{if(!document.hidden)refresh()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 window.addEventListener('online',refresh);
 window.addEventListener('pagehide',exitDesk);
+
+// The public rehearsal and assessment workspaces never write to a classroom.
+// All pupil-like inputs are synthetic or teacher-selected, local files.
+const clearTeachingTools=(()=>{
+const forms=['A','B','C'],sittings=['Baseline','Immediate','Day 90'],arms=['World','Comparison'];
+const formAt=(n,t)=>forms[(n-1+t)%3],kitCourse=()=>$('kitCourse').value;
+const integer=(n,hi,lo=1)=>Number.isInteger(n)&&n>=lo&&n<=hi;
+const ratio=(x,n)=>n?Math.round(100*x/n)+'%':'—';
+function fileOut(name,content,type='application/json'){
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([content],{type:type+';charset=utf-8'}));
+ link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+}
+function kitCSV(name,data){
+ fileOut(name,data.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv')
+}
+function kitTable(host,head,data){
+ const table=el(el(host,'div','','kitScroll'),'table'),tr=el(el(table,'thead'),'tr');
+ for(const col of head)el(tr,'th',col).scope='col';
+ const body=el(table,'tbody');
+ for(const record of data){const r=el(body,'tr');for(const v of record)el(r,'td',v??'—')}
+}
+function kitTiles(host,items){
+ host.replaceChildren();
+ for(const [title,n] of items){const box=el(host,'div');el(box,'small',title);el(box,'b',n)}
+}
+function pairedMeans(scores){
+ const match=scores.filter(row=>row.length===3&&row.every(Number.isFinite));
+ return [match.length,...sittings.map((_,i)=>match.length?match.reduce((sum,x)=>sum+x[i],0)/match.length:null)]
+}
+function showMeans(host,sets){
+ const means=sets.map(pairedMeans),f=x=>x===null?'—':x.toFixed(2);
+ kitTable(host,['Class','Matched',...sittings,'Initial gain','90-day gain','Since immediate'],means.map(([n,b,i,d],j)=>
+  [arms[j],n+' / '+sets[j].length,...[b,i,d,...(n?[i-b,d-b,d-i]:[null,null,null])].map(f)]));
+ if(means.length===2&&means.every(x=>x[0])){
+  const gains=means.map(([,b,i,d])=>[i-b,d-b]);
+  el(host,'p','Difference in gains (World minus comparison) · immediate '+f(gains[0][0]-gains[1][0])+' · day 90 '+f(gains[0][1]-gains[1][1])+' marks.')
+ }
+ el(host,'small','Means out of 20 use the same learners across all three papers. A dash means insufficient matched results. Class differences and missing scripts can affect the comparison.')
+ return means
+}
+// A separate random stream per simulated event makes policy replays comparable.
+function draw(seed,...keys){
+ let v=seed|0;
+ for(const key of keys){
+  v=Math.imul(v^key,0x45d9f3b);v=Math.imul(v^(v>>>16),0x45d9f3b);v^=v>>>16
+ }
+ return (v>>>0)/4294967296
+}
+const simStart=22000;
+function simBuild(config){
+ const {course,sizes,seed,scenario,policy}=config;
+ const skills=course==='g3'?[0,1,2,3]:[1,2,4];
+ const absent=scenario==='absent'?.22:.035;
+ const sim={config,people:[],log:new Map(),papers:[]};
+ for(const [arm,n] of sizes.entries()){
+  const scores=[];
+  for(let i=1;i<=n;i++){
+   const rand=(...keys)=>draw(seed,arm+1,i,...keys);
+   const readiness=.24+.46*rand(10);
+   const rate=(t)=>readiness+[0,.23,scenario==='fade'?-.04:.11][t];
+   const marks=sittings.map((_,t)=>rand(11,t)<absent?null:Array.from({length:5},(_,q)=>
+    Array.from({length:4},(_,k)=>+(rand(12,t,4*q+k)<rate(t))).reduce((a,b)=>a+b,0)));
+   const results=marks.map(recordTotal);
+   scores.push(results);
+   if(arm)continue;
+   const person={id:'fictional-'+i,seat:String(i),rand,readiness,streams:[],forecasts:new Map(),history:[],checks:[],results,marks};
+   for(const j of skills){
+    const dates={},skill='fs0'+j;
+    const x={code:skill,token:'sim-'+i,realm:-1,kind:'stage',stage:[0,j],key:reviewKeys[0][j],...retentionSchedule(simStart,dates,simStart)};
+    person.streams.push({x,dates,j,skill,tryOn:x.due,attempt:0});
+    person.checks.push(x)
+   }
+   sim.people.push(person)
+  }
+  sim.papers.push(scores)
+ }
+ let profile=refineWarnings([],simStart);
+ const outcomes=day=>peAdjust([...sim.log.values()].filter(e=>e.seen<=day).map(e=>peResult(e,sim.people[+e.seat-1].checks,day)));
+ let dirty=false;
+ for(let day=simStart+1;day<=simStart+90;day++){
+  const active=sim.people.filter(p=>p.streams.some(st=>st.tryOn===day));
+  if(!active.length)continue;
+  if(dirty){profile=refineWarnings(outcomes(day),day);dirty=false}
+  for(const p of active){
+   const {rand}=p;
+   const away=rand(60,day)<absent;
+   if(away)p.history.push([day,'All due','Absent · postponed']);
+   for(const st of p.streams){
+    if(st.tryOn!==day)continue;
+    if(away){st.tryOn=day+1;continue}
+    const {x,j,dates,skill}=st,step=x.step;
+    const risk=(scenario==='fade'?.095:.036)*(step-1)+(scenario==='gaps'&&(j===1||j===2)?.31:0);
+    const boost=st.response==='guided'?.20:st.response==='recall'?.12:0;
+    const chance=Math.max(.08,Math.min(.98,p.readiness+.31-risk+boost+(x.retry?.15:0)));
+    const pass=rand(30,j,step,st.attempt++)<chance;
+    (dates[(pass?'p':'h')+Math.min(step,3)]??=[]).push(day);
+    p.history.push([day,insightNames[skill],(x.retry?'Retry':'Round '+step)+' · '+(pass?'independent':'needed help')]);
+    Object.assign(x,retentionSchedule(simStart,dates,day));st.tryOn=x.due;st.response='';
+    if(x.rounds.at(-1).misses.length===2){
+     x.probes=prerequisiteMap[skill].map((_,k)=>Math.floor(rand(51,j,step,k)*3));
+     p.history.push([day,insightNames[skill],'Probe · '+prerequisiteMap[skill].map((id,k)=>foundationBank[id][0]+' '+x.probes[k]+'/2').join(', ')])
+    }else if(pass)delete x.probes
+   }
+   if(!away){
+    const events=p.forecasts;
+    peObserve(events,p,p.checks,day,profile);
+    for(const [key,e] of events){
+     const prior=sim.log.get(key);
+     if(prior===e)continue;
+     if(e.kind!=='clear'){
+      e.method=policy;e.date=day;
+      p.streams.find(st=>st.skill===e.skill).response=policy;
+      p.history.push([day,insightNames[e.skill],warningNames[e.kind]+' → '+peMethods[policy]])
+     }
+     sim.log.set(key,e)
+    }
+    dirty=true
+   }
+  }
+ }
+ sim.outcomes=outcomes;
+ return sim
+}
+// Reconstruct only what would have been visible on that day.
+function simFrame(sim,offset){
+ const today=simStart+offset,records=[],groups=new Map(),rounds=memoryDays.map(()=>[0,0]);
+ let due=0;
+ for(const p of sim.people){
+  const checks=p.streams.map(({j,x,dates,skill})=>{
+   const c={...x,...retentionSchedule(simStart,dates,today)};
+   delete c.probes;
+   if(c.rounds.at(-1).misses.length>=2)c.probes=prerequisiteMap[skill].map((_,k)=>Math.floor(p.rand(51,j,c.step,k)*3));
+   for(const r of c.rounds){
+    if(r.pass||r.misses.length){rounds[r.step-1][1]++;if(!r.misses.length)rounds[r.step-1][0]++}
+   }
+   return c
+  });
+  records.push({seat:p.seat,checks});
+  const plan=intelligenceForSeat(checks,[],[],today);
+  if(plan.due.length)due++;
+  for(const e of plan.teach){
+   if(!groups.has(e.skill))groups.set(e.skill,{name:insightNames[e.skill],seats:[],action:interventionPrompt(checks.find(x=>togetherCode(x)===e.skill))});
+   groups.get(e.skill).seats.push(p.seat)
+  }
+ }
+ const items=sim.outcomes(today),stats=peStats(items);
+ return {today,rounds,due,stats,items,groups:[...groups.values()].sort((a,b)=>b.seats.length-a.seats.length),foundations:foundationOrder(mapEvidence(records)),cuts:refineWarnings(items,today)}
+}
+// A separate branch lets a teacher rehearse a switch without changing the main replay.
+function rehearsal(sim,p,st,start,today){
+ const {rand,readiness}=p,{j,skill}=st;
+ function series(from,phase,method){
+  const dates={};
+  let path=retentionSchedule(from,dates,from);
+  for(let i=0;path.due&&path.due<=today;i++){
+   const day=path.due,pass=rand(82,j,from,phase,i)<Math.min(.95,readiness+.08*phase);
+   (dates[(pass?'p':'h')+Math.min(path.step,3)]??=[]).push(day);
+   path=retentionSchedule(from,dates,day);
+   if(phase===1&&path.retry&&(path.failed>=2||path.step>1)||phase===2&&path.retry)break
+  }
+  return {...path,stage:[0,j],realm:-1,key:reviewKeys[0][j],support:{method}}
+ }
+ const first=series(start,1,'Check-in'),switchPlan=nextSupport(first);
+ const summary=[p.seat,insightNames[skill],start-simStart,first.count+' / 5',null,null,null];
+ if(switchPlan?.band!=='change')return summary;
+ const alt=series(lastHelp(first),2,switchPlan.method);
+ alt.original=first;
+ summary[4]=switchPlan.method+' · '+alt.count+' / 5';
+ const pair=compareStep(alt,0);
+ summary[5]=({steady:'Both passed',improved:'Improved',declined:'Declined',help:'Both needed help'})[pair]||'Pending';
+ if(alt.failed){
+  alt.probes=prerequisiteMap[skill].map((_,k)=>Math.floor(rand(51,j,st.probeStep,k)*3));
+  const plan=recoveryPlan(alt),path=series(lastHelp(alt),3,'Guided practice');
+  summary[6]=(plan.gaps[0]?.name||'Transfer')+' · '+effectNames[effectState(path)]
+ }
+ return summary
+}
+function simAlternatives(day){
+ const host=$('simAlt');host.replaceChildren();
+ const data=[];
+ for(const p of simulation.people)for(const st of p.streams){
+  const first=st.x.rounds.find(r=>r.misses.length>=2&&r.misses[1]<=day);
+  if(first)data.push(rehearsal(simulation,p,{...st,probeStep:first.step},first.misses[1],day))
+ }
+ el(host,'p','Separate rehearsal · start a check-in at the second miss per skill. Switch when the dashboard recommends it. Compare first attempts and follow the weakest prerequisite after both approaches fail. These invented checks stay outside the main replay and the assessment marks.');
+ if(data.length)kitTable(host,['Seat','Skill','Start day','Check-in','Alternative','First check','Recovery'],data);
+ else el(host,'p','No repeated difficulty yet. Try Foundational gaps or a later day.')
+}
+
+let simulation=null;
+function simPerson(){
+ const p=simulation.people[+$('simSeat').value-1],day=+$('simSlider').value,host=$('simHistory');
+ host.replaceChildren();
+ const visible=p.history.filter(e=>e[0]<=simStart+day);
+ if(visible.length)kitTable(host,['Day','Skill','What happened'],visible.map(([when,...rest])=>[when-simStart,...rest]));
+ else el(host,'p','Lesson 6 is complete. The first memory check is due tomorrow.');
+ const d=el(host,'details');el(d,'summary','Fictional marks by assessment question');
+ const titles=makePaper(simulation.config.course,100000+simulation.config.seed%900000,'A').map(q=>q.title);
+ kitTable(d,['Paper','Form',...titles,'Total'],sittings.flatMap((name,i)=>day<[0,1,90][i]?[]:
+  [[name,formAt(+p.seat,i),...(p.marks[i]||Array(5).fill(null)),p.results[i]??'Absent']]))
+}
+function simRender(){
+ const offset=+$('simSlider').value;
+ const {rounds,due,stats:s,groups,foundations,cuts,items}=simFrame(simulation,offset);
+ $('simDay').textContent='Day '+offset+' of 90';
+ for(const b of $('simTicks').children)b.setAttribute('aria-pressed',+b.dataset.day===offset);
+ kitTiles($('simStats'),[['Learners due',due],['Warnings to date',s.warned],['Acted on',s.acted],['Awaiting outcome',items.filter(e=>e.kind!=='clear'&&e.status==='pending').length]]);
+ const chart=$('simChart');chart.replaceChildren();
+ el(chart,'h3','Independent first attempts');
+ for(const [i,[ok,n]] of rounds.entries()){
+  const row=el(chart,'div','','kitBar');el(row,'span','Day '+memoryDays[i]+'+');
+  const bar=el(el(row,'div','','track'),'i');bar.style.width=(n?ok*100/n:0)+'%';
+  el(row,'small',n?ok+'/'+n+' · '+ratio(ok,n):'No checks')
+ }
+ const teach=$('simTeach');teach.replaceChildren();
+ if(!groups.length)el(teach,'p','No unresolved attempts. Move the slider to a check day to explore practice groups.');
+ for(const f of foundations.slice(0,2)){
+  el(teach,'b',(f.observed?'Reteach · ':'Check first · ')+foundationBank[f.base][0]+' ('+f.seats+' learners)');
+  el(teach,'p',foundationBank[f.base][1])
+ }
+ for(const g of groups){
+  const d=el(teach,'details');el(d,'summary',g.name+' · '+g.seats.length);el(d,'p','Fictional seats '+g.seats.join(', '));el(d,'p',g.action)
+ }
+ const effect=$('simEffect');effect.replaceChildren();
+ el(effect,'p','Independent delayed checks after action · '+s.retained[0]+' / '+s.retained[1]+'. Without action · '+s.watched[0]+' / '+s.watched[1]+'.');
+ el(effect,'p','Untreated prediction accuracy · '+ratio(s.hit+s.clear,s.total)+' across '+s.total+' resolved checks.');
+ el(effect,'small',s.hit+' correct alerts · '+s.falseAlarm+' false alarms · '+s.miss+' missed difficulties · '+s.clear+' correct clears. Treated checks and pending outcomes are excluded from accuracy.');
+ const box=$('simCuts');box.replaceChildren();
+ for(const [k,x] of Object.entries(cuts))el(box,'p',adaptiveRules[k].name+' · '+thresholdText(k,x.cut)+' · '+x.reason+' ('+x.n+' eligible checks)');
+ simPerson();simAlternatives(simStart+offset);
+ const results=$('simPapers');results.replaceChildren();
+ const sets=simulation.papers.map(group=>group.map(row=>row.map((v,i)=>offset>=[0,1,90][i]?v:null)));
+ if(offset===90)showMeans(results,sets);
+ else el(results,'p','Matched gains will be available on day 90. Blank cells are absent or not yet assessed.');
+ for(const [i,group] of sets.entries()){
+  const d=el(results,'details');el(d,'summary',arms[i]+' · '+group.length+' fictional scripts');
+  kitTable(d,['Study no.','Forms',...sittings],group.map((r,k)=>[k+1,sittings.map((_,t)=>formAt(k+1,t)).join(''),...r]))
+ }
+}
+function simRun(){
+ const sizes=[+$('simN').value],seed=+$('simSeed').value;
+ if($('simArms').value==='2')sizes.push(+$('simM').value);
+ $('simOutput').hidden=true;
+ if(!sizes.every(n=>integer(n,200))||!integer(seed,999999)){
+  $('simError').textContent='Choose 1–200 fictional students per class and a whole seed from 1 to 999999.';return
+ }
+ const policy=$('simPolicy').value,scenario=$('simScenario').value;
+ $('simError').textContent='';
+ simulation=simBuild({course:kitCourse(),sizes,scenario,policy,seed});
+ $('simCaption').textContent='Fictional · '+$('simScenario').selectedOptions[0].textContent+' · '+peMethods[policy]+' · '+sizes.join(' / ')+' students · seed '+seed;
+ $('simSeat').replaceChildren();
+ for(const p of simulation.people)mapChoice($('simSeat'),p.seat,'Seat '+p.seat);
+ $('simSlider').value='90';$('simOutput').hidden=false;simRender()
+}
+$('simRun').onclick=simRun;
+$('simSeat').onchange=simPerson;
+$('simSlider').oninput=simRender;
+for(const day of [0,1,7,8,30,31,60,90]){
+ const b=el($('simTicks'),'button',day===0?'Lesson 6':'Day '+day);
+ b.dataset.day=day;b.onclick=()=>{$('simSlider').value=day;simRender()}
+}
+for(const id of ['simScenario','simPolicy','simN','simM','simArms','simSeed'])$(id).oninput=()=>{
+ $('simCompare').hidden=$('simArms').value!=='2';$('simOutput').hidden=true;$('simError').textContent=''
+};
+$('simCSV').onclick=()=>{
+ const {course,seed,scenario,policy}=simulation.config;
+ const lines=[['Type','Course','Seed','Scenario','Policy','Group','Study number','Day','Skill or form','Event','Mark /20']];
+ const add=(arm,n,...fields)=>lines.push(['SIMULATED',course,seed,scenario,policy,arms[arm],n,...fields]);
+ for(const p of simulation.people)for(const [day,skill,event] of p.history)add(0,p.seat,day-simStart,skill,event,'');
+ for(const e of simulation.outcomes(simStart+90))add(0,e.seat,e.seen-simStart,insightNames[e.skill],'Forecast '+e.kind+' · '+e.status,'');
+ simulation.papers.forEach((group,a)=>group.forEach((r,k)=>r.forEach((v,t)=>add(a,k+1,['Pre',1,90][t],formAt(k+1,t),sittings[t],v))));
+ kitCSV('SIMULATED-'+course+'-90-days.csv',lines)
+};
+// All forms have two four-cell traces followed by three constructed responses.
+// Only prompts and blank input labels cross into the pupil booklet.
+function makePaper(course,set,form){
+ const i=forms.indexOf(form),pick=(k,n)=>Math.floor(draw(set,i+1,k)*n);
+ const a=3+i+pick(1,4),b=2+pick(2,3),c=11+5*i+pick(3,5),v=2+pick(4,3),k=3+pick(5,3);
+ const trace=(title,prompt,labels,answers)=>({title,prompt,labels,answers});
+ const task=(title,prompt,model,rubric)=>({title,prompt,model,rubric});
+ const high=i!==1,op=high?'>=':'<=',edge=high?'>':'<',word=high?'at least':'at most';
+ const walk=['First','Second','Third','Fourth'];
+ if(course==='g3'){
+  const noun=['parcels','tokens','tickets'][i],measure=['weight','value','price'][i];
+  const first=a+b,second=first*2,third=second-a;
+  const start=k-1,vals=[start,k,k+1,k+2];let total=b;
+  const totals=vals.map(j=>total+=(high?j>=k:j<=k)?j:1);
+  const inputs=[c-1,c,c+2,c-2],good=inputs.filter(x=>high?x>=c:x<=c);
+  return [
+   trace('Keep track of updates','Write the value of x after each numbered line.\n\nx = '+a+'\nx = x + '+b+'    # 1\nx = x * 2    # 2\nx = x - '+a+'    # 3\nx = x + x    # 4',walk.map((_,j)=>'Line '+(j+1)),[first,second,third,third*2]),
+   trace('Follow a loop','Write each printed value in order.\n\ns = '+b+'\nfor j in range('+start+', '+(start+4)+'):\n    if j '+op+' '+k+':\n        s = s + j\n    else:\n        s = s + 1\n    print(s)',walk.map(s=>s+' output'),totals),
+   task('Find the boundary error','A sensor should print 1 when its reading r is '+word+' '+c+' and 0 otherwise.\n\nif r '+edge+' '+c+':\n    print(1)\nelse:\n    print(0)\n\nGive an input that exposes the error, the actual and required outputs, and the corrected if line.',
+    'At '+c+' it prints 0 instead of 1.\nif r '+op+' '+c+':',['Tests exactly '+c,'Actual result 0','Required result 1','Correct inclusive condition']),
+   task('Repair a counter','This program must count how many of five inputs are '+word+' '+c+'. Rewrite it correctly in Python. Explain why the original counter gives the wrong result.\n\nfor j in range(5):\n    count = 0\n    x = int(input())\n    if x '+op+' '+c+':\n        count = count + 1\nprint(count)',
+    'count = 0\nfor j in range(5):\n    x = int(input())\n    if x '+op+' '+c+':\n        count += 1\nprint(count)\nResetting on each pass loses earlier matches.',
+    ['Initialises once before the loop','Reads five values and counts each qualifying input once','Prints the count once after the loop','Explains why earlier matches were lost']),
+   task('Apply the rule','Read the '+measure+' of each of four '+noun+' as integers, one at a time. Write Python to print the sum of only the values '+word+' '+c+'. Give the output for '+inputs.join(', ')+'.',
+    's = 0\nfor j in range(4):\n    x = int(input())\n    if x '+op+' '+c+':\n        s += x\nprint(s)\nOutput: '+good.reduce((x,y)=>x+y,0),
+    ['Initialises a sum once and reads four inputs','Checks the inclusive boundary','Adds each qualifying value and displays the final sum','Correct output for the example'])
+  ]
+ }
+ const d=i+2,base=v,returns=[base];
+ for(let j=1;j<=3;j++)returns.push(returns.at(-1)+j+b);
+ const vals=[c-2,c,c+1,c-1],count=vals.filter(x=>high?x>=c:x<=c).length;
+ return [
+  trace('Trace calls','List the argument n of each call, from the first call to the base case.\n\ndef route(n):\n    if n == 0:\n        return '+a+'\n    return 1 + route(n - '+d+')\n\nroute('+(3*d)+')',walk.map(s=>s+' call'),[3*d,2*d,d,0]),
+  trace('Trace returns','Write the four returned values in the order in which calls finish.\n\ndef cost(n):\n    if n == 0:\n        return '+base+'\n    return cost(n - 1) + n + '+b+'\n\ncost(3)',walk.map(s=>s+' return'),returns),
+  task('Repair termination','For any integer n ≥ 0, hops should count how many subtractions of '+d+' bring n to zero or below.\n\ndef hops(n):\n    if n == 0:\n        return 0\n    return 1 + hops(n - '+d+')\n\nTrace the first three arguments for hops('+(d+1)+'). Explain the fault, correct the condition and justify termination.',
+   (d+1)+' → 1 → '+(1-d)+'. A negative value misses zero and keeps decreasing. Use if n <= 0. Every positive n decreases by '+d+' until it reaches or crosses zero.',
+   ['All three arguments correct','Explains why the call misses zero','Stops for n ≤ 0','Justifies progress and a reachable stopping condition']),
+  task('Translate to iteration','Rewrite this function using a loop, without calling itself. Assume integer n ≥ 0. Give the results for n = 0 and n = 3.\n\ndef load(n):\n    if n == 0:\n        return '+b+'\n    return load(n - 1) + '+v+' * n',
+   'def load(n):\n    s = '+b+'\n    for j in range(1, n + 1):\n        s += '+v+' * j\n    return s\nOutputs: '+b+', '+(b+6*v),
+   ['Correct accumulator start','Loop covers 1 to n exactly once or equivalent','Correct update and return after loop','Both test results correct']),
+  task('Transfer to a list','Write a recursive Python function tally(values, i) to count readings '+word+' '+c+' from index i to the end. Assume 0 ≤ i ≤ len(values). Use no loops or slicing. Give the result for tally(['+vals.join(', ')+'], 0) and for tally([], 0).',
+   'def tally(values, i):\n    if i == len(values):\n        return 0\n    return int(values[i] '+op+' '+c+') + tally(values, i + 1)\nOutputs: '+count+', 0',
+   ['Safe empty suffix returns zero','Recursive call advances the index by one','Adds one exactly when the inclusive test passes','Both results correct'])
+ ]
+}
+const minutes=course=>course==='g3'?20:25;
+function pupilFile(book,form){
+ const {course,set}=book;
+ const html=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const questions=makePaper(course,set,form).map((q,i)=>
+  '<section><h2>'+(i+1)+' · '+html(q.title)+' (4)</h2><pre>'+html(q.prompt)+'</pre>'+
+  (q.labels?'<div>'+q.labels.map(name=>'<label>'+name+'<input class="answer" maxlength="12" inputmode="numeric" autocomplete="off"></label>').join('')+'</div>':
+  '<label>Answer<textarea class="answer" spellcheck="false" maxlength="3000" rows="9"></textarea></label>')+'</section>').join('');
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Computing · ${course.toUpperCase()} · Form ${form}</title>
+<style>*{box-sizing:border-box}body{max-width:780px;margin:auto;padding:22px;color:#132f46;font:16px/1.5 system-ui}h1{font-size:26px}h2{font-size:18px}pre,textarea{font:15px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere}section{padding:14px 0;border-top:2px solid #96b6bf;break-inside:avoid}input,textarea,button{display:block;border:1px solid #7698a0;padding:10px;font-size:16px;border-radius:6px;width:100%}button{background:#006b60;color:white;font-weight:bold;margin:12px 0;cursor:pointer}div{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}#num{max-width:130px;margin-bottom:14px}@media print{button,#feedback,.digital{display:none}body{padding:0;font-size:11pt}pre{font-size:10pt}textarea{height:45mm}}</style></head>
+<body><h1>${html(starterName[course])} · Form ${form}</h1>
+<p>Set ${set} · ${minutes(course)} minutes · 20 marks</p>
+<p>Work independently. Use no notes, code runner, AI or hints. Attempt all five questions. Write a whole number in each trace box. Use spaces to indent Python.</p>
+<p class="digital">Use your study number only. This activity does not send or store your work. Keep it open until you have saved your response file and returned it privately as instructed.</p>
+<label>Study number<input type="number" min="1" max="500" autocomplete="off" id="num"></label>
+${questions}
+<button id="save">Save my responses</button><p id="feedback" role="status"></p>
+<script>
+document.getElementById('save').onclick=()=>{
+ const msg=document.getElementById('feedback'),n=document.getElementById('num').valueAsNumber;
+ if(!Number.isInteger(n)||n<1||n>500){msg.textContent='Enter your assigned study number from 1 to 500.';return}
+ const answers=Array.from(document.querySelectorAll('.answer'),e=>e.value);
+ const file={type:'CW-response-1',course:'${course}',form:'${form}',set:${set},n,answers};
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/json'}));
+ a.download='response-${course}-${set}-${form}-'+n+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ msg.textContent='Check your downloads for '+a.download+'. Return this file privately to your teacher. Blank answers: '+answers.filter(s=>!s.trim()).length+'.'
+}
+<\/script></body></html>`
+}
+const books={};
+const activeBook=()=>books[kitCourse()];
+const trialFor=course=>session?.st?.trials[course];
+const recordTotal=row=>Array.isArray(row)?row.reduce((a,b)=>a+b,0):null;
+const examInfo=text=>{$('examNotice').textContent=text};
+function newBook(course,sizes){
+ const set=100000+Math.floor(Math.random()*900000);
+ return {type:'CW-marks-1',course,set,sizes,records:sizes.map(n=>Array.from({length:n},()=>[null,null,null]))}
+}
+function validBook(x,course){
+ return x?.type==='CW-marks-1'&&x.course===course&&integer(x.set,999999,100000)&&Array.isArray(x.sizes)&&
+  integer(x.sizes.length,2)&&x.sizes.every(n=>integer(n,500))&&Array.isArray(x.records)&&x.records.length===x.sizes.length&&
+  x.records.every((g,a)=>Array.isArray(g)&&g.length===x.sizes[a]&&g.every(row=>Array.isArray(row)&&row.length===3&&
+   row.every(score=>score===null||score==='absent'||Array.isArray(score)&&score.length===5&&score.every(s=>integer(s,4,0)))))
+}
+function examSizes(){
+ const sizes=[+$('examN').value];
+ if($('examArms').value==='2')sizes.push(+$('examM').value);
+ return sizes
+}
+function showBook(){
+ const course=kitCourse(),plan=trialFor(course),sizes=plan?.sizes||[20];
+ const book=books[course]??=newBook(course,sizes.every(n=>n<=500)?sizes.slice():[20]);
+ $('examMeta').textContent='Set '+book.set+' · '+minutes(course)+' min · 20 marks · '+book.sizes.join(' / ')+' students';
+ $('examScope').textContent=course==='g3'?'Sec 3 · Trace updates, follow a loop, reason about boundaries, repair a counter and write a selective sum.':'JC1 · Trace calls and returns, repair a stopping condition, translate to iteration and apply recursion to a new list.';
+ $('examArms').value=String(book.sizes.length);$('examN').value=book.sizes[0];$('examM').value=book.sizes[1]||20;
+ $('examComp').hidden=book.sizes.length===1;
+ $('examGroup').replaceChildren();
+ book.sizes.forEach((size,i)=>mapChoice($('examGroup'),i,arms[i]));
+ $('examTime').value=$('examStage').value='0';$('examForm').value='A';
+ examPeople();examTab('Build');
+ if(plan&&book.sizes.join()!==sizes.join())examInfo('This set differs from the trial enrolment. Check the saved set before proceeding.')
+}
+function examPeople(){
+ const group=+$('examGroup').value,box=$('examWho');box.replaceChildren();
+ for(let i=1;i<=activeBook().sizes[group];i++)mapChoice(box,i,i)
+}
+function examTab(tab){
+ for(const [id,name] of [['Build','Prepare'],['Scoring','Mark'],['Summary','Review']]){
+  $('exam'+id).hidden=id!==tab;$('exam'+name).setAttribute('aria-pressed',id===tab)
+ }
+ examInfo('');
+ if(tab==='Build')previewPaper();
+ if(tab==='Scoring')markPaper();
+ if(tab==='Summary')examReview()
+}
+function question(host,q,i){
+ const box=el(host,'section','','kitMark');
+ el(box,'h3',(i+1)+' · '+q.title+' (4 marks)');el(box,'pre',q.prompt);
+ return box
+}
+function guide(box,q,open){
+ const d=el(box,'details');d.open=open;el(d,'summary','Teacher guide · 1 mark per point');
+ if(q.answers)el(d,'pre',q.answers.join(' → '));
+ else{
+  el(d,'pre',q.model);const ol=el(d,'ol');for(const r of q.rubric)el(ol,'li',r);
+  el(d,'small','Accept equivalent solutions that meet the stated restrictions.')
+ }
+}
+function previewPaper(){
+ const book=activeBook(),form=$('examForm').value,t=+$('examTime').value;
+ const groups=book.sizes.map((n,a)=>{
+  const ns=Array.from({length:n},(_,k)=>k+1).filter(i=>formAt(i,t)===form);
+  return arms[a]+' · '+(ns.length?ns.length+' copies ('+ns.slice(0,8).join(', ')+(ns.length>8?', …':'')+')':'no copies')
+ });
+ $('examGroups').textContent=sittings[t]+' · Form '+form+' · '+groups.join(' / ');
+ const box=$('examPaper');box.replaceChildren();
+ for(const [i,q] of makePaper(book.course,book.set,form).entries())guide(question(box,q,i),q,false)
+}
+function scriptKey(){return [+$('examGroup').value,+$('examWho').value,+$('examStage').value]}
+function traceMarks(q,answers){
+ return q.answers.reduce((s,v,k)=>s+Number(/^[+-]?\d+$/.test(answers[k].trim())&&Number(answers[k])===v),0)
+}
+function markPaper(response){
+ const book=activeBook(),[group,n,t]=scriptKey(),form=formAt(n,t),host=$('examScript');
+ const existing=book.records[group][n-1][t];host.replaceChildren();examInfo('');
+ el(host,'p',sittings[t]+' · '+arms[group]+' · No. '+n+' · Form '+form+' · '+(existing===null?'Unmarked':existing==='absent'?'Absent':'Recorded '+recordTotal(existing)+'/20'),'kitBanner');
+ if(response)el(host,'p','Trace marks are suggested. Check them and award the remaining marks using the rubrics. Only marks are kept.','muted');
+ for(const [i,q] of makePaper(book.course,book.set,form).entries()){
+  const box=question(host,q,i);
+  const given=response?(i<2?response.slice(i*4,i*4+4):[response[i+6]]):null;
+  if(given)el(box,'pre',given.map(a=>a.trim()?a:'(blank)').join(' → '),'kitResponse');
+  guide(box,q,true);
+  const input=el(el(box,'label','Q'+(i+1)+' marks out of 4'),'input');
+  input.type='number';input.min=0;input.max=4;input.step=1;input.autocomplete='off';
+  input.value=given?(q.answers?traceMarks(q,given):''):Array.isArray(existing)?existing[i]:'';
+  input.oninput=examMarks
+ }
+ examMarks()
+}
+function examMarks(){
+ const values=[...$('examScript').querySelectorAll('input')].map(x=>x.valueAsNumber);
+ const ok=values.length===5&&values.every(v=>integer(v,4,0));
+ $('examTotal').textContent=ok?recordTotal(values)+' / 20':'Enter five marks from 0 to 4';
+ $('examRecord').disabled=!ok;
+ return ok?values:null
+}
+function recordPaper(score){
+ const [a,n,t]=scriptKey(),row=activeBook().records[a][n-1];
+ if(row[t]!==null&&!confirm('Replace the existing entry for '+arms[a]+' no. '+n+' · '+sittings[t]+'?'))return;
+ row[t]=score;markPaper();
+ const msg=score===null?'Entry cleared':score==='absent'?'Absence recorded':'Recorded '+recordTotal(score)+'/20';
+ examInfo(msg+' · '+arms[a]+' no. '+n+' · '+sittings[t]+'. Save the markbook before leaving.');
+ $('examNotice').scrollIntoView({block:'center'})
+}
+function examReview(){
+ const b=activeBook(),host=$('examResults');host.replaceChildren();
+ const means=showMeans(host,b.records.map(g=>g.map(row=>row.map(recordTotal))));
+ for(const [a,rows] of b.records.entries()){
+  el(host,'h3',arms[a]+' · '+rows.length+' enrolled');
+  const flat=rows.flat();
+  el(host,'p',flat.filter(Array.isArray).length+' marked · '+flat.filter(r=>r==='absent').length+' absent · '+flat.filter(r=>r===null).length+' unmarked');
+  const d=el(host,'details');el(d,'summary','Check scripts and missing data');
+  kitTable(d,['Study no.',...sittings],rows.map((r,k)=>[k+1,...r.map((x,t)=>formAt(k+1,t)+' · '+(recordTotal(x)??x??'unmarked'))]));
+  const matched=rows.filter(r=>r.every(Array.isArray));
+  if(matched.length){
+   const items=makePaper(b.course,b.set,'A');
+   kitTable(host,['Matched means /4',...sittings],items.map((q,k)=>[q.title,...sittings.map((_,t)=>(matched.reduce((s,r)=>s+r[t][k],0)/matched.length).toFixed(2))]))
+  }
+ }
+ const plan=trialFor(b.course);
+ const ready=!!plan&&session.st.course===b.course&&plan.sizes.join()===b.sizes.join()&&means.every(x=>x[0]>0)&&!session.demo;
+ $('examTransfer').hidden=!ready;
+ $('examTransferHint').textContent=ready?'Check this is the same cohort. Only matched counts and means will be copied.':'To use the trial calculator, open the matching real class and pathway with the same enrolments and at least one complete set per group.';
+ $('examTransfer').onclick=()=>{
+  if(!ready||trialFor(b.course)!==plan||activeBook()!==b||!confirm('Use this cohort’s matched results in the current trial? This replaces any temporary means.'))return;
+  kitClose();setStarter('trial');trialEditor();$('trScores').open=true;
+  means.forEach((row,a)=>[...$('trInputs').children[a].querySelectorAll('input')].forEach((input,k)=>{input.value=row[k]}));
+  $('trCompare').click();$('trScores').scrollIntoView({block:'center'})
+ }
+}
+async function readKitFile(input,restore){
+ const f=input.files[0],book=activeBook(),[group,,t]=scriptKey();
+ input.value='';if(!f)return;
+ try{
+  if(f.size>150000)throw Error();
+  const x=JSON.parse(await f.text());
+  if(book!==activeBook()||$('cwKit').hidden||$('examView').hidden)return;
+  if(restore){
+   if(!validBook(x,book.course))throw Error();
+   if(!confirm('Open set '+x.set+' and replace the current '+book.course.toUpperCase()+' markbook in this tab? Save the current one first if needed.'))return;
+   const {type,course,set,sizes,records}=x;books[course]={type,course,set,sizes,records};showBook();examInfo('Opened set '+set+'.');
+  }else{
+   if(x?.type!=='CW-response-1'||x.course!==book.course||x.set!==book.set||!integer(x.n,book.sizes[group])||x.form!==formAt(x.n,t)||
+    !Array.isArray(x.answers)||x.answers.length!==11||!x.answers.every((v,k)=>typeof v==='string'&&v.length<=(k<8?12:3000)))throw Error();
+   if(group!==+$('examGroup').value||t!==+$('examStage').value||$('examScoring').hidden)return;
+   $('examWho').value=x.n;markPaper(x.answers);
+   examInfo('Loaded form '+x.form+' for '+arms[group]+' no. '+x.n+'. Verify the class and study number before recording.')
+  }
+ }catch{examInfo(restore?'Choose a valid saved markbook for this pathway.':'Check the response file, pathway, set, study number and form for this sitting. No entry was changed.')}
+}
+for(const id of ['examTime','examStage'])sittings.forEach((name,i)=>mapChoice($(id),i,name));
+$('examArms').onchange=()=>{$('examComp').hidden=$('examArms').value!=='2'};
+for(const id of ['examN','examM','examArms'])$(id).oninput=()=>{
+ const changed=examSizes().join()!==activeBook().sizes.join();
+ examInfo(changed?'Select Generate new set to apply the new enrolments. The current set stays unchanged until then.':'')
+};
+$('examNew').onclick=()=>{
+ const sizes=examSizes();
+ if(!sizes.every(n=>integer(n,500))){examInfo('Choose 1–500 study numbers per class.');return}
+ if(!confirm('Start a new set? Save this markbook first. Previously issued forms belong to the old set.'))return;
+ books[kitCourse()]=newBook(kitCourse(),sizes);showBook()
+};
+$('examPrepare').onclick=()=>examTab('Build');
+$('examMark').onclick=()=>{if(!$('examBuild').hidden)$('examStage').value=$('examTime').value;examTab('Scoring')};
+$('examReview').onclick=()=>examTab('Summary');
+$('examTime').onchange=$('examForm').onchange=previewPaper;
+$('examGroup').onchange=()=>{examPeople();markPaper()};
+$('examWho').onchange=$('examStage').onchange=()=>markPaper();
+$('examRecord').onclick=()=>{const marks=examMarks();if(marks)recordPaper(marks)};
+$('examAbsent').onclick=()=>recordPaper('absent');
+$('examRemove').onclick=()=>recordPaper(null);
+$('examDownload').onclick=()=>{
+ const b=activeBook(),form=$('examForm').value;
+ fileOut('student-'+b.course+'-'+b.set+'-'+form+'.html',pupilFile(b,form),'text/html')
+};
+$('examSave').onclick=()=>{const b=activeBook();fileOut('marks-'+b.course+'-'+b.set+'.json',JSON.stringify(b))};
+$('examRestore').onclick=()=>$('examBackup').click();
+$('examLoad').onclick=()=>$('examFile').click();
+$('examFile').onchange=()=>readKitFile($('examFile'),false);
+$('examBackup').onchange=()=>readKitFile($('examBackup'),true);
+for(const [id,scores] of [['examCSV',true],['examRoster',false]])$(id).onclick=()=>{
+ const b=activeBook(),head=['Pathway','Set','Group','Study number'];
+ const data=[[...head,...(scores?['Sitting','Form','Status','Q1','Q2','Q3','Q4','Q5','Total /20']:sittings)]];
+ for(const [a,group] of b.records.entries())for(const [i,row] of group.entries()){
+  const key=[b.course,b.set,arms[a],i+1];
+  if(scores)row.forEach((v,t)=>data.push([...key,sittings[t],formAt(i+1,t),Array.isArray(v)?'marked':v??'unmarked',...(Array.isArray(v)?v:['','','','','']),recordTotal(v)]));
+  else data.push([...key,...sittings.map((_,t)=>formAt(i+1,t))])
+ }
+ kitCSV((scores?'results-':'allocation-')+b.course+'-'+b.set+'.csv',data)
+};
+let currentTool='';
+function kitClose(){
+ $('cwKit').hidden=true;document.body.classList.remove('kitOpen');currentTool='';
+ if(['#simulation','#lab','#assessment'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
+ $('examScript').replaceChildren();$('examResults').replaceChildren();$('examTransfer').onclick=null;
+ window.scrollTo(0,0)
+}
+function resetWorkspace(){
+ kitClose();delete books.g3;delete books.h2;simulation=null;
+ $('simOutput').hidden=true;$('examPaper').replaceChildren();$('examMeta').textContent='';examInfo('');
+ for(const id of ['simN','simM','examN','examM'])$(id).value='20'
+}
+function kitOpen(tool,course){
+ currentTool=tool;
+ const lab=tool==='simulation';
+ $('cwKit').hidden=false;document.body.classList.add('kitOpen');
+ $('kitTitle').textContent=lab?'Classroom Simulation Lab':'Independent Assessment Engine';
+ $('kitOther').textContent=lab?'Prepare independent papers →':'Open Simulation Lab →';
+ $('simView').hidden=!lab;$('examView').hidden=lab;
+ $('kitCourse').value=course;
+ $('examScript').replaceChildren();$('examResults').replaceChildren();$('examTransfer').onclick=null;
+ if(lab){
+  const sizes=trialFor(course)?.sizes||[20];
+  $('simArms').value=String(sizes.length);$('simCompare').hidden=sizes.length===1;
+  $('simN').value=sizes[0];$('simM').value=sizes[1]||20;
+  $('simOutput').hidden=true;$('simError').textContent='';simulation=null
+ }else showBook();
+ window.scrollTo(0,0);$('kitTitle').focus({preventScroll:true})
+}
+$('kitBack').onclick=kitClose;
+$('kitCourse').onchange=()=>kitOpen(currentTool,kitCourse());
+$('kitOther').onclick=()=>kitOpen(currentTool==='simulation'?'assessment':'simulation',kitCourse());
+for(const id of ['entrySim','trialSim','entryExam','trialExam'])$(id).onclick=()=>{
+ kitOpen(id.endsWith('Sim')?'simulation':'assessment',session?.st?.course||$('stEntry').value||'g3')
+};
+function kitRoute(){
+ if(['#lab','#simulation','#assessment'].includes(location.hash)&&$('access').hidden)
+  kitOpen(location.hash==='#assessment'?'assessment':'simulation',session?.st?.course||'g3')
+}
+window.addEventListener('hashchange',kitRoute);
+kitRoute();
+return resetWorkspace
+})();
+
 
 </script></body></html>

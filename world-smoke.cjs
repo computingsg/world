@@ -1388,6 +1388,96 @@ async function testStarter(t,fit){
  assert(!await t.isVisible('#stReminder'));await t.click('#exit');
  console.log('Teacher Starter Mode OK',t.viewportSize().width,'both pathways, revision, 1–2 classes, flexible sizes, school calendars, matched scores, calendar and privacy')
 }
+async function testTeachingTools(t,fit){
+ const dl=async (page,id)=>{
+  const [d]=await Promise.all([page.waitForEvent('download'),page.click(id)]);
+  return fs.readFileSync(await d.path(),'utf8')
+ };
+ const file=async(id,data)=>t.setInputFiles(id,{name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+ const start=await t.evaluate(()=>JSON.stringify(localStorage));
+ await t.click('#entrySim');await fit(t);
+ await t.fill('#simN','0');await t.click('#simRun');assert.match(await t.textContent('#simError'),/1–200/);
+ await t.fill('#simN','17');await t.selectOption('#simArms','2');await t.fill('#simM','24');
+ await t.selectOption('#simPolicy','watch');await t.click('#simRun');
+ await t.waitForSelector('#simStats b');
+ assert.match(await t.textContent('#simPapers'),/17 fictional.*24 fictional/);
+ const log=await dl(t,'#simCSV');
+ assert(log.includes('SIMULATED')&&log.includes('Forecast')&&log.includes('Comparison')&&!log.includes('Recursion'));
+ await t.click('#simRun');assert.equal(await dl(t,'#simCSV'),log);
+ await t.click('#simTicks button[data-day="0"]');
+ assert.match(await t.textContent('#simHistory'),/first memory check is due tomorrow/);
+ assert.deepEqual(await t.locator('#simStats b').allTextContents(),['0','0','0','0']);
+ await t.click('#simTicks button[data-day="7"]');await fit(t);
+ await t.selectOption('#kitCourse','h2');assert(!await t.isVisible('#simOutput'));
+ await t.selectOption('#simPolicy','guided');await t.selectOption('#simScenario','gaps');await t.click('#simRun');
+ assert((await dl(t,'#simCSV')).includes('Recursion'));
+ await t.locator('details:has(#simAlt)>summary').click();await fit(t);
+ assert(await t.locator('#simAlt tbody tr').count()>0);
+ await t.selectOption('#simSeat','4');await t.click('#kitOther');
+ assert(await t.isVisible('#examBuild'));await fit(t);
+ for(const course of ['h2','g3']){
+  await t.selectOption('#kitCourse',course);
+  if(course==='g3'){
+   await t.selectOption('#examArms','2');await t.fill('#examN','17');await t.fill('#examM','24');
+   t.once('dialog',d=>d.accept());await t.click('#examNew')
+  }
+  const allocation=await dl(t,'#examRoster');
+  assert.equal(allocation.trim().split('\n').length,course==='g3'?42:21);
+  assert(allocation.includes('"1","A","B","C"')&&allocation.includes('"2","B","C","A"'));
+  const book=JSON.parse(await dl(t,'#examSave'));
+  assert.equal(book.course,course);
+  for(const form of ['C','B','A']){
+   await t.selectOption('#examForm',form);
+   const text=await dl(t,'#examDownload');
+   assert(!/Teacher guide|rubric|firebase|localStorage|\bfetch\(/i.test(text));
+   if(course==='g3')assert(!/recurs/i.test(text));
+   else assert(/recursive/i.test(text));
+   if(form!=='A')continue;
+   const guide=await t.locator('#examPaper details pre').allTextContents();
+   const student=await t.context().newPage();
+   try{
+    await student.setContent(text);
+    assert.equal(await student.locator('.answer').count(),11);
+    await student.fill('#num','1');
+    const values=guide.slice(0,2).flatMap(x=>x.split(' → '));
+    assert.equal(values.length,8);
+    for(const [j,v] of values.entries())await student.locator('.answer').nth(j).fill(v);
+    await student.locator('textarea').first().fill('if n < 2: return 0');
+    const response=JSON.parse(await dl(student,'#save'));
+    assert.equal(response.set,book.set);assert.equal(response.course,course);
+    await t.click('#examMark');
+    await file('#examFile',{...response,set:1});
+    await t.waitForFunction(()=>document.getElementById('examNotice').textContent.includes('Check the response'));
+    await file('#examFile',response);
+    await t.waitForSelector('#examScript .kitResponse');
+    const scores=t.locator('#examScript input');
+    for(const j of [0,1])assert.equal(await scores.nth(j).inputValue(),'4');
+    assert(await t.isDisabled('#examRecord'));
+    for(const j of [2,3,4])await scores.nth(j).fill('2');
+    assert.match(await t.textContent('#examTotal'),/14 \/ 20/);
+    await t.click('#examRecord');await fit(t)
+   }finally{await student.close()}
+  }
+  for(const stage of ['1','2']){
+   await t.selectOption('#examStage',stage);
+   for(const x of await t.locator('#examScript input').all())await x.fill(stage==='1'?'4':'3');
+   await t.click('#examRecord')
+  }
+  await t.selectOption('#examWho','2');await t.click('#examAbsent');await t.click('#examReview');await fit(t);
+  assert.match(await t.textContent('#examResults'),/3 marked · 1 absent/);
+  const marks=JSON.parse(await dl(t,'#examSave'));
+  assert.deepEqual(marks.records[0][0],[[4,4,2,2,2],[4,4,4,4,4],[3,3,3,3,3]]);
+  const csv=await dl(t,'#examCSV');assert(csv.includes('"absent"')&&csv.includes('"marked"'));
+  assert(!await t.isVisible('#examTransfer'));
+  t.once('dialog',d=>d.accept());await file('#examBackup',marks);
+  await t.waitForFunction(()=>document.getElementById('examNotice').textContent.includes('Opened set'));
+  assert.deepEqual(JSON.parse(await dl(t,'#examSave')),marks)
+ }
+ await t.click('#kitBack');assert(await t.isVisible('#entry'));
+ assert(await t.evaluate(initial=>!session&&!rows.length&&JSON.stringify(localStorage)===initial,start));
+ console.log('Simulation and assessment OK',t.viewportSize().width,'G3 and H2, replay, recovery, 6 papers, offline responses, marking, missing data, file restore, isolation')
+}
+
 async function teacherCheck(browser,url,real){
  const link=new URL('teacher.html',url);link.search=new URL(url).search;
  const open=async(width,path)=>{
@@ -1404,6 +1494,7 @@ async function teacherCheck(browser,url,real){
   assert((await p.textContent('#msg')).includes('Class closed.'))
  };
  try{
+  await testTeachingTools(t,fit);
   await testStarter(t,fit);
   await fullDemo(t);await fit(t);
   await testIntelligence(t,fit);await testKnowledge(t,fit);await testEarlyWarnings(t,fit);await testPredictions(t,fit);await testThresholds(t,fit);
@@ -1650,6 +1741,19 @@ async function teacherCheck(browser,url,real){
    return data.trials.g3.sizes[0]===23&&!JSON.stringify(data).includes(session.room)&&!data.trials.h2
   }));
 
+  await t.click('#trialSim');assert.equal(await t.inputValue('#simN'),'23');
+  await t.click('#simRun');await t.waitForSelector('#simStats b');await t.click('#kitOther');
+  assert.equal(await t.inputValue('#examN'),'23');
+  await t.click('#examMark');
+  for(const [stage,mark] of [['0',0],['1',4],['2',3]]){
+   await t.selectOption('#examStage',stage);
+   for(const input of await t.locator('#examScript input').all())await input.fill(String(mark));
+   await t.click('#examRecord')
+  }
+  await t.click('#examReview');t.once('dialog',d=>d.accept());await t.click('#examTransfer');
+  assert.match(await t.textContent('#trResults'),/1 of 23.*Day 90 gain \+15.00/);
+  assert(await t.evaluate(()=>!localStorage.getItem(session.stSlot).includes('records')&&rows.length===0));
+  console.log('Trial integration OK',local?'staged':'live','one matched learner including zero, class-size import and no learner writes')
   assert.equal(room.length,19);assert(!t.url().includes(key));
   await t.click('#exit');await t.fill('#key',key);await t.click('#openClass');await t.waitForSelector('#desk');
   assert((await t.textContent('#roomKey'))===room);
