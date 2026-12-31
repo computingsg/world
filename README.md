@@ -114,6 +114,20 @@ Ask learners to predict an answer before revealing the worked example. Then let 
 
 Students can open **Practise with an example** from a pending retry in My assignments or My revision. The practice result stays on the current screen. It does not change badges, assigned follow-ups or memory checks. Use the scheduled independent check to see whether students retained the skill.
 
+### [Adaptive practice](https://computing.sg/world/#revision)
+
+Open **My revision** or **My assignments** and look for **Your adaptive pathway**. Start a Signal Run checkpoint and ask for a hint to try a pathway without joining a class. The pathway uses independent results, hints and misses from active memory checks, new Signal Run attempts and completed private rounds. Each skill has its own history. Unattempted skills have no inferred score.
+
+| Practice | What the student does | When it changes |
+| --- | --- | --- |
+| Rebuild | Try the relevant foundations, review explanations and solve a problem with a worked example. | A missed check or a hint brings back the skill. Earlier diagnostic gaps narrow the practice. A missed foundation gets attention on the next round. |
+| Recall | Solve a problem without the example. Asking for the example counts as help. | After guided practice, try again the next day. One independent result gives a three-day gap. |
+| Apply | Solve a core problem and apply the idea in a harder situation. | Two, three and four or more successive independent days give gaps of 7, 14 and 30 days. |
+
+Dates use Singapore calendar days. A shared check takes priority when due. Optional recall also yields to a shared check due the day after the planned practice. Duplicate shared results on a day count once per skill and help takes precedence. A guided success cannot count as independent. Completing private practice never changes a badge, teacher assignment, diagnostic score or scheduled retention result.
+
+Private practice keeps the last ten dated results per skill in this browser, including which foundations need practice. It stores no answers. These extra rounds are excluded from class sharing, cloud sync and passport exports. On another device the shared check history can rebuild a starting plan. Resting Lumi pauses suggestions. Clearing Lumi’s memory removes the private log. If storage is unavailable, private rounds last for the current tab.
+
 ### Automatic memory checks
 
 After a class assignment earns a badge or a teacher-assigned follow-up passes independently, the next student sync starts a schedule. Previously completed work starts on first sync with this release. Students see due checks first in **My assignments** and **My revision**. The schedule is in-app only. Keep World open until results sync.
@@ -463,6 +477,14 @@ With `--gate`, exit code 1 indicates new errors, missing sources or lower check 
 `topics.json` holds editable keyword groups. Topic mentions are discovery aids. The H2 crosswalk separately reads explicit codes from pages 6–13 of the 2027 syllabus and expands ranges within a single section. Test a new edition before trusting these layout-specific rules.
 
 ## Scope and maintenance
+
+### Learning pathways maintenance
+
+- The student app in `atlas.html` builds the plan in `practiceSources`, `practiceState` and `practicePlan`. Match the 66 checkpoints and 30 mission stages to the 53 skill codes with `togetherCode`. Each new skill needs two foundations, a worked example, a recall item and an application item.
+- Keep the shared schedule in `retentionSchedule` aligned across `atlas.html` and `teacher.html`. The teacher view covers retention, support, switches, recovery and group comparisons. Private practice does not write shared evidence.
+- `world-smoke.cjs` exercises the pathways in `adaptiveCheck` and `testAssignments` with simulated dates. For each release check both **Quality checks** and **Public dashboard**, including **verify-live**, for the matching commit in [Actions](https://github.com/computingsg/world/actions). A successful build alone does not verify production.
+- Future evaluation should compare subsequent independent checks by skill and interval. Do not infer effectiveness from practice completion alone.
+
 
 - Book checks depend on the current heading, font and mark badge conventions. G0, G3 and H2 item pairing and HUAT reference checks have different scopes. DOCX extraction covers main-body text only. No OCR or visual print approval is performed.
 - The checker parses Python, selected notebook cells, JavaScript and data files. Only the three hand-reviewed H2 files with the expected SHA-256 digests are executed. A change to one of them requires inspection and a deliberate update to `verify.py`. Notebook magics and non-Python code are skipped.

@@ -199,6 +199,79 @@ async function celebrationCheck(browser,url){
   console.log('Singapore countdown, silent activation, midnight, HUAT AH!, late arrival and replay only after the show OK');
  }finally{await p.close()}
 }
+async function adaptiveCheck(browser,url,width){
+ const p=await browser.newPage({viewport:{width,height:800},reducedMotion:'reduce'});
+ p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(15000);
+ const row='.apSkill[data-skill="fr201"]';
+ const day=async n=>p.evaluate(n=>{recallToday=()=>21000+n;myRevision()},n);
+ const start=async(level,n)=>{
+  await day(n);
+  await p.click(row+'[data-level="'+level+'"] .apStart');
+  await p.waitForSelector('.apRound .pairChoice');
+  assert(await p.evaluate(()=>['#modal','.apRound'].every(sel=>{
+   const node=document.querySelector(sel);return node.scrollWidth<=node.clientWidth+2
+  })))
+ };
+ const pick=async answer=>p.locator('.apRound .pairChoice b').getByText(answer,{exact:true}).click();
+ const next=async answer=>{await pick(answer);await p.click('.apNext')};
+ const finish=async(answer,level,n)=>{
+  await pick(answer);
+  assert.deepEqual(await p.evaluate(()=>practicePlan().map(x=>[x.level,x.due-21000,x.ready])),[[level,n,false]]);
+  await p.click('.apBack');assert.equal(await p.locator('.apStart').count(),0)
+ };
+ try{
+  await p.goto(url+'#revision');await p.waitForSelector('.revisionPlan');
+  assert.equal(await p.locator('.adaptive').count(),0);
+  assert(await p.evaluate(()=>{
+   const all=Object.keys(togetherCases);
+   if(all.length!==53||!all.every(id=>[transferCases[id],recallCases[id],togetherCases[id].slice(3)].every(r=>
+    r?.length===5&&r.every(Boolean)&&new Set(r.slice(1,4)).size===3)&&new Set([transferCases[id][0],recallCases[id][0],togetherCases[id][3]]).size===3))return false;
+   for(const key of signalKeys)for(let j=0;j<3;j++){
+    const code=togetherCode(decodeFollow(followCode({key,j,kind:'retry'})));
+    if(!all.includes(code))return false
+   }
+   const token='1234567890abcdef:00000000',day=21090;
+   const flags=Object.fromEntries(['base_21000','p1_21001','p2_21007','p3_21030','p3_21060','p3_21090'].map(k=>[k,token]));
+   const realm=recallPlan({m2:token},{m2:flags},()=>true,day);
+   const plan=practicePlan(realm,day);
+   if(plan.length!==3||plan.find(x=>x.code==='fs24')?.streak!==3||plan.find(x=>x.code==='fs21')?.streak!==1)return false;
+   const schedule=recallPlan({fs44:token},{fs44:{...flags,pass:token}},()=>false,day);
+   const help={...schedule[0],rounds:[{step:1,misses:[day]}]};
+   const one=practicePlan([...schedule,...schedule],day),both=practicePlan([help,...schedule],day);
+   return one.length===1&&one[0].streak===5&&one[0].due===day+30&&both[0].level==='rebuild'&&both[0].ready&&
+    !practicePlan([{...help,due:day}],day).length&&practiceScope(['a'])!==practiceScope(['b'])
+  }));
+  await p.evaluate(()=>{recallToday=()=>21000});
+  await p.goto(url+'#signals/sql/2');
+  await p.locator('.sigDeck .xTools button').filter({hasText:'Hint'}).click();
+  await day(0);
+  const signals=await p.evaluate(()=>JSON.stringify(passportData().lumi.signals));
+  await start('rebuild',0);
+  await next('X');await p.click('.pairBack');
+  assert.equal(await p.locator(row+' .apStart').count(),1);
+  await start('rebuild',0);await next('X');await next('No');
+  await finish('Pier 3, 5 seats','rebuild',1);
+  await p.reload();await p.waitForSelector('.revisionPlan');await day(1);
+  assert.deepEqual(await p.evaluate(()=>practicePlan()[0].focus),['row']);
+  await start('rebuild',1);await next('Y');await finish('Pier 3, 5 seats','recall',2);
+  await start('recall',2);await finish('Zone 4, cost 8','recall',5);
+  await day(4);assert.equal(await p.locator('.apStart').count(),0);
+  await start('recall',5);await finish('Pier 3, 5 seats','transfer',12);
+  await start('transfer',12);await next('Zone 4, cost 8');await finish('B only','transfer',26);
+  await start('transfer',26);await p.click('.apHint');await next('Pier 3, 5 seats');await finish('B only','rebuild',27);
+  assert.equal(await p.evaluate(()=>JSON.stringify(passportData().lumi.signals)),signals);
+  assert(await p.evaluate(()=>{
+   const before=syncSession;
+   try{
+    syncSession={id:'another-learner'};
+    return !practicePlan([]).length&&!JSON.stringify(passportData()).includes('practiceLog')
+   }finally{syncSession=before}
+  }));
+  await p.evaluate(()=>{resting=true;myRevision()});
+  assert.equal(await p.locator('.adaptive').count(),0);
+  console.log('Adaptive practice OK',width,'px, 53 skills, 66 checkpoints, focused foundations, distinct days, harder cases, hint reset, reload and learner isolation')
+ }finally{await p.close()}
+}
 async function revisionCheck(browser,url,width){
  const p=await browser.newPage({viewport:{width,height:800},hasTouch:true,reducedMotion:'reduce'});
  p.on('pageerror',e=>errors.push(e.name));p.setDefaultTimeout(25000);
@@ -542,6 +615,17 @@ async function testAssignments(t,p){
  assert.match(await t.textContent(advice),/Check in.*Usability testing.*1 day/);
  assert.equal(await t.locator(advice+' .guidedTask a').getAttribute('href'),'./#together/fs54');
  const progressBefore=await p.evaluate(()=>JSON.stringify(myRecall()));
+ const adaptive='.apSkill[data-skill="fs54"]';
+ assert.equal(await p.locator(adaptive).count(),1);
+ await p.click(adaptive+'[data-level=rebuild] .apStart');
+ for(const answer of ['0','3 of 4','It stays at 60%']){
+  await p.locator('.apRound .pairChoice b').getByText(answer,{exact:true}).click();
+  if(await p.locator('.apNext').count())await p.click('.apNext')
+ }
+ assert.match(await p.textContent('.apResult'),/scheduled memory check comes first/);
+ await p.click('.apBack');
+ assert.equal(await p.evaluate(()=>JSON.stringify(myRecall())),progressBefore);
+ assert.equal(await p.locator(adaptive+' .apStart').count(),0);
  await p.click(checkCard+' .recallPractice');await p.waitForSelector('.together');
  assert.match(p.url(),/#together\/fs54$/);
  await p.click('.pairGo:visible');await p.click('.pairGo:visible');
@@ -550,6 +634,8 @@ async function testAssignments(t,p){
  await p.click('.pairBack');await p.waitForSelector(checkCard,{state:'attached'});
  assert.equal(await p.evaluate(()=>JSON.stringify(myRecall())),progressBefore);
  await advance(2);
+ assert.equal(await p.locator(adaptive).count(),0);
+ console.log('Adaptive assignment OK',local?'staged':'live','personal practice, separate teacher evidence, due check priority');
  await p.click(checkCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
  await p.click('.xMain .lumiHint');await dial(2);
  await p.waitForSelector('.backFollow');await ready();await p.click('.backFollow');await update();
@@ -1451,6 +1537,7 @@ async function live(){
   await cloudCheck(b,release);
   await celebrationCheck(b,release);
   await revisionCheck(b,release,390);
+  await adaptiveCheck(b,release,390);
   await teacherCheck(b,release,true);
   await checkLinks(p);
  }finally{await b.close()}
@@ -1460,7 +1547,7 @@ async function live(){
  else if(!local)await live();
  else{
   const b=await chromium.launch({channel:'chrome',args:['--disable-webgl']});
-  try{await check(b,390,760);await check(b,1280,960);await passportCheck(b,home,1280);await passportCheck(b,home);await celebrationCheck(b,home);await revisionCheck(b,home,390);await revisionCheck(b,home,1280);await teacherCheck(b,home,false);await cloudCheck(b,home,true);await cloudCheck(b,home);
+  try{await check(b,390,760);await check(b,1280,960);await passportCheck(b,home,1280);await passportCheck(b,home);await celebrationCheck(b,home);await revisionCheck(b,home,390);await revisionCheck(b,home,1280);await adaptiveCheck(b,home,390);await adaptiveCheck(b,home,1280);await teacherCheck(b,home,false);await cloudCheck(b,home,true);await cloudCheck(b,home);
    if(process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_EVENT_NAME==='push'&&process.env.GITHUB_REPOSITORY==='computingsg/world'){await cloudCheck(b,home,false,true);await teacherCheck(b,home,true)}
   }finally{await b.close()}
  }

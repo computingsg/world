@@ -892,6 +892,24 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .revFollow small{color:#87f7da;font-size:10px;margin-bottom:4px}.revReturn{color:#08635c;min-height:44px;text-align:left;font-size:15px}
 .revFollow:focus-visible,.revReturn:focus-visible,.revLesson summary:focus-visible{outline:3px solid #1080cf;outline-offset:3px}
 .revisionLink{white-space:normal;text-align:left}.revAlert{display:block;color:inherit;margin:6px 0;min-height:40px;font-weight:700;text-decoration:underline;font-size:14px}
+.adaptive{margin:14px 0 20px;padding:16px;border:1px solid #b2dcd5;border-radius:19px;background:#eefaf6;color:#123b42;line-height:1.4;overflow-wrap:anywhere}
+#modal .adaptive h3{margin:0;color:#103c41;font-size:21px}
+#modal .adaptive p{color:#30575d;margin:5px 0 9px;font-size:14px}
+.adaptive .apSkill{border:1px solid #b6d9d6;border-left:5px solid #118277;border-radius:13px;margin:12px 0;padding:12px;background:white}
+.apSkill[data-level=rebuild]{border-left-color:#bd681b}
+.apSkill[data-level=transfer]{border-left-color:#6354b6}
+.apSkill small{font-size:13px;color:#345562;font-weight:650}
+.apSkill b{display:block;color:#112f43;font-size:18px;margin:3px 0}
+#modal .apStart{background:#075f59;color:white;border-radius:11px;width:100%;min-height:44px;padding:10px 12px;font-size:15px;font-weight:720;white-space:normal}
+.adaptive summary{font-size:14px;font-weight:680;padding:10px 0;cursor:pointer}
+.apInfo{border-top:1px solid #c4dfda}
+.apRound .apSub{display:block;color:#a4e9df;font-weight:700;margin-bottom:8px}
+.apRound .apHint{margin:0 0 10px}
+.apRound .pairSteps span{min-width:0}
+.apRound .pairChoice{white-space:normal;overflow-wrap:anywhere;min-width:0}
+#modal .apRound .pairFeedback p.apModel{color:#fff}
+.apResult{color:#122f3f;background:#e0f8ef;border-radius:13px;padding:14px}
+#modal .apResult p{margin:8px 0 12px;color:#1d4950}
 .recallDeck .recallCard{border:1px solid #d0c5f4;border-left:5px solid #6650aa;padding:14px;margin:10px 0;border-radius:14px;background:#f5f3ff;color:#202341}
 .recallLater summary{cursor:pointer;padding:10px 0;font-weight:650}
 .recallDeck .recallCard small{color:#4f428a;display:block;font-weight:650}.recallDeck .recallCard b{margin:6px 0;display:block}
@@ -1570,9 +1588,9 @@ function companion(){
  const tools=add(p,'div','','nodeButtons');
  if(!resting)button(tools,'Let Lumi rest',()=>{resting=true;remember();companion()},'chip');
  button(tools,'Clear Lumi’s memory',()=>{
-  tools.replaceChildren();add(tools,'p','Clear Lumi’s stars, retries, Signal Run progress and resume point? This also clears these records on connected devices when synced. Your saved trail, passport and revealed answers will stay.');
+  tools.replaceChildren();add(tools,'p','Clear Lumi’s stars, retries, private adaptive practice, Signal Run progress and resume point? This also clears these records on connected devices when synced. Your saved trail, passport and revealed answers will stay.');
   button(tools,'Keep my stars',companion,'chip');
-  button(tools,'Clear memory',()=>{solved.clear();again.clear();privateStages.clear();signalBook=readSignals();lastTopic='';lastPath=[];remember();companion()},'chip')
+  button(tools,'Clear memory',()=>{solved.clear();again.clear();privateStages.clear();practiceLog={};savePractice();signalBook=readSignals();lastTopic='';lastPath=[];remember();companion()},'chip')
  },'chip')
 }
 // For each guide question, supply the correct choice first, two distractors and a pair of clues.
@@ -3848,6 +3866,328 @@ function startFoundations(x,review=false){
  }
  ask(0)
 }
+// New application cases. Each row has a prompt, the key, two distractors and feedback.
+const transferCases={
+ fs00:["A library scans a book, checks the scanned ID, then stamps a loan if approved. The ID is unreadable. What must happen before checking again?","Rescan successfully","Stamp the loan","Issue a receipt","The check needs a readable ID."],
+ fs01:["A wallet has 12 credits. Spend 5, double the balance, then refund 2. What is stored?","16","11","18","The successive balances are 7, 14 and 16."],
+ fs02:["A fare is free below age 5, half price from 5 to 12 inclusive, otherwise full. Which fares apply at ages 5 and 13?","Half and full","Free and full","Half and half","Five enters the middle band. Thirteen exceeds its upper bound."],
+ fs03:["A counter starts at 1. Add 2 on every pass through range(1, 8, 2). Where does it finish?","9","7","11","The loop visits 1, 3, 5 and 7, adding 8 in total."],
+ fs04:["f(n) returns 1 when n ≤ 0. Otherwise it returns 2 + f(n − 2). What is f(5)?","7","5","6","The calls use 5, 3, 1 and −1. Three additions of 2 follow the base value 1."],
+ fs10:["Two depots have 13 and 9 crates. Move 4 from the first to the second, then dispatch half a dozen from the second. How many remain across both?","16","12","20","Only the six dispatched crates leave the system."],
+ fs11:["A culture of virtual creatures doubles three times. Four then leave, leaving 36. How many were there initially?","5","4","8","Undo the loss first. Halving 40 three times gives 5."],
+ fs12:["A starts at 3 and doubles twice before adding 1 once. B starts at 3 and adds 1 after each doubling. How much larger is B?","2","1","3","A reaches 13. B goes from 3 to 7 to 15."],
+ fs13:["A team keeps 5 of 68 tiles as spares. Each complete board needs 8 tiles. How many complete boards can it build?","7","8","6","There are 63 usable tiles. Seven boards take 56 and eight would need 64."],
+ fs14:["A display cycles through red, blue, green, gold. Position 1 is red. Which colour is at position 38?","Blue","Green","Gold","Nine complete cycles cover 36 positions. The second colour comes next."],
+ fs20:["Two sensors report −4 and 7. The target moves from 0 to 3. Which sensor is closer now and by how much?","7 by 3 units","−4 by 3 units","7 by 1 unit","The new distances are 7 and 4, a difference of 3."],
+ fs21:["A query at 12 uses its two nearest examples. From 3, 9, 14, 16, remove the nearest one. Which pair is used now?","9 and 16","3 and 9","14 and 16","Remove 14. The remaining distances are 9, 3 and 4."],
+ fs22:["In distance order the labels are A, B, B, A, A. What happens as an unweighted vote grows from 3 to 5 neighbours?","B changes to A","A changes to B","B stays ahead","B wins 2–1 at first. A then wins 3–2."],
+ fs23:["Actual labels are R, S, R, S. Predictions are S, S, R, R. One wrong label is corrected at position 4. Which positions now match?","2, 3, 4","1, 2, 3","2, 4","Positions 2 and 3 matched already. Position 1 still differs."],
+ fs24:["A classifier gets 8 of 10 right, then 3 of 5 right. What is its overall accuracy to the nearest percent?","73%","70%","75%","Add the counts before dividing. 11 of 15 is about 73.3%."],
+ fs30:["Packets arrive as 4 (E), 2 (O), 2 (O), 1 (C), 3 (D). Ignore duplicates. What do you reconstruct?","CODE","COODE","EOCD","Keep one payload per sequence number and read 1 to 4."],
+ fs31:["Packets run from 4 through 9. You receive 6, 4, 9, 6, 7, then a retransmission of 5. Which is still missing?","8","5 and 8","None","The distinct numbers are 4, 5, 6, 7 and 9."],
+ fs32:["A warning shows if speed > 50 OR battery < 10. At (50, 10), then (49, 9), what happens?","Off then on","On both times","Off both times","Neither equality triggers a strict comparison. The second battery reading does."],
+ fs33:["Entry requires a valid badge AND either a booking or a guest pass. Who enters?","Badge and guest pass only","Booking and guest pass only","Badge only","Both routes require a badge. The pass satisfies the second condition."],
+ fs34:["A kiosk counts visits per hour. Repeat visits count separately. What is the least information it must retain to produce hourly totals?","An hourly counter","A visitor ID and timestamp per visit","Only a daily counter","An hourly tally gives the required detail without identifying anyone."],
+ fs40:["A hall has 5 blocks of 8 rows with 6 seats per row. Two whole rows in one block are closed. How many seats are open?","228","180","238","There are 38 open rows, each with six seats."],
+ fs41:["A van has 9 seats including the driver. How many trips must one driver make to carry 33 passengers?","5","4","6","Four trips carry only 32 passengers because the driver needs a seat."],
+ fs42:["Choose exactly three distinct weights from 2, 4, 5, 8 kg to total 15 kg. Which weight is left out?","4 kg","5 kg","2 kg","All four total 19. Removing 4 leaves 2 + 5 + 8."],
+ fs43:["Route A takes 4 + 7 minutes. B takes 3 + 6 but has a 4-minute wait. C takes 8 + 4. Which wins?","A","B","C","Including waiting time, the totals are 11, 13 and 12."],
+ fs44:["The times are 3, 9, 10, 15, 21. Replace 3 with 18. How much does the median change?","Up by 5","Up by 3","No change","The new sorted list is 9, 10, 15, 18, 21. The middle moves from 10 to 15."],
+ fs50:["Most pupils use phones, but the pilot involved only laptop users. Which follow-up best estimates success across the school?","Randomly sample each device group in its school proportion","Recruit more laptop volunteers","Test only the fastest phone users","Represent the mix of devices and avoid selecting only high performers."],
+ fs51:["An input must contain exactly two decimal digits and represent 1 to 25 inclusive. Which pair both pass?","01 and 25","1 and 25","00 and 24","Both the text format and the numeric range must pass."],
+ fs52:["A system accepts integers from −2 through 4. Which set tests just inside and just outside both ends?","−3, −2, 4, 5","−2, −1, 3, 4","−3, 0, 4, 5","Use the boundary and its invalid neighbour at each end."],
+ fs53:["Valid ages run from 7 through 12. Code accepts age > 7 and age ≤ 13. Which two ages expose both errors?","7 and 13","6 and 12","8 and 13","Seven is rejected wrongly and thirteen is accepted wrongly."],
+ fs54:["In an earlier trial 8 of 10 finished unaided. In a later trial 15 of 20 did. How did the success rate change?","Down 5 percentage points","Up 7 percentage points","Up 5 percentage points","Compare 80% with 75%. The larger number of successes came from a larger group."],
+ fr060:["An ascending bubble pass starts with 8, 8, 3, 6. Swap only if the left value is larger. What is the list after two comparisons?","8, 3, 8, 6","3, 8, 8, 6","8, 8, 3, 6","The equal pair stays in place. The second 8 swaps with 3."],
+ fr061:["An ascending pass starts with 9, 2, 6, 4. Which pair is compared third?","9 and 4","6 and 4","2 and 6","Nine moves right twice, first past 2 and then past 6."],
+ fr062:["Run one ascending left-to-right bubble pass on 5, 1, 4, 2, 3. What remains?","1, 4, 2, 3, 5","1, 2, 3, 4, 5","1, 4, 2, 5, 3","Five moves all the way right. Four still precedes 2 and 3."],
+ fr050:["Binary search uses the lower middle index on 2, 5, 8, 9, 12, 15, 16, 20. Which two values are probed first for 16?","9 then 15","12 then 16","9 then 16","The initial middle is index 3. Indices 4 through 7 then give index 5."],
+ fr051:["Find 3 in 1, 3, 5, 7, 9, 11, 13. After the first probe, which indices remain and what is the next probe value? Start at index 0.","0 to 2, then 3","0 to 3, then 5","1 to 2, then 5","Seven is too large. The midpoint of indices 0 through 2 holds 3."],
+ fr052:["Search 1, 4, 9, 13 for 10 using the lower middle. Which probe sequence ends in absence?","4, 9, 13","4, 9","4, 13, 9, 13","After 9, index 3 is still possible. Testing 13 makes the interval empty."],
+ fr070:["A and B queue in order. Serve one, add C and D, then serve two. Who is served third overall?","C","B","D","The queue serves A, B and then C."],
+ fr071:["Push 2, push 7, pop, push 4, push 6, pop. What are the top and bottom now?","4 above 2","6 above 4","2 above 4","The pops remove 7 and 6. The surviving push of 4 came after 2."],
+ fr072:["A queue starts P, Q, R from the front. Move the first item to the back twice, then add S. What is the order?","R, P, Q, S","Q, R, P, S","S, R, P, Q","The two moves put P then Q at the back before S joins."],
+ fr100:["B2 contains the number of packs, C2 the price per pack and D2 a discount on the entire order. Which formula gives the total?","=B2*C2-D2","=B2*(C2-D2)","=B2+C2-D2","Multiply before subtracting the single discount."],
+ fr101:["Copy =B3+D4 from E5 to G8. What does it become?","=D6+F7","=D5+F6","=B6+D7","Move both references two columns right and three rows down."],
+ fr102:["Copy =$B4*C$2 from D4 to F7. What appears?","=$B7*E$2","=$D7*E$5","=$B4*C$2","Column B and row 2 stay fixed. The other row and column move."],
+ fr200:["Scores are 6, 7, 9, 10. Which survive WHERE score >= 7 AND score < 10?","7 and 9","7, 9 and 10","9 only","The lower limit is inclusive and the upper one is exclusive."],
+ fr201:["Apply WHERE (pier = 1 OR pier = 3) AND seats >= 5. Rows are A (1, 4), B (3, 5), C (2, 9). Which survive?","B only","A and B","B and C","A fails capacity and C fails the pier condition."],
+ fr202:["Rows are A (2, 7), B (1, 6), C (2, 4), D (2, 9) for pier and seats. At pier 2, which two IDs come first by seats DESC?","D, A","C, A","D, B","Filter out B and order the remaining seat counts 9, 7, 4."],
+ fr210:["A browser requests a timetable, times out, then receives a response to its retry. What can the timeout alone tell us?","No reply arrived in time","The server never received the request","The timetable was empty","A late or lost response is possible even if the first request reached the server."],
+ fr211:["Keep the path and route in /bus?route=8&stop=2 but request stop 5. Which target works?","/bus?route=8&stop=5","/bus/5?route=8","/bus?route=5&stop=2","Change only the value of stop in the query."],
+ fr212:["Two signed-in tablets edit an offline draft. A uploads its changes. B has not synced. What can B still show?","Its own local version","Only A’s latest edits","A guaranteed merge","A remote update need not replace B’s local state until it connects and reconciles."],
+ fr120:["An AI claims a museum opens today. An old brochure agrees, but today is a holiday. What evidence is most relevant?","The museum’s dated holiday notice","A second AI repeating the claim","Last year’s usual hours","Check the original source for an exception on this exact date."],
+ fr121:["A model was trained on photos from 12 gardens. You need to know how it works at new gardens. Which test is strongest?","Labelled photos from other representative gardens","Cropped copies of training photos","New frames of the same training scenes","Hold out entire gardens to test whether the model transfers to new settings."],
+ fr122:["A test has 8 actual positives. The system flags 7 cases, 2 of which are false alarms. How many positives were missed?","3","1","5","Five flagged cases are true positives. Eight minus five leaves three missed."],
+ fr150:["A browser has a valid cached address and an open connection to the server. It needs fresh page content. Which step is still needed?","Send a request for the page","Repeat DNS to retrieve the page","Open a second connection first","The existing connection can carry the request. DNS supplies addresses, not page content."],
+ fr191:["A background upload fails while focus stays in a form. Which design helps both sighted and screen-reader users without moving focus?","Visible error text announced as a status update","A flashing red border only","An icon with a tooltip on hover only","Readable text and a live status announcement communicate the change without requiring a pointer."]
+};
+// A fresh retrieval prompt after worked practice.
+const recallCases={
+ fs00:["You must crop a photo before printing it. Which sequence can work?","Take, crop, print","Crop, take, print","Take, print, crop","Cropping requires a photo and must precede printing."],
+ fs01:["Store 8 in x, then replace x with x + 6. What is x now?","14","8","6","The new value replaces 8."],
+ fs02:["A ride admits heights of at least 120 cm. Who qualifies?","120 cm and 121 cm","Only 121 cm out of the two","Neither 120 nor 121 cm","At least includes the threshold."],
+ fs03:["How many times does a loop over range(3, 9) run?","6","7","9","It visits 3 through 8."],
+ fs04:["A function calls itself with n − 2 until n = 0. Starting at 6, what is the last nonzero input?","2","1","4","The inputs are 6, 4, 2 and 0."],
+ fs10:["A shelf has 18 books and a cart has 6. Move half the books on the shelf to the cart. How many books altogether?","24","15","33","A transfer changes the locations only."],
+ fs11:["Two doublings turn 7 into what number?","28","21","14","Seven doubles to 14, then to 28."],
+ fs12:["Start at 6. Add 2 once before doubling twice. What is the result?","32","26","28","Begin with 8 and double to 16 and then 32."],
+ fs13:["How many complete teams of 6 can be formed from 29 players?","4","5","6","Five full teams need 30 players."],
+ fs14:["A robot takes strides of 7 squares. How many squares are left after as many whole strides as possible along 31 squares?","3","4","2","Four strides cover 28 squares."],
+ fs20:["How far apart are −3 and 4 on a number line?","7","1","−7","Travel three units to zero, then four more."],
+ fs21:["Which two numbers are nearest to 20 among 14, 17, 21 and 28?","17 and 21","14 and 17","21 and 28","The two smallest distances are 1 and 3."],
+ fs22:["Five equally weighted votes are P, Q, Q, P, Q. What wins?","Q by one vote","P by one vote","A tie","Three votes beat two."],
+ fs23:["Predictions are 1, 0, 1. The actual labels are 0, 0, 1. Which positions match?","2 and 3","1 and 2","1 and 3","Only the first comparison differs."],
+ fs24:["A system makes 4 errors in 20 predictions. What is its accuracy?","80%","20%","75%","Sixteen correct divided by 20 gives 0.8."],
+ fs30:["Sequence numbers are 3 (P), 1 (M), 2 (A). What was sent?","MAP","PMA","AMP","Read in increasing sequence order."],
+ fs31:["You expect packets 0 through 4. You receive 1, 0, 4, 2. Which is missing?","3","5","0","The final expected index is 4."],
+ fs32:["An alarm needs heat OR smoke. Both are detected. Does it sound?","Yes","No","Only if one stops","Inclusive OR allows both."],
+ fs33:["A discount needs membership AND a purchase above $20. A member spends exactly $20. Does it apply?","No","Yes","Only for a new member","Exactly $20 is not above $20."],
+ fs34:["A survey needs only the number of cyclists. Which is enough?","A tally of cyclists","A list of home addresses","A list of bicycle colours without counts","A tally answers the question directly."],
+ fs40:["There are 9 trays of 12 eggs. How many eggs?","108","21","96","Nine groups of 12 give 108."],
+ fs41:["Each coach holds 30. How many coaches carry exactly 90 passengers?","3","4","2","Three coaches fit everyone without any remainder."],
+ fs42:["Cards numbered 2, 6 and 9 can each be used once. Which pair makes 11?","2 and 9","6 and 6","2 and 6","Two plus nine is eleven."],
+ fs43:["A route costs 3 + 4 + 1. Another costs 6 + 3. Which is cheaper?","First by 1","Second by 1","Equal","The totals are 8 and 9."],
+ fs44:["What is the median of 14, 5, 8, 2, 9?","8","9","5","The ordered list is 2, 5, 8, 9, 14."],
+ fs50:["A game is for all year groups. Only the oldest pupils tried it. Who is missing?","Younger pupils","Only teachers","The oldest pupils","Each intended age group needs representation."],
+ fs51:["A count must be a whole number between 0 and 9 inclusive. Which passes?","0","2.5","10","Zero is a valid endpoint."],
+ fs52:["Allowed values are integers below 15. Which pair crosses the upper limit?","14 and 15","13 and 14","15 and 16","Fourteen passes and fifteen fails."],
+ fs53:["A freezer should trigger at or below −5. The code uses < −5. Which value exposes the mistake?","−5","−6","0","Only equality differs between these two tests."],
+ fs54:["Unaided completions rise from 6 of 12 to 9 of 12. What happens to the rate?","50% to 75%","60% to 90%","50% to 65%","Six twelfths is half. Nine twelfths is three quarters."],
+ fr060:["An ascending bubble pass starts with 4, 9, 1. What happens at the first comparison?","Keep 4 and 9 in place","Swap 4 and 9","Swap 4 and 1","Four and nine are adjacent and already ordered."],
+ fr061:["Start an ascending pass with 8, 3, 7. Which pair is compared after the first swap?","8 and 7","3 and 7","3 and 8","Eight moves to the middle before the next comparison."],
+ fr062:["Make one ascending left-to-right pass on 3, 2, 1, 4. What remains?","2, 1, 3, 4","1, 2, 3, 4","2, 3, 1, 4","Three passes 2 and 1 but stays before 4."],
+ fr050:["Binary search in 4, 7, 8, 11, 19. Which value is tested first?","8","7","11","Two values lie on each side of 8."],
+ fr051:["Find 4 in 2, 4, 6, 8, 10, 12, 14. Which value is tested after 8?","4","6","12","Four is the middle of the remaining lower half."],
+ fr052:["The inclusive lower and upper search indices are both 4. What next?","Test index 4","Stop with no match","Test index 3","One candidate remains until the lower bound exceeds the upper bound."],
+ fr070:["L joins a queue before M and N. Who is served first?","L","M","N","The earliest arrival is served first."],
+ fr071:["Push P and then Q onto an empty stack. Pop once. What remains?","P","Q","Nothing","The latest push is removed."],
+ fr072:["A queue starts with J, K. Add L then remove one. What remains from front to back?","K, L","J, K","L, K","J leaves and L stays behind K."],
+ fr100:["D5 is hours worked and E5 the hourly rate. Which formula gives pay?","=D5*E5","=D5+E5","=E5/D5","Pay is hours multiplied by rate."],
+ fr101:["Move a copy of =A1+B2 one column right. What is the new formula?","=B1+C2","=A2+B3","=A1+B2","Both column references shift right."],
+ fr102:["Which reference fixes the column but allows the row to move?","$C4","C$4","$C$4","The dollar sign fixes the part it precedes."],
+ fr200:["Which integers among 2, 3 and 4 pass WHERE n > 2?","3 and 4","2 and 3","All three","Strictly greater excludes 2."],
+ fr201:["Apply WHERE zone = 4 AND cost < 9. Which row passes?","Zone 4, cost 8","Zone 4, cost 9","Zone 3, cost 8","Both comparisons must be true."],
+ fr202:["Sort the numeric scores 8, 21 and 4 in descending order.","21, 8, 4","4, 8, 21","8, 4, 21","Descending places the largest number first."],
+ fr210:["A phone requests the latest score. Which message carries the server’s reply?","HTTP response","HTTP request","DNS query","The response returns the requested content."],
+ fr211:["What is the path in /clubs/list?day=1?","/clubs/list","day=1","/clubs/list?day=1","The query starts after the question mark."],
+ fr212:["Where should a class save a shared poll tally for different devices to read?","A shared server","One browser’s local storage only","One laptop’s clipboard","The devices need a common data source."],
+ fr120:["An AI gives a quote from a report. What best checks the wording?","Read the original report","Ask for a confidence score","Check the length of the reply","Compare the claim directly with the cited text."],
+ fr121:["Which images best test performance on new examples?","Unseen labelled images from the intended setting","Repeated training images","Only examples already handled correctly","The evaluation needs fresh representative examples."],
+ fr122:["Six items are faulty and a detector finds four of them. How many faulty items were missed?","2","4","6","Subtract the four found from the six actual faults."],
+ fr150:["A new hostname needs an IP address. Which service can supply it?","DNS","A spreadsheet","A screen reader","DNS can map a hostname to an address."],
+ fr191:["A form marks missing fields only in red. What improves access?","Add text naming each missing field","Use a darker red only","Make red flash","Text communicates errors without relying on colour."]
+};
+// Formal checks stay on their original schedule. Only the optional practice
+// between them adapts. Keep private practice out of passports and class data.
+const practiceKey='atlas-adaptive-v1';
+let practiceLog={},practiceTemporary=false;
+function loadPractice(){
+ try{
+  const data=JSON.parse(localStorage.getItem(practiceKey));
+  practiceLog=data&&typeof data==='object'&&!Array.isArray(data)?data:{}
+ }catch{practiceLog={};practiceTemporary=true}
+}
+loadPractice();
+addEventListener('storage',e=>{
+ if(e.key===practiceKey||e.key===null){loadPractice();updateTaskLinks()}
+});
+function savePractice(){
+ try{
+  if(Object.keys(practiceLog).length)localStorage.setItem(practiceKey,JSON.stringify(practiceLog));
+  else localStorage.removeItem(practiceKey);
+  practiceTemporary=false
+ }catch{practiceTemporary=true}
+}
+// A local cache key, never an access credential. No seat, class code, assignment
+// token, question text or answer is written to the practice log.
+function practiceScope(tokens){
+ const s=syncSession;
+ const key=JSON.stringify([s?.id,s?.room?.code,s?.room?.row?.seat,[...tokens].sort()]);
+ let a=5381,b=17;
+ for(const c of key){a=Math.imul(a,33)^c.charCodeAt(0);b=Math.imul(b,65599)+c.charCodeAt(0)|0}
+ return (a>>>0).toString(36)+'-'+(b>>>0).toString(36)
+}
+function practiceSources(items){
+ const sources=new Map();
+ function source(code){
+  if(!sources.has(code))sources.set(code,{days:new Map(),tokens:new Set(),check:Infinity,focus:[]});
+  return sources.get(code)
+ }
+ function collect(x){
+  // A realm samples different stages. Attribute each attempt to its own skill.
+  const codeAt=step=>x.realm>=0?'fs'+x.realm+[1,3,4,4,4][step-1]:togetherCode(x);
+  for(const round of x.rounds){
+   const s=source(codeAt(round.step));
+   s.tokens.add(x.token);
+   for(const d of round.misses)s.days.set(d,-1);
+   if(round.pass&&!s.days.has(round.pass))s.days.set(round.pass,1)
+  }
+  const cur=source(codeAt(x.step));
+  cur.tokens.add(x.token);
+  if(x.due)cur.check=Math.min(cur.check,x.due);
+  const scores=x.path?.scores||x.probes;
+  if(scores)cur.focus=prerequisiteMap[codeAt(x.step)].filter((_,j)=>scores[j]<2);
+ }
+ for(const x of items){
+  if(x.original)collect(x.original);
+  collect(x)
+ }
+ return sources
+}
+function practiceState(code,s,today){
+ const scope=practiceScope(s?.tokens||[]),entry=practiceLog[code],check=s?.check??Infinity;
+ const ids=prerequisiteMap[code];
+ const log=entry?.scope===scope&&Array.isArray(entry.log)?entry.log.filter(e=>
+  Number.isInteger(e?.day)&&e.day>0&&e.day<=today&&[-1,0,1].includes(e.score)&&
+  typeof e.round==='boolean'&&Array.isArray(e.focus)&&e.focus.every(id=>ids.includes(id))
+ ).slice(-10):[];
+ const days=new Map(s?.days);
+ for(const e of log){
+  // A private correction never converts a missed check into a pass.
+  if(!days.has(e.day)||e.score<days.get(e.day))days.set(e.day,e.score)
+ }
+ const dates=[...days.keys()].filter(d=>d<=today).sort((a,b)=>b-a);
+ const last=dates[0],recent=log.find(e=>e.day===last),miss=days.get(last)===-1;
+ let streak=0;
+ for(const d of dates){if(days.get(d)!==1)break;streak++}
+ // Completing the scaffold advances to unaided recall, never to a recorded pass.
+ const guided=recent?.round&&recent.score===0;
+ const level=miss&&!guided?'rebuild':streak>=2?'transfer':'recall';
+ const focus=level==='rebuild'?(recent?.focus.length?recent.focus:s?.focus.length?s.focus:ids):[];
+ const due=last===undefined?null:last+(level==='rebuild'&&!recent?.round?0:[1,3,7,14,30][Math.min(streak,4)]);
+ const wait=check<=today||check<=due||(level!=='rebuild'&&check===due+1);
+ const reason=level==='rebuild'?'You needed help. Start with '+focus.map(id=>foundationBank[id][0].toLowerCase()).join(' and ')+'.':
+  guided||!streak?'You practised with support. Try the skill without clues.':
+  streak===1?'One independent result. Try again after a short gap.':
+  'Independent on '+streak+' separate days in recent practice and checks. Apply the skill in a new situation.';
+ return {code,scope,log,last,level,focus,streak,reason,check,due,wait,ready:!!due&&!wait&&due<=today}
+}
+function practicePlan(items=myRecall(),today=recallToday()){
+ if(resting)return [];
+ const sources=practiceSources(items),out=[];
+ for(const code of new Set([...sources.keys(),...Object.keys(practiceLog)])){
+  if(!Object.hasOwn(transferCases,code))continue;
+  const x=practiceState(code,sources.get(code),today);
+  if(x.due&&!x.wait)out.push(x)
+ }
+ return out.sort((a,b)=>Number(b.ready)-Number(a.ready)||Number(b.level==='rebuild'&&b.ready)-Number(a.level==='rebuild'&&a.ready)||a.due-b.due||a.code.localeCompare(b.code))
+}
+function savePracticeResult(x,score,focus=[],round=true){
+ if(resting)return;
+ const day=recallToday(),s=practiceSources(myRecall()).get(x.code),current=practiceState(x.code,s,day);
+ if(current.scope!==x.scope||current.check<=day||round&&(!current.ready||current.level!==x.level||current.last!==x.last))return;
+ const log=current.log.filter(e=>e.day!==day);
+ const earlier=current.log.find(e=>e.day===day);
+ if(!round&&earlier&&(score>=earlier.score||earlier.round))return;
+ log.push({day,score,focus,round});
+ practiceLog[x.code]={scope:x.scope,log:log.slice(-10)};savePractice();
+ return practiceState(x.code,s,day)
+}
+function practiceSignal(key,j,clean){
+ if(resting)return;
+ const code=togetherCode(decodeFollow(followCode({key,j,kind:'retry'})));
+ const x=practiceState(code,practiceSources(myRecall()).get(code),recallToday());
+ if(clean&&x.due&&!x.ready)return;
+ savePracticeResult(x,clean?1:-1,[],false)
+}
+const practiceNames={rebuild:'Rebuild',recall:'Recall',transfer:'Apply'};
+function practiceCards(host,plan){
+ if(!plan.length)return;
+ const section=add(host,'section','','adaptive');
+ const ready=plan.filter(x=>x.ready),next=plan.filter(x=>!x.ready);
+ add(section,'h3','Your adaptive pathway');
+ add(section,'p',ready.length?ready.length+' ready for practice · Start with one skill.':'Next practice · '+recallDate(next[0].due)+' SGT','apCount');
+ const back=host.classList.contains('myTasks')?myTasks:myRevision;
+ function card(parent,x){
+  const row=add(parent,'article','','apSkill');row.dataset.skill=x.code;row.dataset.level=x.level;
+  add(row,'small',practiceNames[x.level]+'  ·  '+(x.ready?'Ready now':recallDate(x.due)+' SGT'));
+  add(row,'b',togetherCases[x.code][0]);
+  add(row,'p',x.reason);
+  if(x.ready)button(row,x.level==='rebuild'?'Practise foundations →':x.level==='recall'?'Try from memory →':'Try a challenge →',()=>practiseSkill(x,back),'apStart')
+ }
+ for(const x of ready.slice(0,3))card(section,x);
+ if(plan.length>3||next.length){
+  const more=add(section,'details','','apMore');
+  add(more,'summary',[ready.length>3?(ready.length-3)+' more ready':'',next.length?next.length+' upcoming':''].filter(Boolean).join(' · '));
+  for(const x of [...ready.slice(3),...next])card(more,x)
+ }
+ const note=add(section,'details','','apInfo');
+ add(note,'summary','How your plan changes');
+ add(note,'p','Hints and mistakes bring back the foundations. On separate days, independent results move practice to 3, 7, 14 or 30 days later. A guided round brings the skill back the next day. Scheduled memory checks take priority.');
+ add(note,'p','Practice results stay in this browser. They do not earn badges or change teacher results. Clear Lumi’s memory to erase private rounds. Shared checks can still suggest practice.');
+ if(practiceTemporary)add(section,'p','Browser storage unavailable. Private rounds last for this tab only.')
+}
+
+function practiseSkill(x,back){
+ const {code,level}=x,[title,example,model,...target]=togetherCases[code];
+ const host=panel(title,'My revision  /  '+practiceNames[level]);
+ focusClassTitle();
+ const box=add(host,'section','','together apRound');
+ const steps=x.focus.map(id=>({id,title:foundationBank[id][0],question:foundationBank[id][4]}));
+ const repeat=x.streak%2===1&&x.log.at(-1)?.round;
+ const core=level==='rebuild'||repeat?target:recallCases[code];
+ steps.push({title:'Try the skill',question:core});
+ if(level==='transfer')steps.push({title:'Apply it',question:transferCases[code]});
+ const bar=add(box,'div','','pairSteps');
+ const labels=steps.map((s,i)=>add(bar,'span',(i+1)+' · '+(s.id?'Foundation':s.title)));
+ const card=add(box,'div','','pairCard');
+ add(box,'small','Private practice · Only completed rounds adjust your plan. Your teacher’s checks stay separate.','pairNote');
+ const leave=button(box,'← Leave practice',back,'revReturn pairBack');
+ const gaps=[];
+ let helped=false;
+ function ask(i){
+  const {id,title,question}=steps[i],[prompt,answer,b,c,why]=question;
+  card.replaceChildren();
+  labels.forEach((el,j)=>j===i?el.setAttribute('aria-current','step'):el.removeAttribute('aria-current'));
+  if(id)add(card,'small',title,'apSub');
+  const heading=add(card,'h3',prompt);heading.tabIndex=-1;
+  const worked=add(card,'div',example+' '+model,'pairReason');
+  worked.hidden=!!id||level!=='rebuild';
+  const help=button(card,'Show a worked example',()=>{helped=true;worked.hidden=false;help.hidden=true;buttons[0].focus()},'pairLink apHint');
+  help.hidden=!!id||level==='rebuild';
+  if(!worked.hidden)card.prepend(worked);
+  const options=add(card,'div','','pairOptions');
+  const feedback=add(card,'div','','pairFeedback');feedback.setAttribute('role','status');
+  const acts=add(card,'div','','pairActions');
+  const choices=[answer,b,c];
+  for(let j=2;j>0;j--){const k=Math.floor(Math.random()*(j+1));[choices[j],choices[k]]=[choices[k],choices[j]]}
+  const buttons=choices.map((value,j)=>{
+   const el=button(options,'',()=>check(el,value),'pairChoice');
+   add(el,'span','ABC'[j]);add(el,'b',value);return el
+  });
+  heading.focus();$('modal').scrollTop=0;
+  function check(el,value){
+   const ok=value===answer;
+   for(const [j,node] of buttons.entries()){
+    node.disabled=true;
+    if(choices[j]===answer)node.dataset.mark='right'
+   }
+   help.hidden=true;
+   if(!ok){el.dataset.mark='miss';if(id)gaps.push(id);helped=true}
+   feedback.dataset.done=ok?'yes':'no';
+   add(feedback,'b',ok?'Correct. ':'Answer · '+answer+'. ');
+   add(feedback,'span',why);
+   if(!ok&&id)add(feedback,'p',foundationBank[id][1],'apModel');
+   if(i+1<steps.length){
+    button(acts,'Continue →',()=>ask(i+1),'pairGo apNext').focus();return
+   }
+   leave.hidden=true;
+   const result=savePracticeResult(x,helped?-1:level==='rebuild'?0:1,gaps);
+   const summary=add(card,'div','','apResult');
+   if(!result)add(summary,'p','Your plan has changed. Reopen it for the latest practice.');
+   else{
+    add(summary,'b',helped?'Review the reasoning above.':level==='rebuild'?'Ready to try without the example.':'Solved without help.');
+    add(summary,'p',result.wait?'Your scheduled memory check comes first on '+recallDate(result.check)+' SGT.':
+     practiceNames[result.level]+' · '+recallDate(result.due)+' SGT. '+result.reason);
+    if(practiceTemporary)add(summary,'small','Progress will last for this tab only.')
+   }
+   button(summary,'Back to my plan →',back,'pairGo apBack').focus()
+  }
+ }
+ ask(0)
+}
+
 function recallCards(host,items=myRecall()){
  if(!items.length)return;
  const section=add(host,'section','','assignedRevision recallDeck');
@@ -3887,8 +4227,9 @@ function myFollowups(s=syncSession){
  if(!s?.room?.row)return [];
  return followList(s.work,s.stageHistory)
 }
-function followCards(host){
+function followCards(host,practice){
  recallCards(host);
+ practiceCards(host,practice);
  const items=myFollowups();
  if(!items.length)return;
  const section=add(host,'section','','assignedRevision');
@@ -4006,8 +4347,8 @@ function studentRevision(){
  return revisionPlan(records,missions,Date.now())
 }
 function revisionLink(p,cls='chip'){
- const plan=studentRevision();
- return button(p,'My revision'+(plan.length?' · '+lookup[plan[0].key][2]:'')+' →',myRevision,cls+' revisionLink')
+ const plan=studentRevision(),ready=practicePlan().filter(x=>x.ready).length;
+ return button(p,'My revision'+(ready?' · '+ready+' ready':plan.length?' · '+lookup[plan[0].key][2]:'')+' →',myRevision,cls+' revisionLink')
 }
 function myRevision(){
  const p=panel('My revision','ComputingSG  /  Lumi');pinRoute('revision');focusClassTitle();
@@ -4022,19 +4363,19 @@ function tryFollowup(item){
  travelToMission(i,()=>i?expedition(i,j,1):rescue(false,readDrill(revisionPath(i,j))))
 }
 function renderRevision(box){
- const assigned=myFollowups(),plan=studentRevision().filter(o=>!assigned.some(v=>followCode(o)===v.code)),id=JSON.stringify([myRecall(),assigned,plan,plan.map(x=>x.stage&&!!myTask(x.stage[0])),resting,!!syncSession?.workError,!!syncSession?.backend.identity&&syncSession.room===undefined]);
+ const practice=practicePlan(),assigned=myFollowups(),plan=studentRevision().filter(o=>!assigned.some(v=>followCode(o)===v.code)),id=JSON.stringify([myRecall(),practice,assigned,plan,plan.map(x=>x.stage&&!!myTask(x.stage[0])),resting,!!syncSession?.workError,!!syncSession?.backend.identity&&syncSession.room===undefined]);
  if(box.dataset.plan===id)return;
- box.dataset.plan=id;box.replaceChildren();followCards(box);
+ box.dataset.plan=id;box.replaceChildren();followCards(box,practice);
  if(resting){
   add(box,'p','Lumi is resting. Wake Lumi to use your progress for revision suggestions.');
   button(box,'Meet Lumi',companion,'chip');return
  }
  if(syncSession?.workError)add(box,'p','Class updates unavailable. Showing the latest progress on this device.','syncError');
  if(!plan.length){
-  if(assigned.length||myRecall().length)return;
+  if(assigned.length||myRecall().length||practice.length)return;
   const title=syncSession?.backend.identity&&syncSession.room===undefined?'Checking for shared missions…':'No retries or reviews due right now.';
   add(box,'p',title,'message');
-  add(box,'p','Try a checkpoint. If you use a hint or miss a check, Lumi will suggest what to practise here.');
+  add(box,'p','Try a checkpoint to start your adaptive pathway. Lumi adjusts the difficulty and timing as you practise.');
   button(box,'Explore Signal Run →',signalHub,'askPrompt');return
  }
  add(box,'p','Pick one skill. Try the follow-up without a hint, then explain your method aloud.','revIntro');
@@ -4097,7 +4438,8 @@ function myTasks(){
 function renderTasks(box){
  const s=syncSession,order=taskList(),active=document.activeElement?.dataset?.mission;
  // Background sync must not steal focus, close details or interrupt a tap.
- const view=JSON.stringify([s?.room?.code,s?.room?.row?.seat,s?.work,s?.workError,myFollowups(),myRecall(),
+ const practice=practicePlan();
+ const view=JSON.stringify([practice,s?.room?.code,s?.room?.row?.seat,s?.work,s?.workError,myFollowups(),myRecall(),
   order.map(i=>[i,taskDone(i),journeyCount(i)]),journey,rescueLevel,[...again],signalBook,studentRevision(),recallToday(),!!s?.events?.size]);
  if(s?.room?.row&&box.taskView===view)return;
  box.taskView=view;
@@ -4108,7 +4450,7 @@ function renderTasks(box){
   return
  }
  add(box,'p','Seat '+s.room.row.seat+' · '+order.filter(taskDone).length+' of '+order.length+' missions complete','message');
- followCards(box);
+ followCards(box,practice);
  if(!order.length&&!myFollowups().length)add(box,'p',s.work?'No missions assigned yet.':'Checking for missions…');
  if(s.workError)add(box,'p','Could not refresh assignments. Check your connection and try again.','syncError');
  if(order.length)add(box,'p','Earn the mission badge to complete each assignment. Previous badges count. Opening an assigned mission shares which stages you solve, retry or request hints for in this tab. Unassigned practice and your answers stay private.','taskInfo');
@@ -6205,7 +6547,8 @@ function signalBoard(k,j,i,path,inClass,follow=null){
  function support(){
   follow?.help();
   if(!follow&&!resting&&!helped){
-   Object.assign(r,markSignal(r,j,false,Date.now()));remember();labels();saved.textContent=signalStatus()
+   practiceSignal(k,j,false);
+    Object.assign(r,markSignal(r,j,false,Date.now()));remember();labels();saved.textContent=signalStatus()
   }
   helped=true
  }
@@ -6231,7 +6574,10 @@ function signalBoard(k,j,i,path,inClass,follow=null){
    if(helped){
     r.bits|=1<<j;
     if(r.turn===turn)r.turn=(turn+1)%3000
-   }else Object.assign(r,markSignal(r,j,true,now));
+   }else{
+    if(!(r.bits&(1<<j))||due||r.retry&(1<<j))practiceSignal(k,j,true);
+    Object.assign(r,markSignal(r,j,true,now))
+   }
    remember();saved.textContent=signalStatus()
   }
   state.won=true;state.beat=performance.now();state.done|=1<<j;labels();cheer();
