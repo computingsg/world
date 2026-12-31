@@ -11,6 +11,60 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_reef_radar(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const mailKey='):page.index('let mailCamera=')]
+        worker=(p.ROOT/'orchid-worker.js').read_text(encoding='utf8')
+        runner=worker.split('const orchidRunner=String.raw`',1)[1].split('`;',1)[0]
+        # Enumerate every distribution of zero to four climbs across four columns.
+        build=model+"""
+const maps=[];
+for(let a=0;a<=4;a++)for(let b=0;b<=4-a;b++)
+ for(let c=0;c<=4-a-b;c++)for(let d=0;d<=4-a-b-c;d++)
+  maps.push(radarMap([a,b,c,d]));
+console.log(JSON.stringify([radarStarter,crossings.radar.maps,maps]));
+"""
+        starter,initial,maps=json.loads(subprocess.check_output(['node'],input=build.encode()))
+        self.assertEqual(len(maps),70)
+        def run(source,charts):
+            scope={'_level':8,'_student':source,'_practice':json.dumps({'maps':charts})}
+            exec(runner,scope)
+            return json.loads(scope['_result'])['rows']
+        good=starter.replace('for step in range(4):','while not docked():')
+        good=good.replace('        if clear_right():','        print(clear_right(), docked())\n        if clear_right():')
+        cases=[]
+        for i in range(0,len(maps),5):
+            charts=maps[i:i+5]
+            cases.append([charts,run(good,charts)])
+        data=[cases,run(starter,initial),run('def pilot():\n    for i in range(8): right()',initial),
+              run('def pilot():\n    pass',initial)]
+        script=model+'const [cases,starter,blocked,empty]='+json.dumps(data)+';'+"""
+const assert=require('node:assert/strict'),base=crossings.radar.maps;
+assert.deepEqual(tideResults(starter,base).map(t=>t.passed),[true,false,false,false,false]);
+assert.equal(tideResults(blocked,base)[1].frames.at(-1).error,'rock');
+assert.equal(tideResults(blocked,base)[0].frames.at(-1).error,'edge');
+assert(tideResults(empty,base).every(t=>t.error.includes('pilot')));
+for(const [maps,rows] of cases){
+ for(const [j,t] of tideResults(rows,maps).entries()){
+  const r=maps[j];let pos=r.start;
+  assert(t.passed);
+  assert.equal(t.frames.length,4+r.rocks.length);
+  const readings=t.frames.map(f=>{
+   const sensor=radarScan(r,pos);
+   pos=f.pos;
+   return (sensor.clear?'True':'False')+' '+(sensor.docked?'True':'False')
+  });
+  assert.equal(t.output,readings.join('\\n'));
+  assert(radarScan(r,pos).docked);
+ }
+}
+for(const [i,r] of shuffleRadar(base).entries()){
+ assert.equal(r.end,base[i].end);
+ if(i)assert.notDeepEqual(r.rocks,base[i].rocks)
+}
+"""
+        subprocess.run(['node'],input=script.encode('utf8'),check=True)
+
     def test_changing_tides(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         model=page[page.index('const mailKey='):page.index('let mailCamera=')]
@@ -33,7 +87,7 @@ class PublicChecks(unittest.TestCase):
                run('def deliver(gap):\n    print(1//(gap-2))\n    right()')]
         script=model+'const data='+json.dumps(tests)+';'+"""
 const assert=require('node:assert/strict');
-const [start,good,empty,fail]=data.map(tideResults);
+const [start,good,empty,fail]=data.map(rows=>tideResults(rows));
 assert.deepEqual(start.map(t=>t.passed),[false,true,true,false,false]);
 assert.equal(start[0].frames.at(-1).error,'rock');
 assert.equal(start[0].frames.at(-1).line,5);

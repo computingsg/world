@@ -49,6 +49,14 @@ Before pressing **Test all**, predict which crossings will work. The first misse
 
 Try the voice commands “changing tides”, “test all”, “map two”, “step” and “hint”. The Tide pilot badge is saved separately from Night Mail. Your draft stays in memory until you reload or leave the page.
 
+#### [Reef Radar](https://computing.sg/world/#reef-radar)
+
+Taro’s boat has two sensors. `clear_right()` tells you whether the square to the right is open. `docked()` tells you whether you have reached the green dock. Write one `pilot()` function using `right()` and `up()` to collect the star and dock on all five maps.
+
+Predict what happens on map 2 after four moves. Press **Test all**, then **Rewind** and **Step**. Watch the sensor readings after each move. What should tell the loop to stop? **New reefs** keeps your code and changes maps 2–5. Map 1 stays straight for comparison.
+
+Try “reef radar”, “map two”, “step”, “hint”, “test all” or “new reefs” in Voice controls. The Reef navigator badge stays in this browser. Reloading restores the original maps and starter code.
+
 ### [Six realm missions](https://computing.sg/world/#missions)
 
 Choose **Missions** from the Parcel Moon or the passport. Each guide has a five-stage mission. Select **Mission** in the other realms to start or resume that guide’s journey. The original shorter activities are available under **Quick challenge**. The Parcel Moon still has its **Rescue** shortcut.

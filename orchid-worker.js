@@ -4,8 +4,16 @@ import json
 
 def _check(source, level, inputs):
     custom = level==5
-    mail = level in (6,7)
-    if level==7:
+    radar = level==8
+    mail = level in (6,7,8)
+    if radar:
+        name, arity = 'pilot', 0
+        tools = ('right','up','clear_right','docked')
+        cases = inputs['maps']
+        if len(cases)!=5 or any(m['start']!=40 or m['end'] not in (4,14,24,34,44)
+                                or len(m['rocks'])>25 for m in cases):
+            raise ValueError('Unknown channel.')
+    elif level==7:
         name, arity = 'deliver', 1
         tools = ('up','right','down','left')
         cases = [(gap,) for gap in range(1,6)]
@@ -100,13 +108,27 @@ def _check(source, level, inputs):
     def test(values):
         output, signals, calls = [], [], []
         moves = []
+        if radar:
+            pos, dock, rocks = values['start'], values['end'], set(values['rocks'])
+            def clear_right():
+                return pos%10<4 and pos+1 not in rocks
+            def docked():
+                return pos==dock
+            class Collision(Exception):
+                pass
         def command(direction):
             # Record the calling line in the student's editor for playback.
             import sys
             def send():
+                nonlocal pos
                 if len(moves)>=13:
                     raise ValueError('Too many moves. Check when your loop stops.')
                 moves.append([direction, sys._getframe(1).f_lineno])
+                if radar:
+                    target = pos + (1 if direction=='R' else -10)
+                    if target<0 or target%10>4 or target in rocks:
+                        raise Collision()
+                    pos = target
             return send
         def record(*items):
             if len(output)<8:
@@ -118,7 +140,9 @@ def _check(source, level, inputs):
                 raise ValueError('Send a whole number.')
             signals.append(x)
         ns = {'__builtins__':basics,'print':record,'_times':times}
-        if mail:
+        if radar:
+            ns.update(right=command('R'), up=command('U'), clear_right=clear_right, docked=docked)
+        elif mail:
             ns.update({key:command(key[0].upper()) for key in tools})
         elif custom:
             want = answers[values]
@@ -150,6 +174,12 @@ def _check(source, level, inputs):
                     calls.append(n)
                     return original(n)
                 ns[name] = countdown
+            if radar:
+                try:
+                    ns[name]()
+                except Collision:
+                    pass  # Replay the attempted move so students see where they hit.
+                return {'moves':moves, 'output':'\n'.join(output)}
             result = ns[name](*values)
             if mail:
                 return {'moves':moves, 'output':'\n'.join(output)}
