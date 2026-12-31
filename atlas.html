@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ComputingSG World · Atlas</title>
 <meta name="description" content="Explore six 3D realms, meet the guides, solve computing challenges and discover ComputingSG lessons.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob: 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src https://raw.githubusercontent.com/dkaraush/tinyasr/ https://script.google.com/macros/s/AKfycbwJKLM3nb39qHiY8frKzQBbTbv2RRjrH2dyPuq99xXhWyFKr6_eH-mA9voLuI93DX-_UA/exec https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob: 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src https://raw.githubusercontent.com/dkaraush/tinyasr/ https://script.google.com/macros/s/AKfycbwJKLM3nb39qHiY8frKzQBbTbv2RRjrH2dyPuq99xXhWyFKr6_eH-mA9voLuI93DX-_UA/exec https://script.googleusercontent.com https://identitytoolkit.googleapis.com/v1/ https://computingsg-world-default-rtdb.asia-southeast1.firebasedatabase.app; form-action 'none'; base-uri 'none'">
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.4 "Segoe UI",system-ui,sans-serif;color:#123047;background:#81e4fb}button,a,input{font:inherit;color:inherit}button,a{touch-action:manipulation;cursor:pointer;text-decoration:none;font-weight:700}button{border:0;background:transparent;padding:0;transition:transform .18s}button:hover,a.resource:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}:focus-visible{outline:3px solid #008aff;outline-offset:3px}
 #app,#scene,.shade{position:fixed;inset:0;width:100%;height:100%}#app{overflow:hidden;background:linear-gradient(#42c1f6,#fff8d8 48%,#3fcfc7 49%,#007d89 70%,#033658)}#scene{touch-action:none;cursor:grab}#scene:active{cursor:grabbing}.shade{pointer-events:none;background:linear-gradient(0deg,#041c39dc,transparent 34%),radial-gradient(ellipse 74% 48% at 0 94%,#052442bb,transparent)}
@@ -2903,16 +2903,80 @@ function syncData(value){
 function syncSnapshot(){return syncData(JSON.parse(JSON.stringify(passportData())))}
 function syncChange(a,b){return JSON.stringify(a)!==JSON.stringify(b)}
 
+// Public Firebase web configuration. Database rules grant access only to auth.uid.
+// No admin key, personal email address or refresh token is kept in browser storage.
+const worldDB='https://computingsg-world-default-rtdb.asia-southeast1.firebasedatabase.app';
+const worldAuth='https://identitytoolkit.googleapis.com/v1/accounts:';
+const worldClient='AIzaSyAWtlVQ6Emn4OHObQBt95NJifcq1rlVS80';
+function cloudFetch(url,options){
+ return fetch(url,{...options,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(24000)})
+}
+async function firebaseAccount(operation,body){
+ const response=await cloudFetch(worldAuth+operation+'?key='+worldClient,{
+  method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+ });
+ const result=await response.json();
+ if(!response.ok){
+  const reason=result.error?.message;
+  if(['EMAIL_NOT_FOUND','INVALID_LOGIN_CREDENTIALS','INVALID_PASSWORD','USER_NOT_FOUND'].includes(reason))throw Error('replaced');
+  if(reason==='EMAIL_EXISTS')throw Error('conflict');
+  throw Error('authentication')
+ }
+ return result
+}
+async function worldIdentity(keys,create){
+ const {token,alias}=await keys;
+ const result=await firebaseAccount(create?'signUp':'signInWithPassword',{
+  email:alias+'@passport.invalid',password:token,returnSecureToken:true
+ });
+ if(!result.localId||!result.idToken)throw Error('authentication');
+ return {uid:result.localId,idToken:result.idToken,expires:Date.now()+Math.min(3300000,Number(result.expiresIn||3600)*900)}
+}
+function passportEndpoint(uid,idToken){
+ return worldDB+'/passports/'+encodeURIComponent(uid)+'.json?auth='+encodeURIComponent(idToken)
+}
+function firebaseStorage(keys){
+ let session;
+ return async fields=>{
+  const create=fields.op==='create';
+  if(!session||Date.now()>=session.expires)session=await worldIdentity(keys,create);
+  const {uid,idToken}=session,url=passportEndpoint(uid,idToken);
+  const read=async()=>{
+   const r=await cloudFetch(url,{method:'GET'});
+   if(!r.ok){session=null;throw Error('network')}
+   return await r.json()||{rev:0}
+  };
+  if(fields.op==='read')return read();
+  if(fields.op==='remove'){
+   // Reauthenticate before deleting both the row and the generated sign-in.
+   const recent=await worldIdentity(keys,false);
+   if(recent.uid!==uid)throw Error('replaced');
+   const response=await cloudFetch(passportEndpoint(uid,recent.idToken),{method:'DELETE'});
+   if(!response.ok)throw Error('network');
+   await firebaseAccount('delete',{idToken:recent.idToken});
+   session=null;return {removed:true}
+  }
+  const row={rev:fields.rev+1,box:fields.box};
+  // The deployed rule accepts exactly the next revision in a single atomic PUT.
+  const result=await cloudFetch(url,{method:'PUT',body:JSON.stringify(row)});
+  if(!result.ok){
+   if([401,403,412].includes(result.status)&&(await read()).rev!==fields.rev)throw Error('conflict');
+   throw Error('network')
+  }
+  return {rev:row.rev}
+ }
+}
 const syncURL='https://script.google.com/macros/s/AKfycbwJKLM3nb39qHiY8frKzQBbTbv2RRjrH2dyPuq99xXhWyFKr6_eH-mA9voLuI93DX-_UA/exec';
 const syncHex=bytes=>Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
-function newPairing(){return syncHex(crypto.getRandomValues(new Uint8Array(20)))}
+function newPairing(){return syncHex(crypto.getRandomValues(new Uint8Array(22)))}
 async function syncKeys(code){
  const bytes=new Uint8Array(code.match(/../g).map(v=>parseInt(v,16)));
  const utf=new TextEncoder(),raw=await crypto.subtle.importKey('raw',bytes,'HKDF',false,['deriveBits','deriveKey']);
  const param=purpose=>({name:'HKDF',hash:'SHA-256',salt:utf.encode('ComputingSG World v1'),info:utf.encode(purpose)});
  const token=syncHex(new Uint8Array(await crypto.subtle.deriveBits(param('access'),raw,256)));
  const key=await crypto.subtle.deriveKey(param('passport'),raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
- return {token,key}
+ const alias=syncHex(new Uint8Array(await crypto.subtle.deriveBits(param('identity'),raw,192)));
+ return {token,key,alias}
 }
 async function syncZip(data,inflate=false){
  const stream=new Blob([data]).stream().pipeThrough(inflate?new DecompressionStream('gzip'):new CompressionStream('gzip'));
@@ -2926,10 +2990,12 @@ async function syncZip(data,inflate=false){
  return new Uint8Array(await new Blob(chunks).arrayBuffer())
 }
 function syncBackend(config){
- if(typeof config?.code!=='string'||!/^[a-f0-9]{40}$/.test(config.code))throw Error('code');
- const keys=syncKeys(config.code);
+ if(typeof config?.code!=='string'||!/^[a-f0-9]{40}([a-f0-9]{4})?$/.test(config.code))throw Error('code');
+ const keys=syncKeys(config.code),firebase=config.code.length===44;
+ const storage=firebase?firebaseStorage(keys):null;
  const params=(iv,rev)=>({name:'AES-GCM',iv,additionalData:new TextEncoder().encode('csg-v1:'+rev)});
  async function request(fields){
+  if(firebase)return storage(fields);
   const {token}=await keys;
   const response=await fetch(syncURL,{method:'POST',body:JSON.stringify({v:1,token,...fields}),
    cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(24000)});
@@ -2941,7 +3007,7 @@ function syncBackend(config){
  async function read(){
   const row=await request({op:'read'});
   if(row.rev===0)throw Error('replaced');
-  if(!Number.isSafeInteger(row.rev)||row.rev<1||typeof row.box!=='string'||row.box.length>8002)throw Error('Invalid passport');
+  if(!Number.isSafeInteger(row.rev)||row.rev<1||typeof row.box!=='string'||row.box.length>(firebase?65536:8002))throw Error('Invalid passport');
   const {key}=await keys,bytes=Uint8Array.from(atob(row.box),ch=>ch.charCodeAt(0));
   const zip=await crypto.subtle.decrypt(params(bytes.slice(0,12),row.rev),key,bytes.slice(12));
   const data=syncData(JSON.parse(new TextDecoder().decode(await syncZip(zip,true))));
@@ -2950,7 +3016,7 @@ function syncBackend(config){
  async function write(remote,data,active=()=>true){
   const {key}=await keys,iv=crypto.getRandomValues(new Uint8Array(12));
   const zip=await syncZip(JSON.stringify(syncData(data)));
-  if(zip.byteLength>5972)throw Error('size');
+  if(zip.byteLength>(firebase?49124:5972))throw Error('size');
   const encrypted=await crypto.subtle.encrypt(params(iv,remote.rev+1),key,zip);
   const box=btoa(String.fromCharCode(...iv,...new Uint8Array(encrypted)));
   if(!active())throw Error('cancelled');
@@ -2976,7 +3042,7 @@ function setupSync(box){
  if(!globalThis.crypto?.subtle||!globalThis.CompressionStream||!globalThis.DecompressionStream){
   add(box,'p','Use a current browser with encryption and compression support, or transfer a passport below.');return
  }
- add(box,'p','Your browser encrypts progress before saving it to ComputingSG’s Google Apps Script service. Anyone with your private code can read, change or delete your cloud copy. Keep it safe. We cannot recover it.');
+ add(box,'p','Your browser encrypts progress. New codes use a generated Firebase sign-in and Singapore database. No name or email is needed. Earlier 10-group codes use Google Apps Script. Anyone with your private code can read, change or delete your cloud copy. Keep it safe. We cannot recover it.');
  add(box,'p','Use a separate browser profile for each learner. Disconnecting leaves progress on this device.');
  const label=add(box,'label','','ptChoice');
  const remember=add(label,'input','','syncRemember');remember.type='checkbox';
@@ -2999,7 +3065,7 @@ function setupSync(box){
   const message=add(host,'p','','syncError');message.setAttribute('role','status');
   const find=button(host,'Check my code',async()=>{
    const code=input.value.replace(/[-\s]/g,'').toLowerCase();
-   if(!/^[a-f0-9]{40}$/.test(code)){message.textContent='Enter all 10 groups of four characters.';return}
+   if(!/^[a-f0-9]{40}([a-f0-9]{4})?$/.test(code)){message.textContent='Enter all 11 groups of four characters, or 10 for an earlier code.';return}
    find.disabled=true;message.textContent='Looking for your passport…';
    try{
     const backend=syncBackend({code,remember:remember.checked}),remote=await backend.read();
@@ -3088,7 +3154,7 @@ async function syncTick(){
   if(remote.id!==s.id)throw Error('replaced');
   const current=syncSnapshot();
   const data=syncData(syncMerge(s.base,current,remote.data));
-  if(syncChange(data,current)&&($('modal').matches('.expedition,.tracing,.rescuing')||document.querySelector('#modal[open] .prediction'))){
+  if(syncChange(data,current)&&$('modal').open&&($('modal').matches('.expedition,.tracing,.rescuing')||document.querySelector('#modal .predictions button'))){
    // A running challenge has references to its own state. Leave it intact.
    // Push the combined result but do not replace live objects mid-exercise.
    if(syncChange(current,s.base)&&syncChange(data,remote.data))await s.backend.write(remote,data,active);
@@ -3106,6 +3172,13 @@ async function syncTick(){
   if(active())syncStatus('Synced at '+new Date().toLocaleTimeString('en-SG')+(remembered?'':' · This tab only'))
  }catch(e){
   if(s===syncSession){
+   if(e.message==='replaced'){
+    syncSession=null;++syncEpoch;
+    syncStatus('Cloud copy removed · Local progress kept');
+    try{if(s.backend.persist)await syncDB(null)}catch{syncStatus('Cloud copy removed · Clear site data to forget the code')}
+    if(document.querySelector('#modal[open] .syncBox'))cloudPanel();
+    return
+   }
    s.retry=Math.min((s.retry||0)+1,6);s.nextRead=0;
    syncStatus(syncProblem(e))
   }
@@ -3116,7 +3189,6 @@ async function syncTick(){
 }
 function syncProblem(e){
  if(e.message==='size')return 'Passport too large for sync. Reduce saved pages or download a file.';
- if(e.message==='replaced')return 'Paused · The cloud copy changed identity or was removed. Disconnect and reconnect.';
  if(e.message==='Invalid passport'||e instanceof SyntaxError)return 'Paused · Could not validate this passport. The cloud copy was left alone.';
  if(e.message==='permission'||e.name==='NotAllowedError')return 'Paused · Permission needed. Open Cloud sync to reconnect.';
  if(e.name==='QuotaExceededError')return 'Storage full · Keep this page open and download a backup.';
@@ -3175,15 +3247,20 @@ function syncPreview(parent,backend,remote){
  section.tabIndex=-1;section.focus({preventScroll:true});section.scrollIntoView({block:'start'})
 }
 function cloudPanel(){
+ if(syncSession&&!syncBusy&&(syncSession.waiting||syncChange(passportData(),syncSession.base))){
+  syncStatus('Changes pending…');syncSoon()
+ }
  const p=panel('Cloud sync','ComputingSG  /  My passport');pinRoute('sync');focusClassTitle();
  const box=add(p,'div','','syncBox'),card=add(box,'div','','classGoal');
- add(card,'small',syncSession?'CONNECTED':'YOUR CHOICE');
+ add(card,'small',syncSession?(syncSession.backend.config.code.length===44?'FIREBASE · SINGAPORE':'GOOGLE APPS SCRIPT'):'YOUR CHOICE');
  const message=add(card,'b',syncNotice,'cloudState');message.setAttribute('role','status');
  add(card,'div',passportSummary(),'syncSummary');
  if(syncSession){
   add(box,'p','World checks for changes while this page is open. Wait for “Synced” before changing devices.');
-  connectedControls(box,syncSession);
-  button(box,'Disconnect this browser',async()=>{
+  const s=syncSession;connectedControls(box,s);
+  button(box,'Disconnect this browser',async function(){
+   if(s!==syncSession)return;
+   this.disabled=true;syncStatus('Disconnecting…');
    ++syncEpoch;syncSession=null;clearTimeout(syncTimer);
    try{syncChannel?.postMessage('stop');await syncDB(null);syncStatus('Off · The cloud copy and local progress remain')}catch{syncStatus('Paused · Could not forget the connection. Clear site data before leaving this device.')}
    if(box.isConnected&&$('modal').open)cloudPanel()

@@ -16,12 +16,15 @@ Open **Explore all → World map** for a next step and the six realm badges. The
 
 Changes sync automatically while World is open. Open Cloud sync to see status, wait for **Synced** before switching devices, or select **Sync now**. A connection problem triggers retries. Finish a running activity to apply incoming changes. If you work in another tab, reload the older tab first.
 
-This is optional. Without a connection your progress stays local. The browser compresses and encrypts the same progress as a passport file. No name, student login, microphone recording, Python source or written response is required. The Google Apps Script service receives an access token and encrypted data. Like other web requests, these contact the hosting provider. The private code controls access, including deletion. Keep it out of messages, screenshots, links and teacher reports. If you lose it, check **Pair another device** in a connected browser. There is no account recovery.
+This is optional. Without a connection your progress stays local. The browser compresses and encrypts the same progress as a passport file. No name, student login, microphone recording, Python source or written response is required. The private code controls access, including deletion. Keep it out of messages, screenshots, links and teacher reports. If you lose it, check **Pair another device** in a connected browser. There is no account recovery.
 
 **Disconnect this browser** keeps both copies. **Delete my cloud copy** removes the server record. Both leave progress on the device. Anyone using the same browser profile can access local progress. Automatic reconnect also stores the code in that browser. Never use a shared profile for personal progress.
 
-The [storage handler](cloud/Code.gs) runs as a separate Google Apps Script web app. Changes to it require a separate deployment. The current pilot uses Script Properties with a [limited shared quota](https://developers.google.com/apps-script/guides/services/quotas) and accepts up to 5,972 compressed bytes per passport. Keep a file backup, especially for large collections. Each release tests a temporary encrypted passport on the live service and removes it.
+New codes contain 11 groups. ComputingSG uses Firebase Authentication with a generated sign-in at the reserved `.invalid` domain. No real email address or name is used. Your browser derives separate sign-in and encryption keys from the random code and holds the Firebase session in memory. The [Realtime Database rules](cloud/database.rules.json) restrict reads and writes to the signed-in passport owner. The Singapore database stores a revision and encrypted data. The hosting and identity providers process requests, including network metadata. Deleting the cloud copy also requests removal of its generated sign-in.
 
+Codes with 10 groups still use the original [Apps Script storage handler](cloud/Code.gs). To switch, first sync and download your passport. Delete the old cloud copy on a connected device, start a new sync with the local progress and pair your devices again. There is no automatic transfer between the services.
+
+Firebase rules and the legacy handler are deployed separately from Pages. The Spark plan has [usage limits](https://firebase.google.com/docs/database/usage/limits). The browser accepts up to 49,124 compressed bytes on Firebase or 5,972 on the legacy service. Keep a file backup. Release checks create and delete temporary test passports.
 
 ### [Transfer your passport](https://computing.sg/world/#transfer)
 

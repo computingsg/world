@@ -9,7 +9,8 @@ const errors=[];
 let page;
 // Exercise the deployed storage handler locally and the real endpoint after publication.
 // No learner identifiers, code, passphrases or response bodies go in CI logs.
-async function cloudCheck(browser,url){
+async function cloudCheck(browser,url,legacy=false,real=!local){
+ const accounts=new Map();
  let offline=false;
  const rows=new Map(),cache=new Map();
  const service=local?require('node:vm').runInNewContext(fs.readFileSync('cloud/Code.gs','utf8')+'\ndoPost',{
@@ -23,12 +24,41 @@ async function cloudCheck(browser,url){
   const p=await browser.newPage({viewport:{width,height:760},reducedMotion:'reduce'});
   p.setDefaultTimeout(50000);
   p.on('pageerror',e=>errors.push(e.name));
-  if(local)await p.route('https://script.google.com/macros/s/**',async route=>{
+  if(local&&legacy)await p.route('https://script.google.com/macros/s/**',async route=>{
    if(offline&&width===390)return route.abort();
    const contents=route.request().postData();
    assert(!contents.includes('python')&&!contents.includes('PRIVATE'));
    await route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:service({postData:{contents}})})
   });
+  if(local&&!real&&!legacy){
+   const respond=(route,json,status=200)=>route.fulfill({status,headers:{'Access-Control-Allow-Origin':'*'},json});
+   await p.route('https://identitytoolkit.googleapis.com/**',route=>{
+    const req=route.request(),body=JSON.parse(req.postData()),op=new URL(req.url()).pathname.split(':').pop();
+    if(op==='delete'){accounts.delete(body.idToken);return respond(route,{})}
+    assert(body.email.endsWith('@passport.invalid'));
+    const id=body.email.split('@')[0];
+    if(op==='signUp'){
+     if(accounts.has(id))return respond(route,{error:{message:'EMAIL_EXISTS'}},400);
+     accounts.set(id,body.password)
+    }
+    if(accounts.get(id)!==body.password)return respond(route,{error:{message:'INVALID_LOGIN_CREDENTIALS'}},400);
+    return respond(route,{localId:id,idToken:id})
+   });
+   await p.route('https://computingsg-world-default-rtdb.asia-southeast1.firebasedatabase.app/**',route=>{
+    if(offline&&width===390)return route.abort();
+    const req=route.request(),u=new URL(req.url()),id=u.searchParams.get('auth');
+    if(!accounts.has(id)||u.pathname!=='/passports/'+id+'.json')return respond(route,{error:'denied'},401);
+    if(req.method()==='DELETE'){rows.delete(id);return respond(route,null)}
+    if(req.method()==='PUT'){
+     assert(!req.postData().includes('python')&&!req.postData().includes('PRIVATE'));
+     const row=JSON.parse(req.postData());
+     if(row.rev!==(rows.get(id)?.rev||0)+1||Object.keys(row).length!==2)return respond(route,{error:'denied'},401);
+     rows.set(id,row)
+    }
+    return respond(route,rows.get(id)||null)
+   })
+  }
+  if(legacy)await p.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{newPairing=()=>syncHex(crypto.getRandomValues(new Uint8Array(20)))})});
   await p.goto(url+'#sync');await p.waitForSelector('.syncNew');
   return p
  };
@@ -46,9 +76,32 @@ async function cloudCheck(browser,url){
   await a.click('.syncReady');
   assert(await a.locator('#modal').evaluate(m=>m.scrollWidth<=m.clientWidth+2));
   if(local)assert.equal(rows.size,0);
+  assert.equal(code.split('-').length,legacy?10:11);
   await connected(a);
-  await a.evaluate(()=>{solved.add('python');remember();crossings.echo.draft='PRIVATE'});
+  await a.evaluate(()=>{crossings.echo.draft='PRIVATE'});
+  await a.goto(url+'#topic/python');
+  await a.getByRole('button',{name:'Quiz me',exact:true}).click();
+  await a.locator('.predictions').getByRole('button',{name:'8',exact:true}).click();
+  await a.waitForSelector('.answer');
   await a.waitForFunction(()=>syncSession.base.lumi.solved.includes('python')&&!syncBusy);
+  if(!legacy){
+   const checks=await a.evaluate(async()=>{
+    const owner=await worldIdentity(syncKeys(syncSession.backend.config.code),false);
+    const outsider=await worldIdentity(syncKeys(newPairing()),true);
+    const denied=async(url,method='GET',body)=>[401,403].includes((await cloudFetch(url,{method,body})).status);
+    try{
+     const wrong=passportEndpoint(owner.uid,outsider.idToken);
+     const own=passportEndpoint(owner.uid,owner.idToken);
+     const row=await (await cloudFetch(own,{})).json();
+     const next={rev:row.rev+1,box:row.box};
+     const invalid=JSON.stringify({...next,extra:true});
+     return await Promise.all([denied(worldDB+'/passports.json'),denied(wrong),denied(wrong,'PUT',JSON.stringify(next)),
+      denied(own,'PUT',invalid),denied(worldDB+'/passports.json?auth='+encodeURIComponent(owner.idToken))])
+    }finally{await firebaseAccount('delete',{idToken:outsider.idToken})}
+   });
+   assert.deepEqual(checks,[true,true,true,true,true]);
+   console.log('Firebase rules OK, anonymous and signed-in listing, cross-account reads and writes, extra fields denied')
+  }
   await b.click('.syncJoin');
   await b.fill('.syncCode',await b.evaluate(()=>newPairing()));await b.click('.syncCheck');
   await b.waitForFunction(()=>document.querySelector('.syncError').textContent.includes('No cloud passport'));
@@ -70,21 +123,23 @@ async function cloudCheck(browser,url){
   await a.waitForFunction(()=>solved.has('design')&&solved.has('loops')&&!syncBusy);
   await b.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await b.waitForFunction(()=>solved.has('loops')&&solved.has('design')&&!syncBusy);
-  await b.click('.syncDisconnect');await b.reload();await b.waitForSelector('.syncNew');
+  await b.click('.syncDisconnect');await b.waitForSelector('.syncNew');
+  await b.reload();await b.waitForSelector('.syncNew');
   assert(await b.evaluate(()=>solved.has('loops')&&solved.has('python')));
+  await a.goto(url+'#sync');await a.waitForSelector('.syncDisconnect');
   await a.reload();await a.waitForSelector('.syncDisconnect');
   await a.waitForFunction(()=>syncNotice.startsWith('Synced')&&!syncBusy);
   await a.locator('.syncBox details').last().locator('summary').click();await idle(a);
-  await a.click('.syncDelete');await a.waitForSelector('.syncNew');deleted=true;
+  await a.click('.syncDelete');await a.waitForSelector('.syncNew');
   assert(await a.evaluate(async code=>{
    if(await syncDB()||!solved.has('python'))return false;
    try{await syncBackend({code:code.replaceAll('-','')}).read();return false}catch(e){return e.message==='replaced'}
   },code));
-  assert.equal(rows.size,0);
-  console.log('Cloud sync OK',local?'local':'live','two profiles, isolation, stale write rejection, offline merge, automatic reconnect, disconnect, verified deletion')
+  deleted=true;assert.equal(rows.size,0);assert.equal(accounts.size,0);
+  console.log('Cloud sync OK',legacy?'Apps Script local':real?'Firebase live':'Firebase local','two profiles, Python quiz star, isolation, stale write rejection, offline merge, automatic reconnect, disconnect, verified deletion')
  }finally{
   if(code&&!deleted){
-   await a.context().setOffline(false);
+   offline=false;await a.context().setOffline(false);
    await a.evaluate(async code=>{syncSession=null;await syncBackend({code:code.replaceAll('-','')}).remove()},code).catch(()=>console.log('Could not confirm test cleanup'))
   }
   await a.close();await b.close()
@@ -434,7 +489,9 @@ async function live(){
  else if(!local)await live();
  else{
   const b=await chromium.launch({channel:'chrome',args:['--disable-webgl']});
-  try{await check(b,390,760);await check(b,1280,960);await passportCheck(b,home,1280);await passportCheck(b,home);await cloudCheck(b,home)}finally{await b.close()}
+  try{await check(b,390,760);await check(b,1280,960);await passportCheck(b,home,1280);await passportCheck(b,home);await cloudCheck(b,home,true);await cloudCheck(b,home);
+   if(process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_EVENT_NAME==='push'&&process.env.GITHUB_REPOSITORY==='computingsg/world')await cloudCheck(b,home,false,true)
+  }finally{await b.close()}
  }
  assert.deepEqual(errors,[])
 })().catch(e=>{console.error(page?.url(),errors,e);process.exitCode=1});

@@ -1,0 +1,22 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "passports": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['rev','box']) && newData.getPriority() == null && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))",
+        "rev": {
+          ".validate": "newData.isNumber() && newData.getPriority() == null"
+        },
+        "box": {
+          ".validate": "newData.isString() && newData.getPriority() == null && newData.val().length >= 64 && newData.val().length <= 65536 && newData.val().matches(/^[A-Za-z0-9+\\/=]+$/)"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
