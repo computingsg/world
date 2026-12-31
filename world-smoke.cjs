@@ -2420,8 +2420,8 @@ async function waitForRelease(p,expected){
  throw Error('Production did not serve both snapshots for '+expected)
 }
 async function continuityCheck(browser,url){
- const p=await browser.newPage({viewport:{width:390,height:820},reducedMotion:'reduce',serviceWorkers:'allow'});
- const ctx=p.context(),issues=[];
+ const ctx=await browser.newContext({viewport:{width:390,height:820},reducedMotion:'reduce',serviceWorkers:'allow'});
+ const p=await ctx.newPage(),issues=[];
  const watch=tab=>{tab.setDefaultTimeout(22000);tab.on('pageerror',e=>issues.push(e.name+' '+e.message.slice(0,90)))};
  watch(p);
  const packStatus=async()=>p.waitForFunction(()=>/Offline lessons saved|No copy saved|Could not|restricted|Cannot save/.test(document.querySelector('.lcSaved')?.textContent));
