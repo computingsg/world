@@ -20,6 +20,24 @@ The dashboard checks for updates every 30 seconds while visible. Click a realm t
 
 **Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
 
+### Student Starter Mode
+
+Open [Student Starter Mode](https://computing.sg/world/#student) from Start here, Classroom or the world map. A teacher can use **Copy guided lesson link** for any of the six lessons in the selected pathway. Links contain only a pathway and lesson number.
+
+- [Sec 3 G3](https://computing.sg/world/#student/g3) starts with sequence, variable updates, decisions and loops before counting and selective sums. [JC1 H2](https://computing.sg/world/#student/h2) starts with a base case, then call and return order, repair, iteration and transfer. Begin H2 after functions, lists and loops.
+- **Predict** for three minutes. Make a choice and explain why. **Practise** for nine minutes. Swap roles after each of three checks. A hint or wrong answer on a Signal Run task leaves a retry until an independent pass. Guided questions do not award extra shared checkpoint credit. **Explain** for three minutes. Write your own exit ticket, compare it with a worked answer, revise and download it privately if requested.
+- Start without an account. To share progress, follow **Joining a class?** in the starter. Only the existing checkpoint records use normal opt-in class sharing. Predictions and written responses are never sent. Saving a ticket creates a local text file. The writing clears on leaving. Resume markers and completion flags are browser-local per pathway. Letting Lumi rest pauses saving. **Reset lesson progress** clears only that pathway’s markers. Clearing Lumi’s memory also resets starter progress.
+
+### Teacher Feedback Centre
+
+Open [Teacher Feedback Centre](https://computing.sg/world/teacher.html#feedback) independently or use **Feedback Centre** inside a class. Choose **Log lesson feedback** during Review to preselect the lesson. For a trial, select a stage such as baseline, immediate paper or day 90.
+
+1. Record a teaching observation, usability issue, accessibility concern, technical problem, success or suggestion. Select the affected tool, impact and device. Use patterns across the class. Remove names, identifiers, codes and marks.
+2. Record a next step and optional review date. Filter to **Due or overdue** when planning lessons. Open **Edit or follow up** to record a change and outcome, then mark it resolved. The summary counts cover the whole pathway. The theme and CSV follow the filters.
+3. The sample log clears on exit. A standalone log stays in this tab until reload or class change. Save a JSON log to reopen it later. In an open class, entries are encrypted in this browser under the teacher key, isolated by class and pathway. Sign out after use. Closing a class removes the local log here. Manage other devices and downloads separately.
+4. Export a filtered CSV or save the whole pathway log as JSON. Downloaded files are unencrypted. Review and share privately through a school-approved channel. Import adds unseen entries from the same pathway, leaving existing IDs unchanged. Keep sample logs separate. There is no automatic upload, issue filing or email.
+
+
 ### Teacher Starter Mode
 
 The [teacher dashboard](https://computing.sg/world/teacher.html#starter) opens in Starter Mode for a new teacher. Choose a pathway and **Explore a sample class** to rehearse without sending work. Sample changes reset on exit. Use **Full dashboard** for the six realms, assignments, cross-topic reports and predictive tools. Select **Starter mode** to return. Direct links to advanced reports still open the full view.

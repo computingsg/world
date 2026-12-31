@@ -1318,6 +1318,7 @@ async function testStarter(t,fit){
  for(let i=0;i<6;i++){
   await t.selectOption('#stLesson',String(i));
   assert(!/recurs|countdown/i.test(await t.textContent('#stRoutine')));
+  assert.equal(await t.getAttribute('#ssLink','href'),'./#student/g3/'+(i+1));
   assert.match(await t.getAttribute('#stLink','href'),/^\.\/#classroom\/(steps|python|decisions|loops)$/)
  }
  await t.selectOption('#stLesson','0');await t.click('#stNext');await t.click('#stAnswer summary');
@@ -1376,6 +1377,7 @@ async function testStarter(t,fit){
  await t.locator('#trDates a').nth(1).click();
  assert.equal(await t.getAttribute('#stLink','href'),'./#trace');
  await t.selectOption('#stLesson','3');assert.equal(await t.getAttribute('#stLink','href'),'./#practice/countdown/4/python');
+ assert.equal(await t.getAttribute('#ssLink','href'),'./#student/h2/4');
  await t.click('#stReminder');await t.selectOption('#stPath','g3');
  assert.match(await t.textContent('#trDescription'),/17 enrolled.*24 enrolled/);
  assert.match(await t.textContent('#trDates'),/2028-02-03/);
@@ -1388,6 +1390,98 @@ async function testStarter(t,fit){
  assert(!await t.isVisible('#stReminder'));await t.click('#exit');
  console.log('Teacher Starter Mode OK',t.viewportSize().width,'both pathways, revision, 1–2 classes, flexible sizes, school calendars, matched scores, calendar and privacy')
 }
+async function studentStarterTest(browser,url,width){
+ const p=await browser.newPage({viewport:{width,height:790},reducedMotion:'reduce'});
+ p.setDefaultTimeout(14000);
+ p.on('pageerror',e=>errors.push(e.message));
+ const fit=async()=>assert(await p.locator('#modal').evaluate(m=>m.scrollWidth<=m.clientWidth+2),'Starter overflow '+p.url());
+ try{
+  await p.goto(url+'#student');await p.waitForSelector('.ssPath');await fit();
+  assert.equal(await p.locator('.ssPath').count(),2);
+  for(const course of ['g3','h2']){
+   if(course==='g3')await p.click('.ssPath[data-course=g3]');else await p.goto(url+'#student/h2');
+   await p.waitForSelector('.ssGo');await fit();
+   assert.equal(await p.locator('.ssUnit').count(),6);
+   if(course==='g3')assert(!/recursion/i.test(await p.textContent('.ssSheet')));
+   await p.click('.ssGo');await p.waitForSelector('.ssCheck');
+   assert(p.url().endsWith('#student/'+course+'/1'));
+   const correct=async step=>{
+    const a=await p.evaluate(([course,step])=>ssQuestion(course,0,step).answer,[course,step]);
+    for(const i of a)await p.click('.ssTiles button[data-tile="'+i+'"]');
+    await p.click('.ssCheck');await p.waitForSelector('.ssNext')
+   };
+   await correct(0);await p.click('.ssNext');
+   if(course==='g3'){
+    await p.reload();await p.waitForSelector('.ssHint');
+    const a=await p.evaluate(()=>ssQuestion('g3',0,1).answer);
+    await p.click('.ssHint');
+    for(const i of a)await p.click('.ssTiles button[data-tile="'+i+'"]');
+    await p.click('.ssCheck');await p.waitForSelector('.ssRetry');await fit();
+    assert(await p.evaluate(()=>!!(signalBook.steps.retry&1)));
+    await p.click('.ssRetry')
+   }
+   for(const step of [1,2,3]){await correct(step);await fit();await p.click('.ssNext')}
+   assert(await p.evaluate(c=>{
+    const item=signalBook[ssUnits[c][0][1]];return item.bits===7&&!item.retry&&item.due>0
+   },course));
+   assert(await p.isDisabled('.ssCompare'));
+   await p.fill('.ssAnswer','Synthetic independent explanation');
+   await p.click('.ssCompare');await fit();
+   assert(!await p.evaluate(()=>JSON.stringify(localStorage).includes('Synthetic independent explanation')));
+   const [d]=await Promise.all([p.waitForEvent('download'),p.click('.ssDownload')]);
+   assert.match(fs.readFileSync(await d.path(),'utf8'),/Synthetic independent explanation/);
+   await p.click('.ssFinish');await p.click('.ssHome');await p.waitForSelector('.ssGo');
+   assert.match(await p.textContent('.ssSheet'),/1 of 6 lessons completed/);
+   await p.click('.ssGo');assert(p.url().endsWith('#student/'+course+'/2'));
+   await p.click('.ssHome');await p.waitForSelector('.ssGo')
+  }
+  assert(await p.evaluate(()=>['g3','h2'].every(c=>ssProgress(c).done===1&&ssUnits[c].every((u,i)=>[0,1,2,3].every(j=>{
+   const q=ssQuestion(c,i,j);return q.prompt&&q.why&&q.answer.every(n=>q.tiles[n]!==undefined)&&signalMatches(q,q.answer)
+  })))));
+  await p.goto(url+'#student/g3/6');await p.waitForFunction(()=>document.getElementById('modalTitle').textContent==='Sum selected values');
+  assert(!/recursion/i.test(await p.textContent('.ssSheet')));
+  await p.click('.ssHome');p.once('dialog',d=>d.accept());await p.click('.ssReset');
+  assert(await p.evaluate(()=>!ssProgress('g3').done&&ssProgress('h2').done===1&&signalBook.steps.bits===7));
+  console.log('Student Starter OK',width,'G3 and H2, 12 lessons, hint, independent retry, resume, ticket, privacy, isolated reset')
+ }finally{await p.close()}
+}
+async function testFeedback(t,fit){
+ const before=await t.evaluate(()=>JSON.stringify(localStorage));
+ await t.click('#entryFeedback');await fit(t);
+ await t.click('#fbAdd');await t.click('#fbSave');assert.match(await t.textContent('#fbError'),/Describe/);
+ await t.fill('#fbNote','demo@example.org');await t.click('#fbSave');assert.match(await t.textContent('#fbError'),/Remove/);
+ await t.selectOption('#fbLesson','5');await t.selectOption('#fbKind','1');
+ await t.fill('#fbNote','=Synthetic issue');await t.fill('#fbDue',await t.inputValue('#fbWhen'));await fit(t);
+ await t.click('#fbSave');await t.waitForSelector('.fbEdit');
+ assert.match(await t.textContent('#fbList'),/Follow up now/);await t.click('#fbFiles summary');await fit(t);
+ const download=async selector=>{
+  const [d]=await Promise.all([t.waitForEvent('download'),t.click(selector)]);
+  return fs.readFileSync(await d.path(),'utf8')
+ };
+ const csv=await download('#fbExport');
+ assert(csv.includes("'=Synthetic issue")&&csv.includes('Loops'));
+ const data=await download('#fbBackup');
+ assert(!data.includes('teacher key'));assert.equal(JSON.parse(data).records.length,1);
+ await t.click('.fbEdit');await t.selectOption('#fbStatus','2');await t.fill('#fbAction','Retested on a phone');await t.click('#fbSave');
+ await t.selectOption('#fbFilter','due');assert.equal(await t.locator('#fbList article').count(),0);
+ await t.selectOption('#fbFilter','2');assert.match(await t.textContent('#fbList'),/Retested/);
+ await t.selectOption('#fbCourse','h2');assert.equal(await t.locator('#fbList article').count(),0);
+ const upload=()=>t.setInputFiles('#fbFile',{name:'test.json',mimeType:'application/json',buffer:Buffer.from(data)});
+ await t.click('#fbFiles summary');await upload();
+ await t.waitForFunction(()=>document.getElementById('fbNotice').textContent.includes('refused'));
+ await t.click('#fbAdd');await t.selectOption('#fbLesson','2');await t.fill('#fbNote','Synthetic trace activity');
+ await t.click('#fbSave');assert.match(await t.textContent('#fbList'),/Base case/);
+ await t.selectOption('#fbCourse','g3');t.once('dialog',d=>d.accept());await t.click('.fbDelete');
+ assert(!await t.isVisible('.fbEdit'));await t.click('#fbFiles summary');
+ t.once('dialog',d=>d.accept());await upload();await t.waitForSelector('.fbEdit');
+ await upload();await t.waitForFunction(()=>document.getElementById('fbNotice').textContent.includes('No new'));
+ assert.equal(await t.locator('#fbList article').count(),1);
+ await t.click('#fbBack');assert(await t.evaluate(s=>s===JSON.stringify(localStorage),before));
+ await t.click('#demo');await t.click('#deskFeedback');assert.equal(await t.locator('#fbList article').count(),0);
+ await t.click('#fbBack');await t.click('#exit');
+ console.log('Teacher Feedback Centre OK',t.viewportSize().width,'G3 and H2, follow-ups, filters, privacy, exports, import and sample isolation')
+}
+
 async function testTeachingTools(t,fit){
  const dl=async (page,id)=>{
   const [d]=await Promise.all([page.waitForEvent('download'),page.click(id)]);
@@ -1495,6 +1589,8 @@ async function teacherCheck(browser,url,real){
   assert((await p.textContent('#msg')).includes('Class closed.'))
  };
  try{
+  if(local)await studentStarterTest(browser,url,real?1280:390);
+  await testFeedback(t,fit);
   await testTeachingTools(t,fit);
   await testStarter(t,fit);
   await fullDemo(t);await fit(t);
@@ -1742,6 +1838,15 @@ async function teacherCheck(browser,url,real){
    return data.trials.g3.sizes[0]===23&&!JSON.stringify(data).includes(session.room)&&!data.trials.h2
   }));
 
+  await t.click('#trialFeedback');await t.click('#fbAdd');
+  await t.fill('#fbNote','Fictional test observation');await t.click('#fbSave');
+  await t.waitForSelector('#fbList article');
+  assert(await t.evaluate(()=>{
+   const blob=localStorage.getItem(feedbackCentre.slot(session));
+   return !!blob&&!JSON.stringify(localStorage).includes('Fictional test observation')&&!rows.length
+  }));
+  await t.click('#fbBack');
+
   await t.click('#trialSim');assert.equal(await t.inputValue('#simN'),'23');
   await t.click('#simRun');await t.waitForSelector('#simStats b');await t.click('#kitOther');
   assert.equal(await t.inputValue('#examN'),'23');
@@ -1760,6 +1865,9 @@ async function teacherCheck(browser,url,real){
   assert((await t.textContent('#roomKey'))===room);
   assert.match(await t.textContent('#stReminder'),/1\/12 complete/);
   await t.click('#stReminder');assert.match(await t.textContent('#trDescription'),/23 enrolled/);
+  await t.click('#trialFeedback');await t.waitForSelector('#fbList article');
+  assert.match(await t.textContent('#fbList'),/Fictional test observation/);await t.click('#fbBack');
+  console.log('Feedback restored in isolated class',local?'staged':'live')
   await t.click('#stFull');
   console.log('Starter trial reload OK',local?'staged':'live','class-scoped planner and completion history')
 
@@ -2179,6 +2287,7 @@ async function live(){
   await p.click('.classStart');await p.waitForSelector('.sigDeck');
   assert.match(p.url(),/#classroom\/recursion\/1$/);
   console.log('Production classroom and 66 checkpoints OK');
+  await studentStarterTest(b,release,390);
   await passportCheck(b,release);
   await cloudCheck(b,release);
   await celebrationCheck(b,release);

@@ -595,6 +595,31 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
  .nmPad,.nmControls{gap:5px;margin:6px 0}.nmPad button,.nmControls button{padding:5px 3px;font-size:14px}
  .nmNote{padding:7px 10px;min-height:52px;font-size:14px}.nmHeading{font-size:13px}
 }
+#modal:has(.ssSheet){width:min(640px,95vw);margin:auto;max-height:94dvh;padding:clamp(16px,4vw,30px)}
+#modal:has(.ssSheet) #tag{margin:5px 83px 10px 0}
+#modal:has(.ssSheet) #modalTitle{font-size:clamp(24px,4vw,30px);outline:none;margin-right:28px}
+.ssSheet{font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.ssSheet p{margin:10px 0}.ssSheet h3{font-size:18px;margin:14px 0 7px}
+.ssSheet .cta{height:auto;min-height:46px;padding:10px 17px;margin:12px 0;line-height:1.25}
+.ssSheet button{min-height:42px;white-space:normal}
+.ssSheet .ssChoice{display:block;background:white;border:1px solid #b4d0d5;text-align:left;padding:11px 14px;margin:7px 0;font-size:16px}
+.ssSheet .ssChoice small{display:block;margin-top:4px;font-size:14px;font-weight:500}
+.ssSheet .ssChoice[aria-pressed=true]{background:#154467;color:white;border-color:#154467}
+.ssSheet .ssChoice:hover:not(:disabled){outline:2px solid #008878}
+.ssSheet .ssChoice:disabled{cursor:default;opacity:.8}
+.ssSheet .ssCode{background:#142c48;color:#e2fff9;border-radius:14px;padding:15px 16px;font:15px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.ssStrip{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:16px}
+.ssStrip span{font-size:14px;text-align:center;font-weight:750;border-top:5px solid #c6dfe0;padding:5px 0;color:#456074}
+.ssStrip span[aria-current]{color:#005f58;border-color:#008477}
+.ssStrip span.ssDone{border-color:#58b8ac}
+.ssSheet .ssReply:not(:empty){background:#fff0cc;color:#553912;margin:12px 0;padding:13px;border-radius:12px}
+.ssSheet .ssReply.ssOK{background:#d9f5e9;color:#09453e}
+.ssSheet .nodeButtons{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.ssNote{display:block;color:#456274;font-size:14px;margin-top:10px}
+.ssSheet .chip,.ssLaunch{font-size:14px}
+.ssSheet .classNote{min-height:108px}
+.ssSheet .ssSmall{color:#155e59;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.ssSheet progress{width:100%;accent-color:#00776a}
 #modal:has(.classSheet,.classGroup,.sigList){margin:auto;width:min(580px,94vw);max-height:94dvh}
 .classGoal{background:linear-gradient(120deg,#17254b,#154b52);color:white;border-radius:16px;padding:16px;display:grid;gap:6px;line-height:1.4}
 .classGoal small{color:#9ef7d8;font-size:11px;font-weight:800;letter-spacing:2px}
@@ -1107,7 +1132,7 @@ function show(n){
  }
 }
 function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopMission();
- if(location.hash.startsWith('#together/')||location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
+ if(location.hash.startsWith('#student')||location.hash.startsWith('#together/')||location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(['#lumi','#world-map','#library','#passport','#transfer','#sync','#assignments','#revision'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
@@ -1588,9 +1613,9 @@ function companion(){
  const tools=add(p,'div','','nodeButtons');
  if(!resting)button(tools,'Let Lumi rest',()=>{resting=true;remember();companion()},'chip');
  button(tools,'Clear Lumi’s memory',()=>{
-  tools.replaceChildren();add(tools,'p','Clear Lumi’s stars, retries, private adaptive practice, Signal Run progress and resume point? This also clears these records on connected devices when synced. Your saved trail, passport and revealed answers will stay.');
+  tools.replaceChildren();add(tools,'p','Clear Lumi’s stars, retries, private adaptive practice, Signal Run progress, starter lessons and resume point? This also clears these records on connected devices when synced. Your saved trail, passport and revealed answers will stay.');
   button(tools,'Keep my stars',companion,'chip');
-  button(tools,'Clear memory',()=>{solved.clear();again.clear();privateStages.clear();practiceLog={};savePractice();signalBook=readSignals();lastTopic='';lastPath=[];remember();companion()},'chip')
+  button(tools,'Clear memory',()=>{ssClear();solved.clear();again.clear();privateStages.clear();practiceLog={};savePractice();signalBook=readSignals();lastTopic='';lastPath=[];remember();companion()},'chip')
  },'chip')
 }
 // For each guide question, supply the correct choice first, two distractors and a pair of clues.
@@ -1734,6 +1759,7 @@ function startTour(){
   trail=starter.slice();trailPage();p.querySelector('.trailName').focus({preventScroll:true})
  },'cta gold');
  go.id='openTrail';
+ button(actions,'Student Starter Mode · G3 or H2',ssPick,'cta ssLaunch');
  button(actions,'First flight · Try all six realms',lanternMap,'cta');
  function playbackError(){
   hint.textContent='Can’t play the video? Read the transcript, open the trail or ';
@@ -4983,9 +5009,250 @@ function classProgress(k){
 function focusClassTitle(){
  const title=$('modalTitle');title.tabIndex=-1;title.focus({preventScroll:true})
 }
+// Guided student lessons. Only genuine Signal Run questions enter the shared record.
+const ssNames={g3:'Sec 3 G3 · Python',h2:'JC1 H2 · Recursion'};
+const ssUnits={
+ g3:[
+  ['Sequence','steps','Use the result of one instruction in the next.','A kiosk must read a price, double it and display the total. Which step comes first?',['Read the price','Double the price','Display the total'],0,'The calculation needs the price. The screen needs the result.','A machine must read a weight, add 2 and show the new weight. Put the steps in order. Why does the order matter?','Read → add 2 → show. The addition needs the input, and the screen needs the new value.'],
+  ['Variable updates','python','Track one stored value as it changes.','Start at 8. Subtract 3, then double. Which number is doubled?',['8','5','10'],1,'The subtraction changes the current value to 5. Double that to get 10.','Start at 6. Multiply by 3, then subtract 4. What changes if you reverse the updates?','6 × 3 − 4 gives 14. Doing the subtraction first gives (6 − 4) × 3 = 6.'],
+  ['Decisions','decisions','Distinguish a boundary that counts from one that does not.','A pass starts at 10. Which condition accepts exactly the passing scores?',['score > 10','score == 10','score >= 10'],2,'The equals sign includes 10. The greater-than sign includes higher scores.','Delivery is free from $25. What happens at $24, $25 and $26? What changes if the test uses > instead of >=?','Only $24 pays with >= 25. With > 25, exactly $25 also pays.'],
+  ['Loops','loops','Trace the values a loop actually visits.','Which value comes last in range(2, 6)?',['5','6','4'],0,'The stop value is excluded. The loop visits 2, 3, 4 and 5.','How would you change range(2, 6) to include 6? Explain why.','Use range(2, 7). The stop value 7 is excluded, so the last value is 6.'],
+  ['Count matching inputs','loops','Change a counter only when an input matches.','When should a counter for an entire loop start at zero?',['After each match','Once before the loop','At every iteration'],1,'Initialising inside the loop throws away the previous count.','Count the even numbers in 5, 8, 2, 7. Give the running count after each input and explain when it changes.','0, 1, 2, 2. Start at zero. Add one when the remainder on division by 2 is zero.'],
+  ['Sum selected values','decisions','Choose the values to include in a running total.','To sum matching values, what should you add when x matches?',['1','The current total','x'],2,'Adding one counts matches. Adding x accumulates their value.','Write Python to sum only the odd numbers in [3, 4, 5]. What happens if every value is even?','total = 0\nfor x in [3, 4, 5]:\n    if x % 2 == 1:\n        total += x\nprint(total)\nThe sum is 8. With only even values it stays zero.']
+ ],
+ h2:[
+  ['Base case','recursion','Find the stopping case and explain why a smaller call reaches it.','A countdown from a non-negative integer stops at zero. What should count(0) do?',['Call count(1)','Return without calling itself','Call count(-1)'],1,'A base case returns directly. Other calls must move towards it.','Give the base condition and smaller argument for a countdown from a non-negative integer. Why will it finish?','When n == 0, return directly. Otherwise call count(n - 1). Each positive integer moves one closer to zero.'],
+  ['Call order','recursion','Follow arguments down to the base case.','count(n) calls count(n - 1) until n == 0. How many calls does count(3) make including itself?',['3','2','4'],2,'The arguments are 3, 2, 1 and 0. The base case is a call too.','Sketch the waiting calls for count(2) just before count(0) returns.','count(2) waits for count(1), which waits for count(0). The base case has no smaller call.'],
+  ['Return order','recursion','Unwind one waiting call at a time.','A function returns zero at n = 0 and adds 2 to the smaller result otherwise. What does f(3) return?',['6','8','3'],0,'There are three additions. The base case contributes zero.','Write the return values for f(3) in the order calls finish. Explain why there are only three additions.','0 → 2 → 4 → 6. The base returns 0 directly. Each of three waiting calls adds 2.'],
+  ['Repair a countdown','recursion','Check that every call makes progress.','A positive n is passed unchanged to the next recursive call. What happens?',['It eventually reaches zero','It keeps calling itself until the recursion limit','It returns n immediately'],1,'An unchanged positive argument cannot reach zero.','Repair count(n) for non-negative integers. State the number of calls including the first for 4 and 0.','def count(n):\n    if n == 0: return 0\n    return 1 + count(n - 1)\nFive calls for 4 and one for 0.'],
+  ['Translate to a loop','recursion','Replace a waiting chain of additions with an accumulator.','Which variable plays the role of the partial result in a loop?',['The stop value','The input list','The accumulator'],2,'The accumulator keeps the total from one iteration to the next.','Replace a recursive function that adds 2 for each step above zero with a loop. Show how it handles zero.','def count(n):\n    total = 0\n    for i in range(n):\n        total += 2\n    return total\nAt n = 0 the loop runs zero times.'],
+  ['Independent transfer','recursion','Define a new problem using a smaller instance.','Which expression gives the sum of 1 to n if s(n - 1) is already known?',['n + s(n - 1)','1 + s(n - 1)','n + s(n)'],0,'The smaller sum is missing just the last value, n.','Write a recursive Python function for the sum of the first n positive integers. Test 0 and 4.','def s(n):\n    if n == 0: return 0\n    return n + s(n - 1)\nThe results are 0 and 10.']
+ ]
+};
+const ssSlot='world-student-starter-v1';
+let ssMemory={},ssLocal=true;
+function ssRead(){
+ try{const x=JSON.parse(localStorage.getItem(ssSlot));if(x&&typeof x==='object'&&!Array.isArray(x))ssMemory=x}catch{ssLocal=false}
+}
+ssRead();
+function ssProgress(course){
+ const x=ssMemory[course];
+ return {done:Number.isInteger(x?.done)?x.done&63:0,lesson:Number.isInteger(x?.lesson)&&x.lesson>=0&&x.lesson<6?x.lesson:0,
+  step:Number.isInteger(x?.step)&&x.step>=0&&x.step<=4?x.step:0}
+}
+function ssWrite(course,data){
+ if(resting)return;
+ ssMemory[course]=data;
+ try{localStorage.setItem(ssSlot,JSON.stringify(ssMemory))}catch{ssLocal=false}
+}
+function ssClear(){
+ ssMemory={};try{localStorage.removeItem(ssSlot)}catch{}
+}
+function ssScreen(title,route,tag){
+ const p=panel(title,tag);pinRoute(route);focusClassTitle();
+ return add(p,'section','','classSheet ssSheet')
+}
+function ssPick(){
+ const p=ssScreen('Student Starter Mode','student','Computing World  /  First lesson');
+ add(p,'p','Choose your class. Predict a result, practise with feedback, then explain it yourself. You can begin without an account.','message');
+ for(const course of ['g3','h2']){
+  const b=button(p,'',()=>ssHome(course),'choice ssChoice ssPath');
+  b.dataset.course=course;add(b,'b',ssNames[course]+' →');
+  add(b,'small',course==='g3'?'Start with sequence, then variables, decisions and loops.':'Start with a stopping case. You should already know functions, lists and loops.')
+ }
+ ssJoining(p);
+ button(p,'All classroom lessons',classroom,'chip')
+}
+function ssJoining(p){
+ const d=add(p,'details','','classGroup ssJoin');
+ add(d,'summary','Joining a class?');
+ add(d,'p','Only join if your teacher asks. In Cloud sync, connect a Firebase passport, select Share with my teacher, then Join a class. Use the class code and your seat number. Keep your pairing code private.');
+ add(d,'p','Return with your lesson link or choose Student Starter Mode in Classroom. Find assigned revision in My assignments.');
+ const row=add(d,'div','','nodeButtons');button(row,'Cloud sync',cloudPanel,'chip');button(row,'My assignments',myTasks,'chip')
+}
+function ssHome(course){
+ const lessons=ssUnits[course],progress=ssProgress(course),done=resting?0:progress.done;
+ const count=lessons.filter((_,i)=>done&(1<<i)).length;
+ const p=ssScreen(ssNames[course],'student/'+course,'Student Starter Mode  /  15 minutes');
+ const intro=add(p,'div','','classGoal');add(intro,'small','YOUR FIRST LESSON');
+ add(intro,'b','Predict · 3 min   →   Practise · 9 min   →   Explain · 3 min');
+ add(intro,'span',course==='g3'?'No coding experience needed. Start by putting instructions in order.':'Use functions, lists and loops first. Then learn how a function calls itself.');
+ const index=resting?0:progress.lesson;
+ const go=button(p,(count===6?'Revisit':progress.step&&!resting?'Resume':'Start')+' · '+lessons[index][0]+' →',()=>ssLesson(course,index,resting?0:progress.step),'cta gold ssGo');
+ const meter=add(p,'progress','');meter.max=6;meter.value=count;meter.setAttribute('aria-label','Lessons completed');
+ add(p,'small',count+' of 6 lessons completed · Choose the lesson your teacher set.','ssNote');
+ for(const [i,u] of lessons.entries()){
+  const b=button(p,(done&(1<<i)?'✓ ':'')+(i+1)+' · '+u[0],()=>ssLesson(course,i,!resting&&index===i?progress.step:0),'choice ssChoice ssUnit');
+  b.dataset.unit=i
+ }
+ add(p,'small',resting?'Lumi is resting. Practise without saving.':(ssLocal?'Your place is saved on this browser.':'Storage is unavailable. Your place lasts for this page only.')+' Your writing is never synced. Class sharing is optional.','ssNote');
+ ssJoining(p);
+ const nav=add(p,'div','','nodeButtons');button(nav,'Change pathway',ssPick,'chip');
+ if(!resting)button(nav,'Reset lesson progress',()=>{
+  if(!confirm('Clear the six starter lesson markers for this pathway on this browser? Your checkpoint history stays.'))return;
+  ssWrite(course,{done:0,lesson:0,step:0});ssHome(course)
+ },'chip ssReset')
+}
+// Additional practice never claims credit for a different Signal Run task.
+const ssExtra={
+ g3:[
+  null,null,null,null,
+  [['What is count after the third input?','count = 0\nfor x in [2, 5, 6]:\n    if x % 2 == 0:\n        count += 1',['1','2','3'],1,'Both 2 and 6 are even. Each increases count by one.'],
+   ['Choose the line to place before the loop.','for x in [3, 4, 7]:\n    if x > 4:\n        count += 1',['count = 0','count = x','count = 1'],0,'Start at zero before processing any values.']],
+  [['Which line belongs inside the if?','s = 0\nfor x in [2, 5, 7]:\n    if x % 2 == 1:\n        ...',['s = x','s += 1','s += x'],2,'Keep the earlier sum and add the new odd value.'],
+   ['What is printed?','s = 0\nfor x in [2, 5, 7]:\n    if x % 2 == 1:\n        s += x\nprint(s)',['7','12','14'],1,'Only 5 and 7 meet the condition.']]
+ ],
+ h2:[null,
+  [['Which argument comes next?','f(5) → f(3) → ?\nEach call subtracts 2.',['2','1','0'],1,'3 − 2 = 1.'],
+   ['Which call is still waiting when f(0) begins?','f(2) → f(1) → f(0)',['Only f(2)','Only f(1)','Both f(1) and f(2)'],2,'Neither caller can finish before its smaller call returns.']],
+  [['What does f(1) return?','f(0) returns 4.\nf(n) returns 3 + f(n - 1) for n > 0.',['7','4','3'],0,'The first waiting call adds 3 to 4.'],
+   ['Which return sequence is correct?','f(0) returns 4.\nf(n) returns 3 + f(n - 1).\nStart with f(2).',['10, 7, 4','4, 7, 10','4, 3, 2'],1,'The deepest call returns first. Both waiting frames add 3.']],
+  [['Which argument reaches the base for every positive integer?','def f(n):\n    if n == 0: return 0\n    return 1 + f(...)',['n','n + 1','n - 1'],2,'Subtracting one reaches zero for every positive integer.'],
+   ['Which base test stops as soon as n reaches or crosses zero?','def f(n):\n    if ...: return 0\n    return 1 + f(n - 2)',['n <= 0','n == 0','n < -5'],0,'Stop as soon as n reaches or crosses zero. Odd values skip zero.']],
+  [['How many additions are needed?','f(0) = 0\nf(n) = 2 + f(n - 1)\nCompute f(4).',['3','4','5'],1,'The calls at 4, 3, 2 and 1 each add 2.'],
+   ['What belongs in the loop?','total = 0\nfor i in range(n):\n    ...\nreturn total  # match adding 2 per call',['total = 2','total += i','total += 2'],2,'Each of the n iterations adds exactly 2.']],
+  [['What should sum_to(0) return?','sum_to(n) adds the integers from 1 to n.',['0','1','None'],0,'The empty sum is zero.'],
+   ['What does sum_to(5) return?','sum_to(4) returns 10.\nsum_to(n) returns n + sum_to(n - 1).',['11','14','15'],2,'Add the last value, 5, to the smaller sum of 10.']]
+ ]
+};
+function ssQuestion(course,index,step){
+ const [,key,,prompt,opts,right,why]=ssUnits[course][index];
+ if(!step)return {prompt,tiles:opts,answer:[right],why,mode:'one'};
+ const pair=ssExtra[course][index];
+ if(pair&&step<3){
+  const [prompt,data,tiles,answer,why]=pair[step-1];
+  return {prompt,data,tiles,answer:[answer],why,mode:'one'}
+ }
+ const stage=pair?(course==='g3'?(index===4?1:0):[0,0,1,0,2,2][index]):step-1;
+ const turn=resting?0:signalBook[key].turn;
+ return {...signalTask(key,stage,turn),key,stage,turn}
+}
+function ssLesson(course,index,step=0){
+ const [name,key,goal,,,,,question,model]=ssUnits[course][index];
+ const path='student/'+course+'/'+(index+1),progress=ssProgress(course);
+ const p=ssScreen(name,path,(course==='g3'?'Sec 3 G3':'JC1 H2')+' / Lesson '+(index+1)+' of 6');
+ const save=n=>ssWrite(course,{...progress,lesson:index,step:n});
+ save(step);
+ const strip=add(p,'div','','ssStrip'),active=step===4?2:step?1:0;
+ ['1 Predict','2 Practise','3 Explain'].forEach((label,i)=>{
+  const b=add(strip,'span',label,i<active?'ssDone':'');
+  if(active===i)b.setAttribute('aria-current','step')
+ });
+ const card=add(p,'div','','classGoal');
+ add(card,'small',!step?'3 MIN · START HERE':step===4?'3 MIN · WORK ALONE':'9 MIN · CHECK '+step+' OF 3');
+ add(card,'b',goal);
+ if(!step){
+  add(p,'p','Make a prediction before checking. In pairs, explain your choice and swap roles after each check.');
+  if(!index)add(p,'p',course==='h2'?'A recursive function calls itself on a smaller problem. The base case gives an immediate result.':'A sequence is a list of instructions carried out in order. Think about what each step needs.')
+ }
+ if(step===4){
+  add(p,'h3','Exit ticket');add(p,'p',question);
+  const note=add(p,'textarea','','classNote ssAnswer');note.rows=4;note.maxLength=900;
+  note.placeholder='Write your answer and reasoning…';note.setAttribute('aria-label','Your explanation');
+  add(p,'small','Leave out names. Your writing clears when you leave. Download it first if your teacher wants a copy.','ssNote');
+  const row=add(p,'div','','nodeButtons'),review=add(p,'div','');
+  function download(){saveText(course+'-lesson-'+(index+1),[ssNames[course],name,question,note.value.trim(),routeBase+'#'+path])}
+  const compare=button(row,'Compare my reasoning',()=>{
+   compare.disabled=true;note.readOnly=true;
+   add(review,'h3','One possible answer');add(review,'pre',model,'ssCode');
+   add(review,'p','Check your reasoning. A completed lesson records practice, not a test score.');
+   button(review,'Revise my answer',()=>{review.replaceChildren();compare.disabled=false;note.readOnly=false;note.focus()},'chip');
+   const finish=button(review,'Finish lesson ✓',()=>{
+    const done=progress.done|(1<<index);
+    const next=ssUnits[course].findIndex((_,i)=>!(done&(1<<i)));
+    ssWrite(course,{lesson:next<0?0:next,step:0,done});
+    const last=ssScreen('Lesson complete','student/'+course,ssNames[course]);
+    add(last,'p',name+' · You made a prediction, practised and checked your explanation.','classGoal');
+    if(resting)add(last,'p','Practice only. Lumi is resting.');
+    else if(!ssLocal)add(last,'p','Progress lasts for this page only.');
+    if(!resting&&signalBook[key].retry)add(last,'p','You used help on a checkpoint. Try it again on your own before moving on.');
+    if(next>=0)button(last,'Next · '+ssUnits[course][next][0]+' →',()=>ssLesson(course,next),'cta gold ssNext');
+    else add(last,'p','All six lessons complete. Explain a new example to a partner.');
+    button(last,'My lessons',()=>ssHome(course),'chip ssHome');
+    button(last,'Download exit ticket',download,'chip ssDownload');
+    button(last,'My assignments',myTasks,'chip')
+   },'cta gold ssFinish');
+   finish.focus()
+  },'cta gold ssCompare');
+  const take=button(row,'Download exit ticket',download,'chip ssDownload');
+  note.oninput=()=>compare.disabled=take.disabled=!note.value.trim();note.oninput()
+ }else ssPlay(p,course,index,step,save);
+ const foot=add(p,'div','','nodeButtons');
+ button(foot,'My lessons',()=>ssHome(course),'chip ssHome');
+ if(step)button(foot,'Start lesson again',()=>ssLesson(course,index),'chip ssRestart');
+ else ssJoining(p);
+ add(p,'small',resting?'Practice only · Lumi is resting.':(ssLocal?'Your place saves on this browser. ':'Storage unavailable. ')+
+  'Only Signal Run checks can update shared class progress. Predictions and written answers stay private.','ssNote')
+}
+function ssPlay(p,course,index,step,save){
+ const q=ssQuestion(course,index,step),{key:k,stage:j,turn}=q;
+ const picks=[],buttons=[],multi=q.mode!=='one';
+ let helped=false,won=false;
+ if(k)add(p,'small','Signal Run · '+lookup[k][2],'ssSmall');
+ add(p,'h3',q.prompt);
+ if(q.data)add(p,'pre',q.data,'ssCode');
+ add(p,'small',q.mode==='order'?'Select in order. Tap a choice again to undo it.':q.mode==='set'?'Select all that apply. Tap again to remove.':'Choose one answer.','ssNote');
+ const options=add(p,'div','','ssTiles');
+ const order=q.tiles.map((_,i)=>i);
+ if(k)order.push(...order.splice(0,(turn+j+signalKeys.indexOf(k))%order.length));
+ for(const id of order){
+  const b=button(options,q.tiles[id],()=>{
+   if(won)return;
+   const at=picks.indexOf(id);
+   if(at>=0)picks.splice(at,1);else{if(!multi)picks.length=0;picks.push(id)}
+   refresh();reply.textContent=''
+  },'choice ssChoice');
+  b.dataset.tile=id;buttons.push(b)
+ }
+ const line=add(p,'div','','ssNote');line.setAttribute('aria-live','polite');
+ const controls=add(p,'div','','nodeButtons');
+ const check=button(controls,step?'Check answer':'Check prediction',()=>{
+  if(won||!picks.length)return;
+  if(!signalMatches(q,picks)){
+   help();reply.textContent=step?'Try again. '+(q.hint||q.why):'Think again. '+q.why;return
+  }
+  won=true;
+  if(k&&!resting){
+   const r=signalBook[k],now=Date.now();
+   if(helped){
+    r.bits|=1<<j;if(r.turn===turn)r.turn=(turn+1)%3000
+   }else{
+    if(!(r.bits&(1<<j))||r.retry&(1<<j)||r.due&&r.due<=now)practiceSignal(k,j,true);
+    Object.assign(r,markSignal(r,j,true,now))
+   }
+   remember()
+  }
+  controls.replaceChildren();buttons.forEach(b=>b.disabled=true);
+  reply.classList.add('ssOK');reply.textContent=(helped?'Correct with help. ':'Correct. ')+q.why;
+  if(k&&helped&&!resting){
+   add(reply,'p','A fresh attempt without help clears the retry.');
+   button(reply,'Try without help',()=>ssLesson(course,index,step),'chip ssRetry')
+  }
+  save(step+1);
+  const next=button(reply,step===0?'Start practice →':step===3?'Explain it →':'Next check →',()=>ssLesson(course,index,step+1),'cta gold ssNext');
+  next.focus()
+ },'cta gold ssCheck');
+ function help(){
+  if(k&&!resting&&!helped){
+   const r=signalBook[k];practiceSignal(k,j,false);Object.assign(r,markSignal(r,j,false,Date.now()));remember()
+  }
+  helped=true
+ }
+ if(q.hint)button(controls,'Hint',()=>{help();reply.textContent=q.hint},'chip ssHint');
+ if(multi)button(controls,'Reset choices',()=>{picks.length=0;refresh()},'chip ssUndo');
+ const reply=add(p,'div','','ssReply');reply.setAttribute('role','status');
+ function refresh(){
+  check.disabled=!picks.length;
+  buttons.forEach(b=>b.setAttribute('aria-pressed',picks.includes(+b.dataset.tile)));
+  line.textContent=picks.length?'Selected · '+picks.map(i=>q.tiles[i]).join(q.mode==='order'?' → ':', '):''
+ }
+ refresh()
+}
+
 function classroom(){
  const p=panel('Classroom','ComputingSG  /  15-minute lessons');pinRoute('classroom');
  focusClassTitle();
+ button(p,'Student Starter Mode · G3 or H2 →',ssPick,'cta gold ssLaunch');
  add(p,'p','Pick a lesson to share. Predict together, tackle three checkpoints, then explain one answer in your own words.','message');
  const bar=add(p,'div','','nodeButtons');
  button(bar,'World map',worldMap,'chip');
@@ -5078,7 +5345,7 @@ function worldMap(){
  button(nav,'Resource library',()=>directory(),'');
  button(nav,'My passport',passport,'');
  button(nav,'Cloud sync',cloudPanel,'');
- button(nav,'Classroom',classroom,'');taskLink(nav,'');revisionLink(nav,'');
+ button(nav,'Student Starter Mode',ssPick,'');button(nav,'Classroom',classroom,'');taskLink(nav,'');revisionLink(nav,'');
  add(left,'h3','Six realm missions');
  const realms=add(left,'div','','xIndex');
  islands.forEach(([place,name,,color],i)=>{
@@ -5242,6 +5509,14 @@ function openRoute(){
  if(route==='sync')return cloudPanel();
  if(route==='passport')return passport();
  if(route==='transfer')return passportTransfer();
+ if(route==='student')return ssPick();
+ const guided=/^student\/(g3|h2)(?:\/([1-6]))?$/.exec(route);
+ if(guided){
+  const course=guided[1],unit=Number(guided[2])-1;
+  if(!guided[2])return ssHome(course);
+  const progress=ssProgress(course);
+  return ssLesson(course,unit,!resting&&progress.lesson===unit?progress.step:0)
+ }
  if(route==='classroom')return classroom();
  const cls=/^classroom\/([a-z]+)(?:\/([1-3]))?$/.exec(route);
  if(cls&&topicKey(cls[1]))return cls[2]?signalOpen(cls[1],Number(cls[2])-1,true):classLesson(cls[1]);

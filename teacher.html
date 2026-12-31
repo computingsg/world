@@ -454,10 +454,67 @@ body.kitOpen main.wrap> :not(#cwKit){display:none!important}
  #cwKit .kitBar{grid-template-columns:54px 1fr 82px}
  #cwKit select{padding:9px}
 }
+body.fbOpen main.wrap> :not(#feedbackCentre){display:none!important}
+#feedbackCentre{max-width:900px;margin:auto;overflow-wrap:anywhere}
+#feedbackCentre h1{margin:15px 0 10px;font-size:clamp(26px,4vw,38px)}
+#feedbackCentre .kitBanner{background:#ddf2ee;border-radius:12px;padding:13px 16px}
+#feedbackCentre .kitTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}
+#feedbackCentre label{flex:1;min-width:0;margin:7px 0;font-size:14px}
+#feedbackCentre input,#feedbackCentre select,#feedbackCentre textarea{display:block;font:inherit;font-weight:400;font-size:16px;width:100%;margin:4px 0 0;min-width:0}
+#feedbackCentre textarea{padding:10px;border:1px solid #b4cbd2;border-radius:10px;resize:vertical}
+#feedbackCentre .fbBar label{flex:0 1 235px}
+#feedbackCentre .fbBar{align-items:flex-end;margin:8px 0}
+#feedbackCentre .fbBar button{margin-bottom:7px}
+#fbList article{padding:16px 0;border-top:1px solid #d4e2e4}
+#fbList p{white-space:pre-wrap;margin:9px 0}
+#fbList .tag{font-weight:650}
+#fbTrend{color:#19605a;margin-top:10px}
+#ssLink{padding:12px 14px;text-decoration:none;font:inherit;font-size:14px;font-weight:700;border-radius:10px}
+#stIntro .ssDirect{margin:8px 0 0}
+#stIntro .ssDirect a{background:transparent;color:#125b57;padding-left:0}
+@media(max-width:640px){
+ #feedbackCentre .kitTiles{grid-template-columns:1fr 1fr}
+ #feedbackCentre .row label{flex:1 1 155px}
+ #feedbackCentre .row{gap:7px}
+ #feedbackCentre button{min-width:0}
+}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
 <main class="wrap">
+<section id="feedbackCentre" hidden>
+<div class="row"><div class="kicker">Computing World · Teacher tools</div><button class="end" id="fbBack">← Back to teachers</button></div>
+<h1 id="fbTitle" tabindex="-1">Teacher Feedback Centre</h1>
+<p>Record what helped the class, where students got stuck and what you will try next.</p>
+<div id="fbStorage" class="kitBanner"></div>
+<div class="row fbBar"><label>Pathway<select id="fbCourse"><option value="g3">Sec 3 G3 · Python</option><option value="h2">JC1 H2 · Recursion</option></select></label>
+<button class="end primary" id="fbAdd">New observation</button></div>
+<p class="notice" id="fbNotice" role="status"></p>
+<section id="fbEditor" class="panel" hidden>
+<h2 id="fbHeading">New observation</h2>
+<div class="row"><label>Observed on<input type="date" id="fbWhen"></label><label>Lesson or trial stage<select id="fbLesson"></select></label><label>Category<select id="fbKind"></select></label></div>
+<div class="row"><label>Where<select id="fbArea"></select></label><label>Device<select id="fbDevice"></select></label><label>Impact<select id="fbImpact"></select></label></div>
+<label>What happened?<textarea rows="3" maxlength="750" id="fbNote" placeholder="For example, several pairs counted the stop value in range()."></textarea></label>
+<small>Describe patterns. Leave out student and school names, contact details, seat numbers, class codes, keys and individual marks.</small>
+<label>Next step or outcome<textarea rows="2" maxlength="500" id="fbAction" placeholder="What will you change? How will you know it helped?"></textarea></label>
+<div class="row"><label>Status<select id="fbStatus"></select></label><label>Follow-up date (optional)<input type="date" id="fbDue"></label></div>
+<p class="notice" id="fbError" role="alert"></p>
+<div class="row"><button id="fbSave" class="primary">Save observation</button><button id="fbCancel">Cancel</button></div>
+</section>
+<div id="fbJournal">
+<div class="kitTiles" id="fbStats"></div>
+<section class="panel"><h2>Classroom log</h2>
+<div class="row"><label>Show<select id="fbFilter"><option value="">All statuses</option><option value="due">Due or overdue</option><option value="active">All unresolved</option></select></label><label>Category<select id="fbCategory"><option value="">All categories</option></select></label><label>Lesson or stage<select id="fbStage"></select></label></div>
+<p id="fbTrend" role="status"></p>
+<div id="fbList"></div>
+</section>
+<details class="panel" id="fbFiles"><summary>Export or combine feedback</summary>
+<p>Save this pathway’s complete log as JSON to reopen it or combine observations from other teachers. Import adds new entries and skips existing IDs. Use CSV for the filtered view. Files are unencrypted. Review the notes before sharing privately through an approved channel.</p>
+<div class="row"><button id="fbExport">Export filtered CSV</button><button id="fbBackup">Save pathway log</button><button id="fbImport">Import log</button><input type="file" accept=".json" hidden id="fbFile"></div>
+</details>
+</div>
+</section>
+
 <section id="cwKit" hidden>
 <div class="row"><div class="kicker">Computing World · Teacher tools</div><button class="end" id="kitBack">← Back to teachers</button></div>
 <h1 id="kitTitle" tabindex="-1"></h1>
@@ -564,7 +621,7 @@ body.kitOpen main.wrap> :not(#cwKit){display:none!important}
 <section class="panel"><h2>Start a class</h2><p>Get a private teacher key and a separate class code. Assign each student a seat number. Keep your seating list offline.</p><button id="newClass" class="primary">Create a class</button></section>
 <section class="panel"><h2>Return to your class</h2><label>Private teacher key<input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Enter your saved teacher key"></label><button id="openClass" class="primary">Open dashboard</button></section>
 </div>
-<div class="row kitLinks"><button id="entrySim">Classroom Simulation Lab</button><button id="entryExam">Independent Assessment Engine</button></div>
+<div class="row kitLinks"><button id="entrySim">Classroom Simulation Lab</button><button id="entryExam">Independent Assessment Engine</button><button id="entryFeedback">Teacher Feedback Centre</button></div>
 <p class="muted">One key per class. Anyone with the teacher key can see and close that class. The key stays in this tab until you sign out or reload. Only students who choose to share appear.</p>
 </div>
 <section id="access" class="panel" hidden>
@@ -578,7 +635,8 @@ body.kitOpen main.wrap> :not(#cwKit){display:none!important}
 <details id="instructions"><summary>How students join</summary><p>Open <a href="./#sync">World → Cloud sync</a>. Start or connect an 11-group Firebase passport. Under <b>Share with my teacher</b>, choose <b>Join a class</b>. Enter the class code and assigned seat number, then confirm. Find work in <a href="./#assignments" target="_blank" rel="noopener">My assignments</a>. Keep personal pairing codes private.</p><p>One class per passport at a time. A learner can stop sharing from Cloud sync. Each seat is self-reported. Check duplicate numbers with the class.</p></details>
 <div class="row stSwitch">
 <div id="stModes" role="group" aria-label="Teacher view"><button id="stSimple">Starter mode</button><button id="stFull">Full dashboard</button></div>
-<button id="stTrial" class="end" aria-pressed="false">Classroom trial</button>
+<button id="deskFeedback" class="end">Feedback Centre</button>
+<button id="stTrial" aria-pressed="false">Classroom trial</button>
 </div>
 <p id="stSave" class="notice" role="status"></p>
 <section id="starter" aria-label="Teacher Starter Mode">
@@ -593,7 +651,8 @@ body.kitOpen main.wrap> :not(#cwKit){display:none!important}
 <div class="kicker" id="stLabel"></div>
 <h2 id="stTitle"></h2>
 <p id="stAim"></p>
-<div class="row"><a id="stLink" class="primary" target="_blank" rel="noopener">Open student activity ↗</a><button id="stCopy">Copy activity link</button></div>
+<div class="row"><a id="ssLink" class="primary" target="_blank" rel="noopener">Student Starter Mode ↗</a><button id="ssCopy">Copy guided lesson link</button></div>
+<details class="ssDirect"><summary>Original activity</summary><div class="row"><a id="stLink" target="_blank" rel="noopener">Open activity ↗</a><button id="stCopy">Copy activity link</button></div></details>
 </div>
 <section id="stPlan">
 <h3>Before you start</h3>
@@ -610,7 +669,7 @@ body.kitOpen main.wrap> :not(#cwKit){display:none!important}
 <details id="stAnswer"><summary>Teacher notes · check the reasoning</summary><p id="stKey"></p></details>
 </section>
 <section id="stReview" hidden>
-<h3>Who needs another look?</h3>
+<div class="row"><h3>Who needs another look?</h3><button class="end" id="stLog">Log lesson feedback</button></div>
 <p id="stSummary"></p><div id="stSeats"></div>
 <p id="stFeedback" class="notice" role="status"></p>
 <details id="stExplain"><summary>What do these results mean?</summary><p>A retry can follow a hint or error. A due check is a chance to recall independently. Missing work may reflect a sync or access problem. Ask for a fresh example before deciding who needs support.</p><p>Review shows only this lesson’s topic. Shared progress refreshes every 30 seconds. Use the full dashboard for other topics, intervention history and assignment management.</p></details>
@@ -622,7 +681,7 @@ body.kitOpen main.wrap> :not(#cwKit){display:none!important}
 <section class="panel" id="trial" hidden>
 <div class="kicker" id="trLabel"></div><h2>Classroom trial</h2>
 <p id="trStorage"></p>
-<div class="row kitLinks"><button id="trialSim">Classroom Simulation Lab</button><button id="trialExam">Independent Assessment Engine</button></div>
+<div class="row kitLinks"><button id="trialSim">Classroom Simulation Lab</button><button id="trialExam">Independent Assessment Engine</button><button id="trialFeedback">Teacher Feedback Centre</button></div>
 <div id="trForm">
 <label>Design <select id="trDesign"><option value="1">One class · track progress</option><option value="2">Two classes · compare gains</option></select></label>
 <p id="trAdvice"></p>
@@ -4118,6 +4177,7 @@ function renderStarter(rebuild){
  for(const b of $('stSteps').children)b.setAttribute('aria-pressed',Number(b.dataset.step)===step);
  $('stLabel').textContent='Lesson '+(unit+1)+' of 6 · 15 minutes';
  $('stTitle').textContent=lesson[0];$('stAim').textContent=lesson[3];
+ $('ssLink').href='./#student/'+course+'/'+(unit+1);$('ssCopy').textContent='Copy guided lesson link';
  $('stLink').href='./#'+lesson[2];$('stCopy').textContent='Copy activity link';
  $('stSetup').textContent=(s.demo?'Sample only. Try the activity, then review fictional seats. ':'Check your class code and seats before teaching. ')+
   (course==='g3'?'Use only the selected topic. Stop after its checkpoints and skip longer trails and missions.':'Start once students can use functions, loops and lists. Ask them to draw each call before stepping through it.');
@@ -4141,6 +4201,11 @@ function moveStarter(step,unit){
 $('stSimple').onclick=()=>setStarter('simple');
 $('stFull').onclick=()=>setStarter('full');
 $('stTrial').onclick=$('stReminder').onclick=()=>setStarter('trial');
+$('ssCopy').onclick=async()=>{
+ const url=$('ssLink').href;
+ try{await navigator.clipboard.writeText(url);if(url===$('ssLink').href)$('ssCopy').textContent='Guided link copied'}
+ catch{$('ssCopy').textContent='Right-click Student Starter Mode to copy'}
+};
 $('stCopy').onclick=async()=>{
  try{await navigator.clipboard.writeText($('stLink').href);$('stCopy').textContent='Activity link copied'}
  catch{$('stCopy').textContent='Right-click the activity to copy its link'}
@@ -4325,11 +4390,11 @@ $('trCalendar').onclick=()=>{
 function clearStarter(){
  for(const id of ['trPreview','trTerm','trSharing','stSeats','stFeedback','stSummary','stSave','stReminder','stPrompts','trDates','trInputs','trToday','trDescription','trResults','trError','stLesson','stKey','stAim','stTitle','stSetup'])$(id).replaceChildren();
  for(const id of [...trialFields,'trSize','trOther'])$(id).value='';
- $('stLink').removeAttribute('href');$('starter').hidden=true;$('trial').hidden=true
+ $('ssLink').removeAttribute('href');$('stLink').removeAttribute('href');$('starter').hidden=true;$('trial').hidden=true
 }
 
 function showDesk(s){
- clearTeachingTools();
+ feedbackCentre.reset();clearTeachingTools();
  session=s;resetFilters();$('insights').open=!!s.demo;if(s.demo){taskSample(s);peSample(s,recallToday())}
  if(location.hash==='#effectiveness')$('effectiveness').open=true;
  $('statusFilter').value='';$('jobMessage').textContent='';
@@ -4344,7 +4409,7 @@ function showDesk(s){
  starterState(s);render()
 }
 function exitDesk(){
- clearTeachingTools();
+ feedbackCentre.reset();clearTeachingTools();
  clearStarter();$('stEntry').value='';
  intelMode='teach';intelSkill='';intelLimit=4;$('intelInfo').open=false;
  $('insights').open=false;$('insMode').value='first';$('insDay').value='2';$('insSkill').value=$('insBase').value='';
@@ -4427,7 +4492,7 @@ $('closeClass').onclick=async()=>{
  try{
   s.auth=null;const who=await teacherAuth(s);
   await teacherRoom(s,'DELETE');removed=true;peClear(s);
-  try{localStorage.removeItem(s.stSlot)}catch{}
+  try{localStorage.removeItem(s.stSlot);localStorage.removeItem(feedbackCentre.slot(s))}catch{}
   await firebaseAccount('delete',{idToken:who.idToken});
   exitDesk();$('msg').textContent='Class closed. The shared summaries and teacher sign-in were deleted.'
  }catch{
@@ -5025,5 +5090,228 @@ kitRoute();
 return resetWorkspace
 })();
 
+
+// Private teacher observations. No network writes and no student identifiers.
+const feedbackCentre=(()=>{
+ const kinds=['Learning difficulty','Usability issue','Technical problem','Accessibility','What worked','Suggestion'];
+ const areas=['Student Starter Mode','Classroom activity','Teacher dashboard','Trial planner','Assessment engine','Simulation lab','Other'];
+ const devices=['Any device','Computer','Tablet','Phone','Mixed','Paper'];
+ const impact=['Minor','Slowed the lesson','Blocked the lesson','Positive'];
+ const statuses=['Open','Trying a change','Resolved'];
+ const fields=['when','lesson','kind','area','device','impact','note','action','status','due'];
+ const today=()=>recallDate(recallToday());
+ const field=k=>$('fb'+k[0].toUpperCase()+k.slice(1));
+ const course=()=>$('fbCourse').value;
+ const choice=(p,list)=>list.forEach((v,i)=>mapChoice(p,i,v));
+ const stages=c=>['General','Baseline',...starterUnits[c].map((a,i)=>(i+1)+' · '+a[0]),'Immediate paper','Day 7','Day 30','Day 60','Day 90'];
+ const columns={kind:kinds,area:areas,device:devices,impact,status:statuses};
+ for(const [k,v] of Object.entries(columns))choice(field(k),v);
+ choice($('fbFilter'),statuses);choice($('fbCategory'),kinds);
+ let state=null,editId='',draft='',returnFocus=null;
+ const locked=()=>!!state?.saving;
+ const due=r=>r.status!==2&&r.due&&r.due<=today();
+ function slot(s){return 'world-feedback-v1-'+s.peSlot.slice('world-forecasts-v1-'.length)}
+ function valid(r){
+  return !!r&&typeof r.id==='string'&&/^[a-f0-9]{24}$/.test(r.id)&&['g3','h2'].includes(r.course)&&
+   typeof r.when==='string'&&!!trialDay(r.when)&&r.when<='2099-12-31'&&r.when<=today()&&
+   (r.due===''||typeof r.due==='string'&&!!trialDay(r.due)&&r.due>=r.when&&r.due<='2099-12-31')&&
+   Number.isInteger(r.lesson)&&r.lesson>=0&&r.lesson<stages(r.course).length&&
+   Object.entries(columns).every(([k,a])=>Number.isInteger(r[k])&&r[k]>=0&&r[k]<a.length)&&
+   typeof r.note==='string'&&r.note.trim().length>0&&r.note.length<=750&&typeof r.action==='string'&&r.action.length<=500&&
+   (!r.status||!!r.action.trim())&&(!r.due||r.status!==2)
+ }
+ function record(r){
+  return Object.fromEntries(['id','course',...fields].map(k=>[k,r[k]]))
+ }
+ function safeRows(data){
+  if(!Array.isArray(data)||data.length>1000||!data.every(valid)||new Set(data.map(r=>r.id)).size!==data.length)throw Error();
+  return data.map(record)
+ }
+ const label=()=>$('fbCourse').selectedOptions[0].textContent;
+ function values(){
+  const r={course:course()};
+  for(const k of fields)r[k]=(k==='lesson'||columns[k])?+field(k).value:field(k).value.trim();
+  if(r.status===2)r.due='';
+  return r
+ }
+ function message(text){$('fbNotice').textContent=text}
+ function configure(){
+  const list=stages(course());
+  $('fbLesson').replaceChildren();choice($('fbLesson'),list);
+  $('fbStage').replaceChildren();mapChoice($('fbStage'),'','All stages');choice($('fbStage'),list);
+  $('fbFilter').value=$('fbCategory').value='';$('fbFiles').open=false;
+  message('');journal()
+ }
+ function discard(){
+  return !locked()&&($('fbEditor').hidden||draft===JSON.stringify(values())||confirm('Discard the unsaved observation?'))
+ }
+ function journal(){
+  editId='';draft='';$('fbError').textContent='';
+  $('fbNote').value=$('fbAction').value='';
+  $('fbEditor').hidden=true;$('fbJournal').hidden=false;
+  $('fbCourse').disabled=$('fbAdd').disabled=false;renderLog()
+ }
+ function edit(r){
+  if(!state||locked())return;
+  message('');editId=r?.id||'';
+  const preset=r||{when:today(),lesson:session?.st?.course===course()&&!session.trialView?session.st.units[course()]+2:0,
+   kind:0,area:session?.trialView?3:0,device:0,impact:0,note:'',action:'',status:0,due:''};
+  $('fbWhen').max=today();$('fbWhen').min='2025-01-01';$('fbDue').max='2099-12-31';
+  for(const k of fields)field(k).value=preset[k];
+  $('fbDue').disabled=preset.status===2;
+  $('fbHeading').textContent=(r?'Edit observation':'New observation')+' · '+label();
+  $('fbError').textContent='';$('fbCourse').disabled=$('fbAdd').disabled=true;
+  $('fbJournal').hidden=true;$('fbEditor').hidden=false;draft=JSON.stringify(values());$('fbNote').focus()
+ }
+ function block(on){
+  state.saving=on;
+  for(const id of ['fbBack','fbSave','fbCancel','fbImport'])$(id).disabled=on;
+  $('fbEditor').inert=on;$('fbJournal').inert=on;
+  $('fbCourse').disabled=$('fbAdd').disabled=on||!$('fbEditor').hidden
+ }
+ async function commit(rows,notice){
+  const s=state;if(!s||locked())return;
+  const msg=$('fbEditor').hidden?$('fbNotice'):$('fbError');
+  if(rows.length>1000){msg.textContent='This log holds up to 1,000 entries. Export your records before making space.';return}
+  if(s.unreadable){msg.textContent='This browser could not read the class log. Reopen the class to try again. Nothing was overwritten.';return}
+  block(true);
+  try{
+   if(s.key){
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const bytes=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(s.slot)},s.key,new TextEncoder().encode(JSON.stringify(rows))));
+    if(s!==state)return;
+    let data=String.fromCharCode(...iv);
+    for(let i=0;i<bytes.length;i+=8192)data+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    const encoded=btoa(data);
+    if(localStorage.getItem(s.slot)!==s.last)throw Error();
+    localStorage.setItem(s.slot,encoded);s.last=encoded
+   }
+   s.records=rows;block(false);journal();message(notice);$('fbNotice').scrollIntoView({block:'center'})
+  }catch{
+   if(s===state){block(false);msg.textContent='Could not save. Check storage or another open tab. Copy any draft privately before reopening the class.'}
+  }
+ }
+ function filtered(){
+  const mode=$('fbFilter').value,kind=$('fbCategory').value,lesson=$('fbStage').value;
+  return state.records.filter(r=>r.course===course()&&(kind===''||+kind===r.kind)&&(lesson===''||+lesson===r.lesson)&&
+   (mode===''|| (mode==='active'?r.status!==2:mode==='due'?due(r):r.status===+mode)))
+   .sort((a,b)=>Number(!!due(b))-Number(!!due(a))||b.when.localeCompare(a.when))
+ }
+ function renderLog(){
+  const list=filtered(),host=$('fbList'),stats=$('fbStats');
+  host.replaceChildren();stats.replaceChildren();
+  const total=state.records.filter(r=>r.course===course());
+  for(const [text,n] of [['Observations',total.length],['Unresolved',total.filter(r=>r.status!==2).length],['Follow up now',total.filter(due).length],['Resolved',total.filter(r=>r.status===2).length]]){
+   const tile=el(stats,'div');el(tile,'small',text);el(tile,'b',n)
+  }
+  const counts=new Map();
+  for(const r of list){
+   const key=kinds[r.kind]+' · '+areas[r.area];
+   counts.set(key,(counts.get(key)||0)+1)
+  }
+  const [top]=[...counts].sort((a,b)=>b[1]-a[1]);
+  $('fbTrend').textContent='Showing '+list.length+' of '+total.length+(top?.[1]>1?' · Recurring theme · '+top[0]+' ('+top[1]+')':'');
+  $('fbExport').disabled=!list.length;$('fbBackup').disabled=!total.length;
+  if(!list.length)el(host,'p',total.length?'No entries match these filters.':'After a lesson, record one thing students found difficult or one thing that helped them.','muted');
+  for(const r of list){
+   const card=el(host,'article'),title=el(card,'div','','row');
+   el(title,'b',kinds[r.kind]);el(title,'span',statuses[r.status],r.status===2?'tag done':'tag doing');
+   if(due(r))el(title,'span','Follow up now','tag warn');
+   el(card,'small',[r.when,stages(r.course)[r.lesson],areas[r.area],devices[r.device],impact[r.impact]].join(' · '));
+   el(card,'p',r.note);
+   if(r.action)el(card,'p',(r.status===2?'Outcome · ':'Next step · ')+r.action);
+   const nav=el(card,'div','','row');
+   if(r.due)el(nav,'small','Review '+r.due);
+   const change=el(nav,'button','Edit or follow up','fbEdit end');change.onclick=()=>edit(r);
+   el(nav,'button','Delete','fbDelete').onclick=()=>{
+    if(confirm('Delete this observation from this log? Exported files will remain.'))commit(state.records.filter(x=>x.id!==r.id),'Observation removed.')
+   }
+  }
+ }
+ $('fbStatus').onchange=()=>{$('fbDue').disabled=$('fbStatus').value==='2'};
+ $('fbSave').onclick=()=>{
+  const r={...values(),id:editId||syncHex(crypto.getRandomValues(new Uint8Array(12)))};
+  if(!valid(r)){
+   $('fbError').textContent=!r.note?'Describe what happened.':r.status&&!r.action?'Describe the next step or the outcome.':'Check the dates. Observations cannot be in the future. Follow-up must be on or after the observation.';return
+  }
+  if(/\b[\w.+-]+@[\w.-]+\.[a-z]+\b|\b(?:[a-f0-9]{4}[- ]){3,11}[a-f0-9]{4}\b|\b[a-f0-9]{16,}\b/i.test(r.note+' '+r.action)){
+   $('fbError').textContent='Remove email addresses, class codes and private keys before saving.';return
+  }
+  commit(editId?state.records.map(x=>x.id===editId?r:x):[r,...state.records],'Observation saved · '+label()+'.')
+ };
+ $('fbKind').onchange=()=>{if($('fbKind').value==='4')$('fbImpact').value='3';else if($('fbImpact').value==='3')$('fbImpact').value='0'};
+ $('fbCourse').onchange=configure;
+ for(const k of ['fbFilter','fbCategory','fbStage'])$(k).onchange=renderLog;
+ $('fbAdd').onclick=()=>edit();
+ $('fbCancel').onclick=()=>{if(discard())journal()};
+ function download(body,type,ext){
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([body],{type}));
+  link.download=(session?.demo?'sample-':'')+'feedback-'+course()+'-'+today()+'.'+ext;
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+ }
+ $('fbExport').onclick=()=>{
+  const rows=filtered().map(r=>[r.course.toUpperCase(),r.when,stages(r.course)[r.lesson],kinds[r.kind],areas[r.area],devices[r.device],impact[r.impact],r.note,r.action,statuses[r.status],r.due]);
+  rows.unshift(['Pathway','Date','Stage','Category','Area','Device','Impact','Observation','Action or outcome','Status','Follow up']);
+  const cell=v=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":'')+v.replaceAll('"','""')+'"';
+  download(rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8','csv')
+ };
+ $('fbBackup').onclick=()=>download(JSON.stringify({type:'World-feedback-1',course:course(),sample:!!session?.demo,records:state.records.filter(r=>r.course===course())}),'application/json','json');
+ $('fbImport').onclick=()=>$('fbFile').click();
+ $('fbFile').onchange=async()=>{
+  const file=$('fbFile').files[0],s=state,c=course();$('fbFile').value='';if(!file)return;
+  try{
+   if(file.size>6000000)throw Error();
+   const pack=JSON.parse(await file.text());
+   if(s!==state||course()!==c||!$('fbEditor').hidden||$('feedbackCentre').hidden)return;
+   if(pack?.type!=='World-feedback-1'||pack.course!==c||pack.sample!==!!session?.demo)throw Error();
+   const records=safeRows(pack.records);
+   if(!records.every(r=>r.course===c))throw Error();
+   const ids=new Set(s.records.map(r=>r.id)),fresh=records.filter(r=>!ids.has(r.id));
+   if(!fresh.length){message('No new observations. Existing entries were kept.');return}
+   if(confirm('Add '+fresh.length+' observations to '+label()+'? Existing entries will be kept.'))commit([...fresh,...s.records],fresh.length+' observations imported.')
+  }catch{if(state===s)message('Import refused. Check the file, pathway and sample mode. No entries changed.')}
+ };
+ function hide(){
+  $('feedbackCentre').hidden=true;document.body.classList.remove('fbOpen');
+  if(location.hash==='#feedback')history.replaceState(null,'',location.pathname+location.search);
+  $('fbList').replaceChildren();$('fbStats').replaceChildren();$('fbNote').value=$('fbAction').value='';
+  $('fbTrend').textContent=$('fbNotice').textContent=$('fbError').textContent='';
+  $('fbEditor').hidden=true;
+ }
+ $('fbBack').onclick=()=>{if(discard()){hide();returnFocus?.focus()}};
+ async function open(){
+  if(locked()||pending||session?.closing||session?.editing)return;
+  returnFocus=document.activeElement;
+  $('feedbackCentre').hidden=false;document.body.classList.add('fbOpen');
+  $('fbTitle').focus();window.scrollTo(0,0);
+  const s=state??={records:[],saving:false};
+  $('fbCourse').value=session?.st?.course||$('stEntry').value||s.lastCourse||'g3';
+  $('fbStorage').textContent=session?.demo?'Sample log · Fictional observations only. Cleared on exit.':session?'Private class log · Encrypted on this browser. No automatic sharing. Save a file before moving devices.':'Private session · Save a pathway log before reloading, opening a class or leaving. Nothing is sent automatically.';
+  if(session&&!session.demo&&!s.slot){
+   s.slot=slot(session);s.key=session.peKey;
+   block(true);$('fbJournal').hidden=true;message('Opening the class log…');
+   try{
+    s.last=localStorage.getItem(s.slot);
+    if(s.last){
+     const bytes=Uint8Array.from(atob(s.last),c=>c.charCodeAt(0));
+     const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:new TextEncoder().encode(s.slot)},s.key,bytes.slice(12));
+     s.records=safeRows(JSON.parse(new TextDecoder().decode(raw)))
+    }
+   }catch{s.unreadable=true}
+   if(s!==state)return;
+   block(false)
+  }
+  configure();
+  if(s.unreadable)message('Cannot read this class log. Reopen the class and check browser storage. No entries will be overwritten.')
+ }
+ for(const id of ['entryFeedback','stLog','trialFeedback','deskFeedback'])$(id).onclick=open;
+ function reset(){
+  if(state)block(false);state=null;returnFocus=null;hide()
+ }
+ function route(){if(location.hash==='#feedback'&&$('access').hidden&&$('cwKit').hidden&&$('feedbackCentre').hidden)open()}
+ window.addEventListener('hashchange',route);route();
+ return {reset,slot}
+})();
 
 </script></body></html>
