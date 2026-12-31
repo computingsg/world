@@ -116,7 +116,11 @@ async function cloudCheck(browser,url,legacy=false,real=!local){
    try{await api.write(old,old.data);return false}catch(e){return e.message==='conflict'}
   }),'Stale revision must be rejected');
   offline=true;await a.context().setOffline(true);
-  await a.evaluate(()=>{solved.add('loops');remember()});
+  await a.evaluate(()=>{
+   solved.add('loops');
+   for(const k of ['steps','recursion'])signalBook[k]=markSignal(signalBook[k],0,true,Date.now());
+   remember()
+  });
   await a.waitForFunction(()=>syncNotice.includes('Retrying automatically'));
   await b.evaluate(()=>{solved.add('design');remember()});
   await b.waitForFunction(()=>syncSession.base.lumi.solved.includes('design')&&!syncBusy);
@@ -124,6 +128,7 @@ async function cloudCheck(browser,url,legacy=false,real=!local){
   await a.waitForFunction(()=>solved.has('design')&&solved.has('loops')&&!syncBusy);
   await b.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await b.waitForFunction(()=>solved.has('loops')&&solved.has('design')&&!syncBusy);
+  assert(await b.evaluate(()=>['steps','recursion'].every(k=>signalBook[k].bits===1)),'Offline G3 and H2 checkpoints should reach the paired device');
   await b.click('.syncDisconnect');await b.waitForSelector('.syncNew');
   await b.reload();await b.waitForSelector('.syncNew');
   assert(await b.evaluate(()=>solved.has('loops')&&solved.has('python')));
@@ -2089,7 +2094,8 @@ async function teacherCheck(browser,url,real){
   });
   await learner.waitForFunction(score=>syncSession.room?.row?.score===score,expected,{timeout:65000});
   if(local)await t.click('#refresh');
-  await t.waitForFunction(()=>document.querySelector('#body')?.textContent.includes('Seat 17'),null,{timeout:55000});
+  // A background refresh may already have shown the new seat with its empty score.
+  await t.waitForFunction(()=>rows.some(r=>Number(r.seat)===17&&totals(r).bits===3)&&document.querySelector('#body')?.textContent.includes('Seat 17'),null,{timeout:55000});
   assert.match(await t.textContent('#intelList'),/Seat 17/);
   await t.locator('#body button').first().click();
   assert.match(await t.textContent('#profile p'),/20 \/ 30 stages · 1 badge · 1 stamp · 1 star · 3 \/ 66/);
