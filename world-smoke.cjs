@@ -147,6 +147,49 @@ async function cloudCheck(browser,url,legacy=false,real=!local){
  }
 }
 // Synthetic identities only. No student data or keys are printed or saved as fixtures.
+async function revisionCheck(browser,url,width){
+ const p=await browser.newPage({viewport:{width,height:800},reducedMotion:'reduce'});
+ p.on('pageerror',e=>errors.push(e.name));p.setDefaultTimeout(25000);
+ try{
+  await p.goto(url+'#revision');await p.waitForSelector('.revisionPlan');
+  assert.equal(await p.locator('.revCard').count(),0);
+  const coverage=await p.evaluate(()=>{
+   let stages=0,checks=0;
+   for(let i=0;i<6;i++)for(let j=0;j<5;j++){
+    const m=[];m[i]={flags:{['h'+j]:true}};
+    const first=revisionPlan([],m,0)[0],path=revisionPath(i,j);
+    const route=i?readExpedition(path):readDrill(path);
+    if(first?.key!==reviewKeys[i][j]||!topicKey(first.key)||!route)throw Error('Missing stage');
+    if(i?route.i!==i||route.k!==j||route.s!==1||voyages[i][j].focus!==revisionSkills[i][j]:route.id!==j)throw Error('Wrong case');
+    m[i].flags['s'+j]=true;if(revisionPlan([],m,0).length)throw Error('Already solved');
+    stages++
+   }
+   for(const key of classTopics)for(let j=0;j<3;j++){
+    const item=revisionPlan([{key,retry:1<<j}],[],0)[0];
+    if(item.key!==key||item.j!==j||!signalTask(key,j,0).hint)throw Error('Wrong checkpoint');
+    checks++
+   }
+   const mix=[{key:'sql',bits:7,due:1,turn:2},{key:'loops',repeat:true},{key:'testing',retry:4},{key:'python',retry:1}];
+   if(revisionPlan(mix,[],10).map(v=>v.key).join()!=='testing,python,loops')throw Error('Priority');
+   if(revisionPlan(mix.slice(0,1),[],0).length||revisionPlan(mix.slice(0,1),[],1)[0]?.j!==2)throw Error('Spacing');
+   if(matchingFlags({h1:'old'},'new').h1)throw Error('Stale assignment');
+   return [stages,checks]
+  });
+  assert.deepEqual(coverage,[30,66]);
+  await p.goto(url+'#rescue');await p.click('.rBody .lumiHint');
+  await p.click('.revAlert');await p.waitForSelector('.revCard[data-topic=steps]');
+  await p.click('.revLesson summary');await p.click('.revFollow');
+  await p.waitForSelector('.rPick');assert.match(p.url(),/#practice\/antenna\/2$/);
+  await p.evaluate(()=>myRevision());await p.click('.revReturn');
+  await p.locator('.rPick').nth(2).click();await p.click('.rCheck');await p.waitForFunction(()=>rescueLevel===1);
+  await p.evaluate(()=>myRevision());assert.equal(await p.locator('.revCard').count(),0);
+  await p.goto(url+'#signals/sql/2');await p.locator('.sigDeck .xTools button').filter({hasText:'Hint'}).click();
+  await p.goto(url+'#revision');await p.waitForSelector('.revCard[data-topic=sql]');
+  await p.click('.revFollow');await p.waitForSelector('.sigDeck');assert.match(p.url(),/#signals\/sql\/2$/);
+  await p.evaluate(()=>{resting=true;myRevision()});assert.equal(await p.locator('.revCard').count(),0);
+  console.log('Revision coverage OK',width,'px, 30 stages, 66 checkpoints, spaced review, priorities, private practice, solved and stale flags')
+ }finally{await p.close()}
+}
 async function testBuilder(t){
  assert.equal(await t.locator('#jobSelect option').count(),2);
  await t.click('#compose');await t.check('#jobChoices input[value=m1]');await t.selectOption('#audience','seats');
@@ -177,6 +220,8 @@ async function testAssignments(t,p){
  async function update(){
   await t.waitForFunction(()=>!session.reading);await t.evaluate(()=>refresh());
  }
+ const shared=()=>[revisionPlan.toString(),revisionPath.toString(),matchingFlags.toString(),revisionSkills,reviewKeys,revisionStages];
+ assert.deepEqual(await t.evaluate(shared),await p.evaluate(shared));
  await t.click('#compose');await t.click('#chooseAll');await save();
  assert.equal(await t.locator('#jobSelect option').count(),6);
  assert.match(await t.textContent('#jobRows'),/Launch pending/);
@@ -212,12 +257,57 @@ async function testAssignments(t,p){
  const [download]=await Promise.all([t.waitForEvent('download'),t.click('#jobCSV')]);
  const csv=fs.readFileSync(await download.path(),'utf8');
  assert.equal(csv.split('\n').length,6);assert(csv.includes('"Usability testing","1","1","1"'));
+ await t.click('#jobRows button');
+ assert.equal(await t.locator('#seatPlan .seatStep').first().getAttribute('data-topic'),'design');
+ assert.match(await t.textContent('#seatPlan'),/Usability testing/);
+ assert.equal(await t.locator('#seatPlan .seatStep a').nth(1).getAttribute('href'),'./#mission/starfall-spires/5/2');
+ await t.click('#dismiss');
+ await p.click('.revAlert');
+ await p.waitForSelector('.revCard[data-topic=design]');
+ assert.deepEqual(await p.locator('.revCard').evaluateAll(ns=>ns.map(n=>n.dataset.topic)),['design','recursion','loops']);
+ await p.locator('.revLesson summary').first().click();
+ assert(await p.evaluate(()=>document.querySelector('#modal').scrollWidth<=document.querySelector('#modal').clientWidth+2));
+ await p.waitForFunction(()=>!syncBusy&&!syncSession.classBusy);
+ assert(await p.evaluate(async()=>{
+  const s=syncSession;s.stageHistory={};
+  await fetchTasks(s,await s.backend.identity(),s.room);
+  return !s.workError&&studentRevision()[0]?.key==='design'
+ }));
+ await p.locator('.revFollow').first().click();
+ await p.waitForSelector('.xMain .xDial');assert.match(p.url(),/#mission\/starfall-spires\/5\/2$/);
+ await p.locator('.xMain .xDial').evaluate(n=>{n.value='2';n.dispatchEvent(new Event('input'))});
+ await p.click('.xMain .xRun');await p.click('.revBack');
+ assert(await p.evaluate(()=>journey[5]===15&&studentRevision()[0]?.key==='design'));
+ await p.locator('.revReturn').first().click();await p.waitForSelector('.xMain .xDial');
+ assert.match(p.url(),/#mission\/starfall-spires$/);
  await p.locator('.xMain .xDial').evaluate(n=>{n.value='5';n.dispatchEvent(new Event('input'))});
  await p.click('.xMain .xRun');
  await p.waitForFunction(()=>journey[5]===31&&syncSession.room?.row?.score[5]==='5'&&!syncSession.sending&&!syncSession.classBusy,null,{timeout:65000});
  await update();assert.equal(await t.locator('#jobRows tr').count(),0);
  await t.selectOption('#statusFilter','done');assert.match(await t.textContent('#jobRows'),/Completed.*Usability testing/);
  assert.match(await t.textContent('#jobTotals'),/1 of 1 complete · 0 need follow-up/);
+ await t.click('#jobRows button');assert.equal(await t.locator('#seatPlan .seatStep[data-topic=design]').count(),0);
+ assert.equal(await t.locator('#seatPlan .seatStep').first().getAttribute('data-topic'),'recursion');
+ await t.click('#dismiss');
+ await p.evaluate(()=>myRevision());
+ await p.waitForSelector('.revCard[data-topic=recursion]');assert.equal(await p.locator('.revCard[data-topic=design]').count(),0);
+ await p.locator('.revReturn').first().click();await p.waitForSelector('.sigTiles');
+ assert.match(p.url(),/#signals\/recursion\/2$/);
+ const picks=await p.evaluate(()=>{
+  const task=signalTask('recursion',1,signalBook.recursion.turn),labels=[...document.querySelectorAll('.sigTiles b')].map(n=>n.textContent);
+  return task.answer.map(i=>labels.indexOf(task.tiles[i]))
+ });
+ for(const index of picks)await p.locator('.sigTiles button').nth(index).click();
+ await p.click('.sigDeck .xTools .xRun');await p.click('.revBack');
+ assert.equal(await p.locator('.revCard[data-topic=recursion]').count(),0);
+ await p.click('.revReturn');await p.waitForSelector('.prediction');
+ const correct=await p.evaluate(()=>checks.loops[0]);
+ await p.getByRole('button',{name:correct,exact:true}).click();
+ await p.click('.revBack');assert.equal(await p.locator('.revCard').count(),0);
+ await p.waitForFunction(()=>!syncBusy&&!syncSession.classBusy&&syncSession.room?.row?.score===classScore(syncSnapshot()),null,{timeout:65000});
+ await update();await t.click('#jobRows button');
+ assert.equal(await t.locator('#seatPlan .seatStep').count(),0);await t.click('#dismiss');
+ console.log('Revision OK',local?'staged':'live','Firebase evidence restored, teacher and student plans aligned, practice isolated, stage, checkpoint and quiz resolved');
  const id=await t.locator('#jobSelect option').filter({hasText:'The Coral Watch'}).getAttribute('value');
  await t.selectOption('#jobSelect',id);await t.waitForFunction(()=>!session.reading);
  t.once('dialog',d=>d.accept());await t.click('#withdraw');await t.waitForFunction(()=>jobs().length===6);
@@ -247,7 +337,9 @@ async function teacherCheck(browser,url,real){
   assert.equal(await t.locator('#body tr').count(),8);
   await t.locator('#body button').first().click();
   assert.equal(await t.locator('#profile a').count(),22);
+  assert.equal(await t.locator('#seatPlan .seatStep').count(),0);
   assert.match(await t.textContent('#profile p'),/30 \/ 30 stages.*66 \/ 66/);
+  await t.click('#dismiss');await t.locator('#body button').nth(1).click();await t.waitForSelector('#seatPlan .seatStep');await fit(t);
   await t.click('#dismiss');await t.selectOption('#realm','1');await t.selectOption('#filter','retry');
   assert((await t.locator('#body tr').count())<8);
   await t.click('#reset');await t.fill('#search','8');assert.equal(await t.locator('#body tr').count(),1);
@@ -664,6 +756,7 @@ async function live(){
   console.log('Production classroom and 66 checkpoints OK');
   await passportCheck(b,release);
   await cloudCheck(b,release);
+  await revisionCheck(b,release,390);
   await teacherCheck(b,release,true);
   await checkLinks(p);
  }finally{await b.close()}
@@ -673,7 +766,7 @@ async function live(){
  else if(!local)await live();
  else{
   const b=await chromium.launch({channel:'chrome',args:['--disable-webgl']});
-  try{await check(b,390,760);await check(b,1280,960);await passportCheck(b,home,1280);await passportCheck(b,home);await teacherCheck(b,home,false);await cloudCheck(b,home,true);await cloudCheck(b,home);
+  try{await check(b,390,760);await check(b,1280,960);await passportCheck(b,home,1280);await passportCheck(b,home);await revisionCheck(b,home,390);await revisionCheck(b,home,1280);await teacherCheck(b,home,false);await cloudCheck(b,home,true);await cloudCheck(b,home);
    if(process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_EVENT_NAME==='push'&&process.env.GITHUB_REPOSITORY==='computingsg/world'){await cloudCheck(b,home,false,true);await teacherCheck(b,home,true)}
   }finally{await b.close()}
  }

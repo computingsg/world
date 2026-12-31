@@ -62,6 +62,9 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 #withdraw{color:#913817}#jobReport details{margin:8px 0 0}#jobSelect{white-space:normal}
 @media(max-width:850px){#stageMap{grid-template-columns:repeat(2,minmax(0,1fr))}#jobSelect{margin:5px 0 0}.jobs .row{gap:8px}.jobs h2{font-size:19px}}
 @media(max-width:500px){#jobChoices{grid-template-columns:1fr}#stageMap section{padding:9px}#stageMap b{font-size:14px}#jobReport .row>label{width:100%}}
+#seatPlan{border-radius:15px;background:#f1f8f6;padding:12px 16px;margin:12px 0}
+#seatPlan .seatStep{border-top:1px solid #c6ded7;margin-top:10px;padding-top:10px;font-size:14px}
+#seatPlan a{display:inline-block;margin:6px 15px 0 0;font-weight:600;overflow-wrap:anywhere}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
@@ -134,7 +137,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <p class="muted">A personal assignment takes priority over the class deadline. Withdraw it to restore the class assignment. To change an existing assignment for the same audience, withdraw it first.</p>
 <p class="notice" id="formError" role="alert"></p>
 <button id="saveJobs" class="primary">Assign</button></dialog>
-<dialog class="panel" id="student"><div class="row"><h2 id="who"></h2><button id="dismiss">Close</button></div><div id="profile"></div></dialog>
+<dialog class="panel" id="student"><div class="row"><h2 id="who"></h2><button id="dismiss">Close</button></div><div id="seatPlan"></div><div id="profile"></div></dialog>
 <script>
 'use strict';
 // Public Firebase web configuration. Database rules grant access only to auth.uid.
@@ -226,7 +229,83 @@ function sample(){
 }
 // Stable mission numbers match the World map. Publish one active assignment per mission and audience.
 const missionNames=["Rescue the Orchid", "Mooncake Express", "The Crystal Harvest", "The Coral Watch", "The Last Sky Ferry", "The Starlight Trial"],stageNames=[["Sequence", "Variables", "Decisions", "Loops", "Recursion"], ["Variables", "Loops", "Sequence", "Integer division", "Remainders"], ["Distance", "Nearest neighbours", "Majority vote", "Model evaluation", "Accuracy"], ["Packet order", "Missing data", "Boolean OR", "Boolean AND", "Data minimisation"], ["Multiplication", "Ceiling division", "Combinations", "Path costs", "Median"], ["Sampling", "Input validation", "Boundary tests", "Debugging", "Usability testing"]];
+// Shared by World and the teacher dashboard. Only progress flags enter the planner.
 const reviewKeys=[['steps','python','decisions','loops','recursion'],['python','loops','steps','numbers','numbers'],['knn','knn','knn','evaluation','evaluation'],['networks','networks','safety','decisions','privacy'],['numbers','numbers','numbers','graphs','data'],['design','testing','testing','testing','design']];
+const revisionSkills=[['Sequence','Variables','Decisions','Loops','Recursion'],['Variables','Loops','Sequence','Integer division','Remainders'],['Distance','Nearest neighbours','Majority vote','Model evaluation','Accuracy'],['Packet order','Missing data','Boolean OR','Boolean AND','Data minimisation'],['Multiplication','Ceiling division','Combinations','Path costs','Median'],['Sampling','Input validation','Boundary tests','Debugging','Usability testing']];
+// Zero-based checkpoints. Some subjects have a closer match in Signal Run than in a badge mission.
+const revisionStages={
+ steps:[[0,0],[1,2],[1,2]],python:[[0,1],[1,0],[0,1]],decisions:[[0,2],[3,3],[0,2]],
+ loops:[[0,3],[1,1],[0,3]],recursion:[[0,4],[0,4],[0,4]],graphs:[[4,3],[4,3],[4,3]],
+ numbers:[[1,3],[1,4],[4,1]],data:[[4,4],[4,4],[4,4]],knn:[[2,0],[2,1],[2,2]],
+ evaluation:[[2,3],[2,3],[2,4]],networks:[null,[3,0],[3,1]],safety:[[3,2],[3,2],[3,2]],
+ privacy:[[3,4],[5,4],[5,0]],testing:[[5,2],[5,3],[5,1]],design:[[5,4],null,[5,4]]
+};
+function revisionPlan(records,missions,now){
+ const options=[];
+ const bit=n=>[0,1,2].find(j=>n&(1<<j));
+ for(const [i,m] of missions.entries()){
+  if(!m||m.done)continue;
+  for(let j=0;j<5;j++){
+   const ev=m.flags;
+   if(!ev||ev['s'+j]||(!ev['r'+j]&&!ev['h'+j]))continue;
+   const retry=!!ev['r'+j],hint=!!ev['h'+j];
+   const reason=retry&&hint?'A check failed and a hint was used.':retry?'A check failed on this stage.':'A hint was used on this stage.';
+   options.push({key:reviewKeys[i][j],stage:[i,j],kind:'stage',reason,priority:retry&&hint?0:retry?1:2})
+  }
+ }
+ for(const r of records){
+  const {key,retry,repeat,bits,due,turn}=r;
+  const review=bits===7&&due&&due<=now;
+  if(!retry&&!repeat&&!review)continue;
+  const j=retry?bit(retry):review?turn%3:(bit(~bits)??0);
+  const kind=retry?'retry':repeat?'quiz':'review';
+  const reason=retry?'Checkpoint '+(j+1)+' needs another try without a hint.':repeat?'The topic quiz is waiting for another try.':'Time to recall this topic after a break.';
+  const stage=revisionStages[key]?.[j]||null;
+  options.push({key,j,kind,stage,reason,priority:retry?3:repeat?4:5,due})
+ }
+ options.sort((a,b)=>a.priority-b.priority||(a.priority===5?a.due-b.due:0));
+ const seen=new Set();
+ return options.filter(o=>{
+  if(seen.has(o.key))return false;
+  seen.add(o.key);return true
+ }).slice(0,3)
+}
+function matchingFlags(evidence,token){
+ const flags={};
+ if(token)for(const [event,value] of Object.entries(evidence||{}))if(value===token)flags[event]=true;
+ return flags
+}
+function revisionPath(i,j){
+ const realms=['','glowcap-forest','prism-peaks','sunken-keep','cloud-armada','starfall-spires'];
+ return i?'mission/'+realms[i]+'/'+(j+1)+'/2':'practice/'+['antenna','power','shield','engines','countdown'][j]
+}
+// End shared revision planner.
+function seatRevision(r){
+ const missions=r.groups.map((g,i)=>{
+  const name='m'+i,token=session.tasks?.[r.id]?.[name]||session.tasks?.all?.[name];
+  return {done:g.badge,flags:matchingFlags(session.evidence?.[r.id]?.[name],token)}
+ });
+ return revisionPlan(r.records,missions,Date.now())
+}
+function showSeatRevision(r){
+ const box=$('seatPlan');box.replaceChildren();
+ el(box,'h3','Suggested revision');
+ const plan=seatRevision(r);
+ el(box,'small',plan.length?'Based on shared work. The student can also see private practice suggestions and scheduled reviews.':'No outstanding retry in the shared results. Private work and scheduled reviews stay with the student.');
+ for(const item of plan){
+  const t=r.records.find(v=>v.key===item.key),line=el(box,'div','','seatStep');
+  line.dataset.topic=t.key;
+  el(line,'b',item.kind==='stage'?revisionSkills[item.stage[0]][item.stage[1]]:t.name);
+  el(line,'div',item.reason);
+  const link=el(line,'a','Revise '+t.name+' ↗');
+  link.href='./#classroom/'+t.key;link.target='_blank';link.rel='noopener';
+  const [i,j]=item.stage||[];
+  const title=item.stage?missionNames[i]+' · '+revisionSkills[i][j]:'Signal Run · '+t.name+' · Checkpoint '+(item.j+1);
+  const next=el(line,'a','Follow-up · '+title+' ↗');
+  next.href='./#'+(item.stage?revisionPath(i,j):'signals/'+t.key+'/'+(item.j+1));
+  next.target='_blank';next.rel='noopener'
+ }
+}
 const noDue='00000000';
 function dateLabel(token){
  const y=token.slice(17);
@@ -311,7 +390,7 @@ function renderJobReport(){
   el(tr,'td',v.g.stage+' / 5');
   for(const topics of [v.focus,v.cleared])el(tr,'td',topics.map(t=>t.name+' ('+[t.retry?'retry':'',t.hint?'hint':''].filter(Boolean).join(', ')+')').join(' · ')||'—')
  }
- $('jobNote').textContent=!n?'No students currently assigned. A personal assignment takes priority over class work for the same mission.':subset.length+' of '+n+' assigned seats shown. Select a seat to see all topic results.'+(job.all?' Students with a personal deadline appear under their own assignment.':'');
+ $('jobNote').textContent=!n?'No students currently assigned. A personal assignment takes priority over class work for the same mission.':subset.length+' of '+n+' assigned seats shown. Select a seat for suggested revision and all topic results.'+(job.all?' Students with a personal deadline appear under their own assignment.':'');
 }
 function exportJob(){
  const job=currentJob();if(!job)return;
@@ -416,7 +495,7 @@ function render(){
   return filter==='all'||(filter==='start'&&!v.stage)||(filter==='retry'&&v.retry)||(filter==='badge'&&v.badge===(i===-1?6:1))
  }).sort((a,b)=>(sort==='recent'?b.updated-a.updated:sort==='few'?totals(a,i).stage-totals(b,i).stage:sort==='retry'?totals(b,i).retry-totals(a,i).retry:0)||a.seat-b.seat);
  const selected=realms.map((_,j)=>j).filter(j=>i===-1||j===i);
- $('legend').textContent=visible.length+' of '+n+' students · '+(i===-1?'All realms':realms[i])+' · Stage counts out of five. ✓ means badge earned. Select a seat for details.';
+ $('legend').textContent=visible.length+' of '+n+' students · '+(i===-1?'All realms':realms[i])+' · Stage counts out of five. ✓ means badge earned. Select a seat for suggested revision and topic results.';
  $('head').replaceChildren();const h=el($('head'),'tr');
  for(const name of ['Seat',...selected.map(j=>i===-1?['Moon','Forest','Peaks','Keep','Armada','Spires'][j]:realms[j]),'Stars','Checks','Retries','Last change'])el(h,'th',name).scope='col';
  const prev=document.activeElement?.dataset?.id;
@@ -440,6 +519,7 @@ function render(){
  }
 }
 function detail(r){
+ showSeatRevision(r);
  chosen=r.id;$('who').textContent='Seat '+r.seat;
  const p=$('profile');p.replaceChildren();
  const v=totals(r),unit=(n,name)=>n+' '+name+(n===1?'':'s');
@@ -496,7 +576,7 @@ function exitDesk(){
  version++;pending=false;session=null;rows=[];visible=[];chosen=null;
  $('student').close();$('desk').hidden=$('access').hidden=true;$('entry').hidden=false;
  $('key').value=$('secret').value='';$('msg').textContent='';
- for(const k of ['time','body','profile','who','stats','roomKey','tip','legend','msg'])$(k).replaceChildren();
+ for(const k of ['time','body','profile','seatPlan','who','stats','roomKey','tip','legend','msg'])$(k).replaceChildren();
  resetFilters();render();window.scrollTo(0,0)
 }
 async function loadRoom(s){
@@ -554,7 +634,7 @@ $('key').onkeydown=e=>{if(e.key==='Enter')enter(false)};
 $('demo').onclick=()=>{rows=sample();showDesk({demo:true})};
 $('exit').onclick=$('cancel').onclick=exitDesk;
 $('dismiss').onclick=()=>$('student').close();
-$('student').onclose=()=>{chosen=null;$('profile').replaceChildren()};
+$('student').onclose=()=>{chosen=null;$('seatPlan').replaceChildren();$('profile').replaceChildren()};
 $('reset').onclick=()=>{resetFilters();render()};
 $('refresh').onclick=refresh;$('csv').onclick=exportCSV;
 for(const k of ['realm','filter','sort','search'])$(k).oninput=render;

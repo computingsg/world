@@ -20,6 +20,14 @@ The dashboard checks for updates every 30 seconds while visible. Click a realm t
 
 **Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
 
+### [My revision](https://computing.sg/world/#revision)
+
+Open My revision from the World map, Classroom, My assignments or Lumi, or say “my revision”. World suggests up to three distinct topics. It puts unfinished mission stages with a hint or failed check first, then checkpoint retries, quiz retries and spaced reviews. A hint is a reason to offer help, not a judgement about ability. Untouched topics are never labelled difficult.
+
+Expand a refresher, try a practice case, then return to the original mission or retry the indicated check. Practice does not change mission progress. A successful original stage clears its suggestion. A Signal Run checkpoint needs an independent pass. Topics without a closely related badge stage use Signal Run as the follow-up mission.
+
+Teachers select a seat for suggestions derived from shared records only. Shared mission flags are matched to the active assignment and seat. Unshared mission hints and misses are held in the current tab only. Spaced reviews use the student's own passport schedule. World calculates recommendations in the browser without creating new accounts, assignments or database fields.
+
 ### [Mission assignments](https://computing.sg/world/teacher.html)
 
 Open the teacher dashboard with your private key or explore the sample class. Assign one or more of the six missions to the class (including future joiners) or selected seats. Deadlines are optional and run through the end of the selected day in Singapore. Late work stays open. One active assignment per audience and mission is allowed. A personal assignment takes priority over class work for that mission. Withdraw it to restore the class assignment.
