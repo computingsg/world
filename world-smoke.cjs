@@ -691,6 +691,7 @@ async function testAssignments(t,p){
  await p.click(checkCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
  await p.click('.xMain .lumiHint');await dial(2);
  await p.waitForSelector('.backFollow');await ready();await p.click('.backFollow');await update();
+ assert.match(await t.textContent('#ewList'),/Seat 17.*Usability testing.*First lapse.*23 days/);
  assert.match(await t.textContent('#outStats'),/0 of 1 independent/);
  const form='#altList .recordAlternative';
  await t.click(form+' summary');
@@ -698,6 +699,8 @@ async function testAssignments(t,p){
  await t.selectOption(form+' select','2');await t.click(form+' button');
  await t.waitForFunction(()=>!session.editing);
  assert.match(await t.textContent('#compareMsg'),/Guided practice recorded/);
+ assert(!/Usability testing/.test(await t.textContent('#ewList')));
+ console.log('Synced first lapse and reset OK',local?'staged':'live');
  await update();
  assert.equal(await t.locator('#altList .altItem').count(),0);
  assert.match(await t.textContent('#compareStats'),/No matched.*1 awaiting/);
@@ -1009,6 +1012,96 @@ async function testKnowledge(t,fit){
  await t.click('#knowledge>summary');
  console.log('Knowledge map OK',t.viewportSize().width,'53 skills, 52 connections, 106 prerequisites, gap ordering, rechecks, seat isolation and duplicate exclusion')
 }
+function earlyWarningCases(){
+ const token='aaaaaaaaaaaaaaaa:00000000',start=21000;
+ const flags=events=>Object.fromEntries(events.map(([event,day])=>[event+'_'+(start+day),token]));
+ const series=(skill,events,day)=>recallPlan({[skill]:token},{[skill]:{pass:token,base_21000:token,...flags(events)}},()=>true,start+day);
+ const warn=(events,day=30,skill='fs13')=>retentionWarnings(series(skill,events,day),start+day);
+ const passed=[['p1',1],['p2',7]],loss=[...passed,['h3',30]],retry=[...loss,['p3',32]];
+ const first=warn(loss)[0],later=warn(retry,32)[0];
+ if(first?.kind!=='slip'||first.gap!==23||first.due!==21031||later?.kind!=='gap'||
+   later.act!==21043||later.due!==21062||later.recovered!==21032)return false;
+ if(warn(passed).length||warn(loss,29).length||warn(loss,38).length||warn([['h1',1]],1).length||
+    warn([...loss,['h3',31]],31).length||warn([...loss,['h3',31],['p3',32]],32).length||
+    warn(retry,62).length||warn([...retry,['p3',62]],62).length||
+    warn([...passed,['h3',40],['p3',41]],41).length)return false;
+ // The first three mission checks sample different skills. Only later rounds repeat stage 5.
+ if(warn(loss,30,'m1').length||warn([...passed,['p3',30],['h3',60]],60,'m1')[0]?.skill!=='fs14')return false;
+ const screen=(...streams)=>retentionWarnings(streams.flat(),21030);
+ const firstStream=series('fs13',loss,30);
+ const same=series('fs13',[...passed,['p3',30]],30);
+ const next=series('fs14',[['p1',1],['p2',10]],30);
+ const other=series('fs41',[['p1',1],['p2',10]],30);
+ const links=screen(firstStream,next,other);
+ if(links.length!==2||links[1].kind!=='link'||links[1].skill!=='fs14'||links[1].practice!=='fs13'||
+   screen(firstStream,same,firstStream).length!==1||screen(same,firstStream)[0]?.kind!=='slip'||
+   screen(firstStream,series('fs14',[['p1',1],['p2',15]],30)).length!==1||
+   screen(firstStream,series('fs14',[['p1',1],['p2',8]],30)).length!==1)return false;
+ const fresh={...series('fs13',[],30)[0],support:{method:'Check-in'},start:21030};
+ if(screen(firstStream,fresh).length||screen({...fresh,path:firstStream[0]})[0]?.kind!=='slip')return false;
+ // Replay both possible outcomes with the same history up to day 32.
+ const clean=[...retry,['p3',62]],relapse=[...retry,['h3',62]];
+ if(JSON.stringify(warn(clean,32))!==JSON.stringify(warn(relapse,32)))return false;
+ return mapSkills.length===53&&mapSkills.every(code=>{
+  const a=warn(loss,30,code),b=warn(retry,32,code);
+  return a.length===1&&a[0].skill===code&&a[0].kind==='slip'&&b.length===1&&b[0].kind==='gap'&&
+   contrastCases[code].every(s=>s.length>5)
+ })
+}
+async function testEarlyWarnings(t,fit){
+ assert(await t.evaluate(earlyWarningCases));
+ await t.click('#ewDash');await fit(t);
+ assert.equal(await t.locator('#ewList article').count(),2);
+ assert.match(await t.textContent('#ewSummary'),/2 seats.*1 first lapse.*1 upcoming check/);
+ const first=t.locator('#ewList [data-kind=slip]');
+ assert.match(await first.innerText(),/Seat 8[\s\S]*Fixed references[\s\S]*23 days/);
+ await first.locator('summary').first().click();await fit(t);
+ assert.equal(await first.locator('a').getAttribute('href'),'./#together/fr102');
+ await first.locator('.row button').last().click();
+ assert.equal(await t.inputValue('#kmSeat'),'8');assert.equal(await t.inputValue('#kmSkill'),'fr102');
+ await t.click('#knowledge>summary');
+ await t.selectOption('#ewKind','gap');
+ assert.match(await t.textContent('#ewList'),/Seat 5.*SQL · Filtering.*30 days.*23 days/);
+ await t.locator('#ewList article button').first().click();
+ assert.equal(await t.textContent('#who'),'Seat 5');await t.click('#dismiss');
+ await t.selectOption('#ewSeat','8');assert(await t.isDisabled('#ewCSV'));
+ await t.selectOption('#ewKind','');await t.evaluate(()=>render());
+ assert.equal(await t.locator('#ewList article').count(),1);
+ const [file]=await Promise.all([t.waitForEvent('download'),t.click('#ewCSV')]);
+ const csv=fs.readFileSync(await file.path(),'utf8').trim();
+ assert.equal(csv.split('\n').length,2);assert.match(csv,/"8","Fixed references","First lapse"/);
+ assert(!/sample[0-9]|[a-f0-9]{16}:|https:/.test(csv));
+ assert(await t.evaluate(()=>{
+  const original=rows;
+  try{
+   rows=[...rows,{...rows[7],id:'duplicate'}];renderWarnings();
+   return $('ewNotice').textContent.includes('Duplicate')&&!$('ewList').textContent.includes('Seat 8')&&!$('ewSeat').value
+  }finally{rows=original;renderWarnings()}
+ }));
+ // Give a fictional seat one early lapse and a related check due in three days.
+ await t.evaluate(()=>{
+  const id=rows[0].id,token='efefefefefefefef:00000000',d=recallToday();
+  const sampleCheck=(code,ago,miss)=>{
+   session.tasks[id][code]=token;
+   const start=d-ago;
+   const flags={pass:token,['base_'+start]:token,['p1_'+(start+1)]:token,['p2_'+(start+7)]:token};
+   if(miss)flags['h3_'+d]=token;
+   session.evidence[id][code]=flags
+  };
+  sampleCheck('fr100',30,true);sampleCheck('fr101',27,false);renderWarnings()
+ });
+ await t.selectOption('#ewKind','link');
+ assert.match(await t.textContent('#ewList'),/Seat 1.*Relative references.*Spreadsheet formulas/);
+ assert.equal(await t.getAttribute('#ewList a','href'),'./#together/fr100');
+ await t.evaluate(()=>{
+  const id=rows[0].id;
+  for(const k of ['fr100','fr101']){delete session.tasks[id][k];delete session.evidence[id][k]}
+  renderWarnings()
+ });
+ assert(await t.isDisabled('#ewCSV'));await t.selectOption('#ewKind','');
+ await t.click('#warnings>summary');
+ console.log('Early warnings OK',t.viewportSize().width,'53 skills, first lapse, prospective retry gap, dependencies, expiry, seat history, CSV, duplicates');
+}
 async function teacherCheck(browser,url,real){
  const link=new URL('teacher.html',url);link.search=new URL(url).search;
  const open=async(width,path)=>{
@@ -1026,7 +1119,7 @@ async function teacherCheck(browser,url,real){
  };
  try{
   await t.click('#demo');await fit(t);
-  await testIntelligence(t,fit);await testKnowledge(t,fit);
+  await testIntelligence(t,fit);await testKnowledge(t,fit);await testEarlyWarnings(t,fit);
   assert(await t.isVisible('#insList'));
   await t.selectOption('#insSkill','fs44');await fit(t);
   assert.match(await t.textContent('#insStats'),/7 of 8/);
@@ -1247,6 +1340,8 @@ async function teacherCheck(browser,url,real){
   await t.click('#exit');assert.equal(await t.locator('#body tr').count(),0);
   assert.equal(await t.textContent('#kmGraph'),'');assert.equal(await t.textContent('#kmPriority'),'');
   assert.equal(await t.textContent('#kmSeat'),'');assert(!await t.locator('#knowledge').evaluate(n=>n.open));
+  assert.equal(await t.textContent('#ewList'),'');assert.equal(await t.textContent('#ewSeat'),'');
+  assert(await t.isDisabled('#ewCSV'));assert.equal(await t.textContent('#ewSummary'),'');
   assert.equal(await t.textContent('#intelList'),'');
   assert.equal(await t.textContent('#intelSkills'),'');
   assert.equal(await t.textContent('#insList'),'');

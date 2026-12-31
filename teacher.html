@@ -321,6 +321,32 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 .kmTrails .kmChips{padding-bottom:8px;border-bottom:1px solid #e1e8ea}
 .kmTrails .tag{margin-left:6px}
 .kmTrails .kmChips>span{color:#087568;font-weight:bold}
+#warnings{margin:18px 0;border-top:4px solid #bf6916;overflow-wrap:anywhere}
+#warnings>summary{font-size:21px;font-weight:720;letter-spacing:-.025em;line-height:1.35}
+#ewSummary{margin-left:12px;letter-spacing:0;font-weight:550}
+#warnings select{margin-left:8px}
+.ewTools{margin:8px 0 12px}
+#ewCount{font-size:14px;color:#476276}
+#ewList{display:grid;gap:12px;max-height:46rem;overflow:auto;padding:3px}
+.ewCard{padding:16px;border:1px solid #d2dfe3;border-radius:14px;min-width:0}
+.ewCard h3,.ewCard details,#ewRules{margin:0}
+.ewCard p{margin:10px 0}
+.ewCard summary{color:#00635b}
+.ewCard details p{margin:3px 0 10px}
+.ewCard button{min-height:38px;padding:7px 10px;color:#005e59}
+.ewTrack{display:flex;gap:12px;margin:8px 0;flex-wrap:wrap}
+.ewTrack>div{flex:1;min-width:115px;padding:8px 12px;border-radius:9px;font-size:14px}
+.ewTrack span{display:block;font-variant-numeric:tabular-nums}
+#ewRules{margin-top:12px;font-size:14px}
+#ewDash{color:#814411}
+@media(max-width:650px){
+ #ewSummary{display:block;margin:6px 0 0 15px}
+ #warnings .ewTools label{width:100%;margin:0}
+ #warnings select{display:block;margin:4px 0;width:100%}
+ .ewCard{padding:12px}.ewCard .end{width:100%}
+ .ewTrack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .ewTrack>div{min-width:0;padding:8px;font-size:13px}
+}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
@@ -353,7 +379,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <details id="instructions"><summary>How students join</summary><p>Open <a href="./#sync">World → Cloud sync</a>. Start or connect an 11-group Firebase passport. Under <b>Share with my teacher</b>, choose <b>Join a class</b>. Enter the class code and assigned seat number, then confirm. Find work in <a href="./#assignments" target="_blank" rel="noopener">My assignments</a>. Keep personal pairing codes private.</p><p>One class per passport at a time. A learner can stop sharing from Cloud sync. Each seat is self-reported. Check duplicate numbers with the class.</p></details>
 <div class="stats" id="stats"></div>
 <section class="panel" id="intel" aria-labelledby="intelTitle">
-<div class="row"><h2 id="intelTitle">Teacher Intelligence Dashboard</h2><small class="end" id="intelDate"></small></div>
+<div class="row"><h2 id="intelTitle">Teacher Intelligence Dashboard</h2><small class="end" id="intelDate"></small><a href="#warnings" id="ewDash">Early warnings</a></div>
 <div id="intelModes" role="group" aria-label="Class views">
 <button data-mode="teach">Teaching priorities<b></b></button>
 <button data-mode="groups">Practice groups<b></b></button>
@@ -376,6 +402,23 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 </details>
 <nav class="row" aria-label="Jump to class reports"><a href="#knowledge" id="openKnowledge">Knowledge map</a><a href="#support">Retention support</a><a href="#mastery">Long-term mastery</a><a href="#assigned">Assignments</a><a href="#roster">Student progress</a></nav>
 </section>
+<details class="panel" id="warnings">
+<summary>Predictive Early Warning System <small id="ewSummary"></small></summary>
+<p>Plan a short check-in before the next memory check. These rule-based signals use shared results and need teacher judgement.</p>
+<div class="row ewTools">
+<label>Warning<select id="ewKind"><option value="">All signals</option><option value="slip">First lapse</option><option value="gap">After a retry</option><option value="link">Check readiness</option></select></label>
+<label>Student<select id="ewSeat"></select></label>
+<span id="ewCount" role="status"></span><button class="end" id="ewCSV">Export warnings</button>
+</div>
+<p id="ewNotice" class="notice"></p>
+<div id="ewList"></div>
+<details id="ewRules"><summary>When does a warning appear or clear?</summary>
+<p><b>First lapse.</b> After independent recall, the student used a hint or missed a check on the same skill. Check in privately. A second difficult day moves the case to existing support reports. A first lapse expires after seven days.</p>
+<p><b>After a retry.</b> The student recovered and faces a gap at least as long as the one before the lapse. Plan a brief recall task halfway through that earlier interval. Keep the scheduled check independent. This reminder ends when the check is due or a new result replaces it.</p>
+<p><b>Check readiness.</b> A directly connected skill is due in two to seven days and an earlier skill has a first lapse. Verify the connection before teaching. There is no evidence here that the student will miss the upcoming check.</p>
+<p>Results on one Singapore date count once per seat and skill. Help takes precedence. New support or a recovery review starts a fresh comparison. Private practice, duplicate seats and missing attempts cannot trigger a warning. No student is contacted or assigned work automatically. Keep seat-level exports private.</p>
+</details>
+</details>
 <details class="panel" id="knowledge">
 <summary><span>Knowledge Dependency Map</span><small id="kmSummary"></small></summary>
 <div class="kmTools">
@@ -2467,7 +2510,165 @@ function showSkillTrails(host,skill,evidence){
  }
 }
 $('openKnowledge').onclick=()=>{$('knowledge').open=true};
+// Mission checks rotate through stages. Resolve the stage of each historical
+// round before comparing results. An upcoming stage cannot relabel past work.
+function retentionSkill(x,step){
+ return x.realm>=0?'fs'+x.realm+[1,3,4,4,4][step-1]:togetherCode(x)
+}
+function warningHistories(checks,today){
+ const histories=new Map(),support=new Map();
+ for(const x of checks)if(x.support){
+  const key=togetherCode(x);
+  if(!support.has(key)||support.get(key).start<x.start)support.set(key,x)
+ }
+ for(const x of checks){
+  // A new intervention replaces the earlier evidence window for this view.
+  // A student already awaiting recovery belongs in the recovery panel.
+  if(!x.path&&x.retry&&recoveryPlan(x))continue;
+  const stream=x.path||x;
+  if(!stream.start||stream.start>today)continue;
+  for(const round of stream.rounds){
+   const skill=retentionSkill(stream,round.step);
+   if(support.has(skill)&&support.get(skill)!==x)continue;
+   if(!histories.has(skill))histories.set(skill,{events:new Map(),due:null});
+   const h=histories.get(skill);
+   function mark(day,help){
+    if(!day||day>today)return;
+    const old=h.events.get(day);
+    if(!old||help&&!old.help)h.events.set(day,{day,help})
+   }
+   for(const day of round.misses)mark(day,true);
+   mark(round.pass,false);
+   if(round===stream.rounds.at(-1)&&stream.due&&(!h.due||stream.retry&&!h.retry||stream.retry===h.retry&&stream.due<h.due)){
+    h.due=stream.due;h.step=round.step;h.retry=stream.retry;
+    h.source=stream.recovery?'Recovery':x.original?'Alternative support':x.support?'After support':x.realm>=0?'Mission':'Follow-up'
+   }
+  }
+ }
+ return [...histories].map(([skill,h])=>({...h,skill,events:[...h.events.values()].sort((a,b)=>a.day-b.day)}))
+}
+// Use only observations available today. A first lapse needs a clean baseline.
+// A pass on retry changes the decision to prevention, never an unresolved miss.
+function retentionWarnings(checks,today){
+ const histories=warningHistories(checks,today),flags=new Map();
+ for(const h of histories){
+  if(!h.due)continue;
+  const {skill,events,due,step,source}=h;
+  const last=events.at(-1);
+  if(!last)continue;
+  const slip=last.help?events.length-1:events.length-2;
+  if(slip<1||!events[slip].help||events[slip-1].help||events[slip-2]?.help)continue;
+  const pass=events[slip-1].day,help=events[slip].day,gap=help-pass;
+  const common={skill,due,step,source,pass,help,gap,practice:skill};
+  if(last.help){
+   if(!h.retry||today-help>7)continue;
+   flags.set(skill,{...common,kind:'slip',act:today,
+    reason:'Needed help '+gap+' day'+(gap===1?'':'s')+' after an independent pass.',
+    action:'Ask which step felt uncertain without giving a clue. Let the student retry independently, then compare two fresh examples.'})
+  }else if(!h.retry&&due>today&&due-last.day>=gap){
+   const act=last.day+Math.max(1,Math.floor(gap/2));
+   flags.set(skill,{...common,kind:'gap',recovered:last.day,act,
+    reason:'Recovered on retry. The next gap is '+(due-last.day)+' days. Help was needed after '+gap+' day'+(gap===1?'':'s')+' last time.',
+    action:'Ask for a brief explanation from memory with fresh inputs. Give feedback afterwards and leave the scheduled check unprompted.'})
+  }
+ }
+ // A direct teaching link provides a reason to check readiness, never evidence
+ // of failure on the next skill. Do not propagate through a chain of links.
+ for(const h of histories){
+  if(flags.has(h.skill)||h.retry||h.due<today+2||h.due>today+7)continue;
+  const linked=teachingEdges.filter(([from,to])=>to===h.skill&&flags.get(from)?.kind==='slip')
+   .map(([from,,why])=>({flag:flags.get(from),why})).sort((a,b)=>b.flag.help-a.flag.help);
+  const link=linked[0];
+  if(!link||h.events.at(-1)?.day>=link.flag.help)continue;
+  const {pass,help,skill}=link.flag;
+  flags.set(h.skill,{skill:h.skill,due:h.due,step:h.step,source:h.source,practice:skill,pass,help,act:today,kind:'link',
+   reason:insightNames[skill]+' recently needed help. '+link.why,
+   action:'Check the earlier skill with a fresh example before this task. Confirm the connection with the student.'})
+ }
+ return [...flags.values()]
+}
+const warningNames={slip:'First lapse',gap:'After a retry',link:'Check readiness'};
+function earlyReport(roster,today){
+ const counts=new Map(),list=[],duplicates=[];
+ for(const r of roster)counts.set(r.seat,(counts.get(r.seat)||0)+1);
+ for(const [seat,n] of counts)if(n>1)duplicates.push(seat);
+ for(const r of roster){
+  if(counts.get(r.seat)!==1)continue;
+  for(const warning of retentionWarnings(seatChecks(r),today))list.push({...warning,seat:r.seat})
+ }
+ list.sort((a,b)=>a.act-b.act||a.due-b.due||a.seat-b.seat||a.skill.localeCompare(b.skill));
+ return {list,duplicates}
+}
+function warningWhen(e,today){
+ if(e.due<=today)return 'Check retry status';
+ if(e.due===today+1)return 'Keep tomorrow’s check independent';
+ return e.act<=today?'Check in today':'Plan for '+recallDate(e.act)
+}
+function warningPrompt(e,today){
+ if(e.kind==='gap'&&e.due===today+1)return 'Keep tomorrow’s check independent. Save this example for a separate practice session.';
+ return e.action
+}
+function warningCard(host,e,today){
+ const card=el(host,'article','','ewCard');card.dataset.kind=e.kind;
+ const head=el(card,'div','','row');
+ el(head,'button','Seat '+e.seat+' →').onclick=()=>{const r=rows.find(v=>v.seat===e.seat);if(r)detail(r)};
+ el(head,'h3',insightNames[e.skill]);
+ el(head,'span',warningNames[e.kind],'tag '+(e.kind==='slip'?'warn':'doing'));
+ el(head,'b',warningWhen(e,today),'end');
+ el(card,'p',e.reason);
+ if(e.kind==='link')el(card,'small','Earlier results for '+insightNames[e.practice]);
+ const track=el(card,'div','','ewTrack');
+ for(const [label,day,cls] of [['Independent',e.pass,'done'],['Needed help',e.help,'warn'],['Retry passed',e.recovered,'done'],[e.kind==='slip'?'Retry due':'Day '+memoryDays[e.step-1]+'+ due',e.due,'doing']]){
+  if(!day)continue;
+  const item=el(track,'div','',cls);
+  el(item,'b',label);el(item,'span',recallDate(day))
+ }
+ el(card,'p',warningPrompt(e,today));
+ const more=el(card,'details');el(more,'summary','Preventive activity · '+insightNames[e.practice]);
+ const [example,transfer,answer]=contrastCases[e.practice];
+ el(more,'p',example+' '+transfer);
+ const notes=el(more,'details');el(notes,'summary','Teacher notes');el(notes,'p',answer);
+ const links=el(more,'div','','row');
+ mapPractice(links,e.practice,'Open separate practice');
+ el(links,'button','View dependencies').onclick=()=>{
+  $('knowledge').open=true;$('kmSeat').value=e.seat;mapFocus(e.skill)
+ };
+ el(links,'small',e.source+' · Dates in Singapore time')
+}
+let warningSignature='';
+function renderWarnings(){
+ const host=$('ewList'),panel=$('warnings'),filter=$('ewKind'),seat=$('ewSeat'),csv=$('ewCSV');
+ if(!session){
+  for(const id of ['ewSummary','ewList','ewCount','ewNotice','ewSeat','ewDash'])$(id).replaceChildren();
+  csv.disabled=true;csv.onclick=null;filter.value='';panel.open=false;$('ewRules').open=false;warningSignature='';return
+ }
+ const today=recallToday(),{list,duplicates}=earlyReport(rows,today);
+ const seats=[...new Set(list.map(e=>e.seat))].sort((a,b)=>a-b);
+ const chosen=seats.includes(seat.value)?seat.value:'';
+ const signature=JSON.stringify([today,list,duplicates,filter.value,chosen]);
+ if(signature===warningSignature)return;
+ if(!warningSignature&&location.hash==='#warnings')panel.open=true;
+ warningSignature=signature;
+ seat.replaceChildren();mapChoice(seat,'','All flagged seats');
+ for(const n of seats)mapChoice(seat,n,'Seat '+n);
+ seat.value=chosen;
+ const visible=list.filter(e=>(!filter.value||filter.value===e.kind)&&(!chosen||e.seat===chosen));
+ const ahead=list.filter(e=>e.kind!=='slip').length;
+ $('ewDash').textContent='Early warnings · '+intelCount(seats.length);
+ $('ewSummary').textContent=intelCount(seats.length)+' · '+(list.length-ahead)+' first lapse'+(list.length-ahead===1?'':'s')+' · '+ahead+' upcoming check'+(ahead===1?'':'s')+' to watch';
+ $('ewNotice').textContent=duplicates.length?'Duplicate seats excluded · '+duplicates.join(', '):'';
+ $('ewCount').textContent=intelCount(intelSeats(visible))+' · '+visible.length+' of '+list.length+' signal'+(list.length===1?'':'s');
+ host.replaceChildren();
+ for(const e of visible)warningCard(host,e,today);
+ if(!visible.length)el(host,'p',list.length?'No matching signals. Change the seat or warning filter.':'No early signals in the current shared checks. A single result cannot show declining recall.','muted');
+ csv.disabled=!visible.length;
+ csv.onclick=()=>exportSupport([['As of (SGT)','Seat','Skill','Signal','Evidence skill','Independent','Needed help','Retry passed','Next due','Suggested timing','Reason','Action','Separate practice prompt'],
+  ...visible.map(e=>[recallDate(today),e.seat,insightNames[e.skill],warningNames[e.kind],insightNames[e.practice],recallDate(e.pass),recallDate(e.help),e.recovered?recallDate(e.recovered):'',recallDate(e.due),warningWhen(e,today),e.reason,warningPrompt(e,today),contrastCases[e.practice].slice(0,2).join(' ')])],'early-warnings.csv')
+}
+$('ewKind').onchange=$('ewSeat').onchange=renderWarnings;
+$('ewDash').onclick=()=>{$('warnings').open=true};
 function renderRecall(){
+ renderWarnings();
  renderInsights();
  renderEffects();renderRecovery();renderAlternatives();renderComparisons();renderSupport();renderOutcomes();
  const body=$('memoryRows'),filter=$('memoryFilter').value;
@@ -2590,6 +2791,15 @@ function seatRevision(r){
 }
 function showSeatRevision(r){
  const box=$('seatPlan');box.replaceChildren();
+ if(!rows.some(other=>other!==r&&other.seat===r.seat)){
+  const today=recallToday(),signals=retentionWarnings(seatChecks(r),today);
+  if(signals.length)el(box,'h3','Early warnings');
+  for(const e of signals){
+   const note=el(box,'p');
+   el(note,'b',insightNames[e.skill]+' · '+warningNames[e.kind]+' · '+warningWhen(e,today));
+   el(note,'span',' '+e.reason+' '+warningPrompt(e,today))
+  }
+ }
  el(box,'h3','Suggested revision');
  const plan=seatRevision(r);
  el(box,'small',plan.length?'Based on shared work. The student can also see private practice suggestions and scheduled reviews.':'No outstanding retry in the shared results. Private work and scheduled reviews stay with the student.');

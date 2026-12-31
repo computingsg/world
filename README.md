@@ -31,6 +31,16 @@ Open the [teacher dashboard](https://computing.sg/world/teacher.html) and choose
 
 The panel excludes duplicate seat numbers until resolved. It reads the same shared summaries as the existing reports, including the first three suggested revision topics per seat. It creates no assignments or new shared data. Private adaptive practice remains on the learner’s device. A blank view does not establish mastery.
 
+### Predictive Early Warning System
+
+Open the [teacher dashboard](https://computing.sg/world/teacher.html#warnings), choose **Explore a sample class** and select **Early warnings**. The number near the top of Teacher Intelligence counts distinct seats. Filter by warning or seat, open the dated evidence and use **Preventive activity** for a pair of questions, teacher notes, practice and the dependency map. **Export warnings** includes the filtered seat numbers. Store it privately.
+
+- **First lapse.** Seat 8 needed help with fixed references after 23 days. Ask where the uncertainty began. Keep the retry independent and save worked examples for separate practice. The warning requires an earlier independent pass on that skill. It expires after seven Singapore days. A second difficult day leaves early warning and belongs in the existing support reports.
+- **After a retry.** Seat 5 needed help with SQL filtering after 23 days, passed on retry and now faces 30 days between checks. Plan one short recall task 11 days after that retry. The rule uses half the observed gap to difficulty, rounded down to at least one day. It applies when the next scheduled gap is at least as long. The reminder ends on the due date or when new evidence supersedes it.
+- **Check readiness.** If a skill has a first lapse and a directly related skill is due in two to seven days, check the earlier step with fresh inputs. For example, check integer division before remainders. A later successful check of the related skill suppresses the prompt. The teaching link alone cannot establish a gap.
+
+These are planning rules, with no validated probability of future difficulty. Each date counts once per seat and skill, with help taking precedence. Mission checks are matched to the stage actually tested. A new support series or recovery review starts a fresh comparison. Private rounds, missing checks and duplicate seats are excluded. The panel refreshes with the class and does not contact learners, save new records or modify assignments. Use practice links separately from the teacher view.
+
 ### Knowledge Dependency Map
 
 In the [teacher dashboard](https://computing.sg/world/teacher.html), open **Explore a sample class → Knowledge map**. Select **Seat 5**. Counting categories scored 1/2 while comparing numbers scored 2/2. Ask the student to tally a new set of labels before returning to Majority vote. Select **Nearest neighbours** to step back or **Checking predictions** to go forward. **Map skill** on a teaching priority opens that skill in the whole-class view.
