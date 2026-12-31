@@ -478,6 +478,21 @@ body.fbOpen main.wrap> :not(#feedbackCentre){display:none!important}
  #feedbackCentre .row{gap:7px}
  #feedbackCentre button{min-width:0}
 }
+#rhSetup,#mcPanel,#rhCoach{border-radius:15px;padding:16px;margin:10px 0 16px;background:#edf4fc;border:1px solid #c5d8eb}
+#rhSetup label{display:grid;gap:6px;margin-top:0}
+#rhSetup select{width:100%;max-width:340px}
+#mcPanel .mcLine{padding:.5em 0;border-top:1px dashed #b1ccda}
+#mcPanel .mcLine label{font-size:13px;display:grid;gap:5px}
+#mcPanel .mcLine select{width:100%;min-width:0}
+#mcPanel h3{margin-top:0;font-size:17px}
+#mcPanel summary,#mcLibrary summary{padding:7px 0;cursor:pointer;font-weight:680;color:#164765}
+#mcPanel details{border-top:1px solid #c7d8ec}
+#mcPreview{padding:12px}
+#rhCoach{margin-top:0;background:#fff6db;border-color:#edcf85}
+#rhCoach h2{margin:6px 0}
+#rhCoach button{margin:4px 5px 0 0}
+#rhCoach .rhPick{display:block;width:100%;text-align:left}
+#mcAsk{border:2px solid #006b60;color:#00544d}
 body.lpOpen main.wrap> :not(#lp){display:none!important}
 #lp{overflow-wrap:anywhere}
 #lp h1{margin:14px 0;outline:none}
@@ -531,6 +546,8 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <div class="row"><label>Pathway<select id="lpCourse"><option value="g3">Sec 3 G3 · Python</option><option value="h2">JC1 H2 · Recursion</option></select></label>
 <label>Lesson<select id="lpUnit"></select></label><label>Students expected<input id="lpSize" type="number" min="1" max="9999" value="20"></label></div>
 <p id="lpAim"></p>
+<div id="rhSetup" hidden><label>Teacher Rehearsal Mode<select id="rhCase"><option value="">Standard walkthrough</option></select></label><p id="rhHint"></p></div>
+<details id="mcLibrary"><summary>Student Misconception Engine · Preview teaching moves</summary><div id="mcPreview"></div></details>
 <ol><li>Open the projector on a second screen. Keep this dashboard private.</li><li>Invite students to scan the QR code or type the lesson code. Assign each a different seat number.</li><li>Start the prediction, discuss the vote, then practise and explain. You control every transition.</li></ol>
 <p class="muted" id="lpPolicy"></p>
 <button id="lpCreate" class="primary">Prepare live room</button>
@@ -539,14 +556,18 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <div class="row lpTools"><button id="lpProject" class="primary">Open projector ↗</button><button id="lpCopy">Copy invitation</button><button id="lpRefresh">Check now</button><span class="end" id="lpSync"></span></div>
 <div class="lpColumns">
 <div>
+<section class="panel" id="rhCoach" hidden></section>
 <section id="lpSlide" class="lpBoard"></section>
-<div class="row lpTools"><button class="primary" id="lpNext"></button><button id="lpPause">Pause timer</button><button id="lpMore">+1 min</button><button id="lpShow">Show votes</button><button id="lpStep">Next worked step</button></div>
+<div class="row lpTools"><button class="primary" id="lpNext"></button><button id="mcAsk" hidden>Ask a fresh question</button><button id="lpPause">Pause timer</button><button id="lpMore">+1 min</button><button id="lpShow">Show votes</button><button id="lpStep">Next worked step</button></div>
 <details class="panel"><summary>Joining late or practising privately?</summary><p id="lpJoinText"></p><a id="lpUrl" target="_blank" rel="noopener"></a><p>Students can choose private practice on the invitation page. They will not appear here.</p></details>
 </div>
 <div class="panel" id="lpPrivate">
 <div class="kicker">Private · Teacher only</div>
 <h2 id="lpCount"></h2><p id="lpStats"></p>
 <div id="lpAdvice"></div>
+<section id="mcPanel" hidden><h3>Student Misconception Engine</h3>
+<p id="mcSummary"></p><div id="mcEvidence"></div>
+<details><summary>How to read this</summary><p>Use a fresh question before revealing the answer. A single error is a possibility. The same reasoning on two different questions is a repeated pattern. Different errors give mixed evidence. A correct latest answer needs a later check. Missing answers, hints and duplicate seats do not count as errors.</p><p>Ask students to explain. A choice alone cannot establish a misconception. These signals last only for this lesson.</p></details></section>
 <details open><summary>Seat check</summary><div id="lpSeats"></div></details>
 <small>Seat numbers are self-reported. A missing signal may mean private practice, a closed tab or weak connectivity. Ask before intervening.</small>
 </div>
@@ -693,7 +714,7 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <section class="panel"><h2>Start a class</h2><p>Get a private teacher key and a separate class code. Assign each student a seat number. Keep your seating list offline.</p><button id="newClass" class="primary">Create a class</button></section>
 <section class="panel"><h2>Return to your class</h2><label>Private teacher key<input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Enter your saved teacher key"></label><button id="openClass" class="primary">Open dashboard</button></section>
 </div>
-<div class="row kitLinks"><button id="entryLaunch">Classroom Launchpad</button><button id="entrySim">Classroom Simulation Lab</button><button id="entryExam">Independent Assessment Engine</button><button id="entryFeedback">Teacher Feedback Centre</button></div>
+<div class="row kitLinks"><button id="entryRehearse">Teacher Rehearsal Mode</button><button id="entryLaunch">Classroom Launchpad</button><button id="entrySim">Classroom Simulation Lab</button><button id="entryExam">Independent Assessment Engine</button><button id="entryFeedback">Teacher Feedback Centre</button></div>
 <p class="muted">One key per class. Anyone with the teacher key can see and close that class. The key stays in this tab until you sign out or reload. Only students who choose to share appear.</p>
 </div>
 <section id="access" class="panel" hidden>
@@ -4479,9 +4500,10 @@ function showDesk(s){
  $('exit').textContent=s.demo?'Exit sample':'Sign out';
  $('roomKey').textContent=s.demo?'':format(s.room);
  $('time').textContent=s.demo?'Sample data':'Loading…';$('copyRoom').textContent='Copy code';
- starterState(s);render();if(location.hash==="#launch")launchpad.open()
+ starterState(s);render();if(['#launch','#rehearse','#misconceptions'].includes(location.hash))launchpad.open()
 }
 function exitDesk(){
+ if(['#rehearse','#misconceptions'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
  launchpad.reset();
  feedbackCentre.reset();clearTeachingTools();
  clearStarter();$('stEntry').value='';
@@ -5464,6 +5486,78 @@ function liveQR(parent,url){
 }
 // A separate temporary classroom uses the existing owner / seat access model.
 // Never pass this room to roster, mission, trial or retention processing.
+// Follow-up choices use the same meanings as the opening prediction, then rotate on screen.
+// A null entry marks the correct interpretation. Keep this table identical on both pages.
+const mcBank={
+ g3:[
+ [[null,['Calculating before input','Use three cards for input, calculation and output. Ask which value the calculation needs.'],['Displaying a result too soon','Cover the display and trace which instruction produces the value to show.']],
+ ['A sensor reads a temperature, converts it and displays the result. What must happen first?',['Read the sensor','Convert the reading','Display the result'],'Conversion needs the reading. Display needs the converted value.'],
+ ['An app reads minutes, calculates seconds and prints the answer. What must it do first?',['Read minutes','Multiply by 60','Print seconds'],'Read the minutes before multiplying. Only then can you print the answer.']],
+ [[['Using the original value after an update','Draw one box for x. Cross out the old value on each assignment and read the current value aloud.'],null,['Confusing the operand with the result','Trace the value immediately before and immediately after the multiplication in two columns.']],
+ ['x = 12, then x = x - 5, then x = x * 3. Which number is tripled?',['12','7','21'],'The subtraction stores 7. The multiplication reads 7 and stores 21.'],
+ ['A balance of 9 increases by 4 and is then doubled. Which value is doubled?',['9','13','26'],'The balance is already 13 before doubling it to 26.']],
+ [[['Excluding the boundary','Test one below, exactly at and one above the threshold. Circle the value accepted by the equals sign.'],['Accepting only the boundary','Try a value above the threshold. Compare equality alone with an inclusive comparison.'],null],
+ ['A ride requires a height of at least 120 cm. Which test accepts exactly the permitted heights?',['h > 120','h == 120','h >= 120'],'120 and 121 both qualify. 119 does not.'],
+ ['Free delivery starts at $30. Which condition gives free delivery?',['cost > 30','cost == 30','cost >= 30'],'Both $30 and $31 qualify, so use >=.']],
+ [[null,['Including the stop value','Mark start with a filled dot and stop with an open dot. Walk to the last visited integer.'],['Reporting the number of visits','List the values, then label the count and the last value separately. Ask how shifting both endpoints changes them.']],
+ ['What is the last value in range(4, 9)?',['8','9','5'],'It visits 4, 5, 6, 7, 8. There are five visits and the last value is 8.'],
+ ['What is the last value in range(7, 10)?',['9','10','3'],'The three values are 7, 8 and 9. The stop 10 is excluded.']],
+ [[['Resetting after a match','Trace two consecutive matches. Ask which update should preserve the first match.'],null,['Resetting on every iteration','Trace a match followed by a non-match. Move initialisation outside the loop so the count survives both.']],
+ ['To count positive scores across a list, where should count = 0 go?',['After each positive score','Once before the loop','At the start of every iteration'],'Initialise once so each match adds to the previous count.'],
+ ['A sensor counts all alerts over one day. When should the daily count be set to zero?',['After each alert','Before processing the day','Before every reading'],'Start once for the day. Non-alerts leave the previous count unchanged.']],
+ [[['Counting instead of summing','Make two columns for count and sum. Process 5 and 8, then compare 2 with 13.'],['Adding the old total to itself','Use a non-zero starting total and a different incoming value. Ask which one is new.'],null],
+ ['A running sum is 4. The next matching input is 7. What should be added?',['1','4','7'],'Add the new value 7 to reach 11. Adding 1 would count matches.'],
+ ['A basket already costs $12. A qualifying item costs $3. How much should the total increase by?',['$1','$12','$3'],'The new item adds $3, giving $15.']]
+ ],
+ h2:[
+ [[['Moving away from the base case','Mark the stopping argument on a number line. Trace what an extra upward call would do.'],null,['Calling past the base case','Put the base test before the recursive step. Trace the boundary input alone.']],
+ ['down(n) subtracts 1 until it reaches 1. What must down(1) do?',['Call down(2)','Return directly','Call down(0)'],'The stopping argument is 1, so no further call is made.'],
+ ['A function counts down from n ≥ 5 and must stop at 5. What happens at 5?',['Call with 6','Return directly','Call with 4'],'The base case is 5 in this problem. It must return without another call.']],
+ [[['Counting transitions instead of calls','Draw a box for every invocation, including the first and the base case. Count boxes and arrows separately.'],['Counting only intermediate calls','Label both endpoints of the call chain. Include each invocation from entry to base.'],null],
+ ['f(5) calls f(4) and continues down to f(0). How many invocations occur in total?',['5','4','6'],'Six calls visit 5 through 0, linked by five arrows.'],
+ ['g(8) calls g(6), then g(4), g(2) and g(0). How many calls including the first?',['4','3','5'],'The chain has five frames, four transitions and three intermediate calls.']],
+ [[null,['Adding at the base case','Write the base return first. Unwind one waiting frame at a time and tick only frames that add.'],['Counting additions instead of accumulating','Trace one column for the number of returns and another for the returned value.']],
+ ['f(0) returns 0. Each positive call returns 3 + f(n - 1). What is f(2)?',['6','9','2'],'The return values are 0, 3 and 6. Two additions contribute 6.'],
+ ['g(0) returns 0. Each positive call adds 4 to g(n - 1). What is g(3)?',['12','16','3'],'Starting at zero, add 4 three times to reach 12.']],
+ [[['Assuming a base case guarantees termination','Trace the first three arguments. Mark the distance to the base and check whether it decreases.'],null,['Expecting a return before the child finishes','Draw a waiting frame with a blank for the child result. Ask when it can be filled.']],
+ ['f(0) returns 0. For positive n it returns 1 + f(n). What happens for f(2) in Python?',['It reaches 0','It hits the recursion limit','It immediately returns 2'],'The argument stays at 2. Each call waits for another f(2).'],
+ ['g(1) returns 1. Otherwise it returns g(n + 0). What happens for g(4) in Python?',['It reaches 1','It hits the recursion limit','It immediately returns 4'],'Adding zero leaves the argument unchanged, so no frame reaches the base.']],
+ [[['Confusing the bound with the accumulator','Underline the loop bound. Box the variable that carries a result from one iteration to the next.'],['Confusing the input with the accumulator','Separate the original input from the running result. Trace which variable changes after each item.'],null],
+ ['For i in range(limit), the loop runs total += values[i]. Which name stores the partial sum?',['limit','values','total'],'limit controls iteration and values supplies the inputs. total holds the running result.'],
+ ['A product starts at p = 1. For i in range(n), execute p *= data[i]. Which name carries the partial result?',['n','data','p'],'The product p carries the result from one iteration to the next.']],
+ [[null,['Adding one instead of the missing term','Expand the smaller sum and underline the one term missing from the larger sum.'],['Reusing the same problem size','Write the smaller argument beside each call. Check that it moves toward the base.']],
+ ['s(k) sums 1 through k. Given s(5), which expression computes s(6) from it?',['6 + s(5)','1 + s(5)','6 + s(6)'],'The missing term is 6. Calling s(6) again would not shrink the problem.'],
+ ['t(k) sums the first k positive even numbers. Which recurrence works for k > 0 with t(0) = 0?',['2*k + t(k-1)','1 + t(k-1)','2*k + t(k)'],'The missing term is 2*k. Reduce the argument by one.']]
+ ]
+};
+function mcItem(c,i,j){
+ const unit=ssUnits[c][i],bank=mcBank[c][i];
+ const [prompt,choices,why]=j?bank[j]:[unit[3],unit[4],unit[6]];
+ const order=[0,1,2].map(x=>(x+j)%3);
+ return {prompt,choices:order.map(x=>choices[x]),answer:order.indexOf(unit[5]),why,order}
+}
+// One vote per distinct prompt. Never count a missing response, retry or hint.
+function mcEvidence(c,i,votes){
+ const rules=mcBank[c][i][0],hits=[0,0,0],trail=[];
+ let last=-1;
+ for(let j=0;j<3;j++){
+  const v=votes[j];
+  if(!Number.isInteger(v)||v<1||v>3)continue;
+  const q=mcItem(c,i,j),id=q.order[v-1];
+  last=id;trail.push({j,v,id,ok:!rules[id],choice:q.choices[v-1]});
+  if(rules[id])hits[id]++
+ }
+ const peak=Math.max(...hits),misses=hits.reduce((a,b)=>a+b,0);
+ const id=peak>=2?hits.indexOf(peak):misses===1?hits.indexOf(1):-1;
+ const status=!trail.length?'No response':!misses?'Correct so far':!rules[last]?'Correct on latest check':peak>=2?'Repeated pattern':misses>1?'Mixed errors':'Possible pattern';
+ return {trail,status,id,peak,misses,rule:rules[id]||null}
+}
+function mcFeedback(c,i,votes){
+ const e=mcEvidence(c,i,votes);
+ if(!e.misses)return 'Explain your method with a new example.';
+ if(e.status==='Correct on latest check')return 'Your latest answer is correct. Explain what changed, then test a new example.';
+ return e.rule?e.rule[1]:'Your answers suggest different difficulties. Trace one example slowly and explain each step.'
+}
 const launchpad=(()=>{
 const examples={
  g3:[
@@ -5490,6 +5584,191 @@ const note=v=>$('lpNotice').textContent=v;
 const set=(id,txt)=>$(id).textContent=txt;
 const show=(id,on)=>$(id).hidden=!on;
 const stamp=()=>Math.floor(Date.now()/60000);
+// Only the sample workspace can select a scenario. All counts are scripted practice data.
+const rehearsals=[
+ ['Fast progress','Most pairs are already correct. A few finish before you give the next instruction.',12,0,2,88,
+  ['Ask for a counterexample and check the quiet seats','The quick finishers justify their reasoning and you hear from the others.'],
+  ['Move everyone straight to the next lesson','Speed can hide guessing. Ask for an explanation first.']],
+ ['Shared misunderstanding','Several pairs give the same wrong explanation with confidence.',65,0,14,48,
+  ['Contrast two examples and poll again','The contrast helps some pairs reconsider. Check whether they can explain the difference.'],
+  ['Repeat the correct answer and move on','Hearing an answer gives little evidence of independent understanding.']],
+ ['Frequent hints','A group asks for help before trying the first step.',43,0,45,40,
+  ['Model one step and remove the prompt','Some pairs can now attempt an unaided step. Check their reasoning before adding another hint.'],
+  ['Give each pair the full solution','Finishing with help can hide a gap. Try fading one cue at a time.']],
+ ['Early finisher','One learner finishes immediately while others are still tracing.',33,0,13,55,
+  ['Invite a second method or a boundary example','An extension gives the learner a challenge while peers continue.'],
+  ['Have the first finisher announce the answer','Other pairs lose their chance to reason independently. Ask for a new example instead.']],
+ ['Lost connections','Several screens stop updating during the prediction.',34,28,16,48,
+  ['Collect paper predictions and help pairs reconnect','Some devices reconnect. Keep paper responses separate from digital counts.'],
+  ['Treat missing replies as wrong answers','A connection failure says nothing about understanding. Check participation another way.']],
+ ['Mixed starting points','One group is unsure how to start while another can explain the answer.',48,0,30,52,
+  ['Offer a worked first step and a separate extension','The starting point becomes accessible while confident learners explain a harder case.'],
+  ['Give everyone the same extra worksheet','Extra volume alone misses both needs. Vary the support and challenge.']]
+];
+const scenario=$('rhCase');
+rehearsals.forEach((s,i)=>mapChoice(scenario,i,s[0]));
+function preview(){
+ const c=$('lpCourse').value,i=Number($('lpUnit').value);
+ if(!ssUnits[c]?.[i])return;
+ const box=$('mcPreview');box.replaceChildren();
+ el(box,'p','One wrong choice suggests a question to ask. A repeated pattern needs the same reasoning on at least two distinct prompts. Ask students to explain before deciding.');
+ for(const rule of mcBank[c][i][0])if(rule){el(box,'b',rule[0]);el(box,'p',rule[1])}
+ const a=el(box,'a','Open the private student check ↗');a.href='./#check/'+c+'/'+(i+1);a.target='_blank';a.rel='noopener';
+ const item=rehearsals[+scenario.value];
+ set('rhHint',scenario.value===''?'Use the standard sample or select a scenario for three teaching decisions and a private debrief.':item[1]+' Practise with 1–200 fictional seats. Figures illustrate possible outcomes only.');
+ if(session?.demo)set('lpCreate',scenario.value===''?'Rehearse lesson':'Start guided rehearsal')
+}
+scenario.onchange=preview;
+function simulated(l){
+ const s=l.story,m=l.moves,records={},first=m[0]?.effect||0,second=m[1]?.effect||0;
+ const correct=ssUnits[l.c][l.i][5],wrong=mcBank[l.c][l.i][0].findIndex(Boolean);
+ for(let seat=1;seat<=l.n;seat++){
+  const rank=(seat*37+9)%100;
+  const silent=(seat*29+3)%100;
+  const disconnected=silent<s[3],lost=disconnected&&!(first>0&&silent>=8);
+  const pick=j=>{
+   if(j>l.round||!l.phase||(!j?disconnected:lost))return 0;
+   const threshold=Math.max(0,s[2]-(j?first:0));
+   const id=rank<threshold?(rank%5?wrong:3-wrong-correct):correct;
+   return 1+mcItem(l.c,l.i,j).order.indexOf(id)
+  };
+  const working=l.phase>=3&&!lost;
+  const done=working&&((seat*41)%100<s[5]+first/3+second||s===rehearsals[3]&&seat===1);
+  const help=!lost&&(seat*17)%100<s[4]-Math.max(0,second/2);
+  const score=('1'+pick(0)+Number(help)+Number(working)+Number(done)).padEnd(13,'0')+pick(1)+pick(2);
+  records[seat]={seat,score,updated:Date.now()-(lost?60000:0)}
+ }
+ return records
+}
+function wire(phase,round){
+ return round&&phase===1?5+round:round&&phase===2?7+round:phase
+}
+function readVotes(row,round){
+ return [1,13,14].slice(0,round+1).map(k=>Number(row.score[k]||0))
+}
+function evidence(l,r){
+ const box=$('mcEvidence'),items=[],groups=new Map();
+ show('mcPanel',l.phase>0);
+ if(!l.phase)return;
+ l.ids=new Map(Object.entries(l.records).map(([uid,row])=>[+row.seat,uid]));
+ for(const id of l.review.keys())if(!Object.hasOwn(l.records,id.split('|')[0]))l.review.delete(id);
+ const bySeat=new Map(Object.values(l.records).map(row=>[+row.seat,row]));
+ for(const [seat,status] of r.seats){
+  if(status==='Duplicate')continue;
+  const e=mcEvidence(l.c,l.i,readVotes(bySeat.get(seat),l.round));
+  if(!e.trail.length)continue;
+  items.push({seat,...e});
+  if(!e.misses)continue;
+  const key=e.status+'-'+e.id;
+  if(!groups.has(key))groups.set(key,{...e,seats:[]});
+  groups.get(key).seats.push(seat)
+ }
+ const sig=JSON.stringify([l.round,items.map(a=>[a.seat,l.ids.get(a.seat),a.trail.map(t=>[t.j,t.v])])]);
+ if(l.eSig===sig)return;
+ l.eSig=sig;
+ const repeat=items.filter(e=>e.status==='Repeated pattern').length;
+ set('mcSummary',items.length+' responded · '+repeat+' repeated · '+items.filter(e=>e.status==='Correct on latest check').length+' corrected');
+ const opened=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.key));
+ box.replaceChildren();
+ if(!groups.size)el(box,'p',items.length?'No wrong responses so far. Ask for a fresh explanation.':'Waiting for predictions.');
+ for(const [key,g] of [...groups].sort((a,b)=>b[1].peak-a[1].peak||b[1].seats.length-a[1].seats.length)){
+  const d=el(box,'details','','mcGroup');d.dataset.key=key;d.open=opened.has(key);
+  el(d,'summary',g.status+' · '+g.seats.length+' · '+(g.rule?.[0]||'Check the reasoning'));
+  el(d,'p','Seats '+g.seats.join(', '));
+  el(d,'b',g.status==='Correct on latest check'?'Ask what changed. Check transfer later.':g.rule?.[1]||'Ask for a step-by-step trace. Different mistakes need separate checks.');
+  for(const a of items.filter(a=>g.seats.includes(a.seat))){
+   const line=el(d,'div','','mcLine');
+   el(line,'p','Seat '+a.seat+' · '+a.trail.map(t=>'Q'+(t.j+1)+' '+t.choice+(t.ok?' ✓':' ×')).join(' / '));
+   const label=el(line,'label','After asking for an explanation');
+   const select=el(label,'select','','mcReview');
+   for(const v of ['To check','Reasoning confirmed','Different explanation','Understood after support'])mapChoice(select,v,v);
+   const owner=l.ids.get(a.seat);
+   const signature=owner+'|'+a.trail.map(t=>t.j+''+t.v).join('');
+   select.value=l.review.get(signature)||'To check';
+   select.onchange=()=>l.review.set(signature,select.value)
+  }
+ }
+}
+function adviceChoices(l,index){
+ const rule=mcBank[l.c][l.i][0].find(Boolean);
+ return [
+  [l.story[5],l.story[6],['Ask for more votes without discussion','More replies show who is participating. Ask how the students reached their choices.']],
+  [['Trace one case, swap roles and remove the scaffold','Pairs now practise independently. Check both partners. '+rule[1]],['Let one partner do all three checks','The observer may still need a turn. Swap roles before the next example.'],['Extend the clock without changing the task','Extra time can help. Check whether a missing prerequisite is blocking progress.']],
+  [['Ask everyone for an independent explanation before revealing','You can compare each explanation with the worked example. Ask for one new input tomorrow.'],['Show the model response before collecting reasoning','Reproducing a visible answer cannot show unaided transfer. Use a fresh question.'],['Take a whole-class confidence vote','Confidence is useful feedback, but ask for a short trace as well.']]
+ ][index]
+}
+function coach(l,r){
+ const box=$('rhCoach');
+ show('rhCoach',!!l.story);
+ if(!l.story)return;
+ const index=[-1,0,-1,1,2,-1][l.phase],waiting=index>=0&&!l.moves[index];
+ $('lpNext').disabled=busy||waiting;
+ show('mcAsk',l.phase===1&&l.round===1);
+ const sig=[l.phase,l.round,l.moves.length].join('/');
+ if(sig===l.coachSig)return;
+ l.coachSig=sig;box.replaceChildren();
+ el(box,'div','Private rehearsal · '+l.story[0],'kicker');
+ if(l.phase===5){
+  el(box,'h2','Your debrief');
+  el(box,'p','Fictional outcomes · '+l.moves[0].before+' → '+l.moves[0].after+' correct predictions. '+r.done+' of '+l.n+' finished practice. These counts depend on the scenario and your choices.');
+  for(const [j,m] of l.moves.entries()){
+   el(box,'b',(j+1)+' · '+m.title);el(box,'p',m.note);
+   if(m.id!==0)el(box,'p','Another approach · '+adviceChoices(l,j)[0][0])
+  }
+  el(box,'p','Next lesson · '+mcBank[l.c][l.i][0].find(Boolean)[1]);
+  el(box,'p','Reflect · Which answer would change your decision to move on? What would you ask a learner who chose it?');
+  const again=el(box,'button','Replay this scenario','primary');again.id='rhReplay';
+  again.onclick=()=>{const s=scenario.value,n=l.n,c=l.c,i=l.i;reset();open();$('lpCourse').value=c;setup();$('lpUnit').value=i;$('lpSize').value=n;scenario.value=s;aim();start()};
+  const change=el(box,'button','Change scenario');change.id='rhChange';change.onclick=()=>{reset();open()};
+  return
+ }
+ el(box,'h2',waiting?'Decision '+(index+1)+' of 3':l.phase===0?'Your class today':'What happened');
+ if(!l.phase)el(box,'p',l.story[1]+' Start the prediction. Make three decisions, then review the lesson privately.');
+ else if(waiting){
+  el(box,'p',[l.story[1]+' Check the responses before deciding.','Some pairs need a prompt. How will both partners practise?','How will you check that each learner can apply the idea?'][index]);
+  const choices=adviceChoices(l,index);
+  for(let k=0;k<3;k++){
+   const id=(k+l.i+index+rehearsals.indexOf(l.story)+1)%3,choice=choices[id];
+   const btn=el(box,'button',choice[0],'rhPick');
+   btn.onclick=()=>{
+    if(l!==live||l.moves[index]||busy)return;
+    const m={id,title:choice[0],note:choice[1],effect:[22,-4,5][id],before:r.counts[l.unit[5]]};
+    l.moves.push(m);
+    if(index===0){
+     setRound(l,1);
+     const after=report(simulated(l),l.n,l.unit[5],Date.now(),1);
+     m.after=after.counts[l.unit[5]];m.note+=' Fresh check · '+m.before+' → '+m.after+' correct. Check the private evidence for repeated answers.'
+    }
+    if(index===1){
+     const after=report(simulated(l),l.n,l.unit[5],Date.now(),l.round);
+     m.note+=' Practice completions · '+r.done+' → '+after.done+'.'
+    }
+    if(index===2){
+     const observed=id===0?r.ready:0;
+     m.note+=' In this scenario, '+observed+' independent explanations are available to review.'
+    }
+    draw()
+   }
+  }
+ }else{
+  const m=l.moves.at(-1);if(m)el(box,'p',m.note);
+  if(l.phase===2)el(box,'p','Use Next worked step to model the reasoning, then start practice.')
+ }
+}
+function setRound(l,j){
+ const q=mcItem(l.c,l.i,j);l.round=j;l.show=false;
+ l.unit=[...ssUnits[l.c][l.i]];l.unit.splice(3,4,q.prompt,q.choices,q.answer,q.why)
+}
+$('mcAsk').onclick=async()=>{
+ const l=live;if(!l||busy||l.phase!==1||l.round>=2)return;
+ lock(true);note('');
+ try{
+  if(!l.demo)await teacherRoom(l.target,'PATCH',{'tasks/all/m0':token(l,1,l.round+1)});
+  if(l!==live)return;
+  setRound(l,l.round+1);l.offline=false
+ }catch{note('Could not confirm the check. Check the connection and try again.')}
+ finally{lock(false);draw();poll()}
+};
 function setup(){
  const c=$('lpCourse').value;
  $('lpUnit').replaceChildren();
@@ -5497,29 +5776,33 @@ function setup(){
  $('lpUnit').value=session.st.units[c];
  $('lpSize').value=session.st.trials[c]?.sizes[0]||20;aim()
 }
-function aim(){set('lpAim',ssUnits[$('lpCourse').value][+$('lpUnit').value][2])}
+function aim(){preview();set('lpAim',ssUnits[$('lpCourse').value][+$('lpUnit').value][2])}
 function open(){
  if(!session||busy||session.closing||session.editing)return;
  show('lp',true);document.body.classList.add('lpOpen');
+ show('rhSetup',!!session.demo);
+ scenario.value=session.demo&&location.hash==='#rehearse'?'1':'';
+ $('mcLibrary').open=location.hash==='#misconceptions';
+ set('lpTitle',session.demo&&scenario.value!==''?'Teacher Rehearsal Mode':'Classroom Launchpad');
  $('lpCourse').value=session.st.course;setup();note('');
  set('lpMode',session.demo?'Sample class · Fictional responses':'Teacher tools · Private controls');
  set('lpPolicy',session.demo?'Rehearse with fictional seats. The QR opens private practice only. Open a real class to receive live votes.':'Live sharing is optional. Use End lesson to remove the temporary room. An interrupted room can be cleared from this browser before starting again.');
- set('lpCreate',session.demo?'Rehearse lesson':'Prepare live room');
+ set('lpCreate',session.demo?'Rehearse lesson':'Prepare live room');preview();
  $('lpTitle').focus();window.scrollTo(0,0)
 }
 function reset(){
  live=null;busy=reading=false;
  if(project&&!project.closed)project.close();project=null;
  document.body.classList.remove('lpOpen');show('lp',false);show('lpSetup',true);show('lpRunning',false);
- for(const id of ['lpSlide','lpSeats','lpCount','lpStats','lpJoinText','lpUrl','lpAdvice','lpNotice','lpSync'])$(id).replaceChildren();
+ for(const id of ['mcEvidence','mcSummary','rhCoach','lpSlide','lpSeats','lpCount','lpStats','lpJoinText','lpUrl','lpAdvice','lpNotice','lpSync'])$(id).replaceChildren();
  $('lpUrl').removeAttribute('href');set('lpTitle','Classroom Launchpad');set('lpClose','Back to dashboard');
  lock(false)
 }
 function lock(on){
  busy=on;
- for(const id of ['lpNext','lpCreate','lpClose','lpRefresh','lpCourse','lpSize','lpUnit'])$(id).disabled=on
+ for(const id of ['lpNext','mcAsk','lpCreate','lpClose','lpRefresh','lpCourse','lpSize','lpUnit'])$(id).disabled=on
 }
-function token(l,phase){return '4c56'+phase+l.id.slice(-11)+':'+l.minute}
+function token(l,phase,j=l.round){return '4c56'+wire(phase,j)+l.id.slice(-11)+':'+l.minute}
 function key(s){return s.stSlot+'-launch'}
 async function roomId(s,seed){
  const bytes=new TextEncoder().encode('live-1:'+ (await s.keys).alias+':'+seed);
@@ -5546,9 +5829,11 @@ async function start(){
  if(busy||live||!session)return;
  const n=Number($('lpSize').value),c=$('lpCourse').value,i=Number($('lpUnit').value),s=session;
  if(!Number.isInteger(n)||n<1||n>9999)return note('Enter a whole number from 1 to 9,999.');
+ const story=s.demo&&scenario.value!==''?rehearsals[+scenario.value]:null;
+ if(story&&n>200)return note('Guided rehearsal supports 1 to 200 fictional seats.');
  lock(true);note('Preparing…');
  try{
-  const l={c,i,n,unit:ssUnits[c][i],example:examples[c][i],demo:!!s.demo,phase:0,minute:stamp(),step:0,show:false,records:{},left:0};
+  const l={c,i,n,round:0,story,moves:[],review:new Map(),unit:ssUnits[c][i],example:examples[c][i],demo:!!s.demo,phase:0,minute:stamp(),step:0,show:false,records:{},left:0};
   if(!s.demo){
    if(localStorage.getItem(key(s))){
     if(!confirm('End the previous live room for this class on this browser and clear its responses?')){note('The earlier lesson is unchanged.');return}
@@ -5572,15 +5857,16 @@ async function start(){
  finally{lock(false)}
 }
 function sample(l){
+ if(l.story)return simulated(l);
  const data={};
  for(let seat=1;seat<=Math.min(l.n,200);seat++){
   if(seat%13===0)continue;
-  const vote=l.phase&&seat%7?1+(l.unit[5]+(seat%3?0:1))%3:0;
-  data[seat]={seat,score:'1'+vote+Number(!(seat%6))+Number(l.phase>=3)+Number(l.phase>=3&&seat%4!==0),updated:Date.now()-(seat%11?0:60000)}
+  const vote=j=>j<=l.round&&l.phase&&seat%7?1+(mcItem(l.c,l.i,j).answer+(seat%3?0:1))%3:0;
+  data[seat]={seat,score:('1'+vote(0)+Number(!(seat%6))+Number(l.phase>=3)+Number(l.phase>=3&&seat%4!==0)).padEnd(13,'0')+vote(1)+vote(2),updated:Date.now()-(seat%11?0:60000)}
  }
  return data
 }
-function report(records,n,correct,now){
+function report(records,n,correct,now,round=0){
  const unique=new Map(),dupes=new Set(),counts=[0,0,0];
  for(const r of Object.values(records)){
   if(!/^[1-9]\d{0,3}$/.test(r.seat)||!/^1[0-3][01]{3}/.test(r.score))continue;
@@ -5591,7 +5877,7 @@ function report(records,n,correct,now){
  const seats=[];
  for(const [seat,row] of [...unique].sort(([a],[b])=>a-b)){
   if(dupes.has(seat)){seats.push([seat,'Duplicate',true]);continue}
-  const [,vote,ask,work,finish]=[...row.score].map(Number);
+  const [,,ask,work,finish]=[...row.score].map(Number),vote=readVotes(row,round)[round];
   const lost=now-row.updated>35000;
   if(lost)stale++;else ready++;
   if(vote){counts[vote-1]++;if(vote-1!==correct)miss.push(seat)}
@@ -5622,7 +5908,7 @@ function board(root,l,r){
   make('p','Use your assigned number or choose private practice.','',info);
   make('p',r.ready+' of '+l.n+' ready')
  }else if(l.phase<=2){
-  make('p',prompt);
+  make('p','Question '+(l.round+1)+' · '+prompt);
   const visible=l.show&&r.votes>=3;
   options.forEach((v,i)=>{
    const item=make('div',letters[i]+'   '+v+(l.phase===2&&i===answer?'  ✓':''),'option');
@@ -5649,7 +5935,7 @@ function board(root,l,r){
 function draw(){
  const l=live;if(!l)return;
  if(l.demo)l.records=sample(l);
- const r=report(l.records,l.n,l.unit[5],Date.now());
+ const r=report(l.records,l.n,l.unit[5],Date.now(),l.round);
  set('lpTitle',l.phase?'Live Teaching Mode':'Classroom Launchpad');
  set('lpCount',r.ready+' / '+l.n+' ready');
  set('lpStats',r.absent+' unconfirmed · '+r.stale+' quiet for 35s · '+r.dupes+' duplicate seats excluded. '+r.started+' started · '+r.done+' finished.');
@@ -5670,7 +5956,9 @@ function draw(){
  set('lpNext',actions[l.phase]);set('lpPause',l.until?'Pause timer':'Resume timer');set('lpShow',l.show?'Hide votes':'Show votes');
  show('lpPause',!!l.phase);show('lpMore',!!l.phase);show('lpShow',l.phase===1||l.phase===2);
  show('lpStep',l.phase===2&&l.step<l.example.length);
- const sig=JSON.stringify([l.phase,l.step,l.show,l.offline,r.ready,r.counts,r.started,r.done]);
+ show('mcAsk',l.phase===1&&l.round<2);set('mcAsk','Ask a fresh question · '+(l.round+2)+'/3');
+ evidence(l,r);coach(l,r);
+ const sig=JSON.stringify([l.phase,l.round,l.step,l.show,l.offline,r.ready,r.counts,r.started,r.done]);
  if(sig!==l.last){
   board($('lpSlide'),l,r);if(project&&!project.closed)board(project.document.body,l,r);
   l.last=sig
@@ -5704,7 +5992,7 @@ async function next(){
   else{l.left=remaining(l);l.until=0}
   draw()
  }catch{note('Could not confirm the change. Check your connection and retry.')}
- finally{lock(false);poll()}
+ finally{lock(false);if(l===live)draw();poll()}
 }
 async function end(){
  if(busy)return;
@@ -5743,6 +6031,8 @@ window.addEventListener('beforeunload',e=>{if(live&&!live.demo){e.preventDefault
 return {reset,cleanup,report,open}
 })();
 
+$('entryRehearse').onclick=()=>{location.hash='rehearse';$('demo').click()};
+if(['#rehearse','#misconceptions'].includes(location.hash))$('demo').click();
 $('entryLaunch').onclick=()=>{location.hash='launch';$('demo').click()};
 if(location.hash==='#launch'){
  $('demo').textContent='Rehearse Classroom Launchpad →';

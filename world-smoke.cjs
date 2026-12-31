@@ -1574,6 +1574,84 @@ async function testTeachingTools(t,fit){
  console.log('Simulation and assessment OK',t.viewportSize().width,'G3 and H2, replay, recovery, 6 papers, offline responses, marking, missing data, file restore, isolation')
 }
 
+function checkMisconceptions(){
+ const a=fs.readFileSync('atlas.html','utf8'),t=fs.readFileSync('teacher.html','utf8');
+ const shared=s=>s.slice(s.indexOf('const mcBank='),s.indexOf('\n}',s.indexOf('function mcFeedback('))+2);
+ assert.equal(shared(a),shared(t));
+ const units=a.slice(a.indexOf('const ssUnits='),a.indexOf('const ssSlot='));
+ const {mcItem,mcBank,mcEvidence,ssUnits}=Function(units+shared(a)+';return {mcItem,mcBank,mcEvidence,ssUnits}')();
+ let cases=0;
+ for(const c of ['g3','h2'])for(let i=0;i<6;i++){
+  const rules=mcBank[c][i][0],right=ssUnits[c][i][5];
+  assert.equal(rules[right],null);
+  assert.equal(rules.filter(Boolean).length,2);
+  if(c==='g3')assert(!/recurs|countdown/i.test(JSON.stringify(mcBank[c][i])));
+  const qs=[0,1,2].map(j=>mcItem(c,i,j));
+  assert.equal(new Set(qs.map(q=>q.prompt)).size,3);
+  for(const q of qs)assert(q.why&&q.order[q.answer]===right&&new Set(q.choices).size===3);
+  for(let n=0;n<64;n++){
+   const votes=qs.map((q,j)=>(n>>(2*j))&3);
+   const ids=votes.map((v,j)=>v?((v-1+j)%3):-1).filter(x=>x!==-1);
+   const mistakes=ids.filter(x=>x!==right);
+   const repeated=mistakes.find((v,k)=>mistakes.indexOf(v)!==k);
+   const e=mcEvidence(c,i,votes);
+   assert.equal(e.trail.length,ids.length);
+   assert.equal(e.misses,mistakes.length);
+   assert.equal(e.status,!ids.length?'No response':!mistakes.length?'Correct so far':ids.at(-1)===right?'Correct on latest check':repeated!==undefined?'Repeated pattern':mistakes.length>1?'Mixed errors':'Possible pattern');
+   if(repeated!==undefined)assert.equal(e.id,repeated);
+   cases++
+  }
+ }
+ console.log('Misconception rules OK',cases,'G3 and H2 combinations including blanks, mixed choices, repeat and correction')
+}
+checkMisconceptions();
+async function rehearsalScenarios(t,browser,url,fit){
+ const before=await t.evaluate(()=>JSON.stringify(localStorage));
+ const p=await browser.newPage({viewport:{width:390,height:810},reducedMotion:'reduce'});
+ p.on('pageerror',e=>errors.push(e.message));
+ try{
+  await p.goto(url+'#check');
+  await p.waitForSelector('.mcPath');
+  const stored=await p.evaluate(()=>JSON.stringify(localStorage));
+  for(const c of ['g3','h2']){
+   await p.goto(url+'#check/'+c+'/'+(c==='g3'?4:2));
+   await p.waitForSelector('.mcPick');
+   for(const k of c==='g3'?[1,0,2]:[0,2,1])await p.locator('.mcPick').nth(k).click();
+   await p.waitForSelector('.mcResult');assert.match(await p.textContent('.mcResult'),/repeated/);
+   assert.match(await p.textContent('.ssSheet'),c==='g3'?/Including the stop value/:/Counting transitions/);
+   assert(await p.evaluate(()=>document.querySelector('#modal').scrollWidth<=document.querySelector('#modal').clientWidth+2));
+   assert(await p.evaluate(s=>JSON.stringify(localStorage)===s,stored))
+  }
+ }finally{await p.close()}
+ await t.goto(t.url().split('#')[0]+'#rehearse');await t.reload();
+ await t.waitForSelector('#rhCase');assert.equal(await t.locator('#rhCase option').count(),7);
+ assert.equal(await t.inputValue('#rhCase'),'1');
+ for(const c of ['g3','h2']){
+  await t.selectOption('#lpCourse',c);
+  await t.selectOption('#lpUnit',c==='g3'?'3':'1');
+  await t.selectOption('#rhCase',c==='g3'?'1':'4');
+  await t.fill('#lpSize','23');await t.click('#lpCreate');await fit(t);
+  await t.click('#lpNext');await t.waitForSelector('.rhPick');
+  assert(await t.isDisabled('#lpNext'));
+  assert.match(await t.textContent('#mcEvidence'),/Possible pattern/);
+  await t.locator('.rhPick').first().click();
+  await t.waitForSelector('#lpNext:enabled');
+  assert.match(await t.textContent('#lpSlide'),/Question 2/);
+  assert(!/Seats |Private rehearsal|Repeated pattern|Decision/.test(await t.textContent('#lpSlide')));
+  await t.click('#mcAsk');assert.match(await t.textContent('#lpSlide'),/Question 3/);
+  await t.click('#lpNext');await t.click('#lpNext');
+  await t.locator('.rhPick').nth(1).click();await t.click('#lpNext');await t.locator('.rhPick').last().click();
+  await t.click('#lpNext');await t.waitForSelector('#rhReplay');await fit(t);
+  assert.match(await t.textContent('#rhCoach'),/Your debrief.*Fictional outcomes.*Reflect/);
+  await t.click('#rhReplay');await t.waitForSelector('#lpSlide canvas');
+  assert(!await t.isVisible('#mcPanel'));assert.equal(await t.inputValue('#lpSize'),'23');
+  await t.click('#lpClose');await t.click('#deskLaunch')
+ }
+ await t.click('#lpClose');await t.click('#exit');
+ assert(await t.evaluate(s=>JSON.stringify(localStorage)===s,before));
+ console.log('Teacher Rehearsal Mode OK',t.viewportSize().width,'both courses, decisions, follow-ups, debrief, replay, private student checks and isolation')
+}
+
 async function launchRehearsal(t,fit){
  const data=await t.evaluate(()=>JSON.stringify(localStorage));
  await t.goto(t.url().split('#')[0]+'#launch');
@@ -1634,7 +1712,23 @@ async function liveClassTest(browser,t,url,fit){
    await t.waitForFunction(()=>document.getElementById('lpAdvice').textContent.includes('C 1'));
    await t.click('#lpShow');assert.equal(await t.locator('#lpSlide .option strong').count(),0);
    assert(!/Seat 14|✓|Help requested/.test(await t.textContent('#lpSlide')));
-   await stage();await p.waitForSelector('.ssOK');await stage();await p.click('.lsStart');
+   assert.match(await t.textContent('#mcEvidence'),/Possible pattern/);
+   await t.click('#mcAsk');
+   await p.waitForFunction(()=>document.querySelector('.mcQuestion')?.textContent.includes('Question 2'));
+   await p.locator('.lsVote').nth(1).click();
+   await t.waitForFunction(()=>document.getElementById('mcEvidence').textContent.includes('Repeated pattern'));
+   await t.locator('.mcGroup summary').first().click();
+   assert.match(await t.textContent('#mcEvidence'),/Seat 14.*Q1.*Q2/);
+   await t.selectOption('.mcReview','Different explanation');await t.click('#lpRefresh');
+   assert.equal(await t.inputValue('.mcReview'),'Different explanation');
+   assert(!/Seat 14|Repeated pattern|Misconception|Different explanation/.test(await t.textContent('#lpSlide')));
+   await t.click('#mcAsk');
+   await p.waitForFunction(()=>document.querySelector('.mcQuestion')?.textContent.includes('Question 3'));
+   await p.locator('.lsVote').nth(c==='g3'?1:2).click();
+   await t.waitForFunction(()=>document.getElementById('mcEvidence').textContent.includes('Correct on latest check'));
+   assert(!await t.isVisible('#mcAsk'));
+   console.log('Live misconception checks OK',local?'staged':'production',c,'possible, repeated, teacher review, corrected, projector privacy')
+   await stage();await p.waitForSelector('.ssOK');await p.waitForSelector('.mcPersonal');await stage();await p.click('.lsStart');
    for(const step of [1,2,3]){
     const a=await p.evaluate(([c,step])=>ssQuestion(c,0,step).answer,[c,step]);
     for(const i of a)await p.click('.ssTiles button[data-tile="'+i+'"]');
@@ -1678,6 +1772,7 @@ async function teacherCheck(browser,url,real){
  };
  try{
   if(local)await studentStarterTest(browser,url,real?1280:390);
+  await rehearsalScenarios(t,browser,url,fit);
   await launchRehearsal(t,fit);
   await testFeedback(t,fit);
   await testTeachingTools(t,fit);
