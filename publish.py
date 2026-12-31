@@ -233,7 +233,7 @@ def learning_pages(inputs):
         rows.append([route,title,label('h1')])
     return sorted(rows)
 
-PUBLIC_ASSETS = ('world-2027.mp3', 'python-to-recursion.mp4', 'trail-poster.jpg', 'share.jpg', 'orchid-worker.js', 'teacher.html')
+PUBLIC_ASSETS = ('world-2027.mp3', 'python-to-recursion.mp4', 'trail-poster.jpg', 'share.jpg', 'orchid-worker.js', 'lesson-worker.js', 'teacher.html')
 
 def publish(report,destination,inputs=()):
     destination.mkdir(parents=True,exist_ok=True)

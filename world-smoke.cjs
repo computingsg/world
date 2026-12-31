@@ -1728,7 +1728,13 @@ async function liveClassTest(browser,t,url,fit){
    await t.waitForFunction(()=>document.getElementById('mcEvidence').textContent.includes('Correct on latest check'));
    assert(!await t.isVisible('#mcAsk'));
    console.log('Live misconception checks OK',local?'staged':'production',c,'possible, repeated, teacher review, corrected, projector privacy')
-   await stage();await p.waitForSelector('.ssOK');await p.waitForSelector('.mcPersonal');await stage();await p.click('.lsStart');
+   await stage();await p.waitForSelector('.ssOK');await p.waitForSelector('.mcPersonal');
+   if(c==='g3'){
+    await t.context().setOffline(true);await t.click('#lpToLocal');await stage();
+    await t.waitForSelector('#lcPrivate');assert(!await t.isVisible('#lpPrivate'));
+    await t.context().setOffline(false);await t.click('#lpRestore');await t.waitForSelector('#lpPrivate')
+   }else await stage();
+   await p.click('.lsStart');
    for(const step of [1,2,3]){
     const a=await p.evaluate(([c,step])=>ssQuestion(c,0,step).answer,[c,step]);
     for(const i of a)await p.click('.ssTiles button[data-tile="'+i+'"]');
@@ -1740,7 +1746,12 @@ async function liveClassTest(browser,t,url,fit){
    assert.equal(await p.inputValue('.ssAnswer'),'Private live explanation');
    assert(await t.evaluate(async()=>{const original=await teacherRoom(session);return !original.rows&&!original.tasks&&!original.evidence}));
    if(c==='g3'){
-    p.once('dialog',d=>d.accept());await p.click('.lsLeave');await p.getByText('Temporary seat and sign-in removed.').waitFor()
+    await p.context().setOffline(true);
+    p.once('dialog',d=>d.accept());await p.click('.lsLocal');await p.waitForSelector('.lsBar',{state:'detached'});
+    assert.equal(await p.inputValue('.ssAnswer'),'Private live explanation');
+    await p.waitForFunction(()=>sessionStorage.getItem('world-live-guest-v1-pending')==='yes');
+    await p.context().setOffline(false);await p.waitForFunction(()=>!sessionStorage.getItem('world-live-guest-v1'));
+    console.log('Mid-lesson continuity OK',local?'staged':'production','teacher slide restored, private writing preserved, temporary seat removed')
    }
    t.once('dialog',d=>d.accept());await t.click('#lpClose');await t.waitForSelector('#deskLaunch');
    if(c==='h2')await p.waitForSelector('.lsEnded');
@@ -1749,6 +1760,7 @@ async function liveClassTest(browser,t,url,fit){
   }
   console.log('Live classrooms OK',local?'staged':'production','G3 and H2, temporary seats, votes, help, practice, private exit writing, roster isolation and cleanup')
  }finally{
+  await t.context().setOffline(false);await p.context().setOffline(false);
   await p.evaluate(async()=>{if(liveStudent.active())liveStudent.leave()}).catch(()=>{});
   await p.waitForFunction(()=>!sessionStorage.getItem('world-live-guest-v1'),null,{timeout:12000}).catch(()=>console.log('Live seat cleanup unconfirmed'));
   await p.close();await t.evaluate(()=>launchpad.cleanup(session)).catch(()=>console.log('Live room cleanup unconfirmed'))
@@ -2407,6 +2419,78 @@ async function waitForRelease(p,expected){
  }
  throw Error('Production did not serve both snapshots for '+expected)
 }
+async function continuityCheck(browser,url){
+ const p=await browser.newPage({viewport:{width:390,height:820},reducedMotion:'reduce',serviceWorkers:'allow'});
+ const ctx=p.context(),issues=[];
+ const watch=tab=>{tab.setDefaultTimeout(22000);tab.on('pageerror',e=>issues.push(e.name+' '+e.message.slice(0,90)))};
+ watch(p);
+ const packStatus=async()=>p.waitForFunction(()=>/Offline lessons saved|No copy saved|Could not|restricted|Cannot save/.test(document.querySelector('.lcSaved')?.textContent));
+ const run=async(skip)=>{
+  if(skip)await p.uncheck('.lcOpt input');
+  await p.click('.lcRun');await p.waitForSelector('.lcOutcome[data-state=done]',{timeout:85000});
+  assert.equal(await p.locator('.lcTest').count(),skip?9:10);
+  assert.equal(await p.locator('.lcTest[data-test=lesson][data-result=pass]').count(),1);
+  assert.equal(await p.locator('.lcTest[data-test=local][data-result=pass]').count(),3)
+ };
+ try{
+  await p.goto(url+'#ready/g3');await packStatus();
+  assert.match(await p.textContent('.lcSaved'),/No copy saved/);
+  await p.click('.lcSave');await packStatus();
+  assert.match(await p.textContent('.lcSaved'),/Offline lessons saved/);
+  await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  for(const c of ['g3','h2']){
+   await p.goto(home+'#ready/'+c);await p.waitForSelector('.lc'+c+'[aria-pressed=true]');
+   await run(local);
+   console.log('Readiness',local?'staged':'production',c,await p.textContent('.lcOutcome'),await p.locator('.lcTest[data-result=warn] b').allTextContents());
+   if(!local)assert.equal(await p.locator('.lcTest[data-test=python][data-result=pass]').count(),1);
+   const [download]=await Promise.all([p.waitForEvent('download'),p.click('.lcReport')]);
+   assert.equal(download.suggestedFilename(),'ComputingSG-readiness-'+c+'.txt');
+   const report=fs.readFileSync(await download.path(),'utf8');
+   assert(!/AIza|auth=|idToken|@/.test(report));assert.match(report,/Classroom Readiness Checker/);
+   assert(await p.evaluate(()=>document.querySelector('#modal').scrollWidth<=document.querySelector('#modal').clientWidth+2));
+   await ctx.setOffline(true);
+   await p.click('.lcLocal');await p.reload({waitUntil:'domcontentloaded'});
+   await p.waitForSelector('.lcStart');
+   assert.equal(await p.locator('meta[name=world-fallback]').count(),1);
+   assert.equal(await p.locator('.lcStart').count(),6);
+   if(c==='g3')assert(!/recurs/i.test((await p.locator('.lcStart').allTextContents()).join(' ')));
+   const link=await p.locator('.lcTeacher').first().evaluate(a=>a.href);
+   await p.locator('.lcStart').first().click();
+   const answer=await p.evaluate(c=>ssQuestion(c,0,0).answer,c);
+   for(const i of answer)await p.click('.ssTiles button[data-tile="'+i+'"]');
+   await p.click('.ssCheck');await p.click('.ssNext');await p.waitForSelector('.ssHint');
+   await p.reload();await p.waitForSelector('.ssHint');await p.waitForSelector('.lcBanner');
+   assert.equal(await p.evaluate(c=>ssProgress(c).step,c),1);
+   const t=await ctx.newPage();watch(t);await t.goto(link);await t.waitForSelector('#lpSetup');
+   assert.equal(await t.locator('meta[name=world-fallback]').count(),1);
+   assert.equal(await t.inputValue('#lpCourse'),c);assert.equal(await t.locator('#lpUnit option').count(),6);
+   assert.equal(await t.inputValue('#lpSize'),'20');await t.fill('#lpSize','13');
+   await t.click('#lpCreate');await t.waitForSelector('#lcPrivate');
+   assert(await t.evaluate(()=>!session));assert(!await t.isVisible('#lpCopy'));
+   const [board]=await Promise.all([t.waitForEvent('popup'),t.click('#lpProject')]);
+   await t.click('#lpNext');await t.click('#lpPause');await t.click('#lpMore');
+   const count=t.locator('#lcTally input').first();
+   await count.fill('14');await t.click('#lcApply');assert.match(await t.textContent('#lcIssue'),/whole numbers/);
+   await count.fill('2');await t.click('#lcApply');await t.click('#lpShow');
+   assert.equal(await board.locator('.option strong').count(),0);
+   await count.fill('5');await t.click('#lcApply');await board.waitForSelector('.option strong');
+   assert.equal(await board.locator('.option strong').count(),3);
+   await t.click('#mcAsk');assert.equal(await board.locator('.option strong').count(),0);
+   await t.click('#lpNext');await t.click('#lpStep');await board.waitForSelector('.trace');
+   await t.click('#lpNext');await t.click('#lpNext');await t.click('#lpNext');await board.waitForSelector('.work');
+   await t.click('#lpClose');await t.waitForSelector('#lp',{state:'hidden'});await t.close();
+   await p.goto(home+'#ready/'+c);await run(true);assert.match(await p.textContent('.lcOutcome'),/Lesson Continuity Mode/);
+   await ctx.setOffline(false);await p.reload();await packStatus();
+   assert.equal(await p.locator('meta[name=world-fallback]').count(),0);
+   console.log('Lesson continuity OK',local?'staged':'production',c,'offline reload, local progress, slides, projector, private counts, reconnection')
+  }
+  p.once('dialog',d=>d.accept());await p.click('.lcDelete');await packStatus();
+  assert.match(await p.textContent('.lcSaved'),/No copy saved/);
+  assert(await p.evaluate(async()=>!(await caches.keys()).some(k=>k.startsWith('world-lessons-v1:'))&&['g3','h2'].every(c=>ssProgress(c).step===1)));
+  assert.deepEqual(issues,[])
+ }finally{if(issues.length)console.log('Continuity errors',issues.slice(0,3));await ctx.close()}
+}
+
 async function live(){
  const b=await chromium.launch({channel:'chrome',args:['--disable-webgl','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+process.cwd()+'/command.wav']});
  try{
@@ -2472,6 +2556,7 @@ async function live(){
   await p.click('.classStart');await p.waitForSelector('.sigDeck');
   assert.match(p.url(),/#classroom\/recursion\/1$/);
   console.log('Production classroom and 66 checkpoints OK');
+  await continuityCheck(b,release);
   await studentStarterTest(b,release,390);
   await passportCheck(b,release);
   await cloudCheck(b,release);
@@ -2487,7 +2572,7 @@ async function live(){
  else if(!local)await live();
  else{
   const b=await chromium.launch({channel:'chrome',args:['--disable-webgl']});
-  try{await check(b,390,760);await check(b,1280,960);await passportCheck(b,home,1280);await passportCheck(b,home);await celebrationCheck(b,home);await revisionCheck(b,home,390);await revisionCheck(b,home,1280);await adaptiveCheck(b,home,390);await adaptiveCheck(b,home,1280);await teacherCheck(b,home,false);await cloudCheck(b,home,true);await cloudCheck(b,home);
+  try{await continuityCheck(b,home);await check(b,390,760);await check(b,1280,960);await passportCheck(b,home,1280);await passportCheck(b,home);await celebrationCheck(b,home);await revisionCheck(b,home,390);await revisionCheck(b,home,1280);await adaptiveCheck(b,home,390);await adaptiveCheck(b,home,1280);await teacherCheck(b,home,false);await cloudCheck(b,home,true);await cloudCheck(b,home);
    if(process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_EVENT_NAME==='push'&&process.env.GITHUB_REPOSITORY==='computingsg/world'){await cloudCheck(b,home,false,true);await teacherCheck(b,home,true)}
   }finally{await b.close()}
  }

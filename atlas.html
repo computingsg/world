@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ComputingSG World · Atlas</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="world-lessons" content="1"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ComputingSG World · Atlas</title>
 <meta name="description" content="Explore six 3D realms, meet the guides, solve computing challenges and discover ComputingSG lessons.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ComputingSG">
@@ -13,7 +13,7 @@
 <meta property="og:image:alt" content="Baya, a bird in a yellow helmet, stands on the Parcel Moon beside a flying bumboat">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob: 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src https://raw.githubusercontent.com/dkaraush/tinyasr/ https://script.google.com/macros/s/AKfycbwJKLM3nb39qHiY8frKzQBbTbv2RRjrH2dyPuq99xXhWyFKr6_eH-mA9voLuI93DX-_UA/exec https://script.googleusercontent.com https://identitytoolkit.googleapis.com/v1/ https://computingsg-world-default-rtdb.asia-southeast1.firebasedatabase.app; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob: 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://raw.githubusercontent.com/dkaraush/tinyasr/ https://script.google.com/macros/s/AKfycbwJKLM3nb39qHiY8frKzQBbTbv2RRjrH2dyPuq99xXhWyFKr6_eH-mA9voLuI93DX-_UA/exec https://script.googleusercontent.com https://identitytoolkit.googleapis.com/v1/ https://computingsg-world-default-rtdb.asia-southeast1.firebasedatabase.app; form-action 'none'; base-uri 'none'">
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.4 "Segoe UI",system-ui,sans-serif;color:#123047;background:#81e4fb}button,a,input{font:inherit;color:inherit}button,a{touch-action:manipulation;cursor:pointer;text-decoration:none;font-weight:700}button{border:0;background:transparent;padding:0;transition:transform .18s}button:hover,a.resource:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}:focus-visible{outline:3px solid #008aff;outline-offset:3px}
 #app,#scene,.shade{position:fixed;inset:0;width:100%;height:100%}#app{overflow:hidden;background:linear-gradient(#42c1f6,#fff8d8 48%,#3fcfc7 49%,#007d89 70%,#033658)}#scene{touch-action:none;cursor:grab}#scene:active{cursor:grabbing}.shade{pointer-events:none;background:linear-gradient(0deg,#041c39dc,transparent 34%),radial-gradient(ellipse 74% 48% at 0 94%,#052442bb,transparent)}
@@ -607,6 +607,22 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .ssSheet .ssChoice[aria-pressed=true]{background:#154467;color:white;border-color:#154467}
 .ssSheet .ssChoice:hover:not(:disabled){outline:2px solid #008878}
 .ssSheet .ssChoice:disabled{cursor:default;opacity:.8}
+#modal:has(.lcChecks){width:min(650px,95vw);max-height:94dvh}
+.lcSwitch,.lcRow,.lcOpt{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.lcSwitch button,.lcRow .lcStart{flex:1 1 170px;min-width:0}
+.lcOpt{font-size:14px;margin-top:12px}
+.lcOpt input{width:21px;height:21px;margin:0;accent-color:#006b63}
+.lcOpt span{flex:1}
+.lcPack,.lcBanner{background:#def4ef;color:#0b514e;padding:14px 16px;border-radius:14px;margin:12px 0;font-size:15px}
+.lcBanner[hidden],.ssSheet [hidden]{display:none!important}
+.lcBanner small{display:block}
+.lcPack .lcSaved{font-weight:700}
+.lcOutcome:not(:empty){background:#153852;color:white;border-radius:14px;padding:13px;margin:6px 0 13px}
+.lcTest{border-left:5px solid #8094a0;background:#eef3f5;border-radius:5px;padding:10px;margin:6px 0;font-size:15px}
+.lcTest small{display:block;font-size:14px}
+.lcTest[data-result=pass]{background:#e5f7eb;border-color:#16735f}
+.lcTest[data-result=warn]{background:#fff0cc;border-color:#c17a0e}
+.ssSheet .lcTeacher{display:inline-flex;align-items:center;justify-content:center;min-height:42px}
 .lsBar{background:#d8f1ef;border-radius:13px;color:#075655;padding:10px 14px;margin-bottom:8px}
 .lsBar small{display:block;font-weight:700}
 .ssSheet .lsBar .nodeButtons{margin:3px 0 0}
@@ -1136,7 +1152,7 @@ function show(n){
  }
 }
 function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopMission();
- if(location.hash.startsWith('#check')||location.hash.startsWith('#live')||location.hash.startsWith('#student')||location.hash.startsWith('#together/')||location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
+ if(location.hash.startsWith('#ready')||location.hash.startsWith('#continuity')||location.hash.startsWith('#check')||location.hash.startsWith('#live')||location.hash.startsWith('#student')||location.hash.startsWith('#together/')||location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(['#lumi','#world-map','#library','#passport','#transfer','#sync','#assignments','#revision'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
@@ -4735,6 +4751,7 @@ try{
 }catch{}
 function syncStatus(message){
  syncNotice=message;
+ continuity.update();
  for(const el of document.querySelectorAll('.cloudState'))el.textContent=message;
  for(const el of document.querySelectorAll('.syncSummary'))el.textContent=passportSummary()
 }
@@ -5079,6 +5096,7 @@ function ssHome(course){
  const lessons=ssUnits[course],progress=ssProgress(course),done=resting?0:progress.done;
  const count=lessons.filter((_,i)=>done&(1<<i)).length;
  const p=ssScreen(ssNames[course],'student/'+course,'Student Starter Mode  /  15 minutes');
+ continuity.banner(p);
  const intro=add(p,'div','','classGoal');add(intro,'small','YOUR FIRST LESSON');
  add(intro,'b','Predict · 3 min   →   Practise · 9 min   →   Explain · 3 min');
  add(intro,'span',course==='g3'?'No coding experience needed. Start by putting instructions in order.':'Use functions, lists and loops first. Then learn how a function calls itself.');
@@ -5092,7 +5110,9 @@ function ssHome(course){
  }
  add(p,'small',resting?'Lumi is resting. Practise without saving.':(ssLocal?'Your place is saved on this browser.':'Storage is unavailable. Your place lasts for this page only.')+' Your writing is never synced. Class sharing is optional.','ssNote');
  ssJoining(p);
- const nav=add(p,'div','','nodeButtons');button(nav,'Check my thinking',()=>mcChoose(course),'chip mcLaunch');button(nav,'Change pathway',ssPick,'chip');
+ const nav=add(p,'div','','nodeButtons'); button(nav,'Offline lessons',()=>continuity.home(course),'chip');
+ button(nav,'Check this device',()=>continuity.ready(course),'chip');
+ button(nav,'Check my thinking',()=>mcChoose(course),'chip mcLaunch');button(nav,'Change pathway',ssPick,'chip');
  if(!resting)button(nav,'Reset lesson progress',()=>{
   if(!confirm('Clear the six starter lesson markers for this pathway on this browser? Your checkpoint history stays.'))return;
   ssWrite(course,{done:0,lesson:0,step:0});ssHome(course)
@@ -5138,7 +5158,7 @@ function ssLesson(course,index,step=0){
  const p=ssScreen(name,path,(course==='g3'?'Sec 3 G3':'JC1 H2')+' / Lesson '+(index+1)+' of 6');
  liveStudent.attach(p,course,index,step);
  const save=n=>ssWrite(course,{...progress,lesson:index,step:n});
- save(step);
+ save(step);continuity.banner(p);
  const strip=add(p,'div','','ssStrip'),active=step===4?2:step?1:0;
  ['1 Predict','2 Practise','3 Explain'].forEach((label,i)=>{
   const b=add(strip,'span',label,i<active?'ssDone':'');
@@ -5169,6 +5189,7 @@ function ssLesson(course,index,step=0){
     const next=ssUnits[course].findIndex((_,i)=>!(done&(1<<i)));
     ssWrite(course,{lesson:next<0?0:next,step:0,done});
     const last=ssScreen('Lesson complete','student/'+course,ssNames[course]);
+    continuity.banner(last);
     add(last,'p',name+' · You made a prediction, practised and checked your explanation.','classGoal');
     if(resting)add(last,'p','Practice only. Lumi is resting.');
     else if(!ssLocal)add(last,'p','Progress lasts for this page only.');
@@ -5267,6 +5288,8 @@ function classroom(){
  button(bar,'Transfer progress',passportTransfer,'chip');
  taskLink(bar);revisionLink(bar);
  button(bar,'Check my thinking',()=>mcChoose(),'chip');
+ button(bar,'Check this device',()=>continuity.ready(),'chip');
+ button(bar,'Lesson Continuity Mode',()=>continuity.home(),'chip');
  button(bar,'Join live lesson',()=>liveStudent.open(),'chip');
  button(bar,'Join a class',cloudPanel,'chip');
  const teacher=add(bar,'a','Teacher dashboard ↗','chip');teacher.href='./teacher.html';teacher.target='_blank';teacher.rel='noopener';
@@ -5624,17 +5647,28 @@ const liveStudent=(()=>{
   if(link)await leaveRoom(who,{code:link.split(':')[0]});
   await classRequest(who,'passports/'+who.uid,'DELETE');
   await firebaseAccount('delete',{idToken:who.idToken});
-  if(sessionStorage.getItem(tag)===code)sessionStorage.removeItem(tag)
+  if(sessionStorage.getItem(tag)===code){sessionStorage.removeItem(tag);sessionStorage.removeItem(tag+'-pending')}
  }
  async function retire(l){
   if(!l||l.retiring)return;
   l.retiring=true;clearInterval(l.timer);
   if(l===current)current=null;
   try{
+   if(sessionStorage.getItem(tag)===l.code)sessionStorage.setItem(tag+'-pending','yes');
    await l.pending?.catch(()=>{});
    await clearAccount(l.code);return true
   }catch{return false}
  }
+ async function cleanGuest(){
+  try{
+   if(current||!navigator.onLine||sessionStorage.getItem(tag+'-pending')!=='yes')return;
+   const code=sessionStorage.getItem(tag);
+   if(/^[0-9a-f]{44}$/.test(code||''))await clearAccount(code);
+   sessionStorage.removeItem(tag+'-pending')
+  }catch{}
+ }
+ window.addEventListener('online',cleanGuest);
+ cleanGuest();
  function request(l,path,method,body){return classRequest(l.who,'rooms/'+l.id+'/'+path,method,body)}
  function changePhase(l,p){
   l.wire=p;l.phase=p>=8?2:p>=6?1:p;l.round=p>=8?p-7:p>=6?p-5:0;
@@ -5656,6 +5690,19 @@ const liveStudent=(()=>{
   const help=button(tools,l.help?'Cancel help request':'Ask teacher for help',()=>{
    l.help=!l.help;help.textContent=l.help?'Cancel help request':'Ask teacher for help';push(l)
   },'chip lsHelp');
+  button(tools,'Continue locally',()=>{
+   if(current!==l||!confirm('Leave live sharing and continue on this device? Your teacher will stop receiving live responses. Temporary seat removal retries when connected.'))return;
+   retire(l);
+   const path='student/'+l.c+'/'+(l.i+1);
+   if(parent.querySelector('.ssStrip')){
+    box.remove();pinRoute(path);
+    const field=parent.querySelector('.ssAnswer'),compare=parent.querySelector('.ssCompare');
+    if(field&&compare){compare.textContent='Compare my reasoning';field.oninput()}
+    for(const item of parent.querySelectorAll('.ssNote'))if(item.textContent.includes('Live seat status'))item.textContent='Live sharing stopped. Your usual passport settings still apply.'
+   }else ssLesson(l.c,l.i,l.phase>=4?4:l.phase>=2?1:0);
+   const banner=document.querySelector('.ssSheet .lcBanner');
+   if(banner){banner.dataset.force='yes';continuity.update()}
+  },'chip lsLocal');
   button(tools,'Leave live room',async()=>{
    if(!confirm('Remove your live responses and leave? Save any exit writing first.'))return;
    const ok=await retire(l);
@@ -5759,7 +5806,7 @@ const liveStudent=(()=>{
    let closed=e.message==='closed';
    try{if(!closed)closed=!await request(l,'owner')}catch{}
    if(l!==current)return;
-   if(!closed&&Date.now()-l.began<3000000){showState(l,'Connection interrupted · Retrying');return}
+   if(!closed&&Date.now()-l.began<3000000){showState(l,'Connection interrupted · Retrying. Choose Continue locally to work independently.');return}
    const box=bar();await retire(l);
    if(box?.isConnected){
     box.replaceChildren();add(box,'b','Live lesson ended. Sharing stopped.','lsEnded');
@@ -5780,7 +5827,7 @@ const liveStudent=(()=>{
    if(old&&/^[a-f0-9]{44}$/.test(old))await clearAccount(old).catch(()=>{});
    const keys=syncKeys('4c697665'+l.code),storage=firebaseStorage(keys);
    l.who=await storage.identity(true);
-   sessionStorage.setItem(tag,l.code);
+   sessionStorage.removeItem(tag+'-pending');sessionStorage.setItem(tag,l.code);
    const owner=await request(l,'owner');
    if(!owner)throw Error('closed');
    // The empty guest passport authenticates a temporary seat. No learner history is copied.
@@ -5817,14 +5864,234 @@ const liveStudent=(()=>{
   seat.inputMode='numeric';seat.maxLength=4;seat.autocomplete='off';
   const err=add(p,'p','','lsError');err.setAttribute('role','status');
   const go=button(p,'Join and share live responses',()=>join(id,seat.value.trim(),err,go),'cta gold lsJoin');
-  button(p,'Practise without live sharing',()=>ssLesson(c,i),'choice ssChoice lsPrivate');
+  button(p,'Practise without live sharing',()=>{const r=ssProgress(c);ssLesson(c,i,!resting&&r.lesson===i?r.step:0)},'choice ssChoice lsPrivate');
   add(p,'small','Choose Leave live room before closing. An interrupted sign-in can leave a temporary record. Rejoining from this tab retries cleanup.','ssNote')
  }
  return {open,attach,gate,checked:(c,i,j)=>{if(current?.c===c&&current.i===i&&current.started)current.checks|=1<<(j-1)},
  leave:()=>{if(current)retire(current)},active:()=>!!current}
 })();
 
+// One opt-in, atomic copy of the two public pages. No snapshots of the open DOM.
+const continuity=(()=>{
+ const base=new URL('./',location.href),worker=new URL('lesson-worker.js',base).href;
+ const cacheName='world-lessons-v1:'+base.pathname;
+ const fallback=!!document.querySelector('meta[name="world-fallback"]');
+ const marker='<meta name="world-lessons" content="1">';
+ const revision=document.querySelector('meta[name="world-revision"]')?.content||'';
+ const available=()=>isSecureContext&&'serviceWorker' in navigator&&'caches' in window;
+ const deadline=(task,ms)=>new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(Error('timeout')),ms);
+  Promise.resolve(task).then(resolve,reject).finally(()=>clearTimeout(timer))
+ });
+ async function registration(){
+  if(!available())return null;
+  const reg=await navigator.serviceWorker.getRegistration(base.href);
+  if(reg?.scope!==base.href)return null;
+  if([reg.installing,reg.waiting,reg.active].some(w=>w&&w.scriptURL!==worker))throw Error('other');
+  return reg
+ }
+ async function prepared(){
+  if(!available())return;
+  const response=await caches.match(worker,{cacheName});
+  if(!response)return;
+  const reg=await registration(),date=Number(response.headers.get('X-Saved'));
+  return {active:reg?.active?.state==='activated',date,old:!!revision&&revision!==response.headers.get('X-Revision')}
+ }
+ async function getPage(path){
+  const r=await fetch(new URL(path,base),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(25000)});
+  if(!r.ok||!r.headers.get('content-type')?.includes('text/html'))throw Error('network');
+  const html=await r.text();
+  if(!html.includes(marker)||!html.includes(path?'const launchpad=':'const ssUnits=')||!html.includes('</html>'))throw Error('version');
+  return html
+ }
+ async function install(){
+  if(!available())throw Error('unsupported');
+  await registration();
+  const [student,teacher]=await Promise.all([getPage(''),getPage('teacher.html')]);
+  const rev=student.match(/<meta name="world-revision" content="([0-9a-f]+)">/)?.[1]||'';
+  const reg=await navigator.serviceWorker.register(worker,{scope:base.href,updateViaCache:'none'});
+  await deadline(navigator.serviceWorker.ready,15000);
+  if(reg.active?.scriptURL!==worker)throw Error('activation');
+  const cache=await caches.open(cacheName);
+  await cache.put(worker,new Response(JSON.stringify({student,teacher}),{headers:{'Content-Type':'application/json','X-Saved':String(Date.now()),'X-Revision':rev}}));
+  if(!(await prepared())?.active)throw Error('storage')
+ }
+ async function remove(){
+  const reg=await registration();
+  await caches.delete(cacheName);
+  if(reg)await reg.unregister()
+ }
+ function status(){
+  const messages=[];
+  if(!navigator.onLine)messages.push('Offline · Continue on this device.');
+  else if(fallback)messages.push('Saved lesson copy · Reopen online to check for updates.');
+  if(resting)messages.push('Lumi is resting. Practice will not save.');
+  else if(!ssLocal||localOnly)messages.push('Storage unavailable. Keep this tab open.');
+  else messages.push('Lesson position saves in this browser.');
+  if(syncSession)messages.push(navigator.onLine?'Passport · '+syncNotice:'Eligible checkpoints will retry when online. Keep this tab open.');
+  else messages.push('No passport connected. Checkpoints stay local.');
+  return messages.join(' ')
+ }
+ function update(){
+  for(const el of document.querySelectorAll('.lcState'))el.textContent=status();
+  for(const el of document.querySelectorAll('.lcBanner'))el.hidden=navigator.onLine&&!fallback&&!el.dataset.force&&!syncSession?.retry;
+  for(const el of document.querySelectorAll('.lcRetry'))el.hidden=!syncSession||!navigator.onLine
+ }
+ function banner(p,force=false){
+  const box=add(p,'section','','lcBanner');
+  if(force)box.dataset.force='yes';
+  add(box,'small','','lcState');
+  button(box,'Retry passport sync',syncSoon,'chip lcRetry');
+  update()
+ }
+ for(const event of ['online','offline'])window.addEventListener(event,update);
+ const courseLabel=c=>c==='g3'?'Sec 3 G3 · Python':'JC1 H2 · Recursion';
+ function choose(p,c,change){
+  const wrap=add(p,'div','','lcSwitch');
+  for(const k of ['g3','h2']){
+   const b=button(wrap,courseLabel(k),()=>change(k),'chip lc'+k);
+   b.setAttribute('aria-pressed',String(k===c))
+  }
+ }
+ function teacherLink(p,c,i){
+  const a=add(p,'a','Teacher slides ↗','chip lcTeacher');
+  a.target='_blank';a.rel='noopener';a.href='./teacher.html#continuity/'+c+'/'+(i+1)
+ }
+ async function tools(p){
+  const box=add(p,'section','','lcPack');
+  add(box,'b','Prepare this browser');
+  add(box,'p','Save all 12 guided lessons, private checks and teacher slides. Do this on each device before losing Wi-Fi. Live rooms, Python execution, media and external sites need a connection.');
+  const msg=add(box,'p','Checking saved copy…','lcSaved');msg.setAttribute('role','status');
+  const save=button(box,'Save offline lessons',()=>change(true),'cta gold lcSave');
+  const del=button(box,'Remove copy',()=>change(false),'chip lcDelete');del.hidden=true;
+  async function describe(){
+   try{
+    const pack=await prepared();
+    del.hidden=!pack;
+    save.textContent=pack?'Update offline lessons':'Save offline lessons';
+    msg.textContent=!available()?'Cannot save offline pages here. Keep the lesson open.':!pack?'No copy saved. Keep the lesson open until you prepare this browser.':
+      !pack.active?'Copy inactive. Reconnect and update it.':'Offline lessons saved · '+new Date(pack.date).toLocaleString('en-SG')+(pack.old?' · New release available. Update while online.':'');
+    save.disabled=!available()
+   }catch{msg.textContent='Offline storage is restricted. Keep this tab open and use paper if necessary.'}
+  }
+  async function change(on){
+   if(!on&&!confirm('Remove the offline lesson pages from this browser? Progress will be kept.'))return;
+   save.disabled=del.disabled=true;
+   msg.textContent=on?'Saving public lesson pages…':'Removing pages…';
+   try{await (on?install():remove());await describe()}
+   catch(e){
+    msg.textContent=e.message==='other'?'Another offline app controls this page. No changes made.':'Could not '+(on?'save':'remove')+' the copy. Check the connection, free space and browser permissions. Keep this tab open.'
+   }finally{save.disabled=del.disabled=false}
+  }
+  await describe()
+ }
+ function home(c='g3'){
+  const p=ssScreen('Lesson Continuity Mode','continuity/'+c,'Classroom / Local lessons');
+  choose(p,c,home);banner(p,true);
+  const progress=ssProgress(c);
+  add(p,'p','Use your teacher’s lesson number. Read the code, predict, practise and explain. No live vote is required.','ssNote');
+  for(const [i,u] of ssUnits[c].entries()){
+   const row=add(p,'div','','lcRow');
+   const step=!resting&&progress.lesson===i?progress.step:0;
+   const label=(step?'Resume · ':!resting&&progress.done&(1<<i)?'✓ ':'')+(i+1)+' · '+u[0];
+   button(row,label,()=>ssLesson(c,i,step),'choice ssChoice lcStart');
+   teacherLink(row,c,i)
+  }
+  button(p,'Check my thinking',()=>mcChoose(c),'chip');
+  button(p,'Readiness checker',()=>ready(c),'chip');
+  tools(p)
+ }
+ function storage(k){
+  const key='world-readiness-'+Date.now()+'-'+Math.random(),db=window[k];
+  try{db.setItem(key,'ok');return db.getItem(key)==='ok'}finally{db.removeItem(key)}
+ }
+ function indexed(){
+  return new Promise((resolve,reject)=>{
+   const name='world-readiness-'+Date.now()+'-'+Math.random();
+   const req=indexedDB.open(name,1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('test');
+   req.onerror=reject;
+   req.onsuccess=()=>{
+    const db=req.result;
+    try{
+     const tx=db.transaction('test','readwrite'),store=tx.objectStore('test');
+     store.put(1,'ok');const value=store.get('ok');
+     tx.oncomplete=()=>resolve(value.result===1);tx.onabort=reject
+    }catch(e){reject(e)}finally{db.close();indexedDB.deleteDatabase(name)}
+   }
+  })
+ }
+ function python(c){
+  return new Promise(resolve=>{
+   const runner=pythonEngine(),h=c==='h2';
+   const source=h?'def trial(n):\n    if n == 0:\n        return 0\n    return n + trial(n - 1)':'def trial(n):\n    total = 0\n    for i in range(n):\n        total += i\n    return total';
+   runner.run(5,source,{name:'trial',tests:[[[0],0],[[4],h?10:6]]},()=>{},data=>{
+    runner.stop();resolve(data.rows?.length===2&&data.rows.every(t=>t.pass))
+   })
+  })
+ }
+ async function probe(url,test){
+  const r=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});
+  return test(r,await r.json())
+ }
+ function ready(c='g3'){
+  const p=ssScreen('Classroom Readiness Checker','ready/'+c,'Before class / Device check');
+  choose(p,c,ready);
+  add(p,'p','Run on a student device and the teacher computer using school Wi-Fi. Checks use public pages and service endpoints. No seat, key or account is needed.');
+  const label=add(p,'label','','lcOpt'),py=add(label,'input');
+  py.type='checkbox';py.checked=true;
+  add(label,'span','Run a small '+(c==='g3'?'loop':'recursive function')+' in Python. The runtime can take a minute to download.');
+  const run=button(p,'Run checks',check,'cta gold lcRun');
+  const result=add(p,'div','','lcOutcome');result.setAttribute('role','status');
+  const list=add(p,'div','','lcChecks');
+  const actions=add(p,'div','','nodeButtons');
+  button(actions,'Open local lessons',()=>home(c),'chip lcLocal');
+  teacherLink(actions,c,ssProgress(c).lesson);
+  const download=button(actions,'Save check report',()=>saveText('readiness-'+c,report),'chip lcReport');download.hidden=true;
+  tools(p);
+  const info=add(p,'details','','classGroup');add(info,'summary','School network and classroom checklist');
+  add(info,'p','Allow HTTPS access to computing.sg for lessons and Python, identitytoolkit.googleapis.com for sign-in and computingsg-world-default-rtdb.asia-southeast1.firebasedatabase.app for live sharing.');
+  add(info,'p','Confirm pop-ups and extend your display. Open the projector on the second screen. Test a real join with a spare seat. Confirm students can open a saved lesson with Wi-Fi off. Reconnect and close the temporary room.');
+  add(info,'p','The check tests reachability, not account permissions, concurrent capacity or school policy. A failed test may indicate a network filter, outage, browser setting or timeout.');
+  let report=[];
+  async function check(){
+   run.disabled=py.disabled=true;download.hidden=true;
+   const started=new Date().toISOString();
+   result.textContent='Checking this device…';result.dataset.state='running';list.replaceChildren();
+   const checks=[
+    ['Guided lessons',()=>ssUnits[c].length===6&&ssUnits[c].every((u,i)=>[0,1,2,3].every(j=>{const q=ssQuestion(c,i,j);return signalMatches(q,q.answer)})),'Six lessons available on this page.','Reload online or use the teacher’s worked examples.','lesson'],
+    ['Resume on this device',()=>storage('localStorage')&&!resting&&!localOnly&&ssLocal,'Local progress available.','Wake Lumi or allow site storage. Keep this tab open.','local'],
+    ['Live seat storage',()=>storage('sessionStorage'),'Temporary tab storage works.','Use local lessons without a live seat.','live'],
+    ['Browser features',()=>!!(isSecureContext&&crypto.subtle&&window.CompressionStream&&window.DecompressionStream&&window.AbortSignal?.timeout&&window.structuredClone&&window.HTMLDialogElement),'Secure browser features available.','Use a current browser over HTTPS for sharing.','live'],
+    ['Remembered passport',indexed,'Browser database available.','Use this tab only and keep a private backup.','local'],
+    ['Offline reopening',async()=>!!(await prepared())?.active,'Offline copy installed.','Save offline lessons on this device, then rerun.','local'],
+    ['World connection',()=>probe(new URL('summary.json',base),(r,v)=>r.ok&&Array.isArray(v.projects)&&!!v.revision),'Current site reachable.','Use the open or saved lessons. Check school Wi-Fi.','live'],
+    ['Sign-in service',()=>probe('https://identitytoolkit.googleapis.com/v1/projects?key='+worldClient,(r,v)=>r.ok&&!!v.projectId),'Sign-in configuration reachable.','Check access to identitytoolkit.googleapis.com.','live'],
+    ['Class service',()=>probe(worldDB+'/readiness.json',(r,v)=>r.ok&&v===null||r.status===401&&/permission denied/i.test(v?.error)),'Service responded. Test a real join separately.','Use local lessons and check the Firebase connection.','live']
+   ];
+   if(py.checked)checks.push(['Python',()=>python(c),'Both test inputs passed.','Use guided tracing. Check access to computing.sg/bettercomputing/lib/pyodide/.','python']);
+   const rows=await Promise.all(checks.map(async([name,fn,pass,fail,kind])=>{
+    const row=add(list,'div','','lcTest'),state=add(row,'b',name+' · Checking…'),detail=add(row,'small','');
+    let ok=false;
+    try{ok=!!await deadline(fn(),kind==='python'?66000:11000)}catch{}
+    state.textContent=name+(ok?' · Passed':' · Action needed');detail.textContent=ok?pass:fail;
+    row.dataset.result=ok?'pass':'warn';row.dataset.test=kind;
+    return {ok,kind,line:state.textContent+' — '+detail.textContent}
+   }));
+   const failed=kind=>rows.some(v=>v.kind===kind&&!v.ok);
+   const message=failed('lesson')?'Use teacher-led examples until the page reloads.':failed('live')?'Use Lesson Continuity Mode. Live sharing may be unavailable.':'Ready for a live joining test.';
+   result.textContent=message+' '+rows.filter(v=>v.ok).length+' of '+rows.length+' checks passed.'+(py.checked?'':' Python skipped.');
+   result.dataset.state='done';
+   report=['Computing World · Classroom Readiness Checker',courseLabel(c),started,result.textContent,...rows.map(r=>r.line),'Reachability only. Verify a live seat and projector before teaching.'];
+   run.textContent='Run again';run.disabled=py.disabled=download.hidden=false
+  }
+ }
+ return {home,ready,update,banner,fallback}
+})();
+
 function openRoute(){
+ const prepared=/^#(ready|continuity)(?:\/(g3|h2))?$/.exec(location.hash);
+ if(prepared)return prepared[1]==='ready'?continuity.ready(prepared[2]):continuity.home(prepared[2]);
  const diagnostic=/^#check(?:\/(g3|h2)(?:\/([1-6]))?)?$/.exec(location.hash);
  if(diagnostic)return diagnostic[2]?mcPrivate(diagnostic[1],+diagnostic[2]-1):mcChoose(diagnostic[1]);
  if(location.hash==='#live'||location.hash.startsWith('#live/'))return liveStudent.open(location.hash.slice(6));

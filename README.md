@@ -20,6 +20,20 @@ The dashboard checks for updates every 30 seconds while visible. Click a realm t
 
 **Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
 
+### Classroom Readiness Checker and Lesson Continuity Mode
+
+| Pathway | Before class | Student lessons | Teacher slides |
+| --- | --- | --- | --- |
+| Sec 3 G3 · Python fundamentals | [Check this device](https://computing.sg/world/#ready/g3) | [G3 lessons](https://computing.sg/world/#continuity/g3) | [G3 projector](https://computing.sg/world/teacher.html#continuity/g3) |
+| JC1 H2 · Recursion | [Check this device](https://computing.sg/world/#ready/h2) | [H2 lessons](https://computing.sg/world/#continuity/h2) | [H2 projector](https://computing.sg/world/teacher.html#continuity/h2) |
+
+1. **Before class**, open the checker on the teacher computer and a student device on school Wi-Fi. Choose **Run checks**. Leave Python selected for a two-input execution test. The text report lists the time, pathway, results and suggested fixes. Test the projector and join a temporary room separately. A service response alone cannot confirm a successful sign-in or adequate bandwidth for the whole class.
+2. **Before going offline**, choose **Save offline lessons** on each device in the browser profile used for class. Wait for confirmation. Test reopening the links above with Wi-Fi off. Both pathways and the teacher slides are included. Browser cleanup or storage limits can remove saved pages. Update the copy online after a release. **Remove copy** keeps learning progress.
+3. **During a disruption**, keep the current tabs open. Choose **Teach locally** on the live teacher screen and **Continue locally** on student devices. Without a live room, open the teacher slides directly, select the lesson and enter the actual class size. Project only the separate projector window. Learners can also use paper. Ask for A, B or C, enter hand counts and show the distribution after at least three responses. Work through the trace and collect an individual explanation before showing the model.
+4. **After reconnecting**, choose **Restore live slide** if the original room is still open. Learners who left can rejoin explicitly. End the room online to remove temporary records. Keep student tabs open for guest cleanup and any previously connected passport to retry eligible checkpoint changes. Confirm sync status before closing. Lesson positions stay in that browser. Save written answers before leaving the page.
+
+The optional offline copy contains only the two published HTML pages. Live seats, media, external activities and Python execution require connectivity. Manual counts never enter learner records. Private explanations and offline votes are never queued for upload.
+
 ### Classroom Launchpad and Live Teaching Mode
 
 Open [Classroom Launchpad](https://computing.sg/world/teacher.html#launch). Rehearse with fictional seats or create or open a class. From an existing dashboard choose **Classroom Launchpad**. Use one teacher tab per lesson.

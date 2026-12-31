@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="world-lessons" content="1"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://identitytoolkit.googleapis.com/v1/ https://computingsg-world-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none'">
@@ -495,6 +495,11 @@ body.fbOpen main.wrap> :not(#feedbackCentre){display:none!important}
 #mcAsk{border:2px solid #006b60;color:#00544d}
 body.lpOpen main.wrap> :not(#lp){display:none!important}
 #lp{overflow-wrap:anywhere}
+#lcTally label{display:grid;flex:1 1 60px;min-width:0}
+#lcTally input{min-width:0}
+#lcIssue{color:#88410c}
+#lcPrivate{background:#e9f8f4;margin:0}
+#lp .lcPrep,#entry .lcPrep{font-size:15px;margin:12px 0}
 #lp h1{margin:14px 0;outline:none}
 #lpSetup{max-width:880px}
 #lpSetup label{display:grid;gap:5px;flex:1 1 180px;min-width:0}
@@ -548,19 +553,28 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <p id="lpAim"></p>
 <div id="rhSetup" hidden><label>Teacher Rehearsal Mode<select id="rhCase"><option value="">Standard walkthrough</option></select></label><p id="rhHint"></p></div>
 <details id="mcLibrary"><summary>Student Misconception Engine · Preview teaching moves</summary><div id="mcPreview"></div></details>
-<ol><li>Open the projector on a second screen. Keep this dashboard private.</li><li>Invite students to scan the QR code or type the lesson code. Assign each a different seat number.</li><li>Start the prediction, discuss the vote, then practise and explain. You control every transition.</li></ol>
+<ol id="lpOnlineSteps"><li>Open the projector on a second screen. Keep this dashboard private.</li><li>Invite students to scan the QR code or type the lesson code. Assign each a different seat number.</li><li>Start the prediction, discuss the vote, then practise and explain. You control every transition.</li></ol>
 <p class="muted" id="lpPolicy"></p>
-<button id="lpCreate" class="primary">Prepare live room</button>
+<div class="row"><button id="lpCreate" class="primary">Prepare live room</button><button id="lpLocalStart">Teach locally</button></div>
+<div class="lcPrep"><a id="lpReady" href="./#ready" target="_blank" rel="noopener">Check this device and prepare offline lessons ↗</a></div>
 </div>
 <div id="lpRunning" hidden>
-<div class="row lpTools"><button id="lpProject" class="primary">Open projector ↗</button><button id="lpCopy">Copy invitation</button><button id="lpRefresh">Check now</button><span class="end" id="lpSync"></span></div>
+<div class="row lpTools"><button id="lpProject" class="primary">Open projector ↗</button><button id="lpCopy">Copy invitation</button><button id="lpRefresh">Check now</button><button id="lpToLocal">Teach locally</button><button id="lpRestore" hidden>Restore live slide</button><span class="end" id="lpSync"></span></div>
 <div class="lpColumns">
 <div>
 <section class="panel" id="rhCoach" hidden></section>
 <section id="lpSlide" class="lpBoard"></section>
 <div class="row lpTools"><button class="primary" id="lpNext"></button><button id="mcAsk" hidden>Ask a fresh question</button><button id="lpPause">Pause timer</button><button id="lpMore">+1 min</button><button id="lpShow">Show votes</button><button id="lpStep">Next worked step</button></div>
-<details class="panel"><summary>Joining late or practising privately?</summary><p id="lpJoinText"></p><a id="lpUrl" target="_blank" rel="noopener"></a><p>Students can choose private practice on the invitation page. They will not appear here.</p></details>
+<details class="panel" id="lpJoinLate"><summary>Joining late or practising privately?</summary><p id="lpJoinText"></p><a id="lpUrl" target="_blank" rel="noopener"></a><p>Students can choose private practice on the invitation page. They will not appear here.</p></details>
 </div>
+<section class="panel" id="lcPrivate" hidden>
+<div class="kicker">Private · Local teaching</div>
+<h2>Continue without Wi-Fi</h2><p id="lcGuide"></p><p id="lcDirections"></p>
+<div id="lcTally" hidden><div class="row">
+<label>A<input type="number" min="0" step="1"></label><label>B<input type="number" min="0" step="1"></label><label>C<input type="number" min="0" step="1"></label>
+</div><button id="lcApply">Update manual counts</button><p role="status" id="lcIssue"></p></div>
+<p id="lcCount"></p><p id="lcAdvice"></p><small>Manual counts clear with each new question. They never enter a class record.</small>
+</section>
 <div class="panel" id="lpPrivate">
 <div class="kicker">Private · Teacher only</div>
 <h2 id="lpCount"></h2><p id="lpStats"></p>
@@ -714,6 +728,7 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <section class="panel"><h2>Start a class</h2><p>Get a private teacher key and a separate class code. Assign each student a seat number. Keep your seating list offline.</p><button id="newClass" class="primary">Create a class</button></section>
 <section class="panel"><h2>Return to your class</h2><label>Private teacher key<input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Enter your saved teacher key"></label><button id="openClass" class="primary">Open dashboard</button></section>
 </div>
+<div class="row lcPrep"><a href="./#ready" target="_blank" rel="noopener">Classroom Readiness Checker ↗</a><button id="entryLocal">Lesson Continuity Mode</button></div>
 <div class="row kitLinks"><button id="entryRehearse">Teacher Rehearsal Mode</button><button id="entryLaunch">Classroom Launchpad</button><button id="entrySim">Classroom Simulation Lab</button><button id="entryExam">Independent Assessment Engine</button><button id="entryFeedback">Teacher Feedback Centre</button></div>
 <p class="muted">One key per class. Anyone with the teacher key can see and close that class. The key stays in this tab until you sign out or reload. Only students who choose to share appear.</p>
 </div>
@@ -5763,24 +5778,101 @@ $('mcAsk').onclick=async()=>{
  const l=live;if(!l||busy||l.phase!==1||l.round>=2)return;
  lock(true);note('');
  try{
-  if(!l.demo)await teacherRoom(l.target,'PATCH',{'tasks/all/m0':token(l,1,l.round+1)});
+  if(!l.demo&&!l.local)await teacherRoom(l.target,'PATCH',{'tasks/all/m0':token(l,1,l.round+1)});
   if(l!==live)return;
-  setRound(l,l.round+1);l.offline=false
+  setRound(l,l.round+1);if(l.local)clearTally(l);l.offline=false
  }catch{note('Could not confirm the check. Check the connection and try again.')}
  finally{lock(false);draw();poll()}
 };
+// Local teaching shares the slide renderer, never live seat evidence.
+function localSetup(c='g3',i=0){
+ if(live||busy||session)return;
+ show('lp',true);document.body.classList.add('lpOpen');show('rhSetup',false);
+ show('lpLocalStart',false);show('lpOnlineSteps',false);
+ set('lpTitle','Lesson Continuity Mode');set('lpMode','Teacher slides · No sign-in');
+ set('lpPolicy','Students use a prepared device or follow the projected trace on paper. Collect answers by hand. The timer, worked steps and exit questions run here without a live room.');
+ set('lpCreate','Start local lesson');set('lpClose','Back to teachers');
+ $('lpCourse').value=c;setup();$('lpUnit').value=i;aim();$('lpTitle').focus();window.scrollTo(0,0)
+}
+function localStart(){
+ if(busy||live)return;
+ const n=Number($('lpSize').value),c=$('lpCourse').value,i=Number($('lpUnit').value);
+ if(!Number.isInteger(n)||n<1||n>9999)return note('Enter a whole number from 1 to 9,999.');
+ live={c,i,n,round:0,unit:ssUnits[c][i],example:examples[c][i],phase:0,step:0,show:false,records:{},left:0,standalone:true};
+ show('lpSetup',false);show('lpRunning',true);set('lpClose','End lesson');switchLocal()
+}
+function clearTally(l){
+ l.tally=[0,0,0];l.show=false;
+ for(const field of $('lcTally').querySelectorAll('input'))field.value='';
+ set('lcIssue','')
+}
+function switchLocal(){
+ const l=live;
+ if(!l||busy||l.demo||l.local)return;
+ l.local=true;l.offline=false;l.last='';clearTally(l);
+ set('lpMode','Lesson Continuity Mode · Teacher-led');
+ set('lpSync','Live updates paused');note('');
+ set('lcGuide',l.standalone?'No seat data is collected.':'The live room is paused on this device. Ask learners to continue locally. Restore the current slide when connected or end the room to remove the temporary records.');
+ draw()
+}
+async function restoreLive(){
+ const l=live;if(!l?.local||busy||!l.target)return;
+ lock(true);note('Reconnecting to the class…');
+ try{
+  const r=await teacherRoom(l.target);
+  if(l!==live||!r?.owner||!r.tasks?.all?.m0?.endsWith(':'+l.minute))throw Error();
+  await teacherRoom(l.target,'PATCH',{'tasks/all/m0':token(l,l.phase)});
+  if(l!==live)return;
+  l.local=false;l.last='';l.eSig='';l.records=r.rows||{};clearTally(l);
+  set('lpMode','Teacher tools · Private controls');note('Live slide restored. Manual counts were not uploaded. Learners who left can use the invitation to rejoin.')
+ }catch{note('Could not restore the live room. Keep teaching locally and retry when connected.')}
+ finally{lock(false);draw();poll()}
+}
+function localControls(l){
+ for(const id of ['lpCopy','lpRefresh','lpJoinLate','lpPrivate'])show(id,!l.local);
+ show('lcPrivate',!!l.local);show('lpToLocal',!l.local&&!l.demo);
+ show('lpRestore',!!l.local&&!!l.target);
+ show('lcTally',l.local&&l.phase===1);
+ if(!l.local)return;
+ set('lpTitle','Lesson Continuity Mode');
+ set('lcDirections',[
+  'Choose a seat partner. Ask for A, B or C by hand. Advance when everyone can see the question.',
+  'Use one count per learner. Ask a fresh question to start a new tally. The projector shows counts only when you choose Show votes and at least three respond.',
+  'Ask a learner to justify the answer. Use Next worked step to trace an example.',
+  'Read the trace aloud. Pause before the final line. Partners take turns predicting and checking.',
+  'Collect an individual explanation on paper. Reveal the example only after everyone has tried.',
+  'Compare the answers. Note one idea to revisit in the next lesson.'
+ ][l.phase]);
+ const count=l.tally.reduce((a,b)=>a+b,0);
+ set('lcCount',l.phase===1||l.phase===2?count+' of '+l.n+' responses tallied':'');
+ set('lcAdvice',count&&l.phase<=2?(l.tally[l.unit[5]]*2<count?'Model another case. ':'Ask for a justification. ')+l.unit[6]:'');
+ show('mcPanel',false);show('rhCoach',false)
+}
+$('lcApply').onclick=()=>{
+ const l=live;if(!l?.local||l.phase!==1)return;
+ const a=[...$('lcTally').querySelectorAll('input')].map(x=>x.validity.valid?Number(x.value):NaN);
+ if(!a.every(v=>Number.isInteger(v)&&v>=0)||a.reduce((m,v)=>m+v,0)>l.n)return set('lcIssue','Enter whole numbers up to the expected class size in total. Previous counts kept.');
+ l.tally=a;set('lcIssue','Manual counts updated.');draw()
+};
+$('lpToLocal').onclick=switchLocal;$('lpRestore').onclick=restoreLive;
+$('lpLocalStart').onclick=localStart;
+$('entryLocal').onclick=()=>{history.replaceState(null,'','#continuity');localSetup($('stEntry').value||'g3')};
+window.addEventListener('offline',()=>{
+ if(live&&!live.local&&!live.demo){live.offline=true;draw();note('Connection interrupted. Choose Teach locally to keep the slides and timer running.')}
+});
+
 function setup(){
  const c=$('lpCourse').value;
  $('lpUnit').replaceChildren();
  ssUnits[c].forEach((u,i)=>mapChoice($('lpUnit'),i,(i+1)+' · '+u[0]));
- $('lpUnit').value=session.st.units[c];
- $('lpSize').value=session.st.trials[c]?.sizes[0]||20;aim()
+ $('lpUnit').value=session?.st?.units[c]??0;
+ $('lpSize').value=session?.st?.trials[c]?.sizes[0]||20;aim()
 }
-function aim(){preview();set('lpAim',ssUnits[$('lpCourse').value][+$('lpUnit').value][2])}
+function aim(){$('lpReady').href='./#ready/'+$('lpCourse').value;preview();set('lpAim',ssUnits[$('lpCourse').value][+$('lpUnit').value][2])}
 function open(){
  if(!session||busy||session.closing||session.editing)return;
  show('lp',true);document.body.classList.add('lpOpen');
- show('rhSetup',!!session.demo);
+ show('lpLocalStart',!session.demo);show('lpOnlineSteps',true);show('rhSetup',!!session.demo);
  scenario.value=session.demo&&location.hash==='#rehearse'?'1':'';
  $('mcLibrary').open=location.hash==='#misconceptions';
  set('lpTitle',session.demo&&scenario.value!==''?'Teacher Rehearsal Mode':'Classroom Launchpad');
@@ -5791,6 +5883,7 @@ function open(){
  $('lpTitle').focus();window.scrollTo(0,0)
 }
 function reset(){
+ if(location.hash.startsWith('#continuity'))history.replaceState(null,'',location.pathname+location.search);
  live=null;busy=reading=false;
  if(project&&!project.closed)project.close();project=null;
  document.body.classList.remove('lpOpen');show('lp',false);show('lpSetup',true);show('lpRunning',false);
@@ -5800,7 +5893,7 @@ function reset(){
 }
 function lock(on){
  busy=on;
- for(const id of ['lpNext','mcAsk','lpCreate','lpClose','lpRefresh','lpCourse','lpSize','lpUnit'])$(id).disabled=on
+ for(const id of ['lpNext','lpRestore','lpToLocal','lpLocalStart','mcAsk','lpCreate','lpClose','lpRefresh','lpCourse','lpSize','lpUnit'])$(id).disabled=on
 }
 function token(l,phase,j=l.round){return '4c56'+wire(phase,j)+l.id.slice(-11)+':'+l.minute}
 function key(s){return s.stSlot+'-launch'}
@@ -5898,9 +5991,13 @@ function board(root,l,r){
  const make=(tag,txt,cls='',parent=root)=>{const e=root.ownerDocument.createElement(tag);e.className=cls;e.textContent=txt;parent.append(e);return e};
  root.replaceChildren();
  const line=make('div','','line');
- make('span',(l.demo?'SAMPLE · ':'')+l.c.toUpperCase()+' / '+(l.i+1)+' · '+phaseName[l.phase],'',line);make('time','','',line);
+ make('span',(l.local?'LOCAL · ':l.demo?'SAMPLE · ':'')+l.c.toUpperCase()+' / '+(l.i+1)+' · '+phaseName[l.phase],'',line);make('time','','',line);
  make('h2',title);make('p',goal,'goal');
- if(!l.phase){
+ if(l.local&&!l.phase){
+  make('h2','Predict · Practise · Explain');
+  make('p','On a prepared device, open computing.sg/world/#continuity/'+l.c+'. Choose lesson '+(l.i+1)+'.');
+  make('div','No device? Use paper. Write A, B or C and explain why.','work')
+ }else if(!l.phase){
   const box=make('div','','invite');liveQR(box,l.url);
   const info=make('div','','',box);
   make('b',l.demo?'Sample · Private practice':'Scan to join','',info);
@@ -5917,14 +6014,15 @@ function board(root,l,r){
     make('strong',String(r.counts[i]),'',item)
    }
   });
-  make('p',r.votes+' responses'+(l.show&&!visible?' · Chart available from 3 responses':''),'goal');
+  make('p',r.votes+(l.local?' manual responses':' responses')+(l.show&&!visible?' · Chart available from 3 responses':''),'goal');
   if(l.phase===2){
    make('div',why,'work');
    if(l.step)make('p',l.example.slice(0,l.step).join('   →   '),'option trace')
   }
  }else if(l.phase===3){
   make('h2','Work in pairs');make('p','Open guided practice. Swap driver and navigator after each check. Try again independently after a hint.');
-  make('div',r.done+' finished · '+r.started+' started','work')
+  if(l.local)make('div',l.example.join('\n'),'work');
+  else make('div',r.done+' finished · '+r.started+' started','work')
  }else{
   make('p',exit);
   if(l.phase===5)make('div',model,'work');
@@ -5935,7 +6033,7 @@ function board(root,l,r){
 function draw(){
  const l=live;if(!l)return;
  if(l.demo)l.records=sample(l);
- const r=report(l.records,l.n,l.unit[5],Date.now(),l.round);
+ const r=l.local?{counts:l.tally,votes:l.tally.reduce((a,b)=>a+b,0),ready:0,done:0,started:0,miss:[],help:[],seats:[],dupes:0,absent:0,stale:0}:report(l.records,l.n,l.unit[5],Date.now(),l.round);
  set('lpTitle',l.phase?'Live Teaching Mode':'Classroom Launchpad');
  set('lpCount',r.ready+' / '+l.n+' ready');
  set('lpStats',r.absent+' unconfirmed · '+r.stale+' quiet for 35s · '+r.dupes+' duplicate seats excluded. '+r.started+' started · '+r.done+' finished.');
@@ -5957,7 +6055,8 @@ function draw(){
  show('lpPause',!!l.phase);show('lpMore',!!l.phase);show('lpShow',l.phase===1||l.phase===2);
  show('lpStep',l.phase===2&&l.step<l.example.length);
  show('mcAsk',l.phase===1&&l.round<2);set('mcAsk','Ask a fresh question · '+(l.round+2)+'/3');
- evidence(l,r);coach(l,r);
+ if(!l.local){evidence(l,r);coach(l,r)}
+ localControls(l);
  const sig=JSON.stringify([l.phase,l.round,l.step,l.show,l.offline,r.ready,r.counts,r.started,r.done]);
  if(sig!==l.last){
   board($('lpSlide'),l,r);if(project&&!project.closed)board(project.document.body,l,r);
@@ -5966,17 +6065,17 @@ function draw(){
  tick()
 }
 async function poll(){
- const l=live;if(!l||busy||reading)return;
+ const l=live;if(!l||l.local||busy||reading)return;
  reading=true;
  try{
   if(!l.demo){
    const data=await teacherRoom(l.target);
-   if(l!==live||busy)return;
+   if(l!==live||l.local||busy)return;
    if(!data||data.tasks?.all?.m0!==token(l,l.phase))throw Error();
    l.records=data.rows||{}
   }
   l.offline=false;set('lpSync',l.demo?'Fictional responses':'Checked '+new Date().toLocaleTimeString())
- }catch{if(l===live){l.offline=true;set('lpSync','Refresh failed · Retrying')}}
+ }catch{if(l===live&&!l.local){l.offline=true;set('lpSync','Refresh failed · Retry or teach locally')}}
  finally{if(l===live){reading=false;draw()}}
 }
 async function next(){
@@ -5985,7 +6084,7 @@ async function next(){
  lock(true);note('');
  const phase=l.phase+1;
  try{
-  if(!l.demo)await teacherRoom(l.target,'PATCH',{'tasks/all/m0':token(l,phase)});
+  if(!l.demo&&!l.local)await teacherRoom(l.target,'PATCH',{'tasks/all/m0':token(l,phase)});
   if(l!==live)return;
   l.phase=phase;
   if(phase===1||phase===3||phase===4){l.left=phase===3?540:180;l.until=Date.now()+l.left*1000}
@@ -5996,7 +6095,11 @@ async function next(){
 }
 async function end(){
  if(busy)return;
- if(!live||live.demo){reset();return}
+ if(!live||live.demo||live.standalone){reset();return}
+ if(live.local&&!navigator.onLine){
+  if(confirm('Close locally? The live room could not be deleted while offline. Reopen this class on this browser when online and prepare a new room to clear the previous one.'))reset();
+  return
+ }
  if(!confirm('End this lesson and delete its temporary seat responses? Normal class progress is unchanged.'))return;
  lock(true);
  try{await erase(session,live.seed);reset()}
@@ -6016,7 +6119,7 @@ $('lpProject').onclick=()=>{
  live.last='';draw();note('Project only the new window. Keep this one private.')
 };
 $('deskLaunch').onclick=open;$('lpCourse').onchange=setup;$('lpUnit').onchange=aim;
-$('lpCreate').onclick=start;$('lpClose').onclick=end;$('lpRefresh').onclick=poll;$('lpNext').onclick=next;
+$('lpCreate').onclick=()=>session?start():localStart();$('lpClose').onclick=end;$('lpRefresh').onclick=poll;$('lpNext').onclick=next;
 $('lpCopy').onclick=()=>copy($('lpCopy'),live.url);
 $('lpShow').onclick=()=>{live.show=!live.show;draw()};
 $('lpStep').onclick=()=>{live.step++;draw()};
@@ -6028,9 +6131,15 @@ $('lpPause').onclick=()=>{
 };
 setInterval(tick,500);setInterval(poll,4000);
 window.addEventListener('beforeunload',e=>{if(live&&!live.demo){e.preventDefault();e.returnValue=''}});
-return {reset,cleanup,report,open}
+return {reset,cleanup,report,open,localSetup}
 })();
 
+function localLessonRoute(){
+ const p=/^#continuity(?:\/(g3|h2)(?:\/([1-6]))?)?$/.exec(location.hash);
+ if(p)launchpad.localSetup(p[1]||'g3',p[2]?Number(p[2])-1:0)
+}
+window.addEventListener('hashchange',localLessonRoute);
+localLessonRoute();
 $('entryRehearse').onclick=()=>{location.hash='rehearse';$('demo').click()};
 if(['#rehearse','#misconceptions'].includes(location.hash))$('demo').click();
 $('entryLaunch').onclick=()=>{location.hash='launch';$('demo').click()};
