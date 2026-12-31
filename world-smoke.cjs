@@ -92,7 +92,24 @@ async function live(){
  const b=await chromium.launch({channel:'chrome',args:['--disable-webgl','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+process.cwd()+'/command.wav']});
  try{
   const p=page=await b.newPage({permissions:['microphone']});p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(home+'?release='+process.env.GITHUB_SHA+'#world-map');
+  p.on('requestfailed',r=>console.log('Failed request',r.url().slice(0,160),r.failure()?.errorText));
+  p.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url().slice(0,150))});
+  p.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.log(m.text().slice(0,160))});
+  const response=await p.goto(home+'?release='+process.env.GITHUB_SHA+'#world-map');
+  console.log('Production',p.url(),response.status(),await p.title());
+  assert(response.ok());
+  const report=await p.evaluate(async expected=>{
+   for(let i=0;i<8;i++){
+    const r=await fetch('summary.json?version='+expected+'&n='+i,{cache:'no-store'});
+    if(!r.ok)throw Error('Summary HTTP '+r.status);
+    const d=await r.json();
+    if(d.revision===expected)return [d.revision,d.projects.length];
+    console.warn('Summary pending, found '+d.revision);await new Promise(f=>setTimeout(f,5000))
+   }
+   return []
+  },process.env.REVISION);
+  console.log('Published report',report);
+  assert.deepEqual(report,[process.env.REVISION,projects.length]);
   await p.waitForSelector('.wmNext');
   console.log('Production library',await p.evaluate(()=>[selectedProjects.length,pageIndex.length,catalogue.length]));
   await p.click('#close');await p.click('#startHere');
