@@ -878,6 +878,66 @@ async function testAssignments(t,p){
  await p.click('.taskSettings');await p.waitForSelector('.roomLeave');
  console.log('Assignments OK',local?'staged':'live','six realms, personal due date, privacy, hints, retry, completion, CSV and withdrawal')
 }
+function intelligenceCases(){
+ const now=21010,token='aaaaaaaaaaaaaaaa:00000000';
+ const one=(code,flags)=>recallPlan({[code]:token},{[code]:{pass:token,...Object.fromEntries(flags.map(key=>[key,token]))}},()=>true,now)[0];
+ const run=(...checks)=>intelligenceForSeat(checks,[],[],now);
+ const before=one('fs11',['base_21000','h1_21001']);
+ const overlap=one('m1',['base_21000','h1_21001']);
+ const retry=one('fs11',['base_21000','h1_21002']);
+ const cleared=one('fs11',['base_21000','h1_21001','p1_21002']);
+ const upcoming=n=>({...before,due:now+n});
+ const noAttempt=one('fs11',['base_21006']);
+ const tracked={...before,support:{method:'Check-in'}};
+ const all=Object.keys(insightNames);
+ return run(before,overlap).teach.length===1&&run(before,overlap).teach[0].label==='Check in'&&
+  run(before,retry).teach[0].label==='Reteach'&&!run(cleared).teach.length&&
+  !run(before,tracked).groups.length&&run(before,tracked).teach.length===1&&
+  run(noAttempt).due[0].label==='Check access'&&!run(noAttempt).teach.length&&
+  run(upcoming(0)).due.length===1&&run(upcoming(1),upcoming(7)).soon.length===1&&
+  run(upcoming(7)).soon.length===1&&!run(upcoming(8)).soon.length&&
+  run({...cleared,path:before}).teach[0].label==='Review recovery'&&
+  all.length===53&&all.every(code=>{
+   const pending=one(code,['base_21000','h1_21001','h1_21002']);
+   const item=run(pending).teach[0];
+   return item.skill===code&&item.action?.length>15&&item.practice===code
+  })
+}
+async function testIntelligence(t,fit){
+ const panel=t.locator('#intel');
+ const mode=async name=>{await panel.locator('[data-mode="'+name+'"]').click();await fit(t)};
+ assert(await t.evaluate(intelligenceCases));
+ assert.match(await panel.locator('article').first().innerText(),/Majority vote[\s\S]*Seat 5[\s\S]*Counting categories 1\/2/);
+ assert.equal(await panel.locator('article a').first().getAttribute('href'),'./#together/base-tally');
+ await t.click('#intelMore');assert(await panel.locator('article').count()>4);
+ await t.click('#intelSkills [data-skill="fs41"]');
+ assert.match(await t.textContent('#intelList'),/Seat 2.*Try guided practice/);
+ await t.evaluate(()=>render());
+ assert.equal(await panel.locator('article').count(),1);
+ await panel.locator('article button').first().click();
+ assert.equal(await t.textContent('#who'),'Seat 2');await t.click('#dismiss');
+ await mode('groups');
+ assert.match(await t.textContent('#intelList'),/Integer division.*Seat 4.*Seat 1.*17 cakes/);
+ assert.equal(await panel.locator('article a').getAttribute('href'),'./#together/fs13');
+ const [download]=await Promise.all([t.waitForEvent('download'),t.click('#intelExport')]);
+ const plan=fs.readFileSync(await download.path(),'utf8').trim();
+ assert.equal(plan.split('\n').length,3);
+ assert.match(plan,/"4","Integer division"/);
+ assert(!/sample[0-9]|[a-f0-9]{16}:|https:/i.test(plan));
+ assert(await t.evaluate(()=>{
+  const old=rows;
+  try{
+   rows=[...old,{...old[0],id:'duplicate'}];renderIntelligence();
+   return !$('intelList').querySelector('article')&&$('intelNotice').textContent.includes('duplicate')&&$('intelExport').disabled
+  }finally{rows=old;renderIntelligence()}
+ }));
+ await mode('due');
+ assert.match(await t.textContent('#intelList'),/Seat 1.*Check access/);
+ await mode('soon');
+ assert.match(await t.textContent('#intelList'),/Integer division.*Seat 1.*Independent retry/);
+ await mode('teach');
+ console.log('Teacher intelligence OK',t.viewportSize().width,'53 skills, priorities, groups, seat detail, CSV and Singapore schedule');
+}
 async function teacherCheck(browser,url,real){
  const link=new URL('teacher.html',url);link.search=new URL(url).search;
  const open=async(width,path)=>{
@@ -895,6 +955,7 @@ async function teacherCheck(browser,url,real){
  };
  try{
   await t.click('#demo');await fit(t);
+  await testIntelligence(t,fit);
   assert(await t.isVisible('#insList'));
   await t.selectOption('#insSkill','fs44');await fit(t);
   assert.match(await t.textContent('#insStats'),/7 of 8/);
@@ -1113,6 +1174,8 @@ async function teacherCheck(browser,url,real){
   assert((await t.locator('#body tr').count())<8);
   await t.click('#reset');await t.fill('#search','8');assert.equal(await t.locator('#body tr').count(),1);
   await t.click('#exit');assert.equal(await t.locator('#body tr').count(),0);
+  assert.equal(await t.textContent('#intelList'),'');
+  assert.equal(await t.textContent('#intelSkills'),'');
   assert.equal(await t.textContent('#insList'),'');
   assert.equal(await t.textContent('#insStats'),'');
   assert.equal(await t.locator('#supportList .supportCard').count(),0);
@@ -1149,6 +1212,7 @@ async function teacherCheck(browser,url,real){
   await learner.waitForFunction(score=>syncSession.room?.row?.score===score,expected,{timeout:65000});
   if(local)await t.click('#refresh');
   await t.waitForFunction(()=>document.querySelector('#body')?.textContent.includes('Seat 17'),null,{timeout:55000});
+  assert.match(await t.textContent('#intelList'),/Seat 17/);
   await t.locator('#body button').first().click();
   assert.match(await t.textContent('#profile p'),/20 \/ 30 stages · 1 badge · 1 stamp · 1 star · 3 \/ 66/);
   assert.match(await t.textContent('#profile'),/Launch pending/);

@@ -20,6 +20,17 @@ The dashboard checks for updates every 30 seconds while visible. Click a realm t
 
 **Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
 
+### Teacher intelligence
+
+Open the [teacher dashboard](https://computing.sg/world/teacher.html) and choose **Explore a sample class**. The first panel helps you plan a lesson from the whole class’s shared work. The four counts are distinct seats in each view. The same seat can appear in more than one view. Select a skill to see the students and their evidence. **Export plan** includes all rows for that selection, including those below **Show more**. Keep seat numbers and downloads private.
+
+- **Teaching priorities** starts with unresolved recovery, then changes of approach, repeated difficulty, individual check-ins and revision. In the sample, open Seat 5 to check why counting categories comes before another majority vote example. A hint or missed answer warrants a conversation. A quiz retry alone cannot identify a specific skill, so it stays in the seat report.
+- **Practice groups** brings together at least two seats with an unresolved memory check on the same skill and no support recorded for that skill. Try integer division with Seats 1 and 4. Project only the practice page. Record support individually if it took place.
+- **Checks due now** includes overdue memory checks. When no attempt has appeared for three days after a due date, check access and sync first.
+- **Next 7 days** covers tomorrow through seven days from today in Singapore. Both schedule views include assignment, intervention and recovery checks. Each shows the earliest matching check per seat and skill. Later dates can shift after retries.
+
+The panel excludes duplicate seat numbers until resolved. It reads the same shared summaries as the existing reports, including the first three suggested revision topics per seat. It creates no assignments or new shared data. Private adaptive practice remains on the learner’s device. A blank view does not establish mastery.
+
 ### Retention support for teachers
 
 The teacher dashboard shows a prioritised list by seat with dated evidence, a short teaching activity, a lesson and a practice link. Select **Explore a sample class** to try the filters. In a real class, recommendations update with each refresh using only the current shared memory checks.

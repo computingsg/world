@@ -238,6 +238,42 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 .insPrompt a{font-weight:650}
 @media(max-width:840px){.insTools{grid-template-columns:1fr 1fr}.insGroup .insRow{grid-template-columns:1fr 1fr}.insBars{grid-row:2;grid-column:1/-1}.insNote{text-align:right}.insHistory{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}}
 @media(max-width:560px){.insTools{grid-template-columns:1fr}.insTools label{gap:1px}#insHeading,.insGroup>summary small{display:block;margin:4px 0 0 16px}.insBody{padding:4px 11px 12px}#insCSV{margin-left:0}#insList{max-height:none}.insGroup>summary{padding:10px}#insights .insBar{grid-template-columns:1fr auto}#insights .insNote small{font-size:13px}.insRow details summary{padding:6px 0}}
+#intel{margin:20px 0;overflow-wrap:anywhere}
+#intel h2,#intel h3,#intel p{margin:0}
+#intelDate{font-variant-numeric:tabular-nums}
+#intelModes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+#intelModes button{text-align:left;border-radius:13px;padding:12px 16px}
+#intelModes b{display:block;font-size:24px}
+#intelModes [aria-pressed=true]{background:#103653;color:white;border-color:#103653}
+#intelModes [aria-pressed=true] b{color:#86edd2}
+#intel .briefGrid{display:grid;grid-template-columns:minmax(205px,27%) minmax(0,1fr);gap:24px;margin:16px 0}
+#intelSkills{max-height:385px;overflow:auto;padding:4px}
+#intelSkills button{display:block;text-align:left;width:100%;border:1px solid transparent;background:transparent;padding:9px}
+#intelSkills button:hover,#intelSkills [aria-pressed=true]{background:#e6f6f2;color:#01574c;border-color:#84c7ba}
+#intelSkills button span:first-child{display:flex;gap:12px;justify-content:space-between}
+#intelSkills .track{margin:6px 0 0;height:5px;background:#dce7ea}
+#intelSkills i{background:#087a70}
+#intelTools{margin-bottom:8px}
+#intelList article{display:grid;grid-template-columns:minmax(142px,31%) minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid #dce7ea}
+#intelList strong,#intelList small{display:block;margin-bottom:5px}
+#intelList button{padding:7px 11px;color:#045e58}
+#intelList a{display:inline-block;margin-top:6px;font-weight:600;font-size:14px}
+#intelList .tag{margin-bottom:6px}
+#intelList .groupPlan{display:block}
+#intelList .groupPlan .row{margin:10px 0}
+#intel details{margin:8px 0 0;font-size:14px}
+#intel nav{border-top:1px solid #dce7ea;padding-top:12px;margin-top:12px;gap:16px;font-size:14px}
+#intel nav a{font-weight:600}
+@media(max-width:750px){
+ #intelModes{grid-template-columns:1fr 1fr;gap:6px}
+ #intelModes button{padding:8px 11px}
+ #intel .briefGrid{grid-template-columns:minmax(0,1fr);gap:10px}
+ #intelSkills{display:flex;gap:4px;overflow-x:auto}
+ #intelSkills button{width:auto;flex:none;min-width:95px;max-width:205px;border-color:#dce7ea}
+ #intelList article{grid-template-columns:1fr;gap:5px}
+ #intelList article>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+ #intelList strong,#intelList .tag{margin:0}
+}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
@@ -250,7 +286,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <g fill="none" stroke="#a6dfeb" stroke-width="1.5"><path d="M58 187 Q107 43 204 63 T398 65 Q525 100 423 209 T248 188 T58 187" stroke-dasharray="5 6"/><path d="M271 36L271 56M261 46H281M149 183v14m-7-7h14M472 29v20m-10-10h20"/></g>
 </svg>
 <div class="kicker">Teacher dashboard</div><h1>Follow your class across six&nbsp;realms.</h1>
-<p>See how far each learner has travelled, spot topics to revisit and open the next lesson together.</p>
+<p>Use Teacher intelligence to plan your next lesson, group students for practice and see which memory checks are due.</p>
 <button id="demo">Explore a sample class →</button>
 </section>
 <div class="grid">
@@ -269,6 +305,30 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <div class="row" id="invite"><b>Class code</b><span id="roomKey"></span><button id="copyRoom">Copy code</button><a href="./#sync" target="_blank" rel="noopener">Student sign-up ↗</a></div>
 <details id="instructions"><summary>How students join</summary><p>Open <a href="./#sync">World → Cloud sync</a>. Start or connect an 11-group Firebase passport. Under <b>Share with my teacher</b>, choose <b>Join a class</b>. Enter the class code and assigned seat number, then confirm. Find work in <a href="./#assignments" target="_blank" rel="noopener">My assignments</a>. Keep personal pairing codes private.</p><p>One class per passport at a time. A learner can stop sharing from Cloud sync. Each seat is self-reported. Check duplicate numbers with the class.</p></details>
 <div class="stats" id="stats"></div>
+<section class="panel" id="intel" aria-labelledby="intelTitle">
+<div class="row"><h2 id="intelTitle">Teacher Intelligence Dashboard</h2><small class="end" id="intelDate"></small></div>
+<div id="intelModes" role="group" aria-label="Class views">
+<button data-mode="teach">Teaching priorities<b></b></button>
+<button data-mode="groups">Practice groups<b></b></button>
+<button data-mode="due">Checks due now<b></b></button>
+<button data-mode="soon">Next 7 days<b></b></button>
+</div>
+<p id="intelNotice" class="notice"></p>
+<p id="intelHint" class="muted"></p>
+<div class="briefGrid">
+<div><h3>Seats by skill</h3><div id="intelSkills" role="group" aria-label="Filter by skill"></div></div>
+<div>
+<div class="row" id="intelTools"><h3 id="intelTotal" role="status"></h3><button id="intelExport" class="end">Export plan</button></div>
+<div id="intelList"></div>
+<button id="intelMore" hidden>Show more</button>
+</div></div>
+<details id="intelInfo"><summary>How are priorities chosen?</summary>
+<p>Recovery comes first, then a change of approach, repeated difficulty, a first check-in and revision. Only current shared results count. A hint or miss can prompt a conversation. Private practice stays on the learner’s device.</p>
+<p>Each view counts distinct seats. A seat can appear under several skills or views. Each seat and skill appears once per view, with the highest teaching priority or earliest check. Groups need two or more seats with unresolved memory checks and no recorded support on that skill. Check dates follow Singapore time. A missing attempt gives no evidence of difficulty.</p>
+<p>These views use the whole class, independently of the filters below. Exports include the selected seat numbers and all matching rows. Keep them private.</p>
+</details>
+<nav class="row" aria-label="Jump to class reports"><a href="#support">Retention support</a><a href="#mastery">Long-term mastery</a><a href="#assigned">Assignments</a><a href="#roster">Student progress</a></nav>
+</section>
 <details class="panel followPanel" id="insights" hidden>
 <summary><span>Intervention insights</span><small id="insHeading"></small></summary>
 <div class="insTools">
@@ -386,7 +446,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <p>Checks start the next day. After independent passes the next gaps are 6, 23, 30 and 30 days. Late passes move later checks forward. A missed answer or hint schedules a retry the next day. One attempt can cover two checks due on the same skill. Results reflect student devices and show change over time. They cannot establish what caused it.</p>
 </details>
 </section>
-<section class="panel followPanel" aria-label="Long-term mastery">
+<section class="panel followPanel" id="mastery" aria-label="Long-term mastery">
 <div class="row"><h2>Long-term mastery</h2><select id="memoryFilter" class="end" aria-label="Filter memory checks">
 <option value="">All memory checks</option><option value="due">Due or overdue</option><option value="retry">Needs another try</option><option value="upcoming">Upcoming</option><option value="retained">Passed day 30+</option><option value="sixty">Passed day 60+</option><option value="ninety">Passed day 90+</option></select></div>
 <p id="memoryStats"></p>
@@ -405,7 +465,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <p id="followEmpty">No matching revision tasks.</p>
 <small>An independent pass means the student solved the assigned follow-up on the first check of an attempt without using an in-app hint. Check the original result separately. These reports cannot verify outside help.</small>
 </div><div id="followMsg" role="status"></div></section>
-<section class="panel jobs" aria-label="Mission assignments">
+<section class="panel jobs" id="assigned" aria-label="Mission assignments">
 <div class="row"><h2>Mission assignments</h2><span class="tag" id="jobCount"></span><button class="primary end" id="compose">Assign missions</button></div>
 <div id="jobList"></div>
 <div id="jobReport" hidden>
@@ -1903,6 +1963,162 @@ $('insCSV').onclick=()=>{
  }
  exportSupport(lines,'intervention-insights.csv')
 };
+// A view of existing shared evidence. Never persist a roster or change schedules.
+function intelligenceForSeat(checks,follow,revision,today){
+ const teach=new Map(),due=new Map(),soon=new Map(),groups=[];
+ const supported=new Set(checks.filter(x=>x.support).map(togetherCode));
+ function suggest(x,rank,label,evidence,action,practice=togetherCode(x)){
+  const skill=togetherCode(x);
+  if(!teach.has(skill)||teach.get(skill).rank>rank)
+   teach.set(skill,{skill,rank,label,evidence,action,practice})
+ }
+ for(const x of checks){
+  for(const check of [x,x.path]){
+   if(!check?.due||check.due>today+7)continue;
+   const skill=togetherCode(x),list=check.due<=today?due:soon;
+   const late=today-check.due,access=late>=3&&!check.retry;
+   const source=check.recovery?'Recovery':x.original?'Alternative support':x.support?'After support':x.realm>=0?'Mission':'Follow-up';
+   const label=access?'Check access':check.retry?'Independent retry':late>0?'Overdue':late===0?'Due today':'Upcoming';
+   const evidence=recallDate(check.due)+' · '+source+' · Day '+memoryDays[check.step-1]+'+'+(check.retry?' · Help on '+recallDate(lastHelp(check)):'');
+   const action=access?'Confirm access and sync before drawing conclusions.':late<0?'Reserve time for an independent check.':'Ask the student to open Memory checks and try without prompts.';
+   if(!list.has(skill)||list.get(skill).rank>check.due)list.set(skill,{skill,rank:check.due,label,evidence,action})
+  }
+  if(x.path?.retry){
+   suggest(x,0,'Review recovery','Needed help on '+recallDate(lastHelp(x.path))+' after the recovery review.',effectAdvice(x));
+   continue
+  }
+  if(!x.support||!x.retry)continue;
+  const plan=recoveryPlan(x),advice=nextSupport(x);
+  if(plan){
+   const gap=plan.gaps[0];
+   const evidence='Needed help after both approaches · '+recallDate(lastHelp(x))+(gap?' · '+gap.name+' '+gap.score+'/2':'');
+   suggest(x,0,pathNames[plan.band],evidence,x.path?effectAdvice(x):nextPath(x,plan),x.path?togetherCode(x):gap?'base-'+gap.id:x.probes?togetherCode(x):null)
+  }else if(advice?.band==='change'){
+   suggest(x,1,advice.action,x.support.method+' · '+advice.evidence,advice.how)
+  }else{
+   suggest(x,3,'Check in',x.support.method+' · Needed help on '+recallDate(lastHelp(x)), 'Ask where the student got stuck. Review the next independent attempt before changing support.')
+  }
+ }
+ for(const {x,days,band} of supportPlan(checks.filter(x=>!x.support),today)){
+  if(!days||supported.has(togetherCode(x)))continue;
+  const evidence='Needed help on '+days.length+' '+(days.length===1?'day':'days')+' · Last on '+recallDate(days.at(-1));
+  suggest(x,band==='repeat'?2:3,supportBands[band],evidence,band==='repeat'?interventionPrompt(x):'Ask the student to explain the first step they are unsure about.');
+  groups.push({...teach.get(togetherCode(x)),action:interventionPrompt(x)})
+ }
+ for(const x of follow){
+  if(x.flags.help&&!x.flags.pass&&!supported.has(togetherCode(x)))
+   suggest(x,4,'Review follow-up','The assigned revision still needs an independent pass.',interventionPrompt(x))
+ }
+ for(const x of revision){
+  // A general quiz retry cannot identify a particular practice skill.
+  if(x.kind==='quiz'||supported.has(togetherCode(x)))continue;
+  suggest(x,5,'Review task',x.reason,'Open the seat to review the original task and any assigned follow-up.')
+ }
+ return {teach:[...teach.values()],groups,due:[...due.values()],soon:[...soon.values()]}
+}
+function classIntelligence(roster,today){
+ const views={teach:[],groups:[],due:[],soon:[]},counts=new Map(),duplicates=[];
+ for(const r of roster)counts.set(r.seat,(counts.get(r.seat)||0)+1);
+ for(const [seat,count] of counts)if(count>1)duplicates.push(seat);
+ for(const r of roster){
+  if(counts.get(r.seat)!==1)continue;
+  const plan=intelligenceForSeat(seatChecks(r),seatWork(r),seatRevision(r),today);
+  for(const mode in views)for(const item of plan[mode])views[mode].push({...item,seat:r.seat,id:r.id})
+ }
+ const sizes=new Map();
+ for(const {skill} of views.groups)sizes.set(skill,(sizes.get(skill)||0)+1);
+ views.groups=views.groups.filter(e=>sizes.get(e.skill)>1);
+ for(const list of Object.values(views))list.sort((a,b)=>a.rank-b.rank||a.seat-b.seat||a.skill.localeCompare(b.skill));
+ return {views,duplicates}
+}
+const intelNames={teach:'Teaching priorities',groups:'Practice groups',due:'Checks due now',soon:'Next 7 days'};
+const intelHints={
+ teach:'Open a seat to see the evidence and record support. Use practice links separately from independent checks.',
+ groups:'Model one example together. Share only the practice link, then ask each student to try a fresh case alone.',
+ due:'Memory checks due today or earlier. Check access when a student has no attempt three or more days after the due date.',
+ soon:'Memory checks scheduled from tomorrow through the next seven days. Dates can shift after a retry.'
+};
+const intelSeats=list=>new Set(list.map(e=>e.seat)).size;
+const intelCount=n=>n+' seat'+(n===1?'':'s');
+let intelMode='teach',intelSkill='',intelLimit=4,intelSignature='';
+function renderIntelligence(){
+ const today=recallToday(),{views,duplicates}=classIntelligence(rows,today);
+ const list=views[intelMode],bySkill=new Map();
+ for(const e of list){
+  if(!bySkill.has(e.skill))bySkill.set(e.skill,[]);
+  bySkill.get(e.skill).push(e)
+ }
+ if(!bySkill.has(intelSkill))intelSkill='';
+ const signature=JSON.stringify([today,views,duplicates,rows.length,intelMode,intelSkill,intelLimit,!!session]);
+ if(signature===intelSignature)return;
+ intelSignature=signature;
+ const skills=$('intelSkills'),host=$('intelList'),focus=document.activeElement;
+ const restore=skills.contains(focus)?focus.dataset.skill:null;
+ skills.replaceChildren();host.replaceChildren();
+ $('intelExport').onclick=null;
+ for(const b of $('intelModes').children){
+  b.setAttribute('aria-pressed',b.dataset.mode===intelMode);
+  b.querySelector('b').textContent=session?intelCount(intelSeats(views[b.dataset.mode])):''
+ }
+ $('intelDate').textContent=session?recallDate(today)+' · Singapore':'';
+ $('intelNotice').textContent=duplicates.length?'Verify these duplicate seats before planning. The panel excludes '+duplicates.join(', ')+'.':'';
+ $('intelHint').textContent=intelHints[intelMode];
+ $('intelTotal').textContent='';
+ $('intelMore').hidden=true;$('intelExport').disabled=true;
+ if(!session)return;
+ const sorted=[...bySkill].sort(([a,x],[b,y])=>y.length-x.length||insightNames[a].localeCompare(insightNames[b]));
+ const total=intelSeats(list);
+ for(const [key,items] of [['',list],...sorted]){
+  const b=el(skills,'button'),label=el(b,'span'),n=key?items.length:total;
+  b.dataset.skill=key;b.setAttribute('aria-pressed',key===intelSkill);
+  el(label,'span',key?insightNames[key]:'All skills');el(label,'b',n);
+  b.setAttribute('aria-label',(key?insightNames[key]:'All skills')+', '+intelCount(n));
+  if(key)el(el(b,'span','','track'),'i').style.width=100*n/total+'%';
+  b.onclick=()=>{intelSkill=key;intelLimit=4;renderIntelligence()}
+ }
+ if(restore!=null){
+  const target=[...skills.children].find(b=>b.dataset.skill===restore)||skills.firstChild;
+  target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',inline:'nearest'})
+ }
+ const selected=intelSkill?bySkill.get(intelSkill):list;
+ const groups=intelMode==='groups';
+ const entries=groups?sorted.filter(([k])=>!intelSkill||k===intelSkill).map(([,v])=>v):selected.map(e=>[e]);
+ $('intelTotal').textContent=(intelSkill?insightNames[intelSkill]:groups?'Practise together':intelMode==='teach'?'Next steps':'Check schedule')+' · '+intelCount(intelSeats(selected));
+ if(!entries.length){
+  el(host,'p',!rows.length?'Waiting for students to share their work.':!list.length&&duplicates.length===new Set(rows.map(r=>r.seat)).size?'Resolve duplicate seats to see this class.':groups?'No shared skill currently needs group practice.':intelMode==='teach'?'No current teaching flags in the shared evidence.':'No memory checks in this period.','muted');return
+ }
+ function seatButton(p,e){
+  const b=el(p,'button','Seat '+e.seat+' →');
+  b.onclick=()=>{const r=rows.find(o=>o.id===e.id);if(r)detail(r)}
+ }
+ for(const group of entries.slice(0,intelLimit)){
+  const e=group[0],card=el(host,'article','',groups?'groupPlan':'');
+  const left=el(card,'div');
+  el(left,'strong',insightNames[e.skill]);
+  if(!groups)seatButton(left,e);
+  const right=el(card,'div');
+  if(groups){
+   const buttons=el(right,'div','','row');
+   for(const item of group)seatButton(buttons,item)
+  }else{
+   el(right,'span',e.label,'tag '+(e.label==='Check access'||intelMode==='teach'&&e.rank<3?'warn':'doing'));
+   el(right,'small',e.evidence)
+  }
+  el(right,'p',e.action);
+  if(e.practice){
+   const a=el(right,'a','Practise '+(e.practice.startsWith('base-')?foundationBank[e.practice.slice(5)][0]:insightNames[e.practice])+' ↗');
+   a.href='./#together/'+e.practice;a.target='_blank';a.rel='noopener noreferrer'
+  }
+ }
+ $('intelMore').hidden=entries.length<=intelLimit;
+ $('intelMore').textContent='Show more ('+Math.max(0,entries.length-intelLimit)+' remaining)';
+ $('intelExport').disabled=false;
+ $('intelExport').onclick=()=>exportSupport([['Singapore date','View','Seat','Skill','Priority','Evidence','Next step'],...selected.map(e=>[recallDate(today),intelNames[intelMode],e.seat,insightNames[e.skill],e.label,e.evidence,e.action])],'teaching-plan.csv')
+}
+for(const b of $('intelModes').children)b.onclick=()=>{
+ intelMode=b.dataset.mode;intelSkill='';intelLimit=4;renderIntelligence()
+};
+$('intelMore').onclick=()=>{intelLimit+=8;renderIntelligence()};
 function renderRecall(){
  renderInsights();
  renderEffects();renderRecovery();renderAlternatives();renderComparisons();renderSupport();renderOutcomes();
@@ -2315,7 +2531,7 @@ function resetFilters(){
  $('realm').value=-1;$('search').value='';$('filter').value='all';$('sort').value='seat'
 }
 function render(){
- renderJobs();renderFollow();renderRecall();
+ renderJobs();renderFollow();renderRecall();renderIntelligence();
  const i=+$('realm').value,n=rows.length,all=rows.map(r=>totals(r));
  $('stats').replaceChildren();
  for(const [name,value] of [['Sharing',n],['Mission stages',sum(all,t=>t.stage)+' / '+n*30],['Badges',sum(all,t=>t.badge)+' / '+n*6],['Checkpoints',sum(all,t=>t.bits)+' / '+n*66],['Students with retries',all.filter(t=>t.retry).length]]){
@@ -2415,6 +2631,7 @@ function showDesk(s){
  render()
 }
 function exitDesk(){
+ intelMode='teach';intelSkill='';intelLimit=4;$('intelInfo').open=false;
  $('insights').open=false;$('insMode').value='first';$('insDay').value='2';$('insSkill').value=$('insBase').value='';
  $('compareDay').value='2';$('effectFilter').value='';
  $('recoveryFilter').value=$('compareFilter').value=$('pairMethod').value=$('compareMsg').textContent=$('altFilter').value=$('outFilter').value=$('outMethod').value=$('outMsg').textContent='';
