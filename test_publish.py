@@ -11,6 +11,53 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_echo_strait(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const mailKey='):page.index('let mailCamera=')]
+        worker=(p.ROOT/'orchid-worker.js').read_text(encoding='utf8')
+        runner=worker.split('const orchidRunner=String.raw`',1)[1].split('`;',1)[0]
+        setup=model+'console.log(JSON.stringify([echoStarter,crossings.echo.maps]));'
+        starter,maps=json.loads(subprocess.check_output(['node'],input=setup.encode()))
+        def run(source):
+            scope={'_level':9,'_student':source,'_practice':json.dumps({'maps':maps})}
+            exec(runner,scope)
+            return json.loads(scope['_result'])['rows']
+        good=starter.replace('return 1','return 0',1)
+        rows=run(good)
+        for j,row in enumerate(rows):
+            self.assertEqual(len(row['moves']),4+j)
+            self.assertEqual(row['returns'],[[0,3]]+[[n,8] for n in range(1,5+j)])
+        for bad in ['return echo()', 'pass','return True','right(); right()']:
+            self.assertIn('error',run('def echo():\n    '+bad)[0])
+        alt=good.replace('return 1 + echo()', 'rest = echo()\n    return rest + 1')
+        self.assertEqual(run(alt)[0]['returns'][-1],[4,9])
+        tests=[rows,run(starter),run(good.replace('1 + echo()', '2 + echo()')),
+               run('def echo():\n    for i in range(4): right()\n    return 4'),
+               run('def echo():\n    right()\n    return echo()'),
+               run(good.replace('return 1 + echo()', 'if docked(): return 1\n    return 1 + echo()'))]
+        script=model+'const data='+json.dumps(tests)+';'+"""
+const assert=require('node:assert/strict');
+const [good,starter,wrong,loop,crash,early]=data.map(rows=>tideResults(rows,crossings.echo.maps));
+for(const [j,r] of good.entries()){
+ const n=4+j,route=crossings.echo.maps[j];
+ assert(r.passed);
+ assert.equal(r.frames.length,2*n+1);
+ assert(!r.frames[n-1].won);
+ const origins=[route.start,...r.frames.slice(0,n).map(f=>f.pos)].reverse();
+ assert.deepEqual(r.frames.slice(n).map(f=>f.origin),origins);
+ assert(r.frames.slice(n).every(f=>f.pos===route.end));
+ assert(!starter[j].passed&&starter[j].fixLine===3);
+ assert(!wrong[j].passed&&wrong[j].fixLine===8);
+ assert(!early[j].passed&&early[j].issue.includes('base case'))
+}
+assert(loop.every(t=>!t.passed));
+// Map 3 hits a reef on the first move, before the loop can try a second one.
+assert.equal(loop[2].frames[0].error,'rock');
+for(const j of [0,1,3,4])assert.match(loop[j].error,/Move once per call/);
+assert.equal(crash[1].frames.at(-1).error,'rock');
+"""
+        subprocess.run(['node'],input=script.encode('utf8'),check=True)
+
     def test_reef_radar(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         model=page[page.index('const mailKey='):page.index('let mailCamera=')]

@@ -57,6 +57,14 @@ Predict what happens on map 2 after four moves. Press **Test all**, then **Rewin
 
 Try “reef radar”, “map two”, “step”, “hint”, “test all” or “new reefs” in Voice controls. The Reef navigator badge stays in this browser. Reloading restores the original maps and starter code.
 
+#### [Echo Strait](https://computing.sg/world/#echo-strait)
+
+Help Lux count a crossing using recursion. Each call to `echo()` makes one move and asks the next call how far it is to the dock. The call that starts at the dock returns without moving. Collect the star and return the correct number of remaining moves from each square.
+
+Try **Test all** with the starter. The boat reaches the dock on map 1, yet the result is one too high. **Rewind** and use **Step** to count the moves. After docking, follow the gold marker back through the calls. The boat stays at the dock. **Back** lets you inspect the previous move or return. Where did the extra move enter the count?
+
+Use **New reefs** to try another set with the same code. The Echo keeper badge stays in this browser. Reloading restores the starter. Try “echo strait”, “test all”, “map five”, “step”, “back” and “hint” in Voice controls.
+
 ### [Six realm missions](https://computing.sg/world/#missions)
 
 Choose **Missions** from the Parcel Moon or the passport. Each guide has a five-stage mission. Select **Mission** in the other realms to start or resume that guide’s journey. The original shorter activities are available under **Quick challenge**. The Parcel Moon still has its **Rescue** shortcut.

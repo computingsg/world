@@ -4,10 +4,11 @@ import json
 
 def _check(source, level, inputs):
     custom = level==5
-    radar = level==8
-    mail = level in (6,7,8)
+    echo = level==9
+    radar = level in (8,9)
+    mail = level in (6,7,8,9)
     if radar:
-        name, arity = 'pilot', 0
+        name, arity = ('echo' if echo else 'pilot'), 0
         tools = ('right','up','clear_right','docked')
         cases = inputs['maps']
         if len(cases)!=5 or any(m['start']!=40 or m['end'] not in (4,14,24,34,44)
@@ -104,10 +105,17 @@ def _check(source, level, inputs):
         if type(a)!=int or type(b)!=int or abs(a*b)>1000000:
             raise ValueError('Keep products within a million.')
         return a*b
+    if echo:
+        # Preserve the source line of each return, including alternative solutions.
+        for node in ast.walk(fn):
+            if isinstance(node,ast.Return):
+                node.value = ast.copy_location(ast.Call(ast.Name('_return_at',ast.Load()),
+                    [node.value or ast.Constant(None),ast.Constant(node.lineno)],[]),node)
     program = compile(ast.fix_missing_locations(Products().visit(tree)), '<editor>', 'exec')
     def test(values):
         output, signals, calls = [], [], []
         moves = []
+        returns = []
         if radar:
             pos, dock, rocks = values['start'], values['end'], set(values['rocks'])
             def clear_right():
@@ -121,6 +129,10 @@ def _check(source, level, inputs):
             import sys
             def send():
                 nonlocal pos
+                if echo and (returns or len(calls)!=len(moves)+1):
+                    raise ValueError('Move once per call, then call echo() before moving again.')
+                if echo and docked():
+                    raise ValueError('Already at the dock. Return a count here without moving.')
                 if len(moves)>=13:
                     raise ValueError('Too many moves. Check when your loop stops.')
                 moves.append([direction, sys._getframe(1).f_lineno])
@@ -175,10 +187,27 @@ def _check(source, level, inputs):
                     return original(n)
                 ns[name] = countdown
             if radar:
+                if echo:
+                    def return_at(value,line):
+                        if type(value)!=int or abs(value)>10000:
+                            raise ValueError('Return a whole number from every call to echo().')
+                        returns.append([value,line])
+                        return value
+                    def counted():
+                        if returns or len(calls)!=len(moves):
+                            raise ValueError('Move once before calling echo() again. At the dock, return without another call.')
+                        calls.append(pos)
+                        result=original()
+                        if result is None:
+                            raise ValueError('A call ended without a value. Check both return lines.')
+                        return result
+                    ns.update(echo=counted,_return_at=return_at)
                 try:
                     ns[name]()
                 except Collision:
                     pass  # Replay the attempted move so students see where they hit.
+                if echo:
+                    return {'moves':moves,'returns':returns,'output':'\n'.join(output)}
                 return {'moves':moves, 'output':'\n'.join(output)}
             result = ns[name](*values)
             if mail:

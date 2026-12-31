@@ -525,6 +525,15 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .nmLegend,.nmHeading,.nmPad,.nmControls,.nmTape{display:flex;align-items:center;gap:8px}
 .nmLegend{justify-content:center;gap:22px;font-size:14px;margin-top:7px;color:#ffdb7b}.nmLegend b:nth-child(2){color:#ffb4bf}.nmLegend b:last-child{color:#8dffdf}
 .nmStages{grid-template-columns:repeat(6,1fr);margin-bottom:0}.nmStages button{min-height:38px;font-size:14px}
+.echoEntry{background:linear-gradient(115deg,#3e2853,#1a2253);border-color:#ecafea}.echoEntry b{color:#ffcfeb}
+.echoDeck .echoStack{display:flex;gap:3px;margin:8px 0 0}
+.echoStack span{flex:1;min-width:0;text-align:center;background:#151337;border:1px solid #645585;padding:4px 0;color:#e3dfff;border-radius:8px;font:600 12px/1.35 Consolas,monospace}
+.echoStack b{display:block;font-size:15px}
+.echoStack .returned{color:#83ffe0;background:#063440}
+.echoStack .returning{color:#251747;background:#ffdc89;border-color:#ffedb8}
+.echoDeck .nmChart .origin{box-shadow:inset 0 0 0 3px #ffdc89;background:#71512e}
+.echoDeck .nmControls button{min-width:0;padding-inline:3px}
+@media(max-width:400px){.echoStack span,.echoStack b{font-size:11px}.echoDeck .nmControls button{font-size:12px}}
 .radarEntry{background:linear-gradient(110deg,#10314f,#152256);border-color:#84b3f0}.radarEntry b{color:#88edff}
 .radarRead{display:flex;align-items:center;justify-content:center;gap:10px;font:600 13px/1.4 Consolas,monospace;padding-top:8px}
 .radarRead span{color:#ffc1b8}.radarRead .yes{color:#78ffe0}
@@ -679,7 +688,7 @@ function show(n){
  }
 }
 function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopMission();
- if(location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
+ if(location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#lumi')pinRoute(inFlight?'fly':routeNames[current]);
@@ -1374,7 +1383,7 @@ function pythonEngine(){
   const unavailable='Python could not load. Retry when connected or switch to Guided to keep playing.';
   try{
    if(!worker){
-    worker=new Worker('./orchid-worker.js?v=6');
+    worker=new Worker('./orchid-worker.js?v=7');
     status('Loading Python for the first time…')
    }else status('Checking the function…');
    const current=worker;
@@ -2089,6 +2098,7 @@ $('field').onclick=()=>current?lab():allMissions();
 var routeReady=false,routeReadyForLumi=false;const routeNames=['parcel-moon','glowcap-forest','prism-peaks','sunken-keep','cloud-armada','starfall-spires'];
 function openRoute(){
  const route=location.hash.slice(1);
+ if(route==='echo-strait')return echoStrait();
  if(route==='reef-radar')return reefRadar();
  if(route==='changing-tides')return changingTides();
  const mail=/^night-mail(?:\/([1-6])(\/python)?)?$/.exec(route);
@@ -2773,7 +2783,8 @@ const tideMaps=[1,2,3,4,5].map(gap=>({
 function tideResults(rows,maps=tideMaps){
  return maps.map((map,j)=>{
   const row=rows[j],trace=mailReplay(map,[row]);
-  if(map.radar&&row.moves?.length===0)trace.error='No moves yet. Call right() or up() inside pilot.';
+  if(map.echo)echoTrace(map,row,trace);
+  else if(map.radar&&row.moves?.length===0)trace.error='No moves yet. Call right() or up() inside pilot.';
   return {...trace,output:row.output,moves:row.moves,passed:!!trace.frames?.at(-1).won}
  })
 }
@@ -2825,7 +2836,50 @@ function shuffleRadar(previous){
   return fresh
  })
 }
+const echoStarter=[
+ 'def echo():',
+ '    if docked():',
+ '        return 1',
+ '    if clear_right():',
+ '        right()',
+ '    else:',
+ '        up()',
+ '    return 1 + echo()'
+].join('\n');
+const echoHints=[
+ 'Track the boat separately from the number. How many moves does the call that starts at the dock make?',
+ 'Look at the first gold cell. That is the base case. Every other call adds one to the value it receives.',
+ 'Return 0 at the dock. Keep the 1 + echo() after each move. Test on map 5 and explain why there are nine calls.'
+];
+function echoTrace(map,row,trace){
+ if(row.moves?.length===0)trace.error='The boat is still at A5. Move once before the next echo() call.';
+ if(trace.error)return;
+ const {frames}=trace,last=frames.at(-1);
+ if(!last.won)return;
+ last.won=false;
+ const depth=frames.length;
+ if(row.returns?.length!==depth+1){
+  trace.issue='Call echo() once more after the last move. The call at the dock is the base case.';
+  return
+ }
+ let firstFault;
+ const path=[map.start,...frames.map(f=>f.pos)];
+ row.returns.forEach(([value,line],k)=>{
+  const origin=path[depth-k];
+  if(value!==k&&!firstFault){
+   firstFault={line,message:k===0?'At the dock you returned '+value+'. How many moves are left?':'At '+mailAddress(origin)+' you returned '+value+'. Count this move and the '+(k-1)+' after it.'}
+  }
+  frames.push({pos:map.end,remaining:[],line,origin,value,k,depth,won:k===depth&&!firstFault})
+ });
+ if(firstFault){trace.issue=firstFault.message;trace.fixLine=firstFault.line}
+}
+function echoMap(map){return {...map,echo:true,name:'Echo Strait'}}
 const crossings={
+ echo:{key:'atlas-echo-strait-v1',path:'echo-strait',guide:5,level:9,badge:'Echo keeper',
+  starter:echoStarter,hints:echoHints,maps:[[0,0,0,0],[0,0,1,0],[1,1,0,0],[0,1,0,2],[0,2,2,0]].map(v=>echoMap(radarMap(v))),
+  title:'Count the journey back',
+  brief:'Collect the star and dock. Each echo() call moves once and calls itself, except at the dock. Return the number of moves left from each square.',
+  recap:'Why does a four-move trip need five calls? Try a new reef and predict the first value to return.'},
  tides:{key:'atlas-changing-tides-v1',path:'changing-tides',guide:4,level:7,badge:'Tide pilot',
   starter:tideStarter,hints:tideHints,maps:tideMaps,
   title:'One function, five crossings',
@@ -2850,6 +2904,7 @@ function openCrossing(game){
  if(!$('jump').hidden)pinRoute(game.path)
 }
 function changingTides(){openCrossing(crossings.tides)}
+function echoStrait(){openCrossing(crossings.echo)}
 function reefRadar(){openCrossing(crossings.radar)}
 function tideEntry(p){
  const b=button(p,'',changingTides,'rfEntry tideEntry');
@@ -2857,7 +2912,10 @@ function tideEntry(p){
  add(b,'span',crossings.tides.won?'✦  Tide pilot · All five maps solved':'One Python function · Five shifting reef gaps');
  const sonar=button(p,'',reefRadar,'rfEntry radarEntry');
  add(sonar,'b','Reef Radar  →');
- add(sonar,'span',crossings.radar.won?'✦  Reef navigator · Try fresh maps':'Use sensors and a while loop to steer through the reefs')
+ add(sonar,'span',crossings.radar.won?'✦  Reef navigator · Try fresh maps':'Use sensors and a while loop to steer through the reefs');
+ const echo=button(p,'',echoStrait,'rfEntry echoEntry');
+ add(echo,'b','Echo Strait  →');
+ add(echo,'span',crossings.echo.won?'✦  Echo keeper · Replay the returns':'Trace recursive calls from the boat to the dock and back')
 }
 function mailEntry(p){
  const b=button(p,'',()=>nightMail(),'rfEntry nmEntry');
@@ -2892,12 +2950,13 @@ function mailHome(){
  button(p,'My passport →',passport,'xRun');button(p,'All missions',allMissions,'xText')
 }
 function mailBoard(i,python=false,game=null){
- const radar=game===crossings.radar;
+ const echo=game===crossings.echo,radar=echo||game===crossings.radar;
  let mapIndex=1,tests=[],hintNumber=0;
  let r=game?game.maps[mapIndex]:mailRoutes[i];
  const name=islands[i][1];
  const p=game?mailShell(i,r.name,name+'   /   '+islands[i][0]+'   /   Python',game.path):mailShell(i,r.name,'Night Mail   /   '+name+'   /   '+(i+1)+' of 6','/'+(i+1)+(python?'/python':''));
  const deck=add(p,'div','','xDeck nmDeck'),left=add(deck,'div','','xLeft');
+ if(echo)deck.classList.add('echoDeck');
  const host=add(left,'div','','xWindow nmSea');
  const chart=add(host,'div','','nmChart'),cells=new Map();
  for(let row=0;row<5;row++)for(let c=0;c<5;c++)cells.set(row*10+c,add(chart,'span',''));
@@ -2950,23 +3009,32 @@ function mailBoard(i,python=false,game=null){
    const line=source.value.slice(0,source.selectionStart).split('\n').pop();
    source.setRangeText('\n'+line.match(/^ */)[0]+(line.trimEnd().endsWith(':')?'    ':''),source.selectionStart,source.selectionEnd,'end');source.oninput()
   };
-  add(main,'small',radar?'right()   up()   ·   Ctrl + Enter to test all five maps':'up()   right()   down()   left()   ·   Ctrl + Enter to run','xMuted');
+  add(main,'small',echo?'Step through the moves, then follow the gold return values.':radar?'right()   up()   ·   Ctrl + Enter to test all five maps':'up()   right()   down()   left()   ·   Ctrl + Enter to run','xMuted');
  }
  const heading=add(main,'div','','nmHeading'),counter=add(heading,'b','');
  const undo=button(heading,'Undo',()=>edit(code.slice(0,-1)),'');
  const clear=button(heading,'Clear',()=>edit(''),'');
  const tape=add(main,'div','','nmTape');
+ const stack=echo?add(main,'div','','echoStack'):null;
+ if(stack){stack.setAttribute('role','group');stack.setAttribute('aria-label','Calls in order and their return values')}
  const pad=add(main,'div','','nmPad');
  heading.hidden=pad.hidden=python;
  const controls=add(main,'div','','nmControls');
  const run=button(controls,'Run',()=>start(false),'xRun'),step=button(controls,'Step',()=>start(true),''),reset=button(controls,'Rewind',rewind,'');
+ const back=echo?button(controls,'Back',()=>{
+  stop();result.replaceChildren();next=null;
+  if(n<2)return rewind();
+  n-=2;stepOnce();beat=0
+ },''):null;
+ if(back)controls.insertBefore(back,step);
  const note=add(main,'div','','nmNote');note.setAttribute('role','status');
  output=add(main,'div','','nmOutput');
  const result=add(main,'div','','nmResult');
  const hint=button(main,'Hint from '+name,()=>{
   stop();refresh();note.textContent=game?game.hints[hintNumber++%game.hints.length]:r.hint;say(note.textContent)
  },'xText');
- if(radar)button(main,'Changing Tides →',changingTides,'xText');
+ if(echo)button(main,'Reef Radar →',reefRadar,'xText');
+ else if(radar)button(main,'Changing Tides →',changingTides,'xText');
  else if(game)button(main,'Night Mail →',()=>nightMail(0,true),'xText');
  const toggle=button(main,'Show flat map',()=>{flat=!flat;refresh()},'xText');
  const foot=add(p,'div','','xFoot');
@@ -2980,8 +3048,8 @@ function mailBoard(i,python=false,game=null){
  });
  const currentFrame=()=>frames[n-1]||{pos:r.start,remaining:r.mail};
  const state=()=>({
-  ...currentFrame(),from:frames[n-2]?.pos??r.start,trail:[r.start,...frames.slice(0,n).map(f=>f.pos)],
-  beat,paused:paused||flat,dir:code[currentFrame().index],radar
+  ...currentFrame(),from:frames[n-2]?.pos??r.start,trail:[r.start,...frames.slice(0,n).filter(f=>f.origin===undefined).map(f=>f.pos)],
+  beat,paused:paused||flat,dir:code[currentFrame().index??code.length-1],radar
  });
  let beat=0;
  const unmount=!$('app').classList.contains('fallback')&&mailCamera?.(host,i,state,()=>r);
@@ -3029,7 +3097,7 @@ function mailBoard(i,python=false,game=null){
   });
   counter.textContent=code.length+' / '+r.size+' arrows'+(r.laps>1?'   × '+r.laps:'');
   if(python){
-   lineTag.textContent=game?(radar?'pilot()':'deliver('+r.gap+')')+(f.line?' · Line '+f.line:''):f.line?'Line '+f.line:'deliver('+(r.laps>1?r.laps:'')+')';
+   lineTag.textContent=game?(echo?'echo()':radar?'pilot()':'deliver('+r.gap+')')+(f.line?' · Line '+f.line:''):f.line?'Line '+f.line:'deliver('+(r.laps>1?r.laps:'')+')';
    deck.classList.toggle('nmPlaying',!!n);
    source.classList.toggle('nmLine',!!f.line);
    if(f.line){
@@ -3043,7 +3111,25 @@ function mailBoard(i,python=false,game=null){
     const token=add(tape,'span',mailMoves[code[k]][1],f.index===k?f.error?'nmBad':'nmActive':'');
     token.title='Line '+rowsForMove[k][1]
    }
-   tape.hidden=!code
+   tape.hidden=echo||!code;
+   if(echo){
+    back.disabled=busy||!n;
+    stack.replaceChildren();
+    const visited=[r.start],values=new Map();
+    for(const frame of frames.slice(0,n)){
+     if(frame.origin!==undefined)values.set(frame.origin,frame.value);
+     else if(!frame.error)visited.push(frame.pos)
+    }
+    if(f.origin!==undefined)cells.get(f.origin).classList.add('origin');
+    const returning=f.origin!==undefined;
+    for(const [j,pos] of visited.entries()){
+     const active=returning?pos===f.origin:j===visited.length-1;
+     const v=values.get(pos),cell=add(stack,'span',mailAddress(pos),active?'returning':v!==undefined?'returned':'');
+     add(cell,'b',v===undefined?active?'?':'…':String(v));
+     cell.setAttribute('aria-label',mailAddress(pos)+(v===undefined?active?' current call':' waiting':' returned '+v))
+    }
+    stack.hidden=!n
+   }
   }else for(let k=0;k<r.size;k++){
    const op=mailMoves[code[k]];
    const slot=tape.children[k]||button(tape,'',()=>selectArrow(k),'');
@@ -3068,7 +3154,7 @@ function mailBoard(i,python=false,game=null){
   stop();n=beat=0;replaceAt=-1;next=null;result.replaceChildren();
   if(game){
    const test=tests[mapIndex];
-   note.textContent=test?.error||(!test?'Which maps will pass? Test all five, then step through a missed crossing.':test.passed?'Crossing passed. Replay or step through each call.':'Step through this crossing. Where does the boat first go off course?')
+   note.textContent=test?.error||(echo?'Predict the result on map '+(mapIndex+1)+'. Count moves first, then follow each return.':!test?'Which maps will pass? Test all five, then step through a missed crossing.':test.passed?'Crossing passed. Replay or step through each call.':'Step through this crossing. Where does the boat first go off course?')
   }else note.textContent=python?(code?'Press Step to follow the calls again.':'Predict the route, then run or step. Python loads on demand.'):code?'Step through your program or tap an arrow to replace it.':'Add arrows in order. Collect every star and finish on the dock.';
   refresh()
  }
@@ -3086,7 +3172,9 @@ function mailBoard(i,python=false,game=null){
   rewind()
  }
  function newReefs(){
-  game.maps=shuffleRadar(game.maps);tests=[];
+  game.maps=shuffleRadar(game.maps);
+  if(echo)game.maps=game.maps.map(echoMap);
+  tests=[];
   selectMap(Math.max(1,mapIndex));
   note.textContent='Maps 2 to 5 have new reefs. Will your code still work? Test all five again.'
  }
@@ -3125,7 +3213,8 @@ function mailBoard(i,python=false,game=null){
   if(n>=frames.length)return;
   replaceAt=-1;
   const f=frames[n++];beat=performance.now();
-  const report=(python?'Line '+f.line+'  ·  Move '+n+' / '+code.length:r.laps>1?'Pass '+f.lap+' / '+r.laps+'  ·  Arrow '+(f.index+1):'Arrow '+n)+'  ·  '+mailMoves[code[f.index]][2]+'  ·  ';
+  const returning=f.origin!==undefined;
+  const report=returning?'Line '+f.line+' · '+mailAddress(f.origin)+' returns '+f.value+' · ':(python?'Line '+f.line+'  ·  Move '+n+' / '+code.length:r.laps>1?'Pass '+f.lap+' / '+r.laps+'  ·  Arrow '+(f.index+1):'Arrow '+n)+'  ·  '+mailMoves[code[f.index]][2]+'  ·  ';
   let message=f.error==='rock'?'Reef ahead. Change this move.':f.error?'Outside the map. Try another direction.':
    f.won?'Delivered to '+name+'!':n===frames.length?f.remaining.length?'Still missing '+f.remaining.length+' stamp'+(f.remaining.length===1?'':'s')+'.':'All stamps aboard. Finish on the dock.':
    f.stamp?'Stamp aboard! '+f.remaining.length+' left.':'Boat at '+mailAddress(f.pos)+'.';
@@ -3139,6 +3228,11 @@ function mailBoard(i,python=false,game=null){
    }
    else if(f.error==='rock')message='Reef at row '+mailAddress(f.pos)[1]+'. Aim for row '+r.gap+'.'
   }
+  if(echo&&returning){
+   if(f.k===0)message='Base case at the dock. '+f.depth+' calls are waiting.';
+   else if(f.k<f.depth)message='The previous call returned '+frames[n-2].value+'. '+(f.depth-f.k)+' still waiting.';
+   else message=f.won?'Count matches '+f.depth+' moves. '+(tests.every(t=>t.passed)?'All five passed!':''):issue
+  }else if(echo&&f.pos===r.end&&n<frames.length)message='Docked! The boat stays here. Watch the values travel back.';
   note.textContent=(radar?'Map '+(mapIndex+1)+' · ':game?'Gap '+r.gap+' · ':'')+report+message;
   if(n===frames.length){
    stop();say(message);
@@ -3146,10 +3240,11 @@ function mailBoard(i,python=false,game=null){
     const miss=tests.findIndex(t=>!t.passed);
     if(miss<0){
      add(result,'small','✦ '+game.badge+' · '+game.recap,'xMuted');
-     next=radar?button(result,'Try new reefs →',newReefs,'xRun'):button(result,'Fly to Reef Radar →',reefRadar,'xRun')
+     next=echo?button(result,'Try new reefs →',newReefs,'xRun'):radar?button(result,'Fly to Echo Strait →',echoStrait,'xRun'):button(result,'Fly to Reef Radar →',reefRadar,'xRun')
     }else if(f.won)next=button(result,'Inspect map '+(miss+1)+' →',()=>selectMap(miss),'xText');
     else next=button(result,'Edit function →',()=>{
-     const lines=source.value.split('\n'),offset=lines.slice(0,f.line-1).join('\n').length+Number(f.line>1);
+     const line=tests[mapIndex].fixLine||f.line;
+     const lines=source.value.split('\n'),offset=lines.slice(0,line-1).join('\n').length+Number(line>1);
      source.focus();source.setSelectionRange(offset,offset)
     },'xText')
    }else if(f.won){
@@ -3177,7 +3272,7 @@ function mailBoard(i,python=false,game=null){
   tick()
  }
  missionCommand=word=>{
-  const commands={up:moves[0],right:moves[1],down:moves[2],left:moves[3],undo,clear,step,rewind:reset,hint,run,pause:timer?run:null,continue:next||run,'next route':next,'next stop':next};
+  const commands={back,up:moves[0],right:moves[1],down:moves[2],left:moves[3],undo,clear,step,rewind:reset,hint,run,pause:timer?run:null,continue:next||run,'next route':next,'next stop':next};
   const match=word.match(game?/^(map) (.+)$/:/^(route|arrow) (.+)$/);
   const b=radar&&word==='new reefs'?shuffle:game&&word==='test all'?run:word==='edit python'?editor:word==='arrows'?arrows:word==='run python'&&python?run:
    match?(match[1]!=='arrow'?tabs:python?[]:tape.children)[parseNumber(match[2])-1]:Object.hasOwn(commands,word)?commands[word]:null;
@@ -3729,6 +3824,7 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if(/^(echo strait|echo straight|echo straits)$/.test(word))return act(echoStrait);
  if(/^(reef radar|reef ray dar)$/.test(word))return act(reefRadar);
  if(/^(changing tides|changing tide)$/.test(word))return act(changingTides);
  if(/^(night mail|night male)$/.test(word))return act(()=>nightMail());
@@ -4444,7 +4540,7 @@ mailCamera=(host,i,read,getRoute)=>{
    dock.position.set(X(route.end),0,Z(route.end));
    for(const [id,reef] of reefs)reef.visible=route.rocks.includes(id)
   }
-  const {pos,from,remaining,trail,beat,paused,won,dir,radar}=read();
+  const {pos,from,remaining,trail,beat,paused,won,dir,radar,origin}=read();
   const t=performance.now(),u=paused?1:ease((t-beat)/410);
   const h=Math.max(2.83,2.85/aspect);
   Object.assign(view,{left:-h*aspect,right:h*aspect,top:h,bottom:-h});
@@ -4453,13 +4549,17 @@ mailCamera=(host,i,read,getRoute)=>{
   pilotBoat.rotation.set(0,({U:0,R:-pi/2,L:pi/2,D:pi})[dir]||0,paused?0:.085*sin(t*.004));
   for(const [id,tile] of tiles){
    const base=[0x155789,0x116764,0x424091,0x07578c,0x624484,0x393281][i];
-   tile.material.color.setHex(id===route.end?0x058870:trail.includes(id)?0x088db2:base);
+   tile.material.color.setHex(id===origin?0xac6b22:id===route.end?0x058870:trail.includes(id)?0x088db2:base);
    const s=stamps.get(id);s.visible=remaining.includes(id);
    if(s.visible){s.position.y=paused?.3:.3+.06*sin(t*.003+id);s.rotation.y=paused?0:.18*sin(t*.002)}
   }
   wake.forEach((dot,j)=>{dot.visible=j<trail.length-1;if(dot.visible)dot.position.set(X(trail[j]),.035,Z(trail[j]))});
-  ping.visible=radar&&pos%10<4;
-  if(ping.visible){
+  ping.visible=origin!==undefined||radar&&pos%10<4;
+  if(origin!==undefined){
+   ping.position.set(X(origin),.16,Z(origin));
+   ping.material=radiant(0xffdf78);
+   ping.scale.setScalar(paused?.43:.38+.07*sin(t*.005))
+  }else if(ping.visible){
    ping.position.set(X(pos)+1,.12,Z(pos));
    ping.material=radiant(radarScan(route,pos).clear?0x67fff4:0xff9070);
    ping.scale.setScalar(paused?.4:.34+.09*sin(t*.005))
