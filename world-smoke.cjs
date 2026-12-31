@@ -1574,6 +1574,93 @@ async function testTeachingTools(t,fit){
  console.log('Simulation and assessment OK',t.viewportSize().width,'G3 and H2, replay, recovery, 6 papers, offline responses, marking, missing data, file restore, isolation')
 }
 
+async function launchRehearsal(t,fit){
+ const data=await t.evaluate(()=>JSON.stringify(localStorage));
+ await t.goto(t.url().split('#')[0]+'#launch');
+ await t.click('#demo');await t.waitForSelector('#lpSetup');await fit(t);
+ assert(await t.evaluate(()=>{
+  const r=launchpad.report([{seat:1,updated:100000,score:'11000'},{seat:1,updated:100000,score:'12000'},{seat:2,updated:0,score:'13111'}],4,0,100000);
+  return r.dupes===1&&r.absent===2&&r.ready===0&&r.stale===1&&r.done===1&&r.votes===1&&r.miss[0]===2&&r.help[0]===2
+ }));
+ for(const c of ['g3','h2']){
+  await t.selectOption('#lpCourse',c);
+  assert.equal(await t.locator('#lpUnit option').count(),6);
+  if(c==='g3')assert(!/recurs/i.test(await t.textContent('#lpUnit')));
+  await t.selectOption('#lpUnit',c==='g3'?'3':'2');
+  await t.fill('#lpSize','0');await t.click('#lpCreate');assert.match(await t.textContent('#lpNotice'),/whole number/);
+  await t.fill('#lpSize','17');await t.click('#lpCreate');await t.waitForSelector('#lpSlide canvas');await fit(t);
+  const [board]=await Promise.all([t.waitForEvent('popup'),t.click('#lpProject')]);
+  await board.waitForSelector('canvas');assert(await board.evaluate(()=>!opener));await fit(board);
+  await t.click('#lpNext');await t.click('#lpPause');await t.click('#lpMore');await fit(t);
+  assert.equal(await t.textContent('#lpSlide time'),await board.textContent('time'));
+  assert(!/✓|Seat \d+|Help requested|Check seats/i.test(await board.textContent('body')));
+  assert.equal(await board.locator('.option strong').count(),0);
+  await t.click('#lpShow');assert.equal(await board.locator('.option strong').count(),3);
+  await t.click('#lpNext');await t.click('#lpStep');await board.waitForSelector('.trace');await fit(t);
+  assert.match(await board.textContent('body'),/✓/);
+  await t.click('#lpNext');await t.click('#lpNext');await t.click('#lpNext');await fit(t);
+  await t.click('#lpClose');await t.waitForSelector('#deskLaunch');
+  if(c==='g3')await t.click('#deskLaunch')
+ }
+ await t.click('#exit');await t.goto(t.url().split('#')[0]);await t.waitForSelector('#entry');
+ assert(await t.evaluate(d=>JSON.stringify(localStorage)===d,data));
+ console.log('Launchpad and projector OK',t.viewportSize().width,'G3 and H2, duplicate and stale seats, timer, aggregate reveal, sample isolation')
+}
+async function liveClassTest(browser,t,url,fit){
+ const p=await browser.newPage({viewport:{width:390,height:800},reducedMotion:'reduce'});
+ p.setDefaultTimeout(24000);p.on('pageerror',e=>errors.push(e.name));
+ const stage=async()=>{await t.click('#lpNext');await t.waitForSelector('#lpNext:enabled')};
+ try{
+  for(const c of ['g3','h2']){
+   await t.click('#deskLaunch');await t.selectOption('#lpCourse',c);await t.fill('#lpSize','23');
+   await t.click('#lpCreate');await t.waitForSelector('#lpSlide canvas');
+   const id=await t.evaluate(()=>new URL(document.getElementById('lpUrl').href).hash.slice(6));
+   assert(await t.evaluate(id=>id!==session.room&&id.length===16,id));
+   await p.goto(url+'#live'+(c==='g3'?'':'/'+id));
+   if(c==='g3'){await p.fill('.lsCode',id);await p.click('.lsFind')}
+   await p.waitForSelector('.lsSeat');
+   assert(await p.evaluate(async()=>{
+    const unit=ssUnits[location.hash.slice(6)[0]==='3'?'g3':'h2'][0];
+    return document.querySelector('.ssSheet').textContent.includes(unit[0])&&!syncSession
+   }));
+   assert.deepEqual(await p.evaluate(()=>ssUnits),await t.evaluate(()=>ssUnits));
+   await p.fill('.lsSeat','0');await p.click('.lsJoin');assert.match(await p.textContent('.lsError'),/9999/);
+   await p.fill('.lsSeat','14');await p.click('.lsJoin');
+   await p.waitForFunction(()=>document.querySelector('.lsState')||document.querySelector('.lsError')?.textContent.startsWith('Unable'));
+   assert(await p.isVisible('.lsState'),'Live seat failed to join');
+   await t.waitForFunction(()=>document.getElementById('lpCount').textContent==='1 / 23 ready');
+   await p.click('.lsHelp');await t.waitForFunction(()=>document.getElementById('lpAdvice').textContent.includes('Help requested'));
+   await stage();await p.waitForSelector('.lsVote');await p.locator('.lsVote').nth(2).click();
+   await t.waitForFunction(()=>document.getElementById('lpAdvice').textContent.includes('C 1'));
+   await t.click('#lpShow');assert.equal(await t.locator('#lpSlide .option strong').count(),0);
+   assert(!/Seat 14|✓|Help requested/.test(await t.textContent('#lpSlide')));
+   await stage();await p.waitForSelector('.ssOK');await stage();await p.click('.lsStart');
+   for(const step of [1,2,3]){
+    const a=await p.evaluate(([c,step])=>ssQuestion(c,0,step).answer,[c,step]);
+    for(const i of a)await p.click('.ssTiles button[data-tile="'+i+'"]');
+    await p.click('.ssCheck');await p.click('.ssNext')
+   }
+   await p.fill('.ssAnswer','Private live explanation');assert(await p.isDisabled('.ssCompare'));
+   await t.waitForFunction(()=>document.getElementById('lpStats').textContent.includes('1 finished'));
+   await stage();await stage();await p.waitForSelector('.ssCompare:enabled');
+   assert.equal(await p.inputValue('.ssAnswer'),'Private live explanation');
+   assert(await t.evaluate(async()=>{const original=await teacherRoom(session);return !original.rows&&!original.tasks&&!original.evidence}));
+   if(c==='g3'){
+    p.once('dialog',d=>d.accept());await p.click('.lsLeave');await p.getByText('Temporary seat and sign-in removed.').waitFor()
+   }
+   t.once('dialog',d=>d.accept());await t.click('#lpClose');await t.waitForSelector('#deskLaunch');
+   if(c==='h2')await p.waitForSelector('.lsEnded');
+   await p.waitForFunction(()=>!sessionStorage.getItem('world-live-guest-v1'));
+   assert(await t.evaluate(()=>!rows.length&&!localStorage.getItem(session.stSlot+'-launch')));
+  }
+  console.log('Live classrooms OK',local?'staged':'production','G3 and H2, temporary seats, votes, help, practice, private exit writing, roster isolation and cleanup')
+ }finally{
+  await p.evaluate(async()=>{if(liveStudent.active())liveStudent.leave()}).catch(()=>{});
+  await p.waitForFunction(()=>!sessionStorage.getItem('world-live-guest-v1'),null,{timeout:12000}).catch(()=>console.log('Live seat cleanup unconfirmed'));
+  await p.close();await t.evaluate(()=>launchpad.cleanup(session)).catch(()=>console.log('Live room cleanup unconfirmed'))
+ }
+}
+
 async function teacherCheck(browser,url,real){
  const link=new URL('teacher.html',url);link.search=new URL(url).search;
  const open=async(width,path)=>{
@@ -1591,6 +1678,7 @@ async function teacherCheck(browser,url,real){
  };
  try{
   if(local)await studentStarterTest(browser,url,real?1280:390);
+  await launchRehearsal(t,fit);
   await testFeedback(t,fit);
   await testTeachingTools(t,fit);
   await testStarter(t,fit);
@@ -1832,6 +1920,7 @@ async function teacherCheck(browser,url,real){
   await t.click('#newClass');const key=await t.inputValue('#secret');
   await t.click('#create');await t.waitForSelector('#desk');created=true;
   const room=await t.textContent('#roomKey');
+  await liveClassTest(browser,t,url,fit);
   await t.click('#stTrial');await t.fill('#trSize','23');await t.click('#trStart');
   await t.locator('#trDates button').first().click();
   assert(await t.evaluate(()=>{

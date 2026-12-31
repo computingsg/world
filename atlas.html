@@ -607,6 +607,10 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .ssSheet .ssChoice[aria-pressed=true]{background:#154467;color:white;border-color:#154467}
 .ssSheet .ssChoice:hover:not(:disabled){outline:2px solid #008878}
 .ssSheet .ssChoice:disabled{cursor:default;opacity:.8}
+.lsBar{background:#d8f1ef;border-radius:13px;color:#075655;padding:10px 14px;margin-bottom:8px}
+.lsBar small{display:block;font-weight:700}
+.ssSheet .lsBar .nodeButtons{margin:3px 0 0}
+.lsError{color:#993b09}
 .ssSheet .ssCode{background:#142c48;color:#e2fff9;border-radius:14px;padding:15px 16px;font:15px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .ssStrip{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:16px}
 .ssStrip span{font-size:14px;text-align:center;font-weight:750;border-top:5px solid #c6dfe0;padding:5px 0;color:#456074}
@@ -1132,7 +1136,7 @@ function show(n){
  }
 }
 function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopMission();
- if(location.hash.startsWith('#student')||location.hash.startsWith('#together/')||location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
+ if(location.hash.startsWith('#live')||location.hash.startsWith('#student')||location.hash.startsWith('#together/')||location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(['#lumi','#world-map','#library','#passport','#transfer','#sync','#assignments','#revision'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
@@ -2776,6 +2780,7 @@ $('mapBtn').onclick=topicMap;
 // A queued close event can arrive after a new deep link. Clear the route
 // synchronously on browsers with dialog beforetoggle support.
 function leavePanel(){
+ liveStudent.leave();
  if(syncSession?.waiting)syncSoon();
  const transfer=$('inside').querySelector('.ptBox,.syncBox');if(transfer)transfer.remove();
  const note=$('inside').querySelector('.classNote');if(note)note.value='';
@@ -5131,6 +5136,7 @@ function ssLesson(course,index,step=0){
  const [name,key,goal,,,,,question,model]=ssUnits[course][index];
  const path='student/'+course+'/'+(index+1),progress=ssProgress(course);
  const p=ssScreen(name,path,(course==='g3'?'Sec 3 G3':'JC1 H2')+' / Lesson '+(index+1)+' of 6');
+ liveStudent.attach(p,course,index,step);
  const save=n=>ssWrite(course,{...progress,lesson:index,step:n});
  save(step);
  const strip=add(p,'div','','ssStrip'),active=step===4?2:step?1:0;
@@ -5158,6 +5164,7 @@ function ssLesson(course,index,step=0){
    add(review,'p','Check your reasoning. A completed lesson records practice, not a test score.');
    button(review,'Revise my answer',()=>{review.replaceChildren();compare.disabled=false;note.readOnly=false;note.focus()},'chip');
    const finish=button(review,'Finish lesson ✓',()=>{
+    liveStudent.leave();
     const done=progress.done|(1<<index);
     const next=ssUnits[course].findIndex((_,i)=>!(done&(1<<i)));
     ssWrite(course,{lesson:next<0?0:next,step:0,done});
@@ -5175,14 +5182,14 @@ function ssLesson(course,index,step=0){
    finish.focus()
   },'cta gold ssCompare');
   const take=button(row,'Download exit ticket',download,'chip ssDownload');
-  note.oninput=()=>compare.disabled=take.disabled=!note.value.trim();note.oninput()
+  note.oninput=()=>{compare.disabled=take.disabled=!note.value.trim();liveStudent.gate()};note.oninput()
  }else ssPlay(p,course,index,step,save);
  const foot=add(p,'div','','nodeButtons');
  button(foot,'My lessons',()=>ssHome(course),'chip ssHome');
  if(step)button(foot,'Start lesson again',()=>ssLesson(course,index),'chip ssRestart');
  else ssJoining(p);
  add(p,'small',resting?'Practice only · Lumi is resting.':(ssLocal?'Your place saves on this browser. ':'Storage unavailable. ')+
-  'Only Signal Run checks can update shared class progress. Predictions and written answers stay private.','ssNote')
+  (liveStudent.active()?'Live seat status is shared. Your written answer stays private.':'Only Signal Run checks can update shared class progress. Predictions and written answers stay private.'),'ssNote')
 }
 function ssPlay(p,course,index,step,save){
  const q=ssQuestion(course,index,step),{key:k,stage:j,turn}=q;
@@ -5228,6 +5235,7 @@ function ssPlay(p,course,index,step,save){
    add(reply,'p','A fresh attempt without help clears the retry.');
    button(reply,'Try without help',()=>ssLesson(course,index,step),'chip ssRetry')
   }
+  if(step)liveStudent.checked(course,index,step);
   save(step+1);
   const next=button(reply,step===0?'Start practice →':step===3?'Explain it →':'Next check →',()=>ssLesson(course,index,step+1),'cta gold ssNext');
   next.focus()
@@ -5258,6 +5266,7 @@ function classroom(){
  button(bar,'World map',worldMap,'chip');
  button(bar,'Transfer progress',passportTransfer,'chip');
  taskLink(bar);revisionLink(bar);
+ button(bar,'Join live lesson',()=>liveStudent.open(),'chip');
  button(bar,'Join a class',cloudPanel,'chip');
  const teacher=add(bar,'a','Teacher dashboard ↗','chip');teacher.href='./teacher.html';teacher.target='_blank';teacher.rel='noopener';
  if(!resting)button(bar,'Download practice report',()=>{
@@ -5489,7 +5498,210 @@ motion();
 
 $('field').onclick=()=>current?lab():allMissions();
 var routeReady=false,routeReadyForLumi=false;const routeNames=['parcel-moon','glowcap-forest','prism-peaks','sunken-keep','cloud-armada','starfall-spires'];
+// Live predictions are voluntary, separate from the learner's own passport.
+const liveStudent=(()=>{
+ let current=null;
+ const tag='world-live-guest-v1';
+ const valid=id=>/^[32][1-6][0-9a-f]{14}$/.test(id);
+ const formatId=id=>id.match(/.{4}/g).join('-').toUpperCase();
+ const bar=()=>document.querySelector('#modal[open] .lsBar');
+ const showState=(l,text)=>{
+  const e=bar()?.querySelector('.lsState');
+  if(l===current&&e)e.textContent=text
+ };
+ async function clearAccount(code){
+  const keys=syncKeys('4c697665'+code),who=await worldIdentity(keys,false);
+  const link=await classRequest(who,'enrolled/'+who.uid);
+  if(link)await leaveRoom(who,{code:link.split(':')[0]});
+  await classRequest(who,'passports/'+who.uid,'DELETE');
+  await firebaseAccount('delete',{idToken:who.idToken});
+  if(sessionStorage.getItem(tag)===code)sessionStorage.removeItem(tag)
+ }
+ async function retire(l){
+  if(!l||l.retiring)return;
+  l.retiring=true;clearInterval(l.timer);
+  if(l===current)current=null;
+  try{
+   await l.pending?.catch(()=>{});
+   await clearAccount(l.code);return true
+  }catch{return false}
+ }
+ function request(l,path,method,body){return classRequest(l.who,'rooms/'+l.id+'/'+path,method,body)}
+ function row(l){
+  return {seat:l.seat,rev:1,updated:{'.sv':'timestamp'},
+   score:('1'+l.vote+Number(l.help)+Number(l.started)+Number(l.done)).padEnd(79,'0')}
+ }
+ async function phase(l){
+  const value=await request(l,'tasks/all/m0');
+  if(!/^4c56[0-5][a-f0-9]{11}:[0-9]{8}$/.test(value)||value.slice(5,16)!==l.id.slice(-11))throw Error('closed');
+  return Number(value[4])
+ }
+ function liveActions(parent,l){
+  const box=add(parent,'div','','lsBar');
+  add(box,'small','Seat '+l.seat+' · Live lesson','lsState').setAttribute('role','status');
+  const tools=add(box,'div','','nodeButtons');
+  const help=button(tools,l.help?'Cancel help request':'Ask teacher for help',()=>{
+   l.help=!l.help;help.textContent=l.help?'Cancel help request':'Ask teacher for help';push(l)
+  },'chip lsHelp');
+  button(tools,'Leave live room',async()=>{
+   if(!confirm('Remove your live responses and leave? Save any exit writing first.'))return;
+   const ok=await retire(l);
+   const view=ssScreen('Left live lesson','live','Classroom');
+   add(view,'p',ok?'Temporary seat and sign-in removed.':'Could not confirm removal. Reconnect and open Join live lesson in this tab to retry.');
+   button(view,'Private practice',()=>ssLesson(l.c,l.i),'chip')
+  },'chip lsLeave')
+ }
+ function draw(l){
+  if(l!==current)return;
+  const [title,,goal,question,answers,right,why,exit,model]=ssUnits[l.c][l.i];
+  const root=ssScreen(title,'live/'+l.id,'Live · '+l.c.toUpperCase()+' / '+(l.i+1));
+  liveActions(root,l);
+  add(root,'p',goal,'classGoal');
+  if(l.phase===0)add(root,'h3','Ready. Wait for your teacher to start the prediction.');
+  if(l.phase===1||l.phase===2){
+   add(root,'h3',question);
+   answers.forEach((a,i)=>{
+    const b=button(root,'ABC'[i]+' · '+a,async()=>{
+     if(l.vote||l.phase!==1||l.voting)return;
+     l.voting=true;
+     try{
+      if(await phase(l)!==1){refresh(l);return}
+      l.vote=i+1;draw(l);push(l)
+     }catch{showState(l,'Vote not sent. Try again.')}
+     finally{l.voting=false}
+    },'choice ssChoice lsVote');
+    b.disabled=l.phase!==1||!!l.vote;b.setAttribute('aria-pressed',l.vote===i+1)
+   });
+   if(l.phase===2)add(root,'p','Answer '+ 'ABC'[right]+' · '+why,'ssReply ssOK');
+   else if(l.vote)add(root,'p','Your prediction is locked. Explain your reasoning to a partner.')
+  }
+  if(l.phase===3){
+   add(root,'h3','Practise together');
+   add(root,'p','Swap roles after each check. Your teacher sees when you start and finish practice.');
+   button(root,'Start guided practice',()=>{
+    l.started=true;push(l);ssLesson(l.c,l.i,1)
+   },'cta gold lsStart')
+  }
+  if(l.phase>=4){
+   add(root,'h3',exit);
+   if(l.phase===5)add(root,'pre',model,'ssCode');
+   button(root,'Write a private exit ticket',()=>ssLesson(l.c,l.i,4),'cta gold lsTicket')
+  }
+ }
+ function attach(parent,c,i,step){
+  const l=current;
+  if(!l||l.c!==c||l.i!==i||!l.started&&l.phase<4)return;
+  pinRoute('live/'+l.id);
+  liveActions(parent,l);
+  if(step===4&&l.started&&!l.done&&l.checks===7){l.done=true;push(l)}
+ }
+ function gate(){
+  const compare=document.querySelector('.ssCompare'),answer=document.querySelector('.ssAnswer');
+  if(!compare||!answer||!bar()||!current)return;
+  compare.disabled=!answer.value.trim()||answer.readOnly||current.phase<5;
+  compare.textContent=current.phase<5?'Wait for teacher reveal':'Compare my reasoning'
+ }
+ function push(l){
+  if(l!==current)return;
+  if(l.writing){l.again=true;return}
+  l.writing=true;showState(l,'Seat '+l.seat+' · Sending…');
+  const snapshot=row(l);
+  l.pending=request(l,'rows/'+l.who.uid,'PUT',snapshot).then(()=>{
+   showState(l,'Seat '+l.seat+' · Live · '+(l.help?'Help requested':l.vote?'Prediction sent':'Connected'));
+   l.last=Date.now()
+  }).catch(()=>{l.last=0;showState(l,'Connection weak · Retrying')}).finally(()=>{
+   l.writing=false;if(l.again){l.again=false;push(l)}
+  })
+ }
+ async function refresh(l){
+  if(current!==l||l.reading)return;
+  if(!bar()){retire(l);return}
+  l.reading=true;
+  try{
+   const p=await phase(l);
+   if(l!==current)return;
+   if(l.phase!==p){
+    l.phase=p;
+    if(!l.started&&!document.querySelector('.ssAnswer'))draw(l);
+    else{
+     gate();
+     if(p>=4&&!document.querySelector('.ssAnswer')&&!document.querySelector('.lsExit')){
+      button(bar(),'Exit question',()=>ssLesson(l.c,l.i,4),'chip lsExit')
+     }
+    }
+   }
+   if(Date.now()-(l.last||0)>11500)push(l)
+  }catch(e){
+   let closed=e.message==='closed';
+   try{if(!closed)closed=!await request(l,'owner')}catch{}
+   if(l!==current)return;
+   if(!closed&&Date.now()-l.began<3000000){showState(l,'Connection interrupted · Retrying');return}
+   const box=bar();await retire(l);
+   if(box?.isConnected){
+    box.replaceChildren();add(box,'b','Live lesson ended. Sharing stopped.','lsEnded');
+    if(document.querySelector('.ssAnswer')){
+     const a=document.querySelector('.ssAnswer'),b=document.querySelector('.ssCompare');
+     b.disabled=!a.value.trim()||a.readOnly;b.textContent='Compare my reasoning'
+    }else button(box,'Continue privately',()=>ssLesson(l.c,l.i),'chip')
+   }
+  }finally{l.reading=false}
+ }
+ async function join(id,seat,err,go){
+  if(current||go.disabled)return;
+  if(!/^[1-9]\d{0,3}$/.test(seat)){err.textContent='Enter the number your teacher assigned, from 1 to 9999.';return}
+  go.disabled=true;err.textContent='Connecting…';
+  const l={id,c:id[0]==='3'?'g3':'h2',i:Number(id[1])-1,seat,code:newPairing(),vote:0,help:false,started:false,done:false,checks:0,began:Date.now()};
+  try{
+   const old=sessionStorage.getItem(tag);
+   if(old&&/^[a-f0-9]{44}$/.test(old))await clearAccount(old).catch(()=>{});
+   const keys=syncKeys('4c697665'+l.code),storage=firebaseStorage(keys);
+   l.who=await storage.identity(true);
+   sessionStorage.setItem(tag,l.code);
+   const owner=await request(l,'owner');
+   if(!owner)throw Error('closed');
+   // The empty guest passport authenticates a temporary seat. No learner history is copied.
+   const iv=crypto.getRandomValues(new Uint8Array(12));
+   const box=await crypto.subtle.encrypt({name:'AES-GCM',iv},(await keys).key,new TextEncoder().encode(JSON.stringify({lesson:id})));
+   await storage({op:'create',rev:0,box:btoa(String.fromCharCode(...iv,...new Uint8Array(box)))});
+   if(!go.isConnected||!$('modal').open)throw Error();
+   await classRequest(l.who,'','PATCH',{['enrolled/'+l.who.uid]:id+':'+owner,['rooms/'+id+'/rows/'+l.who.uid]:row(l)});
+   l.phase=await phase(l);
+   if(!go.isConnected||!$('modal').open)throw Error();
+   current=l;draw(l);l.last=Date.now();l.timer=setInterval(()=>refresh(l),3000)
+  }catch(e){
+   if(l.who)await retire(l);
+   err.textContent=e.message==='closed'?'This invitation is closed. Check the code with your teacher.':'Unable to join. Check your connection or choose private practice.';
+   go.disabled=false
+  }
+ }
+ function open(id=''){
+  const p=ssScreen('Join live lesson','live'+(valid(id)?'/'+id:''),'Computing World / Classroom');
+  if(!valid(id)){
+   const field=add(add(p,'label','Lesson code from your teacher'),'input','','lsCode');field.autocomplete='off';
+   const alert=add(p,'p','');alert.setAttribute('role','alert');
+   button(p,'Find lesson',()=>{
+    const v=field.value.toLowerCase().replace(/[-\s]/g,'');
+    if(valid(v))open(v);else alert.textContent='Use the four groups on the live lesson slide.'
+   },'cta gold lsFind');
+   button(p,'Student Starter Mode',ssPick,'chip');return
+  }
+  const c=id[0]==='3'?'g3':'h2',i=Number(id[1])-1;
+  add(p,'h3',ssNames[c]+' · '+ssUnits[c][i][0]);
+  add(p,'b',formatId(id));
+  add(p,'p','Check the code with your teacher. Live mode creates a temporary Firebase sign-in and shares your seat number, connection activity, prediction, help requests and practice status. Exit writing stays private. Your usual progress settings still apply.');
+  const seat=add(add(p,'label','Assigned seat number'),'input','','lsSeat');
+  seat.inputMode='numeric';seat.maxLength=4;seat.autocomplete='off';
+  const err=add(p,'p','','lsError');err.setAttribute('role','status');
+  const go=button(p,'Join and share live responses',()=>join(id,seat.value.trim(),err,go),'cta gold lsJoin');
+  button(p,'Practise without live sharing',()=>ssLesson(c,i),'choice ssChoice lsPrivate');
+  add(p,'small','Choose Leave live room before closing. An interrupted sign-in can leave a temporary record. Rejoining from this tab retries cleanup.','ssNote')
+ }
+ return {open,attach,gate,checked:(c,i,j)=>{if(current?.c===c&&current.i===i&&current.started)current.checks|=1<<(j-1)},
+ leave:()=>{if(current)retire(current)},active:()=>!!current}
+})();
+
 function openRoute(){
+ if(location.hash==='#live'||location.hash.startsWith('#live/'))return liveStudent.open(location.hash.slice(6));
  const route=location.hash.slice(1);
  if(route==='orchid-relay')return relayMap();
  if(route==='orchid-relay/journey')return voyageMap();

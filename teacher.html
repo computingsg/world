@@ -478,10 +478,82 @@ body.fbOpen main.wrap> :not(#feedbackCentre){display:none!important}
  #feedbackCentre .row{gap:7px}
  #feedbackCentre button{min-width:0}
 }
+body.lpOpen main.wrap> :not(#lp){display:none!important}
+#lp{overflow-wrap:anywhere}
+#lp h1{margin:14px 0;outline:none}
+#lpSetup{max-width:880px}
+#lpSetup label{display:grid;gap:5px;flex:1 1 180px;min-width:0}
+#lpSetup :is(input,select){width:100%;min-width:0;font-size:16px}
+#lpAim{margin-top:18px;font-weight:650;color:#075952}
+#lpSetup li{margin-bottom:9px}
+#lpSetup ol{padding-left:21px}
+.lpColumns{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:18px;align-items:start}
+.lpTools{margin:12px 0}
+#lpPrivate{margin:0;min-width:0}
+#lpCount{margin:10px 0}
+#lpAdvice{background:#e0f4ee;padding:14px;border-radius:14px;margin-bottom:14px}
+#lpSeats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin:10px 0;max-height:320px;overflow:auto}
+#lpSeats span{background:#e7f3f5;border-radius:8px;padding:8px;font-size:14px}
+#lpSeats .lpWarn{background:#fff1ca;color:#663a07}
+#lpNotice{color:#873713;font-weight:bold}
+@media(max-width:820px){.lpColumns{grid-template-columns:minmax(0,1fr)}#lp .end{margin-left:0}}
+</style>
+<style id="lpStyles">
+.lpBoard{font:clamp(17px,1.4vw,22px)/1.38 system-ui,sans-serif;color:#f7fbff;background:linear-gradient(130deg,#0c2745,#103d4c);padding:1.2em;border-radius:20px;overflow-wrap:anywhere}
+.lpBoard *{box-sizing:border-box;margin:0}
+.lpBoard .line{display:flex;gap:.5em;align-items:center;justify-content:space-between;color:#89f3db;font-weight:700;font-size:.8em}
+.lpBoard time{font-size:1.55em;font-variant-numeric:tabular-nums;color:#ffdb87;white-space:nowrap}
+.lpBoard h2{font-size:1.55em;margin:.5em 0;line-height:1.2;color:white}
+.lpBoard p{margin:.5em 0}
+.lpBoard .goal{color:#c0e5ee;font-size:.9em}
+.lpBoard .option,.lpBoard .work{position:relative;isolation:isolate;overflow:hidden;background:#ffffff17;border-radius:.6em;padding:.54em .7em;margin:.38em 0;white-space:pre-wrap}
+.lpBoard .work{background:#caf8e7;color:#123840}
+.lpBoard .option i{position:absolute;inset:0 auto 0 0;background:#128077;z-index:-1}
+.lpBoard .option strong{float:right;padding-left:.4em;color:#ffdf8a}
+.lpBoard .invite{display:flex;align-items:center;gap:1em;flex-wrap:wrap}
+.lpBoard canvas{width:min(42%,36vh);height:auto;max-width:100%;border-radius:10px}
+.lpBoard .invite div{flex:1 1 9em;min-width:0}
+.lpBoard b{color:#ffdf8a}
+.lpBoard kbd{font:bold 1.12em monospace;letter-spacing:.04em;display:block}
+.lpBoard .trace{animation:arrive .3s ease-out}
+@keyframes arrive{from{opacity:.12;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.lpBoard .trace{animation:none}}
+@media(max-width:500px){.lpBoard canvas{width:185px;margin:auto}.lpBoard{padding:.9em}}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
 <main class="wrap">
+<section id="lp" hidden>
+<div class="row"><div class="kicker" id="lpMode"></div><button class="end" id="lpClose">Back to dashboard</button></div>
+<h1 id="lpTitle" tabindex="-1">Classroom Launchpad</h1>
+<div id="lpSetup" class="panel">
+<h2>Prepare a 15-minute lesson</h2>
+<div class="row"><label>Pathway<select id="lpCourse"><option value="g3">Sec 3 G3 · Python</option><option value="h2">JC1 H2 · Recursion</option></select></label>
+<label>Lesson<select id="lpUnit"></select></label><label>Students expected<input id="lpSize" type="number" min="1" max="9999" value="20"></label></div>
+<p id="lpAim"></p>
+<ol><li>Open the projector on a second screen. Keep this dashboard private.</li><li>Invite students to scan the QR code or type the lesson code. Assign each a different seat number.</li><li>Start the prediction, discuss the vote, then practise and explain. You control every transition.</li></ol>
+<p class="muted" id="lpPolicy"></p>
+<button id="lpCreate" class="primary">Prepare live room</button>
+</div>
+<div id="lpRunning" hidden>
+<div class="row lpTools"><button id="lpProject" class="primary">Open projector ↗</button><button id="lpCopy">Copy invitation</button><button id="lpRefresh">Check now</button><span class="end" id="lpSync"></span></div>
+<div class="lpColumns">
+<div>
+<section id="lpSlide" class="lpBoard"></section>
+<div class="row lpTools"><button class="primary" id="lpNext"></button><button id="lpPause">Pause timer</button><button id="lpMore">+1 min</button><button id="lpShow">Show votes</button><button id="lpStep">Next worked step</button></div>
+<details class="panel"><summary>Joining late or practising privately?</summary><p id="lpJoinText"></p><a id="lpUrl" target="_blank" rel="noopener"></a><p>Students can choose private practice on the invitation page. They will not appear here.</p></details>
+</div>
+<div class="panel" id="lpPrivate">
+<div class="kicker">Private · Teacher only</div>
+<h2 id="lpCount"></h2><p id="lpStats"></p>
+<div id="lpAdvice"></div>
+<details open><summary>Seat check</summary><div id="lpSeats"></div></details>
+<small>Seat numbers are self-reported. A missing signal may mean private practice, a closed tab or weak connectivity. Ask before intervening.</small>
+</div>
+</div>
+</div>
+<p role="status" id="lpNotice"></p>
+</section>
 <section id="feedbackCentre" hidden>
 <div class="row"><div class="kicker">Computing World · Teacher tools</div><button class="end" id="fbBack">← Back to teachers</button></div>
 <h1 id="fbTitle" tabindex="-1">Teacher Feedback Centre</h1>
@@ -621,7 +693,7 @@ body.fbOpen main.wrap> :not(#feedbackCentre){display:none!important}
 <section class="panel"><h2>Start a class</h2><p>Get a private teacher key and a separate class code. Assign each student a seat number. Keep your seating list offline.</p><button id="newClass" class="primary">Create a class</button></section>
 <section class="panel"><h2>Return to your class</h2><label>Private teacher key<input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Enter your saved teacher key"></label><button id="openClass" class="primary">Open dashboard</button></section>
 </div>
-<div class="row kitLinks"><button id="entrySim">Classroom Simulation Lab</button><button id="entryExam">Independent Assessment Engine</button><button id="entryFeedback">Teacher Feedback Centre</button></div>
+<div class="row kitLinks"><button id="entryLaunch">Classroom Launchpad</button><button id="entrySim">Classroom Simulation Lab</button><button id="entryExam">Independent Assessment Engine</button><button id="entryFeedback">Teacher Feedback Centre</button></div>
 <p class="muted">One key per class. Anyone with the teacher key can see and close that class. The key stays in this tab until you sign out or reload. Only students who choose to share appear.</p>
 </div>
 <section id="access" class="panel" hidden>
@@ -635,7 +707,8 @@ body.fbOpen main.wrap> :not(#feedbackCentre){display:none!important}
 <details id="instructions"><summary>How students join</summary><p>Open <a href="./#sync">World → Cloud sync</a>. Start or connect an 11-group Firebase passport. Under <b>Share with my teacher</b>, choose <b>Join a class</b>. Enter the class code and assigned seat number, then confirm. Find work in <a href="./#assignments" target="_blank" rel="noopener">My assignments</a>. Keep personal pairing codes private.</p><p>One class per passport at a time. A learner can stop sharing from Cloud sync. Each seat is self-reported. Check duplicate numbers with the class.</p></details>
 <div class="row stSwitch">
 <div id="stModes" role="group" aria-label="Teacher view"><button id="stSimple">Starter mode</button><button id="stFull">Full dashboard</button></div>
-<button id="deskFeedback" class="end">Feedback Centre</button>
+<button id="deskLaunch" class="end primary">Classroom Launchpad</button>
+<button id="deskFeedback">Feedback Centre</button>
 <button id="stTrial" aria-pressed="false">Classroom trial</button>
 </div>
 <p id="stSave" class="notice" role="status"></p>
@@ -4406,9 +4479,10 @@ function showDesk(s){
  $('exit').textContent=s.demo?'Exit sample':'Sign out';
  $('roomKey').textContent=s.demo?'':format(s.room);
  $('time').textContent=s.demo?'Sample data':'Loading…';$('copyRoom').textContent='Copy code';
- starterState(s);render()
+ starterState(s);render();if(location.hash==="#launch")launchpad.open()
 }
 function exitDesk(){
+ launchpad.reset();
  feedbackCentre.reset();clearTeachingTools();
  clearStarter();$('stEntry').value='';
  intelMode='teach';intelSkill='';intelLimit=4;$('intelInfo').open=false;
@@ -4491,7 +4565,7 @@ $('closeClass').onclick=async()=>{
  let removed=false;
  try{
   s.auth=null;const who=await teacherAuth(s);
-  await teacherRoom(s,'DELETE');removed=true;peClear(s);
+  await launchpad.cleanup(s);await teacherRoom(s,'DELETE');removed=true;peClear(s);
   try{localStorage.removeItem(s.stSlot);localStorage.removeItem(feedbackCentre.slot(s))}catch{}
   await firebaseAccount('delete',{idToken:who.idToken});
   exitDesk();$('msg').textContent='Class closed. The shared summaries and teacher sign-in were deleted.'
@@ -5314,4 +5388,367 @@ const feedbackCentre=(()=>{
  return {reset,slot}
 })();
 
+const ssUnits={
+ g3:[
+  ['Sequence','steps','Use the result of one instruction in the next.','A kiosk must read a price, double it and display the total. Which step comes first?',['Read the price','Double the price','Display the total'],0,'The calculation needs the price. The screen needs the result.','A machine must read a weight, add 2 and show the new weight. Put the steps in order. Why does the order matter?','Read → add 2 → show. The addition needs the input, and the screen needs the new value.'],
+  ['Variable updates','python','Track one stored value as it changes.','Start at 8. Subtract 3, then double. Which number is doubled?',['8','5','10'],1,'The subtraction changes the current value to 5. Double that to get 10.','Start at 6. Multiply by 3, then subtract 4. What changes if you reverse the updates?','6 × 3 − 4 gives 14. Doing the subtraction first gives (6 − 4) × 3 = 6.'],
+  ['Decisions','decisions','Distinguish a boundary that counts from one that does not.','A pass starts at 10. Which condition accepts exactly the passing scores?',['score > 10','score == 10','score >= 10'],2,'The equals sign includes 10. The greater-than sign includes higher scores.','Delivery is free from $25. What happens at $24, $25 and $26? What changes if the test uses > instead of >=?','Only $24 pays with >= 25. With > 25, exactly $25 also pays.'],
+  ['Loops','loops','Trace the values a loop actually visits.','Which value comes last in range(2, 6)?',['5','6','4'],0,'The stop value is excluded. The loop visits 2, 3, 4 and 5.','How would you change range(2, 6) to include 6? Explain why.','Use range(2, 7). The stop value 7 is excluded, so the last value is 6.'],
+  ['Count matching inputs','loops','Change a counter only when an input matches.','When should a counter for an entire loop start at zero?',['After each match','Once before the loop','At every iteration'],1,'Initialising inside the loop throws away the previous count.','Count the even numbers in 5, 8, 2, 7. Give the running count after each input and explain when it changes.','0, 1, 2, 2. Start at zero. Add one when the remainder on division by 2 is zero.'],
+  ['Sum selected values','decisions','Choose the values to include in a running total.','To sum matching values, what should you add when x matches?',['1','The current total','x'],2,'Adding one counts matches. Adding x accumulates their value.','Write Python to sum only the odd numbers in [3, 4, 5]. What happens if every value is even?','total = 0\nfor x in [3, 4, 5]:\n    if x % 2 == 1:\n        total += x\nprint(total)\nThe sum is 8. With only even values it stays zero.']
+ ],
+ h2:[
+  ['Base case','recursion','Find the stopping case and explain why a smaller call reaches it.','A countdown from a non-negative integer stops at zero. What should count(0) do?',['Call count(1)','Return without calling itself','Call count(-1)'],1,'A base case returns directly. Other calls must move towards it.','Give the base condition and smaller argument for a countdown from a non-negative integer. Why will it finish?','When n == 0, return directly. Otherwise call count(n - 1). Each positive integer moves one closer to zero.'],
+  ['Call order','recursion','Follow arguments down to the base case.','count(n) calls count(n - 1) until n == 0. How many calls does count(3) make including itself?',['3','2','4'],2,'The arguments are 3, 2, 1 and 0. The base case is a call too.','Sketch the waiting calls for count(2) just before count(0) returns.','count(2) waits for count(1), which waits for count(0). The base case has no smaller call.'],
+  ['Return order','recursion','Unwind one waiting call at a time.','A function returns zero at n = 0 and adds 2 to the smaller result otherwise. What does f(3) return?',['6','8','3'],0,'There are three additions. The base case contributes zero.','Write the return values for f(3) in the order calls finish. Explain why there are only three additions.','0 → 2 → 4 → 6. The base returns 0 directly. Each of three waiting calls adds 2.'],
+  ['Repair a countdown','recursion','Check that every call makes progress.','A positive n is passed unchanged to the next recursive call. What happens?',['It eventually reaches zero','It keeps calling itself until the recursion limit','It returns n immediately'],1,'An unchanged positive argument cannot reach zero.','Repair count(n) for non-negative integers. State the number of calls including the first for 4 and 0.','def count(n):\n    if n == 0: return 0\n    return 1 + count(n - 1)\nFive calls for 4 and one for 0.'],
+  ['Translate to a loop','recursion','Replace a waiting chain of additions with an accumulator.','Which variable plays the role of the partial result in a loop?',['The stop value','The input list','The accumulator'],2,'The accumulator keeps the total from one iteration to the next.','Replace a recursive function that adds 2 for each step above zero with a loop. Show how it handles zero.','def count(n):\n    total = 0\n    for i in range(n):\n        total += 2\n    return total\nAt n = 0 the loop runs zero times.'],
+  ['Independent transfer','recursion','Define a new problem using a smaller instance.','Which expression gives the sum of 1 to n if s(n - 1) is already known?',['n + s(n - 1)','1 + s(n - 1)','n + s(n)'],0,'The smaller sum is missing just the last value, n.','Write a recursive Python function for the sum of the first n positive integers. Test 0 and 4.','def s(n):\n    if n == 0: return 0\n    return n + s(n - 1)\nThe results are 0 and 10.']
+ ]
+};
+// Fixed QR version 4-L, byte mode, mask 0. A single data block holds the invitation.
+function liveMatrix(url){
+ const data=[...new TextEncoder().encode(url)],bits=[];
+ if(data.length>78)throw Error('Invitation too long');
+ const put=(n,len)=>{for(let i=len-1;i>=0;i--)bits.push((n>>i)&1)};
+ put(4,4);put(data.length,8);data.forEach(b=>put(b,8));put(0,4);
+ for(let i=0;bits.length<640;i++)put(i%2?17:236,8);
+ const mul=(a,b)=>{
+  let p=0;
+  while(b){if(b&1)p^=a;b>>=1;a=(a<<1)^((a&128)?285:0)}
+  return p
+ };
+ let gen=[1],root=1;
+ for(let i=0;i<20;i++){
+  gen.push(0);
+  for(let j=i+1;j>0;j--)gen[j]^=mul(gen[j-1],root);
+  root=mul(root,2)
+ }
+ const check=Array(20).fill(0);
+ for(let i=0;i<640;i+=8){
+  const b=check.shift()^bits.slice(i,i+8).reduce((n,v)=>2*n+v,0);check.push(0);
+  for(let j=0;j<20;j++)check[j]^=mul(gen[j+1],b)
+ }
+ check.forEach(b=>put(b,8));
+ const grid=Array.from({length:33},()=>Array(33).fill(null));
+ const square=(x,y,r)=>{
+  for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
+   const d=Math.max(Math.abs(i),Math.abs(j));
+   if(grid[y+i]?.[x+j]===null)grid[y+i][x+j]=r===4?d!==2&&d!==4:d!==1
+  }
+ };
+ square(3,3,4);square(29,3,4);square(3,29,4);square(26,26,2);
+ for(let i=8;i<25;i++)grid[6][i]=grid[i][6]=i%2===0;
+ for(let i=0;i<15;i++){
+  const bit=!!(0x77c4&(1<<i));
+  grid[i<6?i:i<8?i+1:i+18][8]=grid[8][i<8?32-i:i===8?7:14-i]=bit
+ }
+ grid[25][8]=true;
+ let up=true,k=0;
+ for(let x=32;x>0;x-=2){
+  if(x===6)x--;
+  for(let n=0;n<33;n++)for(const col of [x,x-1]){
+   const y=up?32-n:n;
+   if(grid[y][col]===null)grid[y][col]=!!bits[k++]!==((col+y)%2===0)
+  }
+  up=!up
+ }
+ return grid
+}
+function liveQR(parent,url){
+ const canvas=parent.ownerDocument.createElement('canvas');
+ canvas.width=canvas.height=410;canvas.setAttribute('aria-label','Scan to open the student lesson');canvas.setAttribute('role','img');
+ const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,410,410);ctx.fillStyle='#092439';
+ liveMatrix(url).forEach((r,y)=>r.forEach((v,x)=>{if(v)ctx.fillRect(40+x*10,40+y*10,10,10)}));
+ parent.append(canvas)
+}
+// A separate temporary classroom uses the existing owner / seat access model.
+// Never pass this room to roster, mission, trial or retention processing.
+const launchpad=(()=>{
+const examples={
+ g3:[
+ ['A ticket costs $4.','Read price → 4','Double → 8','Display → $8'],
+ ['Start with 8.','Subtract 3 → 5','Double the current value → 10'],
+ ['Test score >= 10.','9 → False','10 → True','11 → True'],
+ ['Trace range(2, 6).','Visit 2, 3, 4, 5.','6 is the stop. Do not visit it.'],
+ ['Count the positive values in [2, −4, 7].','Start once at 0.','2 → 1,  −4 → 1,  7 → 2'],
+ ['Add the positive values in [2, −4, 7].','2 → total 2','−4 → total 2','7 → total 9, not a count of 2']
+ ],
+ h2:[
+ ['count(2) calls count(1).','count(1) calls count(0).','count(0) returns without calling itself.'],
+ ['count(3) → count(2)','→ count(1) → count(0)','Four calls, including the base case.'],
+ ['f(0) returns 0.','f(1) returns 2 + 0 = 2.','f(2) returns 2 + 2 = 4.','f(3) returns 2 + 4 = 6.'],
+ ['f(2) → f(2) → f(2) …','Change the argument to n − 1.','f(2) → f(1) → f(0). Return at zero.'],
+ ['Replace three additions of 2.','total = 0','for _ in range(3):\n    total += 2','total moves through 0 → 2 → 4 → 6.'],
+ ['Sum 1 to 3. Let s(0) = 0.','s(3) = 3 + s(2)','= 3 + 2 + s(1)','= 3 + 2 + 1 + 0 = 6']
+ ]};
+const phaseName=['Join','Predict','Discuss','Practise','Explain','Review'];
+const actions=['Start prediction','Close vote & reveal','Start practice','Ask exit question','Reveal example','Finish lesson'];
+const letters='ABC';
+let live=null,project=null,busy=false,reading=false;
+const note=v=>$('lpNotice').textContent=v;
+const set=(id,txt)=>$(id).textContent=txt;
+const show=(id,on)=>$(id).hidden=!on;
+const stamp=()=>Math.floor(Date.now()/60000);
+function setup(){
+ const c=$('lpCourse').value;
+ $('lpUnit').replaceChildren();
+ ssUnits[c].forEach((u,i)=>mapChoice($('lpUnit'),i,(i+1)+' · '+u[0]));
+ $('lpUnit').value=session.st.units[c];
+ $('lpSize').value=session.st.trials[c]?.sizes[0]||20;aim()
+}
+function aim(){set('lpAim',ssUnits[$('lpCourse').value][+$('lpUnit').value][2])}
+function open(){
+ if(!session||busy||session.closing||session.editing)return;
+ show('lp',true);document.body.classList.add('lpOpen');
+ $('lpCourse').value=session.st.course;setup();note('');
+ set('lpMode',session.demo?'Sample class · Fictional responses':'Teacher tools · Private controls');
+ set('lpPolicy',session.demo?'Rehearse with fictional seats. The QR opens private practice only. Open a real class to receive live votes.':'Live sharing is optional. Use End lesson to remove the temporary room. An interrupted room can be cleared from this browser before starting again.');
+ set('lpCreate',session.demo?'Rehearse lesson':'Prepare live room');
+ $('lpTitle').focus();window.scrollTo(0,0)
+}
+function reset(){
+ live=null;busy=reading=false;
+ if(project&&!project.closed)project.close();project=null;
+ document.body.classList.remove('lpOpen');show('lp',false);show('lpSetup',true);show('lpRunning',false);
+ for(const id of ['lpSlide','lpSeats','lpCount','lpStats','lpJoinText','lpUrl','lpAdvice','lpNotice','lpSync'])$(id).replaceChildren();
+ $('lpUrl').removeAttribute('href');set('lpTitle','Classroom Launchpad');set('lpClose','Back to dashboard');
+ lock(false)
+}
+function lock(on){
+ busy=on;
+ for(const id of ['lpNext','lpCreate','lpClose','lpRefresh','lpCourse','lpSize','lpUnit'])$(id).disabled=on
+}
+function token(l,phase){return '4c56'+phase+l.id.slice(-11)+':'+l.minute}
+function key(s){return s.stSlot+'-launch'}
+async function roomId(s,seed){
+ const bytes=new TextEncoder().encode('live-1:'+ (await s.keys).alias+':'+seed);
+ return seed.slice(0,2)+syncHex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).slice(0,14)
+}
+async function erase(s,seed){
+ if(!seed||!(/^[32][1-6][a-f0-9]{24}$/.test(seed)))return;
+ const room=await roomId(s,seed);
+ if(room===s.room)throw Error();
+ const target={room,keys:s.keys,auth:s.auth};
+ const who=await teacherAuth(target);
+ const res=await cloudFetch(worldDB+'/rooms/'+room+'/owner.json?auth='+encodeURIComponent(who.idToken));
+ if(!res.ok)throw Error();
+ const owner=await res.json();
+ if(owner===who.uid)await teacherRoom(target,'DELETE');
+ else if(owner)throw Error();
+ if(localStorage.getItem(key(s))===seed)localStorage.removeItem(key(s))
+}
+async function cleanup(s){
+ if(!s||s.demo)return;
+ const seed=localStorage.getItem(key(s));if(seed)await erase(s,seed)
+}
+async function start(){
+ if(busy||live||!session)return;
+ const n=Number($('lpSize').value),c=$('lpCourse').value,i=Number($('lpUnit').value),s=session;
+ if(!Number.isInteger(n)||n<1||n>9999)return note('Enter a whole number from 1 to 9,999.');
+ lock(true);note('Preparing…');
+ try{
+  const l={c,i,n,unit:ssUnits[c][i],example:examples[c][i],demo:!!s.demo,phase:0,minute:stamp(),step:0,show:false,records:{},left:0};
+  if(!s.demo){
+   if(localStorage.getItem(key(s))){
+    if(!confirm('End the previous live room for this class on this browser and clear its responses?')){note('The earlier lesson is unchanged.');return}
+    await cleanup(s)
+   }
+   const seed=c[1]+(i+1)+syncHex(crypto.getRandomValues(new Uint8Array(12)));
+   l.seed=seed;l.id=await roomId(s,seed);
+   if(l.id===s.room||s!==session)throw Error();
+   l.target={room:l.id,keys:s.keys,auth:s.auth};
+   const auth=await teacherAuth(l.target);
+   localStorage.setItem(key(s),seed);
+   await teacherRoom(l.target,'PUT',{owner:auth.uid});
+   await teacherRoom(l.target,'PATCH',{'tasks/all/m0':token(l,0)})
+  }
+  if(s!==session)return;
+  l.url=new URL('./#'+(l.demo?'student/'+c+'/'+(i+1):'live/'+l.id),location.href).href;
+  live=l;show('lpSetup',false);show('lpRunning',true);set('lpClose','End lesson');
+  set('lpCopy','Copy invitation');set('lpJoinText',l.demo?'Sample · Private practice only':'Go to computing.sg/world/#live and enter '+format(l.id));
+  $('lpUrl').href=l.url;set('lpUrl',l.url);note('');draw();poll()
+ }catch{note('Could not prepare the room. Check your connection and allow local storage, then try again.')}
+ finally{lock(false)}
+}
+function sample(l){
+ const data={};
+ for(let seat=1;seat<=Math.min(l.n,200);seat++){
+  if(seat%13===0)continue;
+  const vote=l.phase&&seat%7?1+(l.unit[5]+(seat%3?0:1))%3:0;
+  data[seat]={seat,score:'1'+vote+Number(!(seat%6))+Number(l.phase>=3)+Number(l.phase>=3&&seat%4!==0),updated:Date.now()-(seat%11?0:60000)}
+ }
+ return data
+}
+function report(records,n,correct,now){
+ const unique=new Map(),dupes=new Set(),counts=[0,0,0];
+ for(const r of Object.values(records)){
+  if(!/^[1-9]\d{0,3}$/.test(r.seat)||!/^1[0-3][01]{3}/.test(r.score))continue;
+  if(unique.has(+r.seat))dupes.add(+r.seat);
+  unique.set(+r.seat,r)
+ }
+ let ready=0,stale=0,done=0,help=[],miss=[],started=0;
+ const seats=[];
+ for(const [seat,row] of [...unique].sort(([a],[b])=>a-b)){
+  if(dupes.has(seat)){seats.push([seat,'Duplicate',true]);continue}
+  const [,vote,ask,work,finish]=[...row.score].map(Number);
+  const lost=now-row.updated>35000;
+  if(lost)stale++;else ready++;
+  if(vote){counts[vote-1]++;if(vote-1!==correct)miss.push(seat)}
+  if(ask)help.push(seat);
+  done+=finish;started+=work;
+  seats.push([seat,[lost?'No recent signal':'',ask?'Help':'',finish?'Finished':work?'Practising':vote?'Voted '+letters[vote-1]:'Ready'].filter(Boolean).join(' · '),lost||ask])
+ }
+ return {ready,done,started,stale,help,miss,counts,seats,dupes:dupes.size,absent:Math.max(0,n-unique.size),votes:counts.reduce((a,b)=>a+b,0)}
+}
+function remaining(l){return Math.max(0,Math.ceil(l.until?(l.until-Date.now())/1000:l.left))}
+function tick(){
+ if(!live)return;
+ const r=remaining(live),text=live.phase===0?'':(r?String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0')+(live.until?'':' · Paused'):'Time up');
+ for(const clock of [$('lpSlide').querySelector('time'),project&&!project.closed&&project.document.querySelector('time')])if(clock)clock.textContent=text
+}
+function board(root,l,r){
+ const [title,,goal,prompt,options,answer,why,exit,model]=l.unit;
+ const make=(tag,txt,cls='',parent=root)=>{const e=root.ownerDocument.createElement(tag);e.className=cls;e.textContent=txt;parent.append(e);return e};
+ root.replaceChildren();
+ const line=make('div','','line');
+ make('span',(l.demo?'SAMPLE · ':'')+l.c.toUpperCase()+' / '+(l.i+1)+' · '+phaseName[l.phase],'',line);make('time','','',line);
+ make('h2',title);make('p',goal,'goal');
+ if(!l.phase){
+  const box=make('div','','invite');liveQR(box,l.url);
+  const info=make('div','','',box);
+  make('b',l.demo?'Sample · Private practice':'Scan to join','',info);
+  if(!l.demo){make('p','or visit computing.sg/world/#live','',info);make('kbd',format(l.id),'',info)}
+  make('p','Use your assigned number or choose private practice.','',info);
+  make('p',r.ready+' of '+l.n+' ready')
+ }else if(l.phase<=2){
+  make('p',prompt);
+  const visible=l.show&&r.votes>=3;
+  options.forEach((v,i)=>{
+   const item=make('div',letters[i]+'   '+v+(l.phase===2&&i===answer?'  ✓':''),'option');
+   if(visible){
+    make('i','','',item).style.width=(r.counts[i]*100/r.votes)+'%';
+    make('strong',String(r.counts[i]),'',item)
+   }
+  });
+  make('p',r.votes+' responses'+(l.show&&!visible?' · Chart available from 3 responses':''),'goal');
+  if(l.phase===2){
+   make('div',why,'work');
+   if(l.step)make('p',l.example.slice(0,l.step).join('   →   '),'option trace')
+  }
+ }else if(l.phase===3){
+  make('h2','Work in pairs');make('p','Open guided practice. Swap driver and navigator after each check. Try again independently after a hint.');
+  make('div',r.done+' finished · '+r.started+' started','work')
+ }else{
+  make('p',exit);
+  if(l.phase===5)make('div',model,'work');
+  else make('div','Work independently. Write your answer before comparing.','option')
+ }
+ if(l.offline)make('p','Connection interrupted · Last readings shown.')
+}
+function draw(){
+ const l=live;if(!l)return;
+ if(l.demo)l.records=sample(l);
+ const r=report(l.records,l.n,l.unit[5],Date.now());
+ set('lpTitle',l.phase?'Live Teaching Mode':'Classroom Launchpad');
+ set('lpCount',r.ready+' / '+l.n+' ready');
+ set('lpStats',r.absent+' unconfirmed · '+r.stale+' quiet for 35s · '+r.dupes+' duplicate seats excluded. '+r.started+' started · '+r.done+' finished.');
+ const advice=$('lpAdvice');advice.replaceChildren();
+ if(r.dupes)el(advice,'p','Resolve duplicate numbers before interpreting the votes.');
+ if(r.seats.length>l.n)el(advice,'p','More seats than expected. Check the invitations.');
+ if(r.help.length)el(advice,'p','Help requested · '+r.help.join(', '));
+ if(l.phase){
+  el(advice,'b',r.votes+' votes · '+r.counts.map((v,i)=>letters[i]+' '+v).join(' / '));
+  const wrong=r.counts.map((value,i)=>i===l.unit[5]?0:value);
+  const common=wrong.indexOf(Math.max(...wrong));
+  el(advice,'p',r.votes<3||r.votes<l.n/2?'Wait for more responses or check verbally.':r.miss.length*2>=r.votes?'Pause and reteach. '+l.unit[6]:r.miss.length?'Check understanding with the seats below before proceeding.':'Proceed if the class can explain why.');
+  if(r.miss.length)el(advice,'p','Most frequent incorrect choice · '+letters[common]+' — '+l.unit[4][common]+'. Check seats '+r.miss.join(', ')+'.');
+  if(l.phase>=3)el(advice,'p','Ask a pair to trace the next step. '+l.unit[6])
+ }else el(advice,'p','Check numbers and connections. Start when the class is ready.');
+ const seats=$('lpSeats');seats.replaceChildren();
+ for(const [id,label,warn] of r.seats)el(seats,'span','Seat '+id+' · '+label,warn?'lpWarn':'');
+ set('lpNext',actions[l.phase]);set('lpPause',l.until?'Pause timer':'Resume timer');set('lpShow',l.show?'Hide votes':'Show votes');
+ show('lpPause',!!l.phase);show('lpMore',!!l.phase);show('lpShow',l.phase===1||l.phase===2);
+ show('lpStep',l.phase===2&&l.step<l.example.length);
+ const sig=JSON.stringify([l.phase,l.step,l.show,l.offline,r.ready,r.counts,r.started,r.done]);
+ if(sig!==l.last){
+  board($('lpSlide'),l,r);if(project&&!project.closed)board(project.document.body,l,r);
+  l.last=sig
+ }
+ tick()
+}
+async function poll(){
+ const l=live;if(!l||busy||reading)return;
+ reading=true;
+ try{
+  if(!l.demo){
+   const data=await teacherRoom(l.target);
+   if(l!==live||busy)return;
+   if(!data||data.tasks?.all?.m0!==token(l,l.phase))throw Error();
+   l.records=data.rows||{}
+  }
+  l.offline=false;set('lpSync',l.demo?'Fictional responses':'Checked '+new Date().toLocaleTimeString())
+ }catch{if(l===live){l.offline=true;set('lpSync','Refresh failed · Retrying')}}
+ finally{if(l===live){reading=false;draw()}}
+}
+async function next(){
+ const l=live;if(!l||busy)return;
+ if(l.phase===5)return end();
+ lock(true);note('');
+ const phase=l.phase+1;
+ try{
+  if(!l.demo)await teacherRoom(l.target,'PATCH',{'tasks/all/m0':token(l,phase)});
+  if(l!==live)return;
+  l.phase=phase;
+  if(phase===1||phase===3||phase===4){l.left=phase===3?540:180;l.until=Date.now()+l.left*1000}
+  else{l.left=remaining(l);l.until=0}
+  draw()
+ }catch{note('Could not confirm the change. Check your connection and retry.')}
+ finally{lock(false);poll()}
+}
+async function end(){
+ if(busy)return;
+ if(!live||live.demo){reset();return}
+ if(!confirm('End this lesson and delete its temporary seat responses? Normal class progress is unchanged.'))return;
+ lock(true);
+ try{await erase(session,live.seed);reset()}
+ catch{note('Could not confirm deletion. Check your connection and choose End lesson again.')}
+ finally{lock(false)}
+}
+$('lpProject').onclick=()=>{
+ if(!live)return;
+ if(project&&!project.closed){project.focus();return}
+ project=window.open('about:blank','_blank','popup,width=1180,height=800');
+ if(!project)return note('Allow pop-ups for Computing World to open the projector.');
+ project.opener=null;
+ const doc=project.document;
+ doc.title='Computing World · Projector';doc.documentElement.lang='en';
+ const style=doc.createElement('style');style.textContent=$('lpStyles').textContent+' html{background:#0c2745}body.lpBoard{margin:0;min-height:100vh;border-radius:0;font-size:clamp(20px,min(2.7vw,4.2vh),52px);padding:1em 5vw}';
+ doc.head.append(style);doc.body.className='lpBoard';
+ live.last='';draw();note('Project only the new window. Keep this one private.')
+};
+$('deskLaunch').onclick=open;$('lpCourse').onchange=setup;$('lpUnit').onchange=aim;
+$('lpCreate').onclick=start;$('lpClose').onclick=end;$('lpRefresh').onclick=poll;$('lpNext').onclick=next;
+$('lpCopy').onclick=()=>copy($('lpCopy'),live.url);
+$('lpShow').onclick=()=>{live.show=!live.show;draw()};
+$('lpStep').onclick=()=>{live.step++;draw()};
+$('lpMore').onclick=()=>{if(live.until)live.until+=60000;else live.left+=60;draw()};
+$('lpPause').onclick=()=>{
+ if(live.until){live.left=remaining(live);live.until=0}
+ else{if(!live.left)live.left=60;live.until=Date.now()+live.left*1000}
+ draw()
+};
+setInterval(tick,500);setInterval(poll,4000);
+window.addEventListener('beforeunload',e=>{if(live&&!live.demo){e.preventDefault();e.returnValue=''}});
+return {reset,cleanup,report,open}
+})();
+
+$('entryLaunch').onclick=()=>{location.hash='launch';$('demo').click()};
+if(location.hash==='#launch'){
+ $('demo').textContent='Rehearse Classroom Launchpad →';
+ $('entryLaunch').hidden=true;
+ const heading=$('entry').querySelector('h1');
+ heading.textContent='Classroom Launchpad';
+ heading.nextElementSibling.textContent='Rehearse with sample seats, or create or open a class below to teach live. Only show the separate projector window to students.'
+}
 </script></body></html>

@@ -20,6 +20,19 @@ The dashboard checks for updates every 30 seconds while visible. Click a realm t
 
 **Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
 
+### Classroom Launchpad and Live Teaching Mode
+
+Open [Classroom Launchpad](https://computing.sg/world/teacher.html#launch). Rehearse with fictional seats or create or open a class. From an existing dashboard choose **Classroom Launchpad**. Use one teacher tab per lesson.
+
+1. Select Sec 3 G3 Python or JC1 H2 recursion, one of six lessons and the expected number of students. The default comes from the trial or starts at 20. For H2, check prior knowledge of functions, lists and loops.
+2. Prepare the room. Use **Open projector** on an extended display. Share only that new window. Keep the teacher dashboard private. The invitation QR is generated locally. In a sample it opens private practice. In a real class, students scan, use the invitation link or visit [Join live lesson](https://computing.sg/world/#live) and type the four groups. The invitation is for this lesson only. Keep it in the classroom.
+3. Assign different seat numbers. Learners can opt in or practise without sending live responses. Confirm missing seats verbally. A quiet seat has no update for over 35 seconds. Duplicate numbers are excluded until one learner leaves and rejoins with the correct seat. These are participation signals, never attendance or grades.
+4. **Predict** for 3 minutes. Each pupil locks one vote. Privately check the most frequent wrong option and help requests. **Show votes** shares aggregate counts only with at least three responses. **Close vote & reveal** shows the answer. Use **Next worked step** to trace the example. Pause, extend or resume the clock. Only the teacher advances the slide.
+5. **Practise** for 9 minutes. Ask pairs to swap roles. The teacher sees starters and students who reached the ticket after all three checks. **Explain** for 3 minutes. Ask for independent reasoning before revealing the example. Written responses remain private. Usual Starter Mode saving and any existing class progress settings still apply.
+6. Students should choose **Leave live room** or finish the lesson. Select **End lesson** to delete the temporary room. Keep student pages open for cleanup. If the teacher tab closed early, reopen the class on the same browser and prepare another room to clear the previous one.
+
+The existing Firebase owner, row and assignment rules also serve separate temporary lesson rooms. A fresh generated sign-in holds an empty encrypted lesson marker, never a copy of the student's passport. The first five digits in its fixed-width score represent readiness, choice, help, starting and finishing. A dedicated task carries the lesson phase. These rooms have no role in long-term reports. The teacher checks about every four seconds and students check the phase about every three seconds. Slow connections and background tabs may delay updates. The tab retains a temporary cleanup credential in session storage. Interrupted cleanup can leave generated records. A later live join in that tab retries cleanup. Use private practice if network, storage or sign-in limits prevent joining.
+
 ### Student Starter Mode
 
 Open [Student Starter Mode](https://computing.sg/world/#student) from Start here, Classroom or the world map. A teacher can use **Copy guided lesson link** for any of the six lessons in the selected pathway. Links contain only a pathway and lesson number.
