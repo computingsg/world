@@ -865,6 +865,7 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .roomShareBox{margin:14px 0;padding:12px 14px;border:1px solid #b3d9d2;background:#e9f8f4;border-radius:14px}
 .roomShareBox h3{margin:0}.roomForm label{display:block;font-weight:bold;margin-bottom:10px}.roomShareBox .syncCode{display:block;border:1px solid #8fa5ab;border-radius:9px;margin:3px 0}
 .sharingStatus{font-weight:bold;color:#075653}.roomForm .roomShare{white-space:normal;font-size:14px;padding:12px}
+#modal :is(.myTasks,.revisionPlan) button:is(:hover,:active){transform:none;filter:brightness(1.08)}
 .myTasks{padding-bottom:12px}.myTasks p{font-size:15px;line-height:1.45}.taskItem{display:grid;width:100%;text-align:left;gap:4px;background:#102f48;color:white;border:0;border-radius:15px;border-left:7px solid var(--realm);padding:15px;margin:10px 0;white-space:normal}
 .taskItem b{font-size:19px}.taskItem span,.taskItem small{font-size:14px;color:#ceebfc}.taskItem span{color:var(--realm);font-weight:bold}
 .taskItem:hover{background:#184965}.taskState{display:block;margin:12px 0}.myTaskLink{white-space:normal}.taskSettings{margin:6px 4px 6px 0}
@@ -3491,6 +3492,11 @@ function myTasks(){
 }
 function renderTasks(box){
  const s=syncSession,order=taskList(),active=document.activeElement?.dataset?.mission;
+ // Background sync must not steal focus, close details or interrupt a tap.
+ const view=JSON.stringify([s?.room?.code,s?.room?.row?.seat,s?.work,s?.workError,myFollowups(),myRecall(),
+  order.map(i=>[i,taskDone(i),journeyCount(i)]),journey,rescueLevel,[...again],signalBook,studentRevision(),recallToday(),!!s?.events?.size]);
+ if(s?.room?.row&&box.taskView===view)return;
+ box.taskView=view;
  box.replaceChildren();
  revisionLink(box,'askPrompt');
  if(!s||!s.room?.row){

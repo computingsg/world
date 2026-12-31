@@ -428,6 +428,11 @@ async function testAssignments(t,p){
   return await deny('p4_20818',v)&&await deny('p1_20818','0000000000000000:00000000')
  }));
  await advance(1);
+ assert(await p.evaluate(()=>{
+  const b=document.querySelector('.recallCard[data-code=fs54] .startRecall');
+  updateTaskLinks();
+  return b?.isConnected
+ }));
  await p.click(checkCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
  await p.click('.xMain .lumiHint');await dial(0);
  await p.waitForSelector('.backFollow');await ready();await p.click('.backFollow');await update();
