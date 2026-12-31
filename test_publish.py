@@ -11,6 +11,45 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_night_mail(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const mailKey='):page.index('let mailCamera=')]
+        script=model+"""
+const assert=require('node:assert/strict');
+const solutions=['UU','UURR','RRUUUURR','RRUU','RU','UULDLU'];
+assert.equal(mailRoutes.length,6);
+for(const [i,r] of mailRoutes.entries()){
+ const route=[r.start,r.end,...r.mail,...r.rocks];
+ assert.equal(new Set(route).size,route.length);
+ assert(route.every(v=>v>=0&&v<=44&&v%10<5));
+ const code=solutions[i],trace=mailTrace(r,code);
+ assert.equal(trace.length,r.size*r.laps);
+ assert.equal(trace.at(-1).pos,r.end);
+ assert(trace.at(-1).won);
+ assert.equal(trace.filter(f=>f.stamp).length,r.mail.length);
+ assert(trace.every((f,j)=>!f.error&&f.lap===1+Math.floor(j/code.length)&&f.index===j%code.length));
+ assert(!mailTrace(r,code.slice(1)).at(-1).won);
+ assert.deepEqual(mailTrace(r,code+'U'),[]);
+}
+const first=mailRoutes[0];
+assert.deepEqual(mailTrace(first,'X'),[]);
+assert.deepEqual(mailTrace(first,''),[]);
+assert.equal(mailTrace(first,'UR').at(-1).error,'rock');
+assert.equal(mailTrace(first,'DU').length,1);
+assert.equal(mailTrace(first,'DU')[0].error,'edge');
+assert.equal(mailTrace({...first,mail:[10]},'UU').at(-1).won,false);
+assert.equal(mailTrace(mailRoutes[1],'L')[0].pos,40);
+assert.equal(mailAddress(44),'E5');
+assert.equal(nextMail(63),-1);
+assert.equal(nextMail(15),4);
+assert.equal(nextMail(62,5),0);
+assert.deepEqual(readMail('{'),readMail(null));
+assert.deepEqual(readMail('{"done":78,"programs":["UDD",2,"X"]}'),readMail(null));
+const saved={done:31,programs:solutions};
+assert.deepEqual(readMail(JSON.stringify(saved)),saved);
+"""
+        subprocess.run(['node'],input=script.encode('utf8'),check=True)
+
     def test_return_flight(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         model=page[page.index('const returnKey='):page.index('let round=newRound()')]

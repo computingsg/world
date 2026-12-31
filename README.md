@@ -18,6 +18,21 @@ Try a second trip with a new prediction at each stop. Choose one answer and read
 
 The harbour and Missions both offer **Return Flight**. Try the commands “return flight”, “option two” and “next stop”. Teachers can share the link above. Each browser resumes its own queue, with the topic order, attempt counts and example numbers stored under `atlas-return-flight-v1`. If storage is blocked, the review lasts for the open page. Answers do not earn First flight lanterns or full mission badges.
 
+### [Night Mail](https://computing.sg/world/#night-mail)
+
+Program a bumboat to collect the gold stars, avoid reefs and finish at the green dock. Choose arrows, predict where the boat will stop, then select **Run** or **Step**. Tap an arrow in your program and choose a new direction to replace it. **Rewind** keeps the program and returns the boat to the start.
+
+| Delivery | Question to try in class |
+| --- | --- |
+| [Baya · Moon post](https://computing.sg/world/#night-mail/1) | Where will a single Up leave you? |
+| [Kopi · The mooncake pier](https://computing.sg/world/#night-mail/2) | Can you reach the dock without collecting the stamp? |
+| [Pip · Prism Narrows](https://computing.sg/world/#night-mail/3) | Which moves are forced by the reefs? |
+| [Taro · The twin reefs](https://computing.sg/world/#night-mail/4) | Where should the first pass end? |
+| [Nori · Cloud stairway](https://computing.sg/world/#night-mail/5) | How can two arrows move the boat six times? |
+| [Lux · The orchid run](https://computing.sg/world/#night-mail/6) | How does the same sequence collect two different pairs of stamps? |
+
+Open Night Mail from Missions, the passport or a completed Return Flight. Try “night mail”, “up”, “arrow two”, “right”, “step”, “run” and “next route”. A flat map is available alongside the 3D chart and appears automatically without WebGL. The six arrow programs and delivery marks stay in this browser under `atlas-night-mail-v1` or in memory if storage is blocked. Route links carry no student data. Deliveries do not affect other badges.
+
 ### [Six realm missions](https://computing.sg/world/#missions)
 
 Choose **Missions** from the Parcel Moon or the passport. Each guide has a five-stage mission. Select **Mission** in the other realms to start or resume that guide’s journey. The original shorter activities are available under **Quick challenge**. The Parcel Moon still has its **Rescue** shortcut.
