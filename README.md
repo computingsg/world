@@ -38,9 +38,9 @@ Groups follow the current retention filter and include secondary recommendations
 
 Open **Explore a sample class** to see nine fictional outcomes. In a real class, expand **Record support today** on a student's recommendation after a check-in, reteaching or guided practice. Choose what you did and select **Record & schedule checks**. A recommendation, a copied link or a private practice answer never counts as evidence that support happened. Record the intervention on the day it happens in Singapore.
 
-The teacher dashboard records whether the student needed help on one day or multiple days on the unresolved skill before support. Each tracked student and skill gets a new series of independent checks on that same skill, starting the next day. After a pass the next gaps are 6 and 23 days. A hint or incorrect attempt postpones the next try until tomorrow. A shared attempt supplies both records when the same skill is due on an original assignment and a support check together. A different skill cannot count towards the follow-up.
+The teacher dashboard records whether the student needed help on one day or multiple days on the unresolved skill before support. Each tracked student and skill gets a new series of independent checks on that same skill, starting the next day. After a pass the next gaps are 6, 23, 30 and 30 days. A hint or incorrect attempt postpones the next try until tomorrow. A shared attempt supplies both records when the same skill is due on an original assignment and a support check together. A different skill cannot count towards the follow-up.
 
-**Retention after support** shows the intervention, its date, the baseline and the first result at each interval. The 30-day percentage uses only first attempts at the final check. A recovery after help remains visible in the history. Students who have yet to attempt that check are shown separately. Compare the support types using the filter. The outcome filter narrows the cards and CSV while keeping the summary for that support type. The unit is a support record, so one student may appear for more than one skill. These are observed changes among students selected for help. Differences between groups do not establish the cause of a change.
+**Retention after support** shows the intervention, its date, the baseline and the first result at each interval. The 30-day percentage uses only first attempts at that interval. A recovery after help remains visible in the history. Students who have yet to attempt that check are shown separately. Compare the support types using the filter. The outcome filter narrows the cards and CSV while keeping the summary for that support type. The unit is a support record, so one student may appear for more than one skill. These are observed changes among students selected for help. Differences between groups do not establish the cause of a change.
 
 Use **Export results** to save filtered seat-level evidence privately. The export excludes names, student answers, passport codes and teacher keys. One active series per student and skill is supported. After a switch, this summary follows the alternative series. The original stays available under **Intervention comparisons**. Recording uses a free individual follow-up for that topic. Existing assignments are preserved. If no follow-up is available, review the revision tracker. **Remove tracking** withdraws just that series. Export first if you need its history. Leaving the class removes the student's records. Dates and results depend on the student device and sync.
 
@@ -49,7 +49,7 @@ Use **Export results** to save filtered seat-level evidence privately. The expor
 **Alternative interventions** appears automatically when a student needs help on the same skill after recorded support. Open **Explore a sample class** to see a delayed difficulty (Seat 8), repeated difficulty (Seat 2) and an early warning (Seat 7).
 
 - **Watch next check** means the student needed a hint or made an error on one day at the first check.
-- **Try another approach** means the student still needs help on two separate days at the same check, or needed help at the 7- or 30-day check after passing an earlier one independently.
+- **Try another approach** means the student still needs help on two separate days at the same check, or needed help at a 7-, 30-, 60- or 90-day check after passing an earlier one independently.
 - An independent pass clears the current flag. A later difficulty can reopen it. Missing results and older assignments do not trigger flags. Resolve duplicate seats before acting.
 
 Review the dated evidence with the student. After a check-in, try modelling the skill again. After reteaching, try guided practice with fewer prompts. After guided practice, use a diagnostic check-in to find the first step the student cannot explain. Each suggestion includes a worked teaching prompt, a second question to try independently and teacher notes. These are prompts for a conversation, not proof that the intervention failed.
@@ -60,11 +60,11 @@ Use the matching filters under **Retention after support** to export the evidenc
 
 After you use a different approach, open **Record alternative today** in **Alternative interventions** or on the original result in **Retention after support**. Choose what you actually did and select **Record & compare**. This is available after at least one original check and requires another free personal follow-up slot. A recommendation alone never records a switch.
 
-**Intervention comparisons** pairs the same student's results on the same skill. The original series ends on the switch date in Singapore. New checks begin the following day, with the usual 6- and 23-day gaps after independent passes. A retry or delay can shift the actual dates. The original assignment remains intact.
+**Intervention comparisons** pairs the same student's results on the same skill. The original series ends on the switch date in Singapore. New checks begin the following day, with the usual 6-, 23-, 30- and 30-day gaps after independent passes. A retry or delay can shift the actual dates. The original assignment remains intact.
 
 - **Improved** means the student needed help on the original first attempt and passed independently on the alternative first attempt at that interval.
 - **Still needed help**, **Independent both times** and **Declined** describe the other three possible paired results. Recoveries appear below the first result.
-- The 30-day rates use the same student–skill pairs in both denominators. If you switch before the original 30-day attempt, you can compare earlier checks but cannot establish a 30-day change. Missing results and duplicate seats are excluded from the rates.
+- Choose day 30, 60 or 90. The rates use the same student–skill pairs in both denominators. If you switch before the original 30-day attempt, you can compare earlier checks but cannot establish a 30-day change. Missing results and duplicate seats are excluded from the rates.
 - Filter by the two approaches to change the summary. The outcome filter narrows the cards and **Export comparisons**. Each CSV row contains the methods, dates, check histories, comparisons and next check for one seat and skill. Keep it private.
 
 In the sample class, Seat 3 improves, Seat 5 still needs help and Seat 6 is waiting for a 30-day result. These fictional cases illustrate the display. A change can reflect practice, elapsed time or the order of support as well as the intervention.
@@ -82,6 +82,20 @@ World checks each shared pair of interventions for the same student and skill. I
 
 The dashboard filters by the next action. **Export pathways** saves the selected seats, evidence dates, prerequisite scores, recommendations and retry dates. Keep the file private. The two scores use the paired support records’ separate, undated follow-up fields. Individual choices stay on the device. Dated retention results stay separate. Removing the pair withdraws the pathway with it.
 
+### Recovery pathway effectiveness
+
+After the first prerequisite check, choose **Start recovery review** under **My assignments**. Work through the recommended foundations and the original skill, then complete four fresh questions. Leaving before finishing does not record a review. The first completed review shares its Singapore date and two scores out of two. Practice choices and individual answers stay private. A separate series of memory checks on the target skill starts the next day and continues at days 7, 30, 60 and 90 or later. A single independent attempt covers matching checks due on the same day.
+
+On the teacher dashboard, **Recovery pathway effectiveness** compares prerequisite scores before and after practice and shows the target skill separately. Select **Export recovery results** to save the filtered history. The sample class includes Seat 3 with sustained recovery and Seat 5 awaiting review.
+
+- **Insufficient evidence** covers an unfinished review or no subsequent attempt.
+- **Persistent difficulty** means the student needed help and has yet to pass independently after the review.
+- **Early recovery** begins with an independent pass.
+- **Fragile recovery** means help was needed again after a pass. A later retry remains visible.
+- **Sustained recovery** requires first-attempt independent passes at both day 60+ and day 90+. This takes precedence over any earlier difficulty.
+
+The sustained recovery rate includes only student–skill pairs with an observed day 90+ attempt. The prerequisite improvement count uses only initial scores below 2/2 with a completed recheck. Results describe change and cannot isolate the effect of the pathway. Late passes shift later dates, so a student who returns after a break still spaces out the checks.
+
 ### Guided practice
 
 From **Retention support**, open **Guided practice** or use **Copy practice link** for a group or a single recommendation. Try [integer division](https://computing.sg/world/#together/fs13) or [fixed spreadsheet references](https://computing.sg/world/#together/fr102). These public links identify only the practice skill. Share the link instead of projecting the teacher dashboard.
@@ -94,9 +108,9 @@ Students can open **Practise with an example** from a pending retry in My assign
 
 After a class assignment earns a badge or a teacher-assigned follow-up passes independently, the next student sync starts a schedule. Previously completed work starts on first sync with this release. Students see due checks first in **My assignments** and **My revision**. The schedule is in-app only. Keep World open until results sync.
 
-Checks fall on Singapore calendar days 1, 7 and 30. Each independent pass starts the next gap of 6 or 23 days, so late work cannot be completed all at once. Hints and incorrect checks leave that checkpoint outstanding until at least the next day. The app rotates practice cases for a specific follow-up. A completed realm mission samples stages 2, 4 and 5 in sequence. A check leaves the original results unchanged.
+Checks fall on Singapore calendar days 1, 7, 30, 60 and 90. Each independent pass starts the next gap of 6, 23, 30 or 30 days, so late work cannot be completed all at once. Hints and incorrect checks leave that checkpoint outstanding until at least the next day. The app rotates practice cases for a specific follow-up. A completed realm mission samples stages 2, 4 and 5 in sequence and returns to stage 5 at the longer intervals. Existing 30-day passes automatically unlock the next check after a 30-day gap. A check leaves the original results unchanged.
 
-**Long-term mastery** shows each seat, sampled skill, dates, retries and next check. Filter for due work or open History. Retained means three independent checks at least 30 calendar days after the baseline, evidence for the sampled skills only. Dates and results are reported by the student device. This does not establish outside assistance, exam readiness or permanent mastery. Withdrawal hides that assignment and reassigning starts fresh. Leaving the class removes evidence. No answers or code are shared.
+**Long-term mastery** shows each seat, sampled skill, dates, retries and next check. Filter for due work or open History. Retained at 90+ days means five independent passes at least 90 calendar days after the baseline, evidence for the sampled skills only. Dates and results are reported by the student device. This does not establish outside assistance, exam readiness or permanent mastery. Withdrawal hides that assignment and reassigning starts fresh. Leaving the class removes evidence. No answers or code are shared.
 
 Topics and the library use the 26 selected repositories. Only the root landing page is included from the main domain repository to keep short links and other project paths out of the index.
 

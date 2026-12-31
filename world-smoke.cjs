@@ -219,7 +219,12 @@ async function revisionCheck(browser,url,width){
    const day=21000,token='1234567890abcdef:00000000',old='aaaaaaaaaaaaaaaa:00000000';
    const test=(keys,n,t=token)=>recallPlan({m2:token},{m2:Object.fromEntries(keys.map(k=>[k,t]))},()=>true,day+n)[0];
    const events=['base_21000','p1_21001','p2_21007','p3_21030'];
-   return test(events,30).count===3&&test(events,29).count===2&&!test(events,30,old).start&&
+   const long=[...events,'p3_21060','p3_21090'];
+   const late=[...long,'h3_21060','p3_21062','p3_21092'];
+   return test(events,30).due===21060&&!test(long,59).ready&&test(long,60).due===21090&&
+    test(long,89).count===4&&test(long,90).count===5&&!test(long,90).due&&
+    test(late,60).retry&&test(late,60).due===21061&&test(late,90).count===4&&test(late,92).count===5&&
+    test(events,30).count===3&&test(events,29).count===2&&!test(events,30,old).start&&
     !test(events,0).ready&&test(['base_21000','p1_21025','p2_21025'],30).count===1&&
     test([...events,'h1_21001'],30).count===0&&test(['base_21000'],30).state==='Overdue'&&
     !recallPlan({}, {},()=>true,day).length&&!recallPlan({m2:token},{},()=>false,day).length
@@ -316,6 +321,7 @@ async function revisionCheck(browser,url,width){
   }));
   assert(await p.evaluate(()=>{
    const ids=Object.keys(foundationBank);
+   if(!ids.every(id=>reviewBank[id]?.length===2&&reviewBank[id].every(row=>row.length===4&&new Set(row.slice(1)).size===3&&row.every(Boolean)&&!foundationBank[id].slice(2).some(q=>q[0]===row[0]))))return false;
    return ids.length===47&&new Set(Object.values(prerequisiteMap).flat()).size===47&&ids.every(id=>{
     const [name,model,q1,q2,q3]=foundationBank[id];
     return name&&model&&q3[4]&&new Set([q1[0],q2[0],q3[0]]).size===3&&[q1,q2,q3].every(q=>q.every(Boolean)&&new Set(q.slice(1,4)).size===3)
@@ -362,7 +368,7 @@ async function testAssignments(t,p){
  async function update(){
   await t.waitForFunction(()=>!session.reading);await t.evaluate(()=>refresh());
  }
- const shared=()=>[prerequisiteMap,foundationBank,recoveryPlan.toString(),foundationScores.toString(),pairChecks.toString(),readSupport.toString(),supportStamp.toString(),recallPlan.toString(),recallDate.toString(),followKeys,decodeFollow.toString(),followCode.toString(),followList.toString(),revisionPlan.toString(),revisionPath.toString(),matchingFlags.toString(),revisionSkills,reviewKeys,revisionStages];
+ const shared=()=>[memoryDays,retentionSchedule.toString(),pathSchedule.toString(),prerequisiteMap,foundationBank,recoveryPlan.toString(),foundationScores.toString(),pairChecks.toString(),readSupport.toString(),supportStamp.toString(),recallPlan.toString(),recallDate.toString(),followKeys,decodeFollow.toString(),followCode.toString(),followList.toString(),revisionPlan.toString(),revisionPath.toString(),matchingFlags.toString(),revisionSkills,reviewKeys,revisionStages];
  assert.deepEqual(await t.evaluate(shared),await p.evaluate(shared));
  await t.click('#compose');await t.click('#chooseAll');await save();
  assert.equal(await t.locator('#jobSelect option').count(),6);
@@ -585,7 +591,7 @@ async function testAssignments(t,p){
   await p.click(checkCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
   await dial(v);await p.waitForSelector('.backFollow');await ready();
   await p.click('.backFollow');await update();
-  assert((await t.textContent(memoryRow)).includes(count+' / 3 independent'));
+  assert((await t.textContent(memoryRow)).includes(count+' / 5 independent'));
   assert.equal(await t.locator('#outList .outPath .yes').count(),count-1);
   assert.equal(await t.locator('#altList .altItem').count(),0);
   assert.equal(await p.evaluate(()=>myRecall().find(x=>x.support).count),count);
@@ -619,7 +625,12 @@ async function testAssignments(t,p){
   const items=myRecall().filter(x=>x.support);
   return items.length===1&&items[0].original.count===2&&items[0].count===0&&!items[0].ready
  }));
- const altCard='.recallCard[data-support=true]';
+ const altCard='.recallCard[data-support=true]',pathCard='.recallCard[data-recovery=true]';
+ async function independent(day,card,value){
+  await advance(day);
+  await p.click(card+' .startRecall');await p.waitForSelector('.xMain .xDial');
+  await dial(value);await p.waitForSelector('.backFollow');await ready();await p.click('.backFollow');await update()
+ }
  for(const [day,v,count] of [[36,6,1],[42,0,1],[43,2,2],[66,6,3]]){
   await advance(day);
   await p.click(altCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
@@ -649,11 +660,31 @@ async function testAssignments(t,p){
    await p.locator('.pairChoice b').filter({hasText:/^0$/}).click();
    await p.waitForSelector('.pairFeedback[data-done="yes"]');
    await p.click('.pairBack');await p.waitForSelector('.recoverPath .targetLink');
+   await p.click('.beginRecovery');
+   for(const answer of ['0','It stays at 60%']){
+    await p.click('.pairGo:visible');await p.click('.pairGo:visible');
+    await p.locator('.pairChoice b').getByText(answer,{exact:true}).click();
+    await p.click('.nextRecovery')
+   }
+   for(const answer of ['5','6 of 10','8','4 of 5']){
+    await p.locator('.foundationQuiz .pairChoice b').getByText(answer,{exact:true}).click();
+    await p.click('.probeNext')
+   }
+   await p.waitForSelector('.probeBack');
+   assert.match(await p.textContent('.foundationQuiz'),/Comparing counts.*0\/2 → 2\/2/);
+   await p.click('.probeBack');
+   assert(await p.evaluate(()=>{
+    const path=myRecall().find(x=>x.recovery);
+    return path?.scores.join()==='2,2'&&path.due===recallToday()+1&&path.count===0
+   }));
+   await ready();await update();
+   assert.match(await t.textContent('#effectList'),/Insufficient evidence.*0\/2 → 2\/2.*Day 1/);
+   assert.equal(await p.locator(pathCard+' .startRecall').count(),0);
    await p.waitForFunction(()=>!syncBusy&&!syncSession.classBusy&&!syncSession.sending);
    await p.evaluate(async()=>{const s=syncSession;s.stageHistory={};await fetchTasks(s,await s.backend.identity(),s.room)});
    assert(await p.evaluate(()=>{
     const x=myRecall().find(x=>x.original);
-    return x.probes?.join()==='0,2'&&x.original.count===2&&x.count===1&&x.retry&&!x.ready
+    return x.probes?.join()==='0,2'&&x.path?.scores.join()==='2,2'&&x.original.count===2&&x.count===1&&x.retry&&!x.ready
    }));
    continue
   }
@@ -661,6 +692,7 @@ async function testAssignments(t,p){
   await p.click('.backFollow');await update();
   assert.equal(await t.locator('#outList .outPath .yes').count(),count===1?1:count-1);
   if(day===43){
+   assert.match(await t.textContent('#effectList'),/Early recovery/);
    assert.equal(await t.locator('#recoveryList .pathway').count(),0);
    await t.selectOption('#recoveryFilter','cleared');
    assert.match(await t.textContent('#recoveryList'),/Independent retry passed/);
@@ -672,7 +704,8 @@ async function testAssignments(t,p){
    return x.original.count===2&&!x.original.rounds[2].pass&&x.original.rounds[2].misses.length===1
   }));
   if(count<3)assert.match(await t.textContent('#compareStats'),/No matched/);
-  assert.equal(await p.locator(altCard+' .startRecall').count(),0)
+  assert.equal(await p.locator(altCard+' .startRecall').count(),0);
+  if(day===43)await independent(49,pathCard,0)
  }
  assert.match(await t.textContent('#outStats'),/1 of 1 independent.*100%/);
  assert.match(await t.textContent('#compareStats'),/Original 0\/1.*Alternative 1\/1.*1 improved/);
@@ -688,20 +721,42 @@ async function testAssignments(t,p){
  assert(!/[a-f0-9]{16}:\d{8}/.test(outText));
  await t.selectOption('#memoryFilter','retained');
  assert.equal(await t.locator('#memoryRows tr').count(),1);
- assert.match(await t.textContent(memoryRow),/needed help.*Retained at 30/);
+ assert.match(await t.textContent(memoryRow),/needed help.*Day 30\+.*passed/);
  await p.waitForFunction(()=>!syncBusy&&!syncSession.classBusy&&!syncSession.sending);
  await p.evaluate(async()=>{const s=syncSession;s.stageHistory={};await fetchTasks(s,await s.backend.identity(),s.room)});
- assert(await p.evaluate(()=>myRecall().find(x=>x.code==='fs54')?.count===3&&journey[5]===31));
+ assert(await p.evaluate(()=>myRecall().find(x=>x.code==='fs54')?.count===4&&journey[5]===31));
  await t.selectOption('#memoryFilter','');
  assert(await p.evaluate(()=>myRecall().find(x=>x.support)?.count===3&&myRecall().find(x=>x.support)?.original.count===2));
+ await independent(72,pathCard,2);
+ await independent(96,altCard,0);
+ await advance(101);assert.equal(await p.locator(pathCard+' .startRecall').count(),0);
+ await independent(102,pathCard,6);
+ assert.match(await t.textContent('#effectStats'),/Day 60\+ · 1\/1.*Day 90\+ · Awaiting results/);
+ await independent(126,altCard,2);
+ await advance(131);assert.equal(await p.locator(pathCard+' .startRecall').count(),0);
+ await independent(132,pathCard,0);
+ assert.match(await t.textContent('#effectStats'),/1 of 1 sustained recovery at 90.*100%/);
+ await t.selectOption('#effectFilter','sustained');
+ const [results]=await Promise.all([t.waitForEvent('download'),t.click('#effectCSV')]);
+ const exported=fs.readFileSync(await results.path(),'utf8');
+ assert.match(exported,/Sustained recovery.*Comparing counts","0","2","2".*Independent/);
+ assert(!/[a-f0-9]{16}:\d{8}/.test(exported));
+ await p.waitForFunction(()=>!syncBusy&&!syncSession.classBusy&&!syncSession.sending);
+ await p.evaluate(async()=>{const s=syncSession;s.stageHistory={};await fetchTasks(s,await s.backend.identity(),s.room)});
+ assert(await p.evaluate(()=>myRecall().filter(x=>x.code==='fs54'||x.recovery||x.support).map(x=>x.count).join()==='5,5,5'&&myRecall().find(x=>x.support).original.count===2));
+ await t.selectOption('#memoryFilter','ninety');
+ assert.match(await t.textContent(memoryRow),/Retained at 90/);
+ await t.selectOption('#memoryFilter','');
  await t.click('#outList .trackHistory summary');
  t.once('dialog',d=>d.accept());await t.click('#outList .trackHistory button');
  await t.waitForFunction(()=>!session.editing&&!document.querySelector('#outList .outCard'));
  await update();
  assert.equal(await t.locator('#outList .outCard').count(),0);
- assert.match(await t.textContent(memoryRow),/Retained at 30/);
+ assert.match(await t.textContent(memoryRow),/Day 30\+.*passed/);
  assert.equal(await t.locator('#compareList .pairCard').count(),0);
  assert(!await t.isVisible('#recovery'));
+ assert(!await t.isVisible('#effects'));
+ console.log('Recovery effectiveness OK',local?'staged':'live','guided pathway, new recheck, independent checks at days 1/7/30/60/90, shared attempts, reload, export, removal');
  console.log('Recovery pathways OK',local?'staged':'live','two interventions, incomplete exit, split diagnosis, guided practice, synced reload, filtered CSV, independent recovery');
  console.log('Intervention comparisons OK',local?'staged':'live','same skill, original 30-day hint, alternative independent, shared retry, reload, CSV and paired removal');
  console.log('Alternative interventions OK',local?'staged':'live','watch, repeated help, guided practice, independent recovery and clearance');
@@ -821,6 +876,23 @@ async function teacherCheck(browser,url,real){
      outcome(at(21029))==='pending'&&outcome(at(21030))==='help'&&at(21030).count===2&&
      outcome(at(21031))==='help'&&at(21031).count===3
    })
+  }));
+  assert.match(await t.textContent('#effectStats'),/1 of 1 sustained recovery.*1 of 2 reviews/);
+  await t.selectOption('#effectFilter','sustained');await fit(t);
+  assert.match(await t.textContent('#effectList'),/Seat 3.*0\/2 → 2\/2.*Day 60.*Day 90/);
+  await t.selectOption('#effectFilter','persistent');assert(await t.isDisabled('#effectCSV'));
+  await t.selectOption('#effectFilter','');
+  await t.selectOption('#compareDay','4');
+  assert.match(await t.textContent('#compareStats'),/No matched 90-day results/);
+  await t.selectOption('#compareDay','2');
+  assert(await t.evaluate(()=>{
+   const path=days=>retentionSchedule(21000,days,21200);
+   const passed={p1:[21001],p2:[21007],p3:[21030,21060,21090]};
+   return effectState(null)==='waiting'&&effectState(path({}))==='waiting'&&
+    effectState(path({h1:[21001]}))==='persistent'&&effectState(path({p1:[21001]}))==='early'&&
+    effectState(path({...passed,h3:[21090]}))==='fragile'&&
+    effectState(path({...passed,h3:[21060],p3:[21030,21061,21091]}))==='fragile'&&
+    effectState(path(passed))==='sustained'
   }));
   assert.equal(await t.locator('#recoveryList .pathway').count(),1);
   assert.match(await t.textContent('#recoveryList'),/Seat 5.*Majority vote.*Counting categories1\/2.*Comparing numbers2\/2/);

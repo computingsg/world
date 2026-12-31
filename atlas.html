@@ -3446,6 +3446,59 @@ function recoveryPlan(x){
 }
 // A second support series has its own slot and evidence. Match by assignment
 // prefix AND skill within this seat. Never schedule the earlier series again.
+const memoryDays=[1,7,30,60,90];
+// The dated third-stage stream continues monthly after the first pass.
+// Reading in date order keeps older 30-day evidence and same-day hint precedence.
+function retentionSchedule(start,dates,today){
+ const rounds=[];
+ let last=start,due=null,failed=0;
+ if(start)for(const [index,gap] of [1,6,23,30,30].entries()){
+  const step=index+1,slot=Math.min(step,3),misses=dates['h'+slot]||[],passes=dates['p'+slot]||[];
+  due=last+gap;
+  const trial={step,misses:[],pass:null};
+  rounds.push(trial);
+  for(const day of [...new Set([...misses,...passes])].sort((a,b)=>a-b)){
+   if(day<due||day>today)continue;
+   if(misses.includes(day)){trial.misses.push(day);failed++;due=day+1}
+   else{last=trial.pass=day;due=null;break}
+  }
+  if(!trial.pass)break
+ }
+ const count=rounds.filter(x=>x.pass).length,step=Math.min(count+1,5);
+ const retry=!!due&&!!rounds.at(-1).misses.length,ready=!!due&&due<=today;
+ const state=!start?'Awaiting sync':count===5?'Retained at 90+ days':retry?(ready?'Retry due':'Retry scheduled'):ready?(due<today?'Overdue':'Due today'):'Scheduled';
+ return {start,rounds,count,failed,step,due,retry,ready,state}
+}
+// The original series is closed at the switch. Later events on that slot
+// require an explicit recovery baseline and a matching marker on the active
+// series for each delayed attempt. Neither series includes these in its scores.
+function pathSchedule(x,history,today){
+ if(!x.probes||!x.original.failed||!x.failed)return null;
+ const a=x.original,old=matchingFlags(history?.[a.code],a.token),current=matchingFlags(history?.[x.code],x.token);
+ const baselines=Object.keys(old).filter(k=>/^base_[2-4][0-9]{4}$/.test(k)).map(k=>+k.slice(5)).sort((a,b)=>a-b);
+ for(const start of baselines){
+  if(start<=x.start||start>today||!x.rounds.some(r=>r.misses.some(d=>d<=start)))continue;
+  const scores=[1,2].map(i=>{
+   const yes=old['p'+i+'_'+start],no=old['h'+i+'_'+start];
+   return yes?(no?1:2):no?0:null
+  });
+  if(scores.includes(null))continue;
+  const dates={};
+  for(const key of Object.keys(current)){
+   if(!/^base_[2-4][0-9]{4}$/.test(key))continue;
+   const day=+key.slice(5);
+   if(day<=start||day>today)continue;
+   for(const mark of ['h','p'])if(old[mark+'3_'+day]){
+    (dates[mark+'3']??=[]).push(day)
+   }
+  }
+  // All recovery checks use the closed slot's dated third-stage stream.
+  for(const mark of ['h','p'])dates[mark+'1']=dates[mark+'2']=dates[mark+'3'];
+  const {code,token,stage,key,kind,j}=a;
+  return {code,token,stage,key,kind,j,realm:-1,recovery:true,partner:x.code,partnerToken:x.token,scores,...retentionSchedule(start,dates,today)}
+ }
+ return null
+}
 function pairChecks(out,work,history,completed,today){
  const hidden=new Set();
  for(const x of out){
@@ -3457,7 +3510,8 @@ function pairChecks(out,work,history,completed,today){
   const [original]=recallPlan({[first.code]:first.token},history,completed,Math.min(today,x.start));
   hidden.add(first);
   x.original={...original,ready:false,due:null,state:'Ended at switch'};
-  x.probes=foundationScores(x,history)
+  x.probes=foundationScores(x,history);
+  x.path=pathSchedule(x,history,today)
  }
  return out.filter(x=>!hidden.has(x))
 }
@@ -3474,36 +3528,20 @@ function recallPlan(work,history,completed,today=recallToday()){
    const match=/^(base|[ph][123])_([2-4][0-9]{4})$/.exec(key);
    if(match&&+match[2]<=today)(dates[match[1]]??=[]).push(+match[2])
   }
-  const start=item?.support?.day??dates.base?.sort()[0],rounds=[];
-  let last=start,due=null,failed=0;
-  if(start)for(const [index,gap] of [1,6,23].entries()){
-   const step=index+1,misses=dates['h'+step]||[],passes=dates['p'+step]||[];
-   due=last+gap;
-   const trial={step,misses:[],pass:null};
-   rounds.push(trial);
-   for(const day of [...new Set([...misses,...passes])].sort()){
-    if(day<due)continue;
-    if(misses.includes(day)){trial.misses.push(day);failed++;due=day+1}
-    else{last=trial.pass=day;due=null;break}
-   }
-   if(!trial.pass)break
-  }
-  const count=rounds.filter(x=>x.pass).length,step=Math.min(count+1,3);
-  const j=[1,3,4][step-1],stage=item?item.stage:[realm,j];
-  const skill=item||{key:reviewKeys[realm][j],kind:'stage',stage};
-  const retry=!!due&&!!rounds.at(-1).misses.length,ready=!!due&&due<=today;
-  const state=!start?'Awaiting sync':count===3?'Retained at 30+ days':retry?(ready?'Retry due':'Retry scheduled'):ready?(due<today?'Overdue':'Due today'):'Scheduled';
-  out.push({...skill,code,token,realm,start,rounds,count,failed,step,due,retry,ready,state})
+  const schedule=retentionSchedule(item?.support?.day??dates.base?.sort()[0],dates,today);
+  const j=[1,3,4,4,4][schedule.step-1];
+  const skill=item||{key:reviewKeys[realm][j],kind:'stage',stage:[realm,j]};
+  out.push({...skill,code,token,realm,...schedule})
  }
  return pairChecks(out,work,history,completed,today).sort((a,b)=>(a.due||Infinity)-(b.due||Infinity)||a.code.localeCompare(b.code))
 }
 function recallSummary(x){
- return x.count+' / 3 independent · '+x.state+(x.due?' · '+recallDate(x.due):'')
+ return x.count+' / 5 independent · Day '+memoryDays[x.step-1]+'+ · '+x.state+(x.due?' · '+recallDate(x.due):'')
 }
 function recallTrace(x){
  const history=x.start?['Started '+recallDate(x.start)]:[];
  for(const r of x.rounds){
-  const prefix='Check '+r.step+' · ';
+  const prefix='Day '+memoryDays[r.step-1]+'+ · ';
   for(const day of r.misses)history.push(prefix+'needed help '+recallDate(day));
   if(r.pass)history.push(prefix+'passed '+recallDate(r.pass))
  }
@@ -3511,7 +3549,7 @@ function recallTrace(x){
 }
 function myRecall(s=syncSession){
  if(!s?.room?.row)return [];
- return recallPlan(s.work,s.stageHistory,taskDone)
+ return recallPlan(s.work,s.stageHistory,taskDone).flatMap(x=>x.path?[x,x.path]:[x])
 }
 function queueEvidence(s,code,event,token){
  const flags=((s.stageHistory??={})[code]??={});
@@ -3582,7 +3620,7 @@ const togetherCases={
  fr150:["Network sequence","A browser needs a server address for a new hostname. Which step can supply it?","A DNS lookup can return an IP address for the hostname.","For a fresh HTTPS visit over TCP with no cached address, which simplified order makes sense?","DNS lookup → connect → request → response","Request → response → DNS lookup → connect","Connect → response → request → DNS lookup","Resolve the address, establish the connection, then send the request and receive a response."],
  fr191:["Accessible status messages","A red dot alone indicates that a task failed. How could you make this clearer?","Add a visible label such as “Try again” and an icon with a distinct shape.","Which design distinguishes saved and unsaved work without relying on colour?","Text labels and distinct icons","A red dot and a green dot","Two shades of blue","Words and shapes remain meaningful when colours are hard to distinguish."]
 };
-function together(code,back=null){
+function together(code,back=null,advance=null){
  let row=Object.hasOwn(togetherCases,code)?togetherCases[code]:null;
  const id=code.startsWith('base-')?code.slice(5):'';
  if(id&&Object.hasOwn(foundationBank,id)){
@@ -3624,7 +3662,7 @@ function together(code,back=null){
    add(b,'span','ABC'[i]);add(b,'b',value);return b
   });
   const actions=add(card,'div','','pairActions');
-  const restart=button(actions,'Review the example',()=>together(code,back),'pairLink');
+  const restart=button(actions,'Review the example',()=>together(code,back,advance),'pairLink');
   if(!id)button(actions,'Open lesson →',()=>classLesson(decodeFollow(code).key),'pairLink');
   heading.focus();$('modal').scrollTop=0;
   let misses=0;
@@ -3642,9 +3680,75 @@ function together(code,back=null){
    }
    result.dataset.done=correct?'yes':'no';
    result.textContent=(correct?'Correct. ':'The answer is '+answer+'. ')+why;
-   restart.focus()
+   if(advance){
+    const proceed=button(actions,'Continue recovery →',advance,'pairGo nextRecovery');
+    proceed.focus()
+   }else restart.focus()
   }
  }
+}
+const reviewBank={
+ order:[["Mix, bake, cool. Which happens last?","Cool","Mix","Bake"],["Plan, draw, test, share. What immediately follows drawing?","Test","Plan","Share"]],
+ dependency:[["A label uses a measured weight. What comes first?","Weigh the parcel","Print the weight","Attach the weight label"],["An image must be scanned before editing and edited before sending. Which order works?","Scan, edit, send","Edit, send, scan","Send, scan, edit"]],
+ update:[["Set x to 4 and replace it with x + 5. What is x now?","9","4","5"],["Start with 8, halve it and add 2. What remains?","6","5","10"]],
+ arithmetic:[["A trip has legs of 8 and 7 km. Total distance?","15 km","1 km","56 km"],["Nine people board, three leave and two board. How many of them are aboard?","8","10","14"]],
+ compare:[["Which comparison is true?","17 > 9","9 > 17","9 = 17"],["When x is 4, which is false?","x > 4","x < 6","x = 4"]],
+ limits:[["What is the largest integer passing x < 12?","11","12","13"],["Which list passes 4 < x ≤ 7 in full?","5, 6, 7","4, 5, 6","6, 7, 8"]],
+ sequence:[["Start at 2 and move forward by 5 twice. Where do you land?","12","7","10"],["Continue the equal steps 15, 12, 9. What comes next?","6","8","3"]],
+ stop:[["Subtract 1 while x > 2, starting at 5. How many times?","3","2","4"],["Start at 7 and subtract 3 until x ≤ 0. Where do you stop?","−2","0","1"]],
+ conservation:[["There are 9 and 6 cards in two piles. Move 5 between piles. Combined total?","15","20","10"],["Move 2 from a pile of 7 to one of 3. New sizes?","5 and 5","7 and 5","5 and 3"]],
+ doubling:[["Double 6 twice. What is the result?","24","18","12"],["Which starting amount gives 32 after three doublings?","4","8","16"]],
+ groups:[["How many full boxes of 5 fit in 19 items?","3","4","5"],["What is 17 // 2 in Python?","8","8.5","9"]],
+ multiply:[["Three shelves each hold 7 books. Total?","21","10","24"],["A hall has 8 rows of 6 chairs. Total?","48","14","42"]],
+ remainder:[["What is 20 % 6?","2","3","4"],["How many items remain after making full groups of 8 from 24?","0","3","8"]],
+ ordernum:[["Order 11, 2, 9 from smallest to largest.","2, 9, 11","11, 9, 2","2, 11, 9"],["Which is second largest in 5, 13, 3, 8?","8","13","5"]],
+ difference:[["Completions rise from 7 to 12. How many more finished?","5","19","7"],["What is the gap between 18 and 10?","8","28","10"]],
+ tally:[["How many Y votes are in X, Y, Y, X, Y, Y?","4","2","6"],["Which is most frequent in A, B, C, A, C, C?","C","A","B"]],
+ align:[["Compare K, L, K with K, K, K. Which position differs?","Second","First","Third"],["Compare 0, 1, 0, 1 with 1, 1, 0, 0. How many match?","2","1","3"]],
+ ratio:[["Which rate equals 3 of 5?","6 of 10","3 of 10","5 of 10"],["Which rate is higher?","4 of 5","7 of 10","They are equal"]],
+ labels:[["For 1(N), 3(O), 2(T), which label belongs to T?","2","3","1"],["In room=9 and level=4, which value belongs to level?","4","9","Both"]],
+ missing:[["Expect 1 through 5. Which is missing in 4, 3, 1, 5?","2","4","5"],["Which value is repeated in 7, 3, 6, 7, 1?","7","3","6"]],
+ either:[["What is false OR false?","False","True","Unknown"],["An alarm needs smoke OR heat. Both are present. Does it sound?","Yes","No","Only if one stops"]],
+ both:[["What is true AND true?","True","False","Unknown"],["A booking needs payment AND an ID. Only payment is provided. Is it complete?","No","Yes","Depends on price"]],
+ purpose:[["What helps a passenger choose the earliest bus?","Departure time","Seat colour","Driver name"],["Which feedback tells a user how to correct an age field?","Enter a whole number","Invalid","Error 42"]],
+ identify:[["Which identifies an individual directly?","Personal email","Average age","Team size"],["Which shows class size without personal details?","Number enrolled","Class name list","Addresses"]],
+ unique:[["Choose two different available cards from 1, 4, 6. Which sum works?","1 + 6","4 + 4","6 + 6"],["Use each of 3, 8, 9 once at most. Which makes 11?","3 + 8","9 + 3","8 + 8"]],
+ centre:[["Which position is central in three ordered items?","Second","First","Third"],["In 11 ordered values, which position is central?","Sixth","Fifth","Seventh"]],
+ population:[["A survey covers everyone in a town. Who is the intended group?","All residents","Only respondents","Only shopkeepers"],["A tool is for teachers and learners. If only learners test it, whose view is missing?","Teachers","Learners","Nobody"]],
+ bias:[["How can a weekday-only sample better cover all days?","Add weekend sampling","Ask more on Monday","Repeat Friday"],["Which group is missed when only club members are surveyed about the whole school?","Non-members","Club leaders","New members"]],
+ whole:[["Which is a whole number?","0","0.2","1.5"],["A form accepts only whole numbers 4 through 8. Which passes?","8","4.2","9"]],
+ neighbour:[["Which value distinguishes x < 3 from x ≤ 3?","3","2","4"],["Which integers straddle the upper boundary of x ≤ 12?","12 and 13","11 and 12","13 and 14"]],
+ adjacent:[["Which pair is adjacent in M, N, P, Q?","N and P","M and P","N and Q"],["How many adjacent pairs are in a line of seven cards?","6","7","5"]],
+ swap:[["Swap the first pair in 5, 1, 3. What results?","1, 5, 3","3, 1, 5","5, 3, 1"],["Swap the last two in A, B, C. Which is now in the middle?","C","A","B"]],
+ index:[["In [7, 9, 1, 3], what value is at index 2 starting from zero?","1","9","3"],["A list of eight items starts at index zero. Which is the final index?","7","8","6"]],
+ front:[["A queue has E, F, G from the front. Serve one. Who is next?","F","G","E"],["U arrives, V arrives, U is served and W arrives. Who is at the front?","V","W","U"]],
+ top:[["Push 2, then 4, then 7. What does pop return?","7","2","4"],["Push R, S, T and pop twice. What remains on top?","R","S","T"]],
+ cells:[["Which column contains H3?","H","3","C"],["Which cell is one row above B9?","B8","C9","B10"]],
+ shift:[["Copy a relative F4 two columns right. What results?","H4","F6","D4"],["Move a relative C8 one row up and one column left by copying. What results?","B7","B9","D7"]],
+ lock:[["What stays fixed in $E2?","Column E","Row 2","Both"],["Copy F$3 one column right and one row down. What results?","G$3","G$4","F$4"]],
+ row:[["Rows are K with 4 and L with 2. Which row has 4?","K","L","Both"],["Rows are A with 7, B with 3 and C with 5. Which has the smallest value?","B","A","C"]],
+ source:[["Who can confirm a change to a bus route?","Transport operator","A guessing chatbot","Anonymous comment"],["What supplies current weather data to an app?","A weather data service","An old screenshot","A colour theme"]],
+ path:[["What is the path in GET /shop?item=6?","/shop","item=6","GET"],["What is the query in GET /seat?row=4?","row=4","/seat","GET"]],
+ location:[["Which action copies a server file to your device?","Download","Rename","Zoom"],["A draft exists only on an offline tablet. Can the server send it to another device yet?","No","Yes","Only after a restart"]],
+ freshness:[["Which source is most useful for this week’s event?","This week’s organiser update","Last year’s flyer","Undated notes"],["What helps check whether a fare table applies today?","Validity dates","Logo size","File size"]],
+ unseen:[["What tests performance on new cases?","Unused labelled examples","Copies of training files","Renamed training files"],["A fruit model will be used in shops. Which test helps most?","New labelled shop images","The training pictures","Duplicate studio photos"]],
+ positive:[["Target is a damaged parcel. Which is a missed positive?","Damage labelled intact","Intact labelled damaged","Damage labelled damaged"],["A detector misses all four real fires. How many false negatives?","4","0","1"]],
+ names:[["Which is an IPv4 address?","192.0.2.5","example.org","/about"],["What can translate a hostname into an IP address?","DNS lookup","Page layout","Text formatting"]],
+ access:[["What can describe an image to someone who cannot see it?","Alternative text","A brighter border","More colour"],["A form rejects a date. Which feedback is most usable without colour?","Linked text explaining the required date format","Red line alone","Flashing icon alone"]]
+};
+
+function guidedRecovery(x){
+ const s=syncSession,room=s?.room,plan=recoveryPlan(x);
+ const steps=[...plan.gaps.map(p=>'base-'+p.id),plan.skill];
+ function open(i){
+  if(!s||s!==syncSession||s.room!==room||!myRecall(s).some(y=>y.token===x.token&&y.original?.token===x.original.token&&!y.path&&y.probes?.join()===x.probes.join()))return myTasks();
+  if(i===steps.length)return startFoundations(x,true);
+  together(steps[i],myTasks,()=>open(i+1));
+  const host=document.querySelector('.together');
+  const label=add(host,'p','Recovery practice '+(i+1)+' of '+steps.length+' · Finish each example, then answer four new questions.','pairNote');
+  host.prepend(label)
+ }
+ open(0)
 }
 function recoveryCard(host,x,plan){
  const box=add(host,'section','','recoverPath');
@@ -3656,6 +3760,10 @@ function recoveryCard(host,x,plan){
  }
  add(box,'p','First check · '+plan.parts.map(p=>p.name+' '+p.score+'/2').join(' · '));
  if(!plan.gaps.length)add(box,'p','Both foundations look secure. Explain how they fit together, then try the skill in a new situation.');
+ if(!x.path){
+  add(box,'p','Work through your pathway, then answer four new questions. Finishing shares the date and two scores with your teacher and schedules independent checks through day 90.');
+  button(box,'Start recovery review →',()=>guidedRecovery(x),'pairGo beginRecovery')
+ }else add(box,'p','Recovery review · '+x.path.scores.map(n=>n+'/2').join(' and ')+' · '+recallDate(x.path.start));
  const steps=add(box,'ol');
  for(const gap of plan.gaps){
   const li=add(steps,'li');
@@ -3664,15 +3772,15 @@ function recoveryCard(host,x,plan){
  }
  const target=add(steps,'li');
  button(target,'Apply it · '+togetherCases[plan.skill][0]+' →',()=>together(plan.skill,myTasks),'pairLink targetLink');
- add(steps,'li',(x.ready?'Try the memory check below now':'Return on '+recallDate(x.due)+' SGT')+' and try independently.');
- add(box,'small','Practice stays private. Your next independent pass clears this plan.')
+ if(x.due)add(steps,'li',(x.ready?'Try the memory check below now':'Return on '+recallDate(x.due)+' SGT')+' and try independently.');
+ add(box,'small','Practice answers stay private. Only independent checks count towards retention.')
 }
-function startFoundations(x){
+function startFoundations(x,review=false){
  const s=syncSession,room=s?.room;
- const current=()=>s&&s===syncSession&&s.room===room&&room?.row&&myRecall(s).find(y=>y.token===x.token&&y.code===x.code&&y.original?.token===x.original.token&&y.retry&&y.step===x.step&&!y.probes);
+ const current=()=>s&&s===syncSession&&s.room===room&&room?.row&&myRecall(s).find(y=>y.token===x.token&&y.code===x.code&&y.original?.token===x.original.token&&(review?y.probes?.join()===x.probes.join()&&!y.path:y.retry&&y.step===x.step&&!y.probes));
  if(!current())return myTasks();
  const plan=recoveryPlan(x);
- const title=panel('Check my foundations','ComputingSG World  /  '+togetherCases[plan.skill][0]);
+ const title=panel(review?'Recheck my foundations':'Check my foundations','ComputingSG World  /  '+togetherCases[plan.skill][0]);
  pinRoute('assignments');focusClassTitle();
  const box=add(title,'section','','together foundationQuiz');
  const scores=[0,0];
@@ -3680,7 +3788,7 @@ function startFoundations(x){
   if(!current())return myTasks();
   box.replaceChildren();
   const part=plan.parts[i%2],bank=foundationBank[part.id];
-  const [prompt,answer,b,c]=bank[i<2?2:3];
+  const [prompt,answer,b,c]=review?reviewBank[part.id][i<2?0:1]:bank[i<2?2:3];
   const card=add(box,'div','','pairCard');
   add(card,'small','Question '+(i+1)+' of 4 · '+part.name);
   const heading=add(card,'h3',prompt);heading.tabIndex=-1;
@@ -3705,7 +3813,15 @@ function startFoundations(x){
    if(!current())return myTasks();
    if(selected===answer)scores[i%2]++;
    if(i<3)return ask(i+1);
-   for(const [j,item] of [x.original,x].entries()){
+   if(review){
+    const day=recallToday(),a=x.original;
+    if(day<=x.start)return myTasks();
+    queueEvidence(s,a.code,'base_'+day,a.token);
+    for(const [j,n] of scores.entries()){
+     if(n<2)queueEvidence(s,a.code,'h'+(j+1)+'_'+day,a.token);
+     if(n>0)queueEvidence(s,a.code,'p'+(j+1)+'_'+day,a.token)
+    }
+   }else for(const [j,item] of [x.original,x].entries()){
     queueEvidence(s,item.code,'started',item.token);
     if(scores[j]<2)queueEvidence(s,item.code,'help',item.token);
     if(scores[j]>0)queueEvidence(s,item.code,'pass',item.token)
@@ -3714,14 +3830,19 @@ function startFoundations(x){
    box.replaceChildren();
    const result=add(box,'div','','pairCard');
    const h=add(result,'h3','Check complete');h.tabIndex=-1;
-   const record={...x,probes:scores};
-   recoveryCard(result,record,recoveryPlan(record));
+   if(review){
+    for(const [j,part] of plan.parts.entries())add(result,'p',part.name+' · '+x.probes[j]+'/2 → '+scores[j]+'/2','reviewScore');
+    add(result,'p','Your first independent check after recovery is due '+recallDate(recallToday()+1)+' SGT. Watch My assignments for checks at 1, 7, 30, 60 and 90 days.')
+   }else{
+    const record={...x,probes:scores};
+    recoveryCard(result,record,recoveryPlan(record))
+   }
    add(result,'small','Keep World open while your two scores sync.','taskState');
    button(result,'My assignments →',myTasks,'pairGo probeBack');
    h.focus();$('modal').scrollTop=0
   },'pairGo probeNext');
   next.disabled=true;
-  add(box,'small','Finish all four to share only the two scores with your teacher. Leaving now discards these answers.','pairNote');
+  add(box,'small',(review?'Finish to share the date and two new scores.':'Finish all four to share only the two scores with your teacher.')+' Leaving now discards these answers.','pairNote');
   button(box,'Leave without sharing',myTasks,'revReturn probeLeave');
   heading.focus();$('modal').scrollTop=0
  }
@@ -3731,10 +3852,10 @@ function recallCards(host,items=myRecall()){
  if(!items.length)return;
  const section=add(host,'section','','assignedRevision recallDeck');
  add(section,'h3','Memory checks');
- add(section,'p','Try from memory on days 1, 7 and 30. A hint or missed check brings the skill back tomorrow. Your teacher sees dates and results. Dates follow Singapore time.');
+ add(section,'p','Try from memory on days 1, 7, 30, 60 and 90. A hint or missed check brings the skill back tomorrow. Your teacher sees dates and results. Dates follow Singapore time.');
  // If two schedules need this exact skill today, one independent attempt
  // supplies both. Never give a second chance on the same day.
- const dueSkills=new Set(items.filter(x=>x.support&&x.ready).map(togetherCode));
+ const dueSkills=new Set(items.filter(x=>(x.support||x.recovery)&&x.ready).map(togetherCode));
  const later=items.filter(x=>!x.ready&&!x.retry);
  const list=add(section,'details','','recallLater');
  add(list,'summary','Upcoming and completed ('+later.length+')');
@@ -3744,16 +3865,17 @@ function recallCards(host,items=myRecall()){
   const card=add(x.ready||x.retry?section:list,'article','','recallCard');
   card.dataset.code=x.code;
   add(card,'small',recallSummary(x));
-  add(card,'b',(x.support?'After support · ':x.realm>=0?missionLabel(x.realm)+' · ':'Follow-up · ')+followFocus(x,lookup[x.key][2]));
+  add(card,'b',(x.recovery?'After recovery · ':x.support?'After support · ':x.realm>=0?missionLabel(x.realm)+' · ':'Follow-up · ')+followFocus(x,lookup[x.key][2]));
+  if(x.recovery)card.dataset.recovery='true';
   if(x.support){
    card.dataset.support='true';
    const plan=recoveryPlan(x);
-   if(plan&&x.retry)recoveryCard(card,x,plan);
+   if(plan&&(x.retry||x.probes&&!x.path))recoveryCard(card,x,plan);
    add(card,'small',(x.original?'New support on ':'Support on ')+recallDate(x.start)+' · Your teacher sees the check date and whether you needed help.')
   }
-  if(paired&&items.some(o=>o!==x&&o.ready&&togetherCode(o)===togetherCode(x)))add(card,'small','One attempt counts for both checks of this skill today.');
+  if(paired&&items.some(o=>o!==x&&o.ready&&togetherCode(o)===togetherCode(x)))add(card,'small','One attempt covers all checks due for this skill today.');
   if(x.ready)button(card,'Start memory check '+x.step+' →',()=>runFollow(x),'revFollow startRecall');
-  else if(x.count===3)add(card,'p','You recalled this across three separate checks. Explain your approach to someone else.');
+  else if(x.count===5)add(card,'p','You recalled this across five separate checks. Explain your approach to someone else.');
   if(x.retry){
    button(card,'Practise with an example →',()=>together(togetherCode(x),location.hash==='#revision'?myRevision:myTasks),'revFollow recallPractice');
    button(card,'Revisit the lesson →',()=>lesson(x.key),'revReturn recallLesson')
@@ -3803,7 +3925,7 @@ function runFollow(item){
  const active=()=>s&&s===syncSession&&s.room?.row&&s.work?.[code]===token;
  const eligible=()=>myRecall(s).some(x=>x.code===code&&x.token===token&&x.ready&&x.step===item.step&&x.start===item.start);
  const matches=memory?myRecall(s).filter(x=>x.ready&&togetherCode(x)===togetherCode(item)):[];
- const joint=matches.some(x=>x.support);
+ const joint=matches.some(x=>x.support||x.recovery);
  if(memory&&!eligible())return myTasks();
  if(!active())return myTasks();
  function report(event){
@@ -3811,23 +3933,26 @@ function runFollow(item){
   if(memory){
    if(!eligible())return false;
    const mark=event==='pass'?'p':'h',today=recallToday();
+   function note(check){
+    if(check.recovery)queueEvidence(s,check.partner,'base_'+today,check.partnerToken);
+    queueEvidence(s,check.code,mark+(check.recovery?3:Math.min(check.step,3))+'_'+today,check.token)
+   }
    if(joint){
     const current=myRecall(s);
     for(const other of matches){
      if(other.code===code||!current.some(x=>x.ready&&x.code===other.code&&x.token===other.token&&x.step===other.step&&x.start===other.start))continue;
-     queueEvidence(s,other.code,mark+other.step+'_'+today,other.token)
+     note(other)
     }
    }
-   event=mark+item.step+'_'+today
-  }
-  queueEvidence(s,code,event,token);
-  if(event==='pass')scheduleRecall(s);
+   note(item)
+  }else queueEvidence(s,code,event,token);
+  if(!memory&&event==='pass')scheduleRecall(s);
   sendStageEvents(s);return true
  }
  const existing=matchingFlags(s.stageHistory?.[code],token);
  if(!memory&&existing.pass)return myTasks();
  const roundKey=code+token;
- const n=memory?item.step+item.failed+Number(!item.support&&!!existing.help):((s.rounds??={})[roundKey]??(existing.help?1:0));
+ const n=memory?item.step+item.failed+Number(!item.support&&!item.recovery&&!!existing.help):((s.rounds??={})[roundKey]??(existing.help?1:0));
  if(!memory)s.rounds[roundKey]=n+1;
  const round={
   assisted:false,turnOffset:n+1,
@@ -3838,7 +3963,7 @@ function runFollow(item){
    if(el)el.textContent=memory?'Practise now. Your next check is tomorrow.':'Finish this round, then try again without a hint.'
   },
   banner(host){
-   add(host,'small',memory?'Memory check '+item.step+' of 3 · Try from memory before using a hint.':'Assigned follow-up · Aim for a first-check pass without hints.','followBanner')
+   add(host,'small',memory?'Memory check '+item.step+' of 5 · Try from memory before using a hint.':'Assigned follow-up · Aim for a first-check pass without hints.','followBanner')
   },
   finish(host,cls){
    const ok=this.assisted?this.logged&&active():report('pass');

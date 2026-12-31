@@ -116,7 +116,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 .outCard h3{font-size:16px;margin:0}
 .outCard p{margin:7px 0;font-size:14px}
 .outCard button{min-height:36px;font-size:14px;padding:6px 10px}
-.outPath{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.outPath{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:7px;margin:12px 0}
 .outPath>div{padding:10px 12px;border-radius:10px;background:#f0f5fa}
 .outPath .yes{background:#e1f7ed;color:#075943}
 .outPath .no{background:#fff1dc;color:#81440b}
@@ -193,6 +193,18 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 .pathway .coach{display:block;margin:5px 0}
 #seatPlan .pathway{margin:12px 0}
 @media(max-width:620px){.pathway .foundations{grid-template-columns:1fr}.pathway{padding:11px}#recoveryCSV{margin-left:0}}
+#effects{border-top:4px solid #16645a}
+#effectStats{background:#eaf6f3;border-radius:13px;padding:13px 16px;margin:12px 0;color:#153c3a}
+#effectStats b,#effectStats small{display:block;margin:3px 0}
+#effectStats b{font-size:18px}
+#effectList{display:grid;gap:12px;margin-top:12px}
+#effectList:has(>.effectCard:nth-child(4)){max-height:48rem;overflow:auto}
+.effectCard{border:1px solid #ccdeda;border-radius:14px;padding:15px;margin:5px 0;overflow-wrap:anywhere;min-width:0}
+.effectCard .row{gap:8px}.effectCard h3{margin:0;font-size:17px}
+.effectCard p{margin:6px 0;font-size:15px}.effectCard button{font-size:14px;padding:7px 11px;min-height:36px}
+.effectCard .foundations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:8px;margin:11px 0}
+.effectCard .outPath{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:800px){.effectCard .outPath{grid-template-columns:1fr}.effectCard .outPath>div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}#effectCSV{margin-left:0}#effectFilter{width:100%}.effectCard{padding:10px}}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
@@ -224,6 +236,21 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <div class="row" id="invite"><b>Class code</b><span id="roomKey"></span><button id="copyRoom">Copy code</button><a href="./#sync" target="_blank" rel="noopener">Student sign-up ↗</a></div>
 <details id="instructions"><summary>How students join</summary><p>Open <a href="./#sync">World → Cloud sync</a>. Start or connect an 11-group Firebase passport. Under <b>Share with my teacher</b>, choose <b>Join a class</b>. Enter the class code and assigned seat number, then confirm. Find work in <a href="./#assignments" target="_blank" rel="noopener">My assignments</a>. Keep personal pairing codes private.</p><p>One class per passport at a time. A learner can stop sharing from Cloud sync. Each seat is self-reported. Check duplicate numbers with the class.</p></details>
 <div class="stats" id="stats"></div>
+<section class="panel followPanel" id="effects" aria-labelledby="effectTitle" hidden>
+<div class="row"><h2 id="effectTitle">Recovery pathway effectiveness</h2>
+<button class="end" id="effectCSV">Export recovery results</button></div>
+<p>Compare the two prerequisite scores before and after guided practice. Follow the same target skill for 90 days from the recheck.</p>
+<div id="effectStats" role="status"></div>
+<select id="effectFilter" aria-label="Recovery outcome">
+<option value="">All pathways</option><option value="persistent">Persistent difficulty</option><option value="fragile">Fragile recovery</option><option value="early">Early recovery</option><option value="sustained">Sustained recovery</option><option value="waiting">Insufficient evidence</option>
+</select>
+<div id="effectList"></div>
+<details class="altInfo"><summary>How recovery is measured</summary>
+<p>Each record covers one student and one skill. Finishing the guided review and four new questions starts a separate schedule. Only the first completed recheck is used. Missing attempts and uncompleted reviews stay out of rates.</p>
+<p>Early recovery begins with an independent pass. Persistent difficulty means the student has needed help without an independent pass yet. Fragile recovery means the student needed help again after passing, including a later successful retry. Sustained recovery requires independent first attempts at both day 60+ and day 90+.</p>
+<p>After each independent pass, the next gap is 6, 23, 30 or 30 days. Hints and errors schedule a retry for tomorrow. These results show change over time. They cannot establish what caused it.</p>
+</details>
+</section>
 <section class="panel followPanel" id="recovery" aria-labelledby="recoveryTitle" hidden>
 <div class="row"><h2 id="recoveryTitle">Recovery after two interventions</h2>
 <button class="end" id="recoveryCSV">Export pathways</button></div>
@@ -247,7 +274,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <p id="altSummary" role="status"></p>
 <div id="altList"></div>
 <details class="altInfo"><summary>Why these students?</summary>
-<p>World checks the latest unresolved attempt on the same skill after recorded support. World suggests a different approach when the student needs help on two separate days at the same check, or once at the 7- or 30-day check. One early difficulty goes on watch. An independent pass clears the suggestion. A later difficulty can bring it back.</p>
+<p>World checks the latest unresolved attempt on the same skill after recorded support. World suggests a different approach when the student needs help on two separate days at the same check, or once at the 7-, 30-, 60- or 90-day check. One early difficulty goes on watch. An independent pass clears the suggestion. A later difficulty can bring it back.</p>
 <p>Missing results and duplicate seats are excluded. A hint and a wrong answer both count as needing help. Ask the student what happened before deciding how to help. Viewing this list does not change assignments, grades or check dates.</p>
 </details>
 </section>
@@ -259,16 +286,17 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <p>Same student, same skill. Compare the first attempt at each interval before and after switching approaches.</p>
 <div class="row">
 <select id="pairMethod" aria-label="Filter by original and alternative intervention"></select>
-<select id="compareFilter" aria-label="Filter by 30-day change">
-<option value="">All 30-day outcomes</option><option value="improved">Improved</option>
+<select id="compareDay" aria-label="Comparison interval"><option value="2">Day 30+</option><option value="3">Day 60+</option><option value="4">Day 90+</option></select>
+<select id="compareFilter" aria-label="Filter by change">
+<option value="">All outcomes</option><option value="improved">Improved</option>
 <option value="help">Still needed help</option><option value="steady">Independent both times</option>
 <option value="declined">Declined</option><option value="waiting">Awaiting alternative check</option>
-<option value="missing">No original 30-day result</option>
+<option value="missing">No original result at interval</option>
 </select></div>
 <div id="compareStats" role="status"></div>
 <div id="compareList"></div>
 <details class="altInfo"><summary>How to read the comparison</summary>
-<p>Only pairs with both first attempts at the 30-day check count towards the rates. Each student can contribute more than one skill. A hint or mistake counts as needing help, even if the student succeeds on a retry. Checks can fall later after retries. Dates follow Singapore time.</p>
+<p>Only pairs with both first attempts at the selected interval count towards the rates. Each student can contribute more than one skill. A hint or mistake counts as needing help, even if the student succeeds on a retry. Checks can fall later after retries. Dates follow Singapore time.</p>
 <p>Missing work is never counted as a failed check. Switching early leaves any unattempted original intervals blank. The comparison shows observed change. Extra practice, time and the order of the interventions may also affect the result.</p>
 </details>
 </section>
@@ -291,7 +319,7 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <div class="row"><h2 id="outcomeTitle">Retention after support</h2>
 <button class="end" id="outCSV">Export results</button></div>
 <p id="outMsg" role="status"></p>
-<p id="outIntro">After helping a student, use <b>Record support today</b> on their recommendation above. World will check the same skill after 1, 7 and 30 days.</p>
+<p id="outIntro">After helping a student, use <b>Record support today</b> on their recommendation above. World will check the same skill after 1, 7, 30, 60 and 90 days.</p>
 <div id="outBody" hidden>
 <div class="row">
 <select id="outMethod" aria-label="Filter by support given"><option value="">All support types</option><option>Check-in</option><option>Reteaching</option><option>Guided practice</option></select>
@@ -304,17 +332,17 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <details><summary>How to interpret these results</summary>
 <p>The original baseline counts distinct days when the student needed help. After a switch, this summary shows the current approach. See Intervention comparisons for both histories. Teachers record support they gave today, using Singapore dates. Opening or sharing a link never records an intervention.</p>
 <p>Each record follows one student and skill. The summary counts the first attempt at the 30-day check. Missing results stay separate. A pass after help is shown as a recovery. It does not replace that first result.</p>
-<p>Checks start the next day. After independent passes the next gaps are 6 and 23 days. Late passes move later checks forward. A missed answer or hint schedules a retry the next day. One attempt can cover two checks due on the same skill. Results reflect student devices and show change over time. They cannot establish what caused it.</p>
+<p>Checks start the next day. After independent passes the next gaps are 6, 23, 30 and 30 days. Late passes move later checks forward. A missed answer or hint schedules a retry the next day. One attempt can cover two checks due on the same skill. Results reflect student devices and show change over time. They cannot establish what caused it.</p>
 </details>
 </section>
 <section class="panel followPanel" aria-label="Long-term mastery">
 <div class="row"><h2>Long-term mastery</h2><select id="memoryFilter" class="end" aria-label="Filter memory checks">
-<option value="">All memory checks</option><option value="due">Due or overdue</option><option value="retry">Needs another try</option><option value="upcoming">Upcoming</option><option value="retained">Retained at 30+ days</option></select></div>
+<option value="">All memory checks</option><option value="due">Due or overdue</option><option value="retry">Needs another try</option><option value="upcoming">Upcoming</option><option value="retained">Passed day 30+</option><option value="sixty">Passed day 60+</option><option value="ninety">Passed day 90+</option></select></div>
 <p id="memoryStats"></p>
 <div id="memoryReport" hidden><div class="scroll" tabindex="0"><table>
 <thead><tr><th>Seat</th><th>Skill checked or coming up</th><th>Retention</th><th>Next check (SGT)</th></tr></thead><tbody id="memoryRows"></tbody>
 </table></div><p id="memoryEmpty">No matching checks.</p>
-<small>Days 1, 7 and 30 after the first synced completion. Late passes shift later checks. A hint or missed check schedules a retry tomorrow. Three independent passes show recall of the sampled skills. Open History for dates.</small></div>
+<small>Days 1, 7, 30, 60 and 90 after the first synced completion. Late passes shift later checks. A hint or missed check schedules a retry tomorrow. After day 30, each independent pass starts a new 30-day gap through day 90. Open History for dates.</small></div>
 </section>
 <section class="panel followPanel" aria-label="Revision tracker">
 <div class="row"><h2>Revision tracker</h2><select id="followFilter" class="end" aria-label="Filter assigned revision"><option value="">All follow-ups</option><option value="open">Awaiting independent pass</option><option value="retry">Needs another try</option><option value="passed">Passed independently</option></select></div>
@@ -684,6 +712,59 @@ function recoveryPlan(x){
 }
 // A second support series has its own slot and evidence. Match by assignment
 // prefix AND skill within this seat. Never schedule the earlier series again.
+const memoryDays=[1,7,30,60,90];
+// The dated third-stage stream continues monthly after the first pass.
+// Reading in date order keeps older 30-day evidence and same-day hint precedence.
+function retentionSchedule(start,dates,today){
+ const rounds=[];
+ let last=start,due=null,failed=0;
+ if(start)for(const [index,gap] of [1,6,23,30,30].entries()){
+  const step=index+1,slot=Math.min(step,3),misses=dates['h'+slot]||[],passes=dates['p'+slot]||[];
+  due=last+gap;
+  const trial={step,misses:[],pass:null};
+  rounds.push(trial);
+  for(const day of [...new Set([...misses,...passes])].sort((a,b)=>a-b)){
+   if(day<due||day>today)continue;
+   if(misses.includes(day)){trial.misses.push(day);failed++;due=day+1}
+   else{last=trial.pass=day;due=null;break}
+  }
+  if(!trial.pass)break
+ }
+ const count=rounds.filter(x=>x.pass).length,step=Math.min(count+1,5);
+ const retry=!!due&&!!rounds.at(-1).misses.length,ready=!!due&&due<=today;
+ const state=!start?'Awaiting sync':count===5?'Retained at 90+ days':retry?(ready?'Retry due':'Retry scheduled'):ready?(due<today?'Overdue':'Due today'):'Scheduled';
+ return {start,rounds,count,failed,step,due,retry,ready,state}
+}
+// The original series is closed at the switch. Later events on that slot
+// require an explicit recovery baseline and a matching marker on the active
+// series for each delayed attempt. Neither series includes these in its scores.
+function pathSchedule(x,history,today){
+ if(!x.probes||!x.original.failed||!x.failed)return null;
+ const a=x.original,old=matchingFlags(history?.[a.code],a.token),current=matchingFlags(history?.[x.code],x.token);
+ const baselines=Object.keys(old).filter(k=>/^base_[2-4][0-9]{4}$/.test(k)).map(k=>+k.slice(5)).sort((a,b)=>a-b);
+ for(const start of baselines){
+  if(start<=x.start||start>today||!x.rounds.some(r=>r.misses.some(d=>d<=start)))continue;
+  const scores=[1,2].map(i=>{
+   const yes=old['p'+i+'_'+start],no=old['h'+i+'_'+start];
+   return yes?(no?1:2):no?0:null
+  });
+  if(scores.includes(null))continue;
+  const dates={};
+  for(const key of Object.keys(current)){
+   if(!/^base_[2-4][0-9]{4}$/.test(key))continue;
+   const day=+key.slice(5);
+   if(day<=start||day>today)continue;
+   for(const mark of ['h','p'])if(old[mark+'3_'+day]){
+    (dates[mark+'3']??=[]).push(day)
+   }
+  }
+  // All recovery checks use the closed slot's dated third-stage stream.
+  for(const mark of ['h','p'])dates[mark+'1']=dates[mark+'2']=dates[mark+'3'];
+  const {code,token,stage,key,kind,j}=a;
+  return {code,token,stage,key,kind,j,realm:-1,recovery:true,partner:x.code,partnerToken:x.token,scores,...retentionSchedule(start,dates,today)}
+ }
+ return null
+}
 function pairChecks(out,work,history,completed,today){
  const hidden=new Set();
  for(const x of out){
@@ -695,7 +776,8 @@ function pairChecks(out,work,history,completed,today){
   const [original]=recallPlan({[first.code]:first.token},history,completed,Math.min(today,x.start));
   hidden.add(first);
   x.original={...original,ready:false,due:null,state:'Ended at switch'};
-  x.probes=foundationScores(x,history)
+  x.probes=foundationScores(x,history);
+  x.path=pathSchedule(x,history,today)
  }
  return out.filter(x=>!hidden.has(x))
 }
@@ -712,36 +794,20 @@ function recallPlan(work,history,completed,today=recallToday()){
    const match=/^(base|[ph][123])_([2-4][0-9]{4})$/.exec(key);
    if(match&&+match[2]<=today)(dates[match[1]]??=[]).push(+match[2])
   }
-  const start=item?.support?.day??dates.base?.sort()[0],rounds=[];
-  let last=start,due=null,failed=0;
-  if(start)for(const [index,gap] of [1,6,23].entries()){
-   const step=index+1,misses=dates['h'+step]||[],passes=dates['p'+step]||[];
-   due=last+gap;
-   const trial={step,misses:[],pass:null};
-   rounds.push(trial);
-   for(const day of [...new Set([...misses,...passes])].sort()){
-    if(day<due)continue;
-    if(misses.includes(day)){trial.misses.push(day);failed++;due=day+1}
-    else{last=trial.pass=day;due=null;break}
-   }
-   if(!trial.pass)break
-  }
-  const count=rounds.filter(x=>x.pass).length,step=Math.min(count+1,3);
-  const j=[1,3,4][step-1],stage=item?item.stage:[realm,j];
-  const skill=item||{key:reviewKeys[realm][j],kind:'stage',stage};
-  const retry=!!due&&!!rounds.at(-1).misses.length,ready=!!due&&due<=today;
-  const state=!start?'Awaiting sync':count===3?'Retained at 30+ days':retry?(ready?'Retry due':'Retry scheduled'):ready?(due<today?'Overdue':'Due today'):'Scheduled';
-  out.push({...skill,code,token,realm,start,rounds,count,failed,step,due,retry,ready,state})
+  const schedule=retentionSchedule(item?.support?.day??dates.base?.sort()[0],dates,today);
+  const j=[1,3,4,4,4][schedule.step-1];
+  const skill=item||{key:reviewKeys[realm][j],kind:'stage',stage:[realm,j]};
+  out.push({...skill,code,token,realm,...schedule})
  }
  return pairChecks(out,work,history,completed,today).sort((a,b)=>(a.due||Infinity)-(b.due||Infinity)||a.code.localeCompare(b.code))
 }
 function recallSummary(x){
- return x.count+' / 3 independent · '+x.state+(x.due?' · '+recallDate(x.due):'')
+ return x.count+' / 5 independent · Day '+memoryDays[x.step-1]+'+ · '+x.state+(x.due?' · '+recallDate(x.due):'')
 }
 function recallTrace(x){
  const history=x.start?['Started '+recallDate(x.start)]:[];
  for(const r of x.rounds){
-  const prefix='Check '+r.step+' · ';
+  const prefix='Day '+memoryDays[r.step-1]+'+ · ';
   for(const day of r.misses)history.push(prefix+'needed help '+recallDate(day));
   if(r.pass)history.push(prefix+'passed '+recallDate(r.pass))
  }
@@ -990,7 +1056,7 @@ function recordControls(block,r,x,days){
  }
  const box=el(block,'details','','recordSupport');
  el(box,'summary','Record support today');
- el(box,'small','Choose the help you gave Seat '+r.seat+' today, '+recallDate(recallToday())+' SGT. This schedules same-skill checks on days 1, 7 and 30.');
+ el(box,'small','Choose the help you gave Seat '+r.seat+' today, '+recallDate(recallToday())+' SGT. This schedules same-skill checks on days 1, 7, 30, 60 and 90.');
  const line=el(box,'div','','row'),type=el(line,'select');
  type.setAttribute('aria-label','Support given to seat '+r.seat);
  el(type,'option','Select support…').value='';
@@ -1008,7 +1074,7 @@ function alternativeControl(host,r,x){
   el(form,'small','All follow-up slots for this topic are in use. Review the revision tracker first.');return
  }
  const today=recallToday();
- el(form,'p','Which different approach did you use with Seat '+r.seat+' on '+recallDate(today)+' SGT? This ends the original series and starts new checks on the same skill at 1, 7 and 30 days.');
+ el(form,'p','Which different approach did you use with Seat '+r.seat+' on '+recallDate(today)+' SGT? This ends the original series and starts new checks on the same skill at 1, 7, 30, 60 and 90 days.');
  if(outcome(x)==='pending')el(form,'p','The original 30-day result is missing. Switching now means only earlier checks can be compared.','switchNote');
  const line=el(form,'div','','row'),select=el(line,'select');
  select.setAttribute('aria-label','Alternative given to seat '+r.seat);
@@ -1060,7 +1126,7 @@ async function saveTrack(r,x,entry){
    delete work[code];
    if(x.original)delete work[x.original.code]
   }else work[code]=token;
-  if(entry?.alternative)$('compareFilter').value=$('pairMethod').value='';
+  if(entry?.alternative){$('compareDay').value='2';$('compareFilter').value=$('pairMethod').value=''}
   result=(s.demo?'Sample only · ':'')+(removing?'Tracking removed. Original work unchanged.':
    'Seat '+row.seat+' · '+supportMethods[entry.method]+' recorded. First check on '+recallDate(entry.today+1)+' SGT.')
  }catch(e){
@@ -1142,7 +1208,7 @@ function nextSupport(x){
  const late=round.step>1,change=late||days.length>1;
  const [method,how]=nextStrategies[x.support.method];
  const [example,transfer,answer]=contrastCases[togetherCode(x)];
- const when=[1,7,30][round.step-1];
+ const when=memoryDays[round.step-1];
  const lastPass=x.rounds.at(-2)?.pass;
  const evidence=(lastPass?'Passed independently on '+recallDate(lastPass)+'. ':'')+
   'Needed help at the day '+when+'+ check on '+days.slice(-3).map(recallDate).join(', ')+
@@ -1219,8 +1285,11 @@ function outcome(x){
 }
 function beforeText(x){return x.original?'Previously tried '+x.original.support.method:x.support.repeat?'Needed help on 2 or more days':'Needed help on 1 day'}
 function outcomeText(x){
+ if(x.count===5)return 'Retained at 90+ days';
+ if(x.step>3&&x.retry)return 'Needs another try at '+memoryDays[x.step-1]+'+ days';
+ if(x.count===4)return 'Retained at 60+ days';
  if(outcome(x)==='retained')return 'Independent at 30+ days';
- if(outcome(x)==='help')return x.count===3?'Recovered after help at 30+ days':'Needed help at 30+ days';
+ if(outcome(x)==='help')return x.count>=3?'Recovered after help at 30+ days':'Needed help at 30+ days';
  if(x.retry)return 'Needs another try';
  if(x.ready)return 'Check due';
  return x.count?'Early progress':'Waiting for first check'
@@ -1238,6 +1307,23 @@ function jumpAlternative(host,r,x,plan){
   if(item){item.open=true;item.querySelector('summary').focus({preventScroll:true});item.scrollIntoView({block:'start'})}
  }
 }
+function drawChecks(card,x){
+ const path=el(card,'div','','outPath');
+ for(const [i,day] of memoryDays.entries()){
+  const round=x.rounds[i],miss=round?.misses[0],pass=round?.pass;
+  const part=el(path,'div','',miss?'no':pass?'yes':'');
+  el(part,'small','Day '+day+'+');
+  el(part,'strong',miss?'Needed help':pass?'Independent':round?(x.ready?'Due':'Scheduled'):'Pending');
+  if(miss||pass||round)el(part,'small',recallDate(miss||pass||x.due));
+  if(miss&&pass)el(part,'small','Recovered '+recallDate(pass))
+ }
+}
+function intervalRates(records){
+ return [3,4].map(i=>{
+  const seen=records.map(x=>firstResult(x,i)).filter(Boolean);
+  return 'Day '+memoryDays[i]+'+ · '+(seen.length?seen.filter(v=>v.pass).length+'/'+seen.length+' independent on first try':'Awaiting results')
+ }).join('   /   ')
+}
 function outcomeCard(parent,r,x,personal=false){
  const card=el(parent,'article','','outCard');
  card.dataset.state=outcome(x);card.dataset.code=x.code;
@@ -1247,17 +1333,9 @@ function outcomeCard(parent,r,x,personal=false){
   if(rows.some(v=>v!==r&&v.seat===r.seat))el(head,'span','Duplicate seat','tag warn')
  }
  el(head,'h3',supportName(x,r));
- el(head,'span',outcomeText(x),'tag '+(x.count===3?'done':x.retry?'warn':'doing'));
+ el(head,'span',outcomeText(x),'tag '+(x.count===5?'done':x.retry?'warn':'doing'));
  el(card,'p',x.support.method+' · '+recallDate(x.start)+' SGT · '+beforeText(x)+(x.original?'.':' before support.'));
- const path=el(card,'div','','outPath');
- for(const [i,day] of [1,7,30].entries()){
-  const round=x.rounds[i],miss=round?.misses[0],pass=round?.pass;
-  const part=el(path,'div','',miss?'no':pass?'yes':'');
-  el(part,'small','Day '+day+'+');
-  el(part,'strong',miss?'Needed help':pass?'Independent':round?(x.ready?'Due':'Scheduled'):'Pending');
-  if(miss||pass||round)el(part,'small',recallDate(miss||pass||x.due));
-  if(miss&&pass)el(part,'small','Recovered '+recallDate(pass))
- }
+ drawChecks(card,x);
  const plan=adviceFor(r,x);
  if(x.due)el(card,'p',(x.ready?'Due since ':'Next check on ')+recallDate(x.due)+' SGT. '+(!x.retry&&x.ready?'Check access if no result appears.':''));
  if(plan){
@@ -1293,7 +1371,7 @@ function comparisonBody(host,r,x){
   const part=cell();
   el(part,'small',name);el(part,'b',s.support.method);el(part,'small',recallDate(s.start))
  }
- for(const [i,day] of [1,7,30].entries()){
+ for(const [i,day] of memoryDays.entries()){
   const label=cell();el(label,'b','Day '+day+'+');
   const change=compareStep(x,i);
   if(!['missing','waiting'].includes(change))el(label,'small',change==='steady'?'Both passed':change==='help'?'Both assisted':changeNames[change]);
@@ -1311,12 +1389,12 @@ function comparisonBody(host,r,x){
  }
  const change=compareStep(x,2);
  if(change==='missing')el(host,'p','No original 30-day check. Use the earlier results for comparison.');
- if(x.due)el(host,'p',(x.retry?'Retry':('Day '+[1,7,30][x.step-1]+'+ check'))+(x.ready?' due since ':' due ')+recallDate(x.due)+' SGT.');
- else if(x.count===3)el(host,'p','All three alternative checks passed'+(x.failed?' after retries.':' independently on the first attempt.'));
+ if(x.due)el(host,'p',(x.retry?'Retry':('Day '+memoryDays[x.step-1]+'+ check'))+(x.ready?' due since ':' due ')+recallDate(x.due)+' SGT.');
+ else if(x.count===5)el(host,'p','All five alternative checks passed'+(x.failed?' after retries.':' independently on the first attempt.'));
  const more=el(host,'details','','pairHistory');el(more,'summary','Full check history');
  for(const s of [x.original,x]){
   el(more,'b',(s===x?'Alternative':'Original')+' · '+s.support.method+' · '+recallDate(s.start));
-  for(const step of s.rounds)if(roundText(step))el(more,'p','Day '+[1,7,30][step.step-1]+'+ · '+roundText(step))
+  for(const step of s.rounds)if(roundText(step))el(more,'p','Day '+memoryDays[step.step-1]+'+ · '+roundText(step))
  }
 }
 const pathNames={check:'Awaiting prerequisite check',practise:'Review prerequisites',transfer:'Apply in context',cleared:'Cleared by independent pass'};
@@ -1337,7 +1415,7 @@ function lastHelp(x){
  return Math.max(...x.rounds.flatMap(round=>round.misses))
 }
 function nextPath(x,plan){
- if(plan.band==='cleared')return 'Independent retry passed. '+(x.due?'Next scheduled check on '+recallDate(x.due)+' SGT.':'All three checks completed.');
+ if(plan.band==='cleared')return 'Independent retry passed. '+(x.due?'Next scheduled check on '+recallDate(x.due)+' SGT.':'All five checks completed.');
  if(plan.band==='check')return 'Ask the student to open My assignments → Memory checks → Check my foundations. Review both scores before selecting practice.';
  if(plan.band==='transfer')return 'Ask the student to think aloud through a fresh example. Pause where they combine the two skills and ask why that step works.';
  return 'Start with '+plan.gaps.map(p=>p.name).join(' → ')+'. Ask the student to explain each step before removing prompts.'
@@ -1375,6 +1453,85 @@ function recoveryCardFor(host,r,x,plan,personal=false){
  }
  el(steps,'li','Independent retry '+(x.ready?'due since ':'on ')+recallDate(x.due)+' SGT. Keep prompts out of the retry.')
 }
+const effectNames={waiting:'Insufficient evidence',early:'Early recovery',persistent:'Persistent difficulty',fragile:'Fragile recovery',sustained:'Sustained recovery'};
+function effectState(path){
+ if(!path||(!path.count&&!path.failed))return 'waiting';
+ if(!path.count)return 'persistent';
+ if(firstResult(path,3)?.pass&&firstResult(path,4)?.pass)return 'sustained';
+ return path.rounds.slice(1).some(r=>r.misses.length)?'fragile':'early'
+}
+function effectAdvice(x){
+ const p=x.path;
+ if(!p)return x.probes?'Ask the student to finish Start recovery review in My assignments.':'Awaiting the initial prerequisite check.';
+ const advice={
+  waiting:'Wait for the first independent check.',
+  early:'Keep the next check independent to see whether the improvement lasts.',
+  persistent:'Work through the weakest prerequisite together and ask the student to explain a new example.',
+  fragile:'Review where recall broke down. Try a different example before the next independent attempt.',
+  sustained:'Try applying the skill in an unfamiliar setting.'
+ };
+ return advice[effectState(p)]+(p.due?' '+(p.retry?'Retry':'Day '+memoryDays[p.step-1]+'+ check')+(p.ready?' due since ':' due ')+recallDate(p.due)+' SGT.':'')
+}
+function effectCard(host,r,x,personal=false){
+ const card=el(host,'article','','effectCard'),p=x.path,state=effectState(p);
+ card.dataset.state=state;
+ const head=el(card,'div','','row');
+ if(!personal)el(head,'button','Seat '+r.seat+' →').onclick=()=>detail(r);
+ el(head,'h3',supportName(x,r));
+ el(head,'span',effectNames[state],'tag '+(state==='sustained'?'done':['persistent','fragile'].includes(state)?'warn':'doing'));
+ el(card,'p',p?'Recovery review completed '+recallDate(p.start)+' SGT':'Recovery review pending');
+ const parts=el(card,'div','','foundations');
+ for(const [i,part] of recoveryPlan(x).parts.entries()){
+  const after=p?.scores[i],before=part.score;
+  const box=el(parts,'div','',p?(after===2?'secure':'review'):'');
+  el(box,'b',part.name);
+  el(box,'small',(before===null?'Pending':before+'/2')+' → '+(p?after+'/2 · '+(after>before?'Improved':after<before?'Lower':'Unchanged'):'Awaiting recheck'))
+ }
+ if(p){
+  drawChecks(card,p);
+  const full=el(card,'details','','altInfo');el(full,'summary','Recovery check history');
+  for(const line of recallTrace(p))el(full,'p',line)
+ }
+ el(card,'p',effectAdvice(x))
+}
+function effectRows(){
+ const {list,duplicates}=recoveryRows(),filter=$('effectFilter').value;
+ const order=['persistent','fragile','early','sustained','waiting'];
+ const shown=list.filter(e=>!filter||effectState(e.x.path)===filter).sort((a,b)=>order.indexOf(effectState(a.x.path))-order.indexOf(effectState(b.x.path))||a.r.seat-b.r.seat);
+ return {list,duplicates,shown}
+}
+function renderEffects(){
+ const {list,duplicates,shown}=effectRows(),host=$('effectList'),stats=$('effectStats');
+ const key=JSON.stringify([$('effectFilter').value,duplicates,list.map(({r,x})=>[r.id,r.seat,x])]);
+ if(host.view===key)return;
+ host.view=key;host.replaceChildren();stats.replaceChildren();
+ $('effects').hidden=!list.length&&!duplicates.length;
+ $('effectCSV').disabled=!shown.length;
+ const done=list.filter(e=>e.x.path),paths=done.map(e=>e.x.path);
+ const weak=done.flatMap(({x})=>x.probes.map((v,i)=>[v,x.path.scores[i]])).filter(([v])=>v<2);
+ const seen=paths.filter(p=>firstResult(p,4));
+ const n=seen.filter(p=>effectState(p)==='sustained').length;
+ el(stats,'b',seen.length?n+' of '+seen.length+' sustained recovery at 90+ days ('+Math.round(n*100/seen.length)+'%)':'Awaiting 90-day results');
+ el(stats,'span',done.length+' of '+list.length+' reviews completed · '+(done.length-seen.length)+' awaiting day 90+');
+ el(stats,'small',weak.length?weak.filter(([b,a])=>a>b).length+' of '+weak.length+' initially weak prerequisite scores improved':'No matched scores below 2/2 yet');
+ el(stats,'small',intervalRates(paths));
+ if(duplicates.length)el(stats,'small','Excluded duplicate seats · '+duplicates.join(', '));
+ for(const {r,x} of shown)effectCard(host,r,x);
+ if(!shown.length&&list.length)el(host,'small','No matching recovery results.')
+}
+$('effectFilter').onchange=renderEffects;
+$('effectCSV').onclick=()=>{
+ const lines=[['Seat','Skill','Review date (SGT)','Recovery status',
+  ...[1,2].flatMap(n=>['Prerequisite '+n,'Before '+n+' out of 2','After '+n+' out of 2','Change '+n]),
+  ...memoryDays.map(d=>'Day '+d+'+ (SGT)'),'Next check (SGT)','Suggestion']];
+ for(const {r,x,plan} of effectRows().shown){
+  const p=x.path;
+  lines.push([r.seat,supportName(x,r),p?recallDate(p.start):'',effectNames[effectState(p)],
+   ...plan.parts.flatMap((v,i)=>[v.name,v.score??'',p?.scores[i]??'',p?p.scores[i]-v.score:'']),
+   ...memoryDays.map((_,i)=>roundText(p?.rounds[i])),p?.due?recallDate(p.due):'',effectAdvice(x)])
+ }
+ exportSupport(lines,'recovery-results.csv')
+};
 function renderRecovery(){
  const host=$('recoveryList'),{list,shown,duplicates}=recoveryRows();
  const view=JSON.stringify([$('recoveryFilter').value,duplicates,list.map(({r,x})=>[r.id,r.seat,x])]);
@@ -1404,7 +1561,7 @@ function comparisonRows(){
  for(const r of rows)for(const x of tracked(r)){
   if(!x.original)continue;
   if(rows.some(o=>o!==r&&o.seat===r.seat)){duplicates.add(r.seat);continue}
-  list.push({r,x,pair:x.original.support.method+' → '+x.support.method,state:compareStep(x,2)})
+  list.push({r,x,pair:x.original.support.method+' → '+x.support.method,state:compareStep(x,+$('compareDay').value)})
  }
  const method=$('pairMethod').value,filter=$('compareFilter').value;
  const all=list.filter(e=>!method||method===e.pair);
@@ -1414,6 +1571,7 @@ function comparisonRows(){
  return {list,duplicates:[...duplicates],all,shown}
 }
 function renderComparisons(){
+ const interval=memoryDays[+$('compareDay').value];
  const host=$('compareList'),stats=$('compareStats'),method=$('pairMethod'),filter=$('compareFilter');
  let {list,duplicates,all,shown}=comparisonRows();
  const methods=[...new Set(list.map(e=>e.pair))].sort();
@@ -1427,17 +1585,17 @@ function renderComparisons(){
  }
  $('comparisons').hidden=!list.length&&!duplicates.length;
  $('compareCSV').disabled=!shown.length;
- const view=JSON.stringify([method.value,filter.value,duplicates,all.map(({r,x})=>[r.id,r.seat,x])]);
+ const view=JSON.stringify([interval,method.value,filter.value,duplicates,all.map(({r,x})=>[r.id,r.seat,x])]);
  if(host.view===view)return;
  host.view=view;host.replaceChildren();stats.replaceChildren();
  const count=state=>all.filter(v=>v.state===state).length;
  const n=all.length-count('waiting')-count('missing');
  const before=count('steady')+count('declined'),after=count('steady')+count('improved');
  const rate=num=>num+'/'+n+' ('+Math.round(num*100/n)+'%)';
- el(stats,'small','Independent at 30+ days · '+n+' matched student–skill '+(n===1?'pair':'pairs'));
- el(stats,'b',n?'Original '+rate(before)+' → Alternative '+rate(after):'No matched 30-day results yet');
+ el(stats,'small','Independent at '+interval+'+ days · '+n+' matched student–skill '+(n===1?'pair':'pairs'));
+ el(stats,'b',n?'Original '+rate(before)+' → Alternative '+rate(after):'No matched '+interval+'-day results yet');
  if(n)el(stats,'span',count('improved')+' improved · '+count('help')+' still needed help · '+count('steady')+' independent both times · '+count('declined')+' declined');
- el(stats,'small',count('waiting')+' awaiting alternative check · '+count('missing')+' without original 30-day evidence');
+ el(stats,'small',count('waiting')+' awaiting alternative check · '+count('missing')+' without original '+interval+'-day evidence');
  if(duplicates.length)el(stats,'small','Excluded duplicate seats · '+duplicates.join(', '));
  if(filter.value)el(stats,'small','Showing '+shown.length+' matching record'+(shown.length===1?'':'s')+' below and in the export.');
  for(const {r,x,state} of shown){
@@ -1445,19 +1603,19 @@ function renderComparisons(){
   const head=el(card,'div','','row');
   el(head,'button','Seat '+r.seat+' →').onclick=()=>detail(r);
   el(head,'h3',supportName(x,r));
-  el(head,'span','30+ days · '+changeNames[state],'tag '+(['steady','improved'].includes(state)?'done':['declined','help'].includes(state)?'warn':'doing'));
+  el(head,'span',interval+'+ days · '+changeNames[state],'tag '+(['steady','improved'].includes(state)?'done':['declined','help'].includes(state)?'warn':'doing'));
   comparisonBody(card,r,x)
  }
  if(list.length&&!shown.length)el(host,'small','No comparisons match this filter.')
 }
-$('compareFilter').onchange=$('pairMethod').onchange=renderComparisons;
+$('compareDay').onchange=$('compareFilter').onchange=$('pairMethod').onchange=renderComparisons;
 $('compareCSV').onclick=()=>{
  const lines=[['Seat','Skill','Original','Original date (SGT)','Alternative','Alternative date (SGT)',
-  ...[1,7,30].flatMap(d=>['Original day '+d+'+','Alternative day '+d+'+','Change at day '+d+'+']),'Next alternative check (SGT)']];
+  ...memoryDays.flatMap(d=>['Original day '+d+'+','Alternative day '+d+'+','Change at day '+d+'+']),'Next alternative check (SGT)']];
  for(const {r,x} of comparisonRows().shown){
   const a=x.original;
   lines.push([r.seat,supportName(x,r),a.support.method,recallDate(a.start),x.support.method,recallDate(x.start),
-   ...[0,1,2].flatMap(i=>[roundText(a.rounds[i]),roundText(x.rounds[i]),changeNames[compareStep(x,i)]]),x.due?recallDate(x.due):''])
+   ...memoryDays.flatMap((_,i)=>[roundText(a.rounds[i]),roundText(x.rounds[i]),changeNames[compareStep(x,i)]]),x.due?recallDate(x.due):''])
  }
  exportSupport(lines,'intervention-comparisons.csv')
 };
@@ -1471,7 +1629,7 @@ function renderOutcomes(){
  const all=outcomeRows(''),list=$('outFilter').value?outcomeRows():all,any=rows.some(r=>tracked(r).length);
  $('outIntro').hidden=any;$('outBody').hidden=!any;$('outCSV').disabled=!list.length;
  const box=$('outList'),stats=$('outStats');
- const view=JSON.stringify([any,$('outMethod').value,$('outFilter').value,all.map(o=>outcome(o.x)),list.map(({r,x})=>[r.id,r.seat,x,rows.some(v=>v!==r&&v.seat===r.seat)])]);
+ const view=JSON.stringify([any,$('outMethod').value,$('outFilter').value,all.map(o=>o.x.rounds),list.map(({r,x})=>[r.id,r.seat,x,rows.some(v=>v!==r&&v.seat===r.seat)])]);
  if(view===box.view)return;
  box.view=view;box.replaceChildren();stats.replaceChildren();
  if(!all.length){if(any)stats.textContent='No results for this type of support.';return}
@@ -1480,16 +1638,17 @@ function renderOutcomes(){
  el(stats,'small',($('outMethod').value||'All support types')+' · All outcomes');
  el(stats,'b',seen?passed+' of '+seen+' independent on the first 30-day check ('+Math.round(passed*100/seen)+'%)':'No 30-day results yet');
  el(stats,'span',n+' support record'+(n===1?'':'s')+' · '+(seen-passed)+' needed help at 30+ days · '+(n-seen)+' awaiting 30-day evidence');
+ el(stats,'small',intervalRates(all.map(o=>o.x))).style.display='block';
  if($('outFilter').value)el(stats,'small','Showing '+list.length+' matching record'+(list.length===1?'':'s')+' below and in the export.').style.display='block';
  for(const {r,x} of list)outcomeCard(box,r,x)
 }
 $('outFilter').onchange=$('outMethod').onchange=renderOutcomes;
 $('outCSV').onclick=()=>{
- const lines=[['Seat','Skill','Support','Date (SGT)','Before support','Day 1+','Day 7+','Day 30+','First 30-day result','Current outcome','Next check (SGT)','Support review','Reason','Alternative method','Teaching approach','Example','Transfer question','Teacher notes']];
+ const lines=[['Seat','Skill','Support','Date (SGT)','Before support','Day 1+','Day 7+','Day 30+','Day 60+','Day 90+','First 30-day result','Current outcome','Next check (SGT)','Support review','Reason','Alternative method','Teaching approach','Example','Transfer question','Teacher notes']];
  for(const {r,x} of outcomeRows()){
   const plan=adviceFor(r,x);
   lines.push([r.seat,supportName(x,r),x.support.method,recallDate(x.start),beforeText(x),
-  ...[0,1,2].map(i=>roundText(x.rounds[i])),{pending:'Pending',help:'Needed help',retained:'Independent'}[outcome(x)],outcomeText(x),x.due?recallDate(x.due):'',
+  ...memoryDays.map((_,i)=>roundText(x.rounds[i])),{pending:'Pending',help:'Needed help',retained:'Independent'}[outcome(x)],outcomeText(x),x.due?recallDate(x.due):'',
    ...(plan?[plan.band==='change'?'Try another approach':'Watch next check',plan.reason+' '+plan.evidence,plan.method,plan.how,plan.example,plan.transfer,plan.answer]:Array(7).fill(''))])
  }
  exportSupport(lines,'retention-after-support.csv')
@@ -1527,14 +1686,14 @@ function renderSupport(){
 }
 $('supportFilter').onchange=renderSupport;
 function renderRecall(){
- renderRecovery();renderAlternatives();renderComparisons();renderSupport();renderOutcomes();
+ renderEffects();renderRecovery();renderAlternatives();renderComparisons();renderSupport();renderOutcomes();
  const body=$('memoryRows'),filter=$('memoryFilter').value;
  body.replaceChildren();
  const all=rows.flatMap(r=>seatRecall(r).map(x=>({r,x}))).sort((a,b)=>(a.x.due||Infinity)-(b.x.due||Infinity));
- $('memoryStats').textContent=all.length?all.filter(o=>o.x.count===3).length+' of '+all.length+' retained at 30+ days · '+all.filter(o=>o.x.ready).length+' due · '+all.filter(o=>o.x.retry).length+' need another try':'Checks start automatically after an assigned badge or an independent follow-up pass syncs.';
+ $('memoryStats').textContent=all.length?all.filter(o=>o.x.count>=3).length+' of '+all.length+' passed day 30+ · '+all.filter(o=>o.x.count>=4).length+' passed day 60+ · '+all.filter(o=>o.x.count===5).length+' passed day 90+ · '+all.filter(o=>o.x.ready).length+' due · '+all.filter(o=>o.x.retry).length+' need another try':'Checks start automatically after an assigned badge or an independent follow-up pass syncs.';
  $('memoryReport').hidden=!all.length;
  for(const {r,x} of all){
-  if(filter==='due'&&!x.ready||filter==='retry'&&!x.retry||filter==='retained'&&x.count!==3||filter==='upcoming'&&(!x.due||x.ready))continue;
+  if(filter==='due'&&!x.ready||filter==='retry'&&!x.retry||filter==='retained'&&x.count<3||filter==='sixty'&&x.count<4||filter==='ninety'&&x.count<5||filter==='upcoming'&&(!x.due||x.ready))continue;
   const tr=el(body,'tr');tr.dataset.code=x.code;
   const seat=el(el(tr,'td'),'button','Seat '+r.seat+' →');seat.onclick=()=>detail(r);
   const task=el(tr,'td',recallLabel(r,x));
@@ -1543,8 +1702,8 @@ function renderRecall(){
    for(const line of recallTrace(x))el(more,'small',line)
   }
   const result=el(tr,'td');
-  el(result,'span',x.state,'tag '+(x.retry?'warn':x.count===3?'done':'doing'));
-  el(result,'small',x.count+' / 3 independent');
+  el(result,'span',x.state,'tag '+(x.retry?'warn':x.count===5?'done':'doing'));
+  el(result,'small',x.count+' / 5 independent · Day '+memoryDays[x.step-1]+'+');
   el(tr,'td',x.due?recallDate(x.due):'—')
  }
  $('memoryEmpty').hidden=!!body.children.length
@@ -1654,7 +1813,7 @@ function showSeatRevision(r){
  const checks=tracked(r);
  if(!rows.some(o=>o!==r&&o.seat===r.seat))for(const x of checks){
   const plan=recoveryPlan(x);
-  if(plan)recoveryCardFor(box,r,x,plan,true)
+  if(plan){effectCard(box,r,x,true);recoveryCardFor(box,r,x,plan,true)}
  }
  if(checks.length){el(box,'h3','Retention after support');for(const x of checks)outcomeCard(box,r,x,true)}
  const recall=seatRecall(r);
@@ -1765,7 +1924,7 @@ function taskSample(s){
  }
  // Paired checks in the sample class only. The third pair is still in progress.
  for(const [seat,code,original,alternative,age,after] of [
-  [3,'fr060',1,2,32,'p3'],[5,'fs22',2,0,31,'h3'],[6,'fs50',1,2,8,'']
+  [3,'fr060',1,2,105,'p3'],[5,'fs22',2,0,31,'h3'],[6,'fs50',1,2,8,'']
  ]){
   const key=rows[seat-1].id,item=decodeFollow(code),other=followCode({kind:'quiz',key:item.key,j:item.j??0});
   const start=day-age,first=start-31;
@@ -1775,6 +1934,20 @@ function taskSample(s){
   s.evidence[key][code]={['p1_'+(first+1)]:a,['p2_'+(first+7)]:a,['h3_'+(first+30)]:a};
   s.evidence[key][other]={['p1_'+(start+1)]:b,['p2_'+(start+7)]:b};
   if(after)s.evidence[key][other][after+'_'+(start+30)]=b;
+  if(seat===3){
+   // An early difficulty, a completed review and five independent checks.
+   const before=s.evidence[key][code],active=s.evidence[key][other],base=start+1;
+   Object.assign(before,{started:a,help:a,['base_'+base]:a,['p1_'+base]:a,['p2_'+base]:a});
+   Object.assign(active,{started:b,pass:b});
+   delete active['p1_'+base];delete active['p2_'+(start+7)];delete active['p3_'+(start+30)];
+   active['h1_'+base]=b;
+   for(const offset of memoryDays){
+    const date=base+offset;
+    before['p3_'+date]=a;
+    active['base_'+date]=b;
+    active['p'+(offset===1?1:offset===7?2:3)+'_'+date]=b
+   }
+  }
   if(seat===5){
    Object.assign(s.evidence[key][code],{started:a,pass:a,help:a});
    Object.assign(s.evidence[key][other],{started:b,pass:b})
@@ -2008,6 +2181,7 @@ function showDesk(s){
  render()
 }
 function exitDesk(){
+ $('compareDay').value='2';$('effectFilter').value='';
  $('recoveryFilter').value=$('compareFilter').value=$('pairMethod').value=$('compareMsg').textContent=$('altFilter').value=$('outFilter').value=$('outMethod').value=$('outMsg').textContent='';
  $('supportFilter').value='';$('supportInfo').open=false;
  $('followMsg').textContent=$('seatMsg').textContent='';$('followFilter').value=$('memoryFilter').value='';
