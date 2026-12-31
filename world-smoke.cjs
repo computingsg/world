@@ -1434,9 +1434,10 @@ async function testTeachingTools(t,fit){
    else assert(/recursive/i.test(text));
    if(form!=='A')continue;
    const guide=await t.locator('#examPaper details pre').allTextContents();
-   const student=await t.context().newPage();
+   const student=await t.context().browser().newPage({viewport:t.viewportSize()});
    try{
     await student.setContent(text);
+    await fit(student);
     assert.equal(await student.locator('.answer').count(),11);
     await student.fill('#num','1');
     const values=guide.slice(0,2).flatMap(x=>x.split(' → '));
