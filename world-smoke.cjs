@@ -347,7 +347,7 @@ async function testAssignments(t,p){
  async function update(){
   await t.waitForFunction(()=>!session.reading);await t.evaluate(()=>refresh());
  }
- const shared=()=>[recallPlan.toString(),recallDate.toString(),followKeys,decodeFollow.toString(),followCode.toString(),followList.toString(),revisionPlan.toString(),revisionPath.toString(),matchingFlags.toString(),revisionSkills,reviewKeys,revisionStages];
+ const shared=()=>[readSupport.toString(),supportStamp.toString(),recallPlan.toString(),recallDate.toString(),followKeys,decodeFollow.toString(),followCode.toString(),followList.toString(),revisionPlan.toString(),revisionPath.toString(),matchingFlags.toString(),revisionSkills,reviewKeys,revisionStages];
  assert.deepEqual(await t.evaluate(shared),await p.evaluate(shared));
  await t.click('#compose');await t.click('#chooseAll');await save();
  assert.equal(await t.locator('#jobSelect option').count(),6);
@@ -534,16 +534,40 @@ async function testAssignments(t,p){
  await p.waitForSelector('.backFollow');await ready();await p.click('.backFollow');await update();
  assert.match(await t.textContent(advice),/Reteach.*Usability testing.*2 days.*beginners/);
  assert.equal(await t.locator(advice+' a').last().getAttribute('href'),'./#mission/starfall-spires/5/2');
+ // Record actual support on day 2, not when a recommendation or link appeared.
+ assert.equal(await t.locator('#outList .outCard').count(),0);
+ const log=advice+' .recordSupport';
+ await t.click(log+' summary');await t.selectOption(log+' select','1');
+ await t.click(log+' button');
+ await t.waitForFunction(()=>!session.editing);
+ assert.match(await t.textContent('#outMsg'),/Reteaching recorded/);
+ await update();
+ assert.match(await t.textContent('#outList'),/Usability testing.*Reteaching.*Needed help on 2 or more days/);
+ assert.equal(await t.locator(log).count(),0);
+ await p.waitForFunction(async()=>{
+  const s=syncSession;if(s.sending||s.classBusy)return false;
+  await fetchTasks(s,await s.backend.identity(),s.room);
+  return myRecall().some(x=>x.support)
+ },null,{timeout:60000,polling:1200});
+ assert(await p.evaluate(()=>myRecall().some(x=>x.support&&!x.ready&&x.start===recallToday()&&x.due===recallToday()+1)));
  for(const [day,v,count] of [[3,6,1],[9,0,2],[32,2,3]]){
   await advance(day);
   await p.click(checkCard+' .startRecall');await p.waitForSelector('.xMain .xDial');
   await dial(v);await p.waitForSelector('.backFollow');await ready();
   await p.click('.backFollow');await update();
   assert((await t.textContent(memoryRow)).includes(count+' / 3 independent'));
+  assert.equal(await t.locator('#outList .outPath .yes').count(),count);
+  assert.equal(await p.evaluate(()=>myRecall().find(x=>x.support).count),count);
+  if(count<3)assert.match(await t.textContent('#outStats'),/No 30-day results yet/);
   assert.equal(await p.locator(checkCard+' .startRecall').count(),0);
   assert.equal(await t.locator(advice).count(),0);
   if(day===3){await advance(8);assert.equal(await p.locator(checkCard+' .startRecall').count(),0)}
  }
+ assert.match(await t.textContent('#outStats'),/1 of 1 independent.*100%/);
+ const [outFile]=await Promise.all([t.waitForEvent('download'),t.click('#outCSV')]);
+ const outText=fs.readFileSync(await outFile.path(),'utf8');
+ assert.match(outText,/Usability testing.*Reteaching.*Needed help on 2 or more days.*Independent at 30/);
+ assert(!/[a-f0-9]{16}:\d{8}/.test(outText));
  await t.selectOption('#memoryFilter','retained');
  assert.equal(await t.locator('#memoryRows tr').count(),1);
  assert.match(await t.textContent(memoryRow),/needed help.*Retained at 30/);
@@ -551,6 +575,14 @@ async function testAssignments(t,p){
  await p.evaluate(async()=>{const s=syncSession;s.stageHistory={};await fetchTasks(s,await s.backend.identity(),s.room)});
  assert(await p.evaluate(()=>myRecall().find(x=>x.code==='fs54')?.count===3&&journey[5]===31));
  await t.selectOption('#memoryFilter','');
+ assert(await p.evaluate(()=>myRecall().find(x=>x.support)?.count===3));
+ await t.click('#outList details summary');
+ t.once('dialog',d=>d.accept());await t.click('#outList details button');
+ await t.waitForFunction(()=>!session.editing&&!document.querySelector('#outList .outCard'));
+ await update();
+ assert.equal(await t.locator('#outList .outCard').count(),0);
+ assert.match(await t.textContent(memoryRow),/Retained at 30/);
+ console.log('Support outcomes OK',local?'staged':'live','recording, shared due checks, days 1/7/30, CSV, reload and removal with original results preserved');
  console.log('Interventions OK',local?'staged':'live','check-in, repeated difficulty, specific reteaching, recovery, separate access flags');
  console.log('Retention OK',local?'staged':'live','accelerated SGT dates, badge and follow-up, hint, retry, three independent checks, teacher history, restored data');
  const id=await t.locator('#jobSelect option').filter({hasText:'The Coral Watch'}).getAttribute('value');
@@ -579,6 +611,27 @@ async function teacherCheck(browser,url,real){
  try{
   await t.click('#demo');await fit(t);
   assert.equal(await t.locator('#supportList .supportCard').count(),3);
+  assert.match(await t.textContent('#outStats'),/1 of 2 independent.*50%.*1 awaiting/);
+  await t.selectOption('#outFilter','help');
+  assert.equal(await t.locator('#outList .outCard').count(),1);
+  assert.match(await t.textContent('#outList'),/Recovered after help/);
+  assert.match(await t.textContent('#outStats'),/1 of 2 independent/);
+  await t.selectOption('#outFilter','');
+  await t.selectOption('#outMethod','Reteaching');
+  assert.match(await t.textContent('#outStats'),/1 of 1 independent/);
+  await t.selectOption('#outMethod','');
+  assert(await t.evaluate(()=>{
+   const all=reviewKeys.flatMap((row,i)=>row.map((_,j)=>'fs'+i+j));
+   for(const key of followKeys)for(let j=0;j<3;j++)all.push(followCode({kind:'retry',key,j}));
+   return all.every(code=>{
+    const item=decodeFollow(code),slot=togetherCode(item),token='dddddddddddddddd:'+supportStamp(item,2,false,21000);
+    const work={[slot]:token},hist={[slot]:{p1_21001:token,p2_21007:token,p3_21030:token,h3_21030:token,p3_21031:token}};
+    const at=day=>recallPlan(work,hist,()=>false,day)[0];
+    return followList(work,hist).length===0&&supportSkill(at(21001))===supportSkill(item)&&
+     outcome(at(21029))==='pending'&&outcome(at(21030))==='help'&&at(21030).count===2&&
+     outcome(at(21031))==='help'&&at(21031).count===3
+   })
+  }));
   await t.click('#practiceTitle');await fit(t);
   const group=t.locator('#practiceList .supportCard');
   assert.equal(await group.count(),1);
@@ -636,6 +689,7 @@ async function teacherCheck(browser,url,real){
   await t.click('#exit');assert.equal(await t.locator('#body tr').count(),0);
   assert.equal(await t.locator('#supportList .supportCard').count(),0);
   assert.equal(await t.locator('#practiceList button').count(),0);
+  assert.equal(await t.locator('#outList .outCard').count(),0);
   if(!real){console.log('Teacher dashboard sample OK, phone layout, filters, six realms and 22 lessons');return}
   await t.click('#newClass');const key=await t.inputValue('#secret');
   await t.click('#create');await t.waitForSelector('#desk');created=true;

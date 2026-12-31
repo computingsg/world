@@ -3273,11 +3273,27 @@ function decodeFollow(code){
  const key=followKeys[+code.slice(2,4)],j=+code[4];
  return {code,key,kind:code[1]==='q'?'quiz':'retry',j,stage:revisionStages[key]?.[j]||null}
 }
+// Follow-ups have no due date. The eight-digit suffix is zero for ordinary
+// practice. A dated follow-up stores method/baseline, skill and Singapore day.
+// Keep the random assignment ID intact so old evidence cannot match a new task.
+const supportMethods=['Check-in','Reteaching','Guided practice'];
+function supportStamp(x,method,repeated,day){
+ const skill=x.stage?x.stage.join(''):'6'+x.j;
+ return String(1+method+(repeated?3:0))+skill+day
+}
+function readSupport(code,token){
+ const slot=decodeFollow(code);
+ const m=/^[a-f0-9]{16}:([1-6])([0-6])([0-4])([2-4][0-9]{4})$/.exec(token);
+ if(!slot||!m)return null;
+ const item=m[2]==='6'?decodeFollow('fr'+code.slice(2,4)+m[3]):decodeFollow('fs'+m[2]+m[3]);
+ if(!item||item.key!==slot.key||(m[2]==='6'&&item.stage))return null;
+ return {...item,code,support:{day:+m[4],method:supportMethods[(+m[1]-1)%3],repeat:+m[1]>3}}
+}
 function followList(work,history){
  const list=[];
  for(const [code,token] of Object.entries(work||{})){
   const item=decodeFollow(code);
-  if(!item||!/^[a-f0-9]{16}:[0-9]{8}$/.test(token))continue;
+  if(!item||readSupport(code,token)||!/^[a-f0-9]{16}:[0-9]{8}$/.test(token))continue;
   const flags=matchingFlags(history?.[code],token);
   const state=flags.pass?'Passed independently':flags.help?'Needs another try':flags.started?'Started':'Assigned';
   list.push({...item,token,flags,state})
@@ -3295,16 +3311,16 @@ function recallPlan(work,history,completed,today=recallToday()){
  const out=[];
  for(const [code,token] of Object.entries(work||{})){
   const realm=/^m[0-5]$/.test(code)?+code[1]:-1;
-  const item=realm<0?decodeFollow(code):null;
+  const item=realm<0?(readSupport(code,token)||decodeFollow(code)):null;
   if(!item&&realm<0)continue;
   const flags=matchingFlags(history?.[code],token);
-  if(item?!flags.pass:!completed(realm))continue;
+  if(item?(!item.support&&!flags.pass):!completed(realm))continue;
   const dates={};
   for(const key of Object.keys(flags)){
    const match=/^(base|[ph][123])_([2-4][0-9]{4})$/.exec(key);
    if(match&&+match[2]<=today)(dates[match[1]]??=[]).push(+match[2])
   }
-  const start=dates.base?.sort()[0],rounds=[];
+  const start=item?.support?.day??dates.base?.sort()[0],rounds=[];
   let last=start,due=null,failed=0;
   if(start)for(const [index,gap] of [1,6,23].entries()){
    const step=index+1,misses=dates['h'+step]||[],passes=dates['p'+step]||[];
@@ -3475,15 +3491,24 @@ function recallCards(host,items=myRecall()){
  const section=add(host,'section','','assignedRevision recallDeck');
  add(section,'h3','Memory checks');
  add(section,'p','Try from memory on days 1, 7 and 30. A hint or missed check brings the skill back tomorrow. Your teacher sees dates and results. Dates follow Singapore time.');
+ // If two schedules need this exact skill today, one independent attempt
+ // supplies both. Never give a second chance on the same day.
+ const dueSkills=new Set(items.filter(x=>x.support&&x.ready).map(togetherCode));
  const later=items.filter(x=>!x.ready&&!x.retry);
  const list=add(section,'details','','recallLater');
  add(list,'summary','Upcoming and completed ('+later.length+')');
  list.hidden=!later.length;
  for(const x of items){
+  const paired=x.ready&&dueSkills.has(togetherCode(x));
   const card=add(x.ready||x.retry?section:list,'article','','recallCard');
   card.dataset.code=x.code;
   add(card,'small',recallSummary(x));
-  add(card,'b',(x.realm>=0?missionLabel(x.realm)+' · ':'Follow-up · ')+followFocus(x,lookup[x.key][2]));
+  add(card,'b',(x.support?'After support · ':x.realm>=0?missionLabel(x.realm)+' · ':'Follow-up · ')+followFocus(x,lookup[x.key][2]));
+  if(x.support){
+   card.dataset.support='true';
+   add(card,'small','Support on '+recallDate(x.start)+' · Your teacher sees the check date and whether you needed help.')
+  }
+  if(paired&&items.some(o=>o!==x&&o.ready&&togetherCode(o)===togetherCode(x)))add(card,'small','One attempt counts for both checks of this skill today.');
   if(x.ready)button(card,'Start memory check '+x.step+' →',()=>runFollow(x),'revFollow startRecall');
   else if(x.count===3)add(card,'p','You recalled this across three separate checks. Explain your approach to someone else.');
   if(x.retry){
@@ -3533,14 +3558,24 @@ function runFollow(item){
  const s=syncSession,{code,token,key,stage}=item;
  const memory=!!item.step;
  const active=()=>s&&s===syncSession&&s.room?.row&&s.work?.[code]===token;
- const eligible=()=>myRecall(s).some(x=>x.code===code&&x.ready&&x.step===item.step&&x.start===item.start);
+ const eligible=()=>myRecall(s).some(x=>x.code===code&&x.token===token&&x.ready&&x.step===item.step&&x.start===item.start);
+ const matches=memory?myRecall(s).filter(x=>x.ready&&togetherCode(x)===togetherCode(item)):[];
+ const joint=matches.some(x=>x.support);
  if(memory&&!eligible())return myTasks();
  if(!active())return myTasks();
  function report(event){
   if(!active())return false;
   if(memory){
    if(!eligible())return false;
-   event=(event==='pass'?'p':'h')+item.step+'_'+recallToday()
+   const mark=event==='pass'?'p':'h',today=recallToday();
+   if(joint){
+    const current=myRecall(s);
+    for(const other of matches){
+     if(other.code===code||!current.some(x=>x.ready&&x.code===other.code&&x.token===other.token&&x.step===other.step&&x.start===other.start))continue;
+     queueEvidence(s,other.code,mark+other.step+'_'+today,other.token)
+    }
+   }
+   event=mark+item.step+'_'+today
   }
   queueEvidence(s,code,event,token);
   if(event==='pass')scheduleRecall(s);

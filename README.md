@@ -34,6 +34,16 @@ Open **Practise together** in Retention support to find two or more students wor
 
 Groups follow the current retention filter and include secondary recommendations. They exclude duplicate seats and access checks. Each seat appears once per skill. A group disappears when fewer than two distinct seats qualify. The dashboard builds these groups locally without creating assignments or saving a group roster.
 
+### Retention after support
+
+Open **Explore a sample class** to see three fictional outcomes. In a real class, expand **Record support today** on a student's recommendation after a check-in, reteaching or guided practice. Choose what you did and select **Record & schedule checks**. A recommendation, a copied link or a private practice answer never counts as evidence that support happened. Record the intervention on the day it happens in Singapore.
+
+The teacher dashboard records whether the student needed help on one day or multiple days on the unresolved skill before support. Each tracked student and skill gets a new series of independent checks on that same skill, starting the next day. After a pass the next gaps are 6 and 23 days. A hint or incorrect attempt postpones the next try until tomorrow. A shared attempt supplies both records when the same skill is due on an original assignment and a support check together. A different skill cannot count towards the follow-up.
+
+**Retention after support** shows the intervention, its date, the baseline and the first result at each interval. The 30-day percentage uses only first attempts at the final check. A recovery after help remains visible in the history. Students who have yet to attempt that check are shown separately. Compare the support types using the filter. The outcome filter narrows the cards and CSV while keeping the summary for that support type. The unit is a support record, so one student may appear for more than one skill. These are observed changes among students selected for help. Differences between groups do not establish the cause of a change.
+
+Use **Export results** to save filtered seat-level evidence privately. No names, answers, passport codes or teacher keys are included. One active record per student and skill is supported. Recording uses a free individual follow-up for that topic. Existing assignments are preserved. If no follow-up is available, review the revision tracker. **Remove tracking** withdraws just that series. Export first if you need its history. Leaving the class removes the student's records. Dates and results depend on the student device and sync.
+
 ### Guided practice
 
 From **Retention support**, open **Guided practice** or use **Copy practice link** for a group or a single recommendation. Try [integer division](https://computing.sg/world/#together/fs13) or [fixed spreadsheet references](https://computing.sg/world/#together/fr102). These public links identify only the practice skill. Share the link instead of projecting the teacher dashboard.

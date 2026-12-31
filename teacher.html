@@ -101,6 +101,29 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 .supportCard details .supportAction{padding:12px 0;border-top:1px solid #bfd3da}
 #seatPlan .supportCard{margin:8px 0;background:white}
 @media(max-width:650px){#supportFilter{width:100%}.supportCard{padding:12px}.supportCard .row{gap:6px 12px}}
+.recordSupport{border-top:1px solid #234a632b;padding-top:8px;margin:9px 0 0}
+.recordSupport summary,#outcomes summary{font-weight:650;color:#075d59;cursor:pointer}
+.recordSupport select{min-height:40px;padding:6px 9px}
+#outMsg:empty{display:none}
+#outStats{background:#edf6f5;border-radius:14px;padding:14px 16px;margin:14px 0}
+#outStats b{display:block;color:#064e52;font-size:17px}
+#outList{display:grid;gap:12px;max-height:44rem;overflow:auto;margin-bottom:12px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,455px),1fr))}
+#outcomes>.row{margin-bottom:12px}
+#outcomes .outCard{min-width:0}
+#outcomes>.row h2{margin:0}
+.outCard{border:1px solid #cbdbe1;border-radius:16px;padding:14px;overflow-wrap:anywhere}
+.outCard .row{gap:8px}
+.outCard h3{font-size:16px;margin:0}
+.outCard p{margin:7px 0;font-size:14px}
+.outCard button{min-height:36px;font-size:14px;padding:6px 10px}
+.outPath{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.outPath>div{padding:10px 12px;border-radius:10px;background:#f0f5fa}
+.outPath .yes{background:#e1f7ed;color:#075943}
+.outPath .no{background:#fff1dc;color:#81440b}
+.outPath small,.outPath strong{display:block;font-size:14px;color:inherit}
+.outCard summary{font-size:14px}
+.outCard details button{margin-top:9px}
+@media(max-width:620px){.outPath{grid-template-columns:1fr}.outPath>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.outCard{padding:11px}#outcomes select{width:100%}#outCSV{margin-left:0}}
 </style></head>
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
@@ -147,6 +170,26 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 <p>One day with a hint or incorrect check prompts a check-in. Two or more separate days on the same pending skill prompt reteaching. An independent pass clears that check. After three days overdue without an attempt, check access first.</p>
 <small>Only active, shared memory checks count. Dates use Singapore time. These are suggestions for a conversation. They do not change grades or send work to students.</small>
 </details></section>
+<section class="panel followPanel" id="outcomes" aria-labelledby="outcomeTitle">
+<div class="row"><h2 id="outcomeTitle">Retention after support</h2>
+<button class="end" id="outCSV">Export results</button></div>
+<p id="outMsg" role="status"></p>
+<p id="outIntro">After helping a student, use <b>Record support today</b> on their recommendation above. World will check the same skill after 1, 7 and 30 days.</p>
+<div id="outBody" hidden>
+<div class="row">
+<select id="outMethod" aria-label="Filter by support given"><option value="">All support types</option><option>Check-in</option><option>Reteaching</option><option>Guided practice</option></select>
+<select id="outFilter" aria-label="Filter by retention outcome">
+<option value="">All outcomes</option><option value="retained">Independent at 30+ days</option><option value="help">Needed help at 30+ days</option><option value="pending">Awaiting 30-day evidence</option><option value="retry">Needs another try</option><option value="due">Due now</option></select>
+</div>
+<div id="outStats" role="status"></div>
+<div id="outList"></div>
+</div>
+<details><summary>How to interpret these results</summary>
+<p>Before support, each student had used a hint or missed a check on this skill. The baseline counts distinct days of difficulty on the unresolved check. Teachers record support they gave today, using Singapore dates. Opening or sharing a link never records an intervention.</p>
+<p>Each record follows one student and skill. The summary counts the first attempt at the 30-day check. Missing results stay separate. A pass after help is shown as a recovery. It does not replace that first result.</p>
+<p>Checks start the next day. After independent passes the next gaps are 6 and 23 days. Late passes move later checks forward. A missed answer or hint schedules a retry the next day. One attempt can cover two checks due on the same skill. Results reflect student devices and show change over time. They cannot establish what caused it.</p>
+</details>
+</section>
 <section class="panel followPanel" aria-label="Long-term mastery">
 <div class="row"><h2>Long-term mastery</h2><select id="memoryFilter" class="end" aria-label="Filter memory checks">
 <option value="">All memory checks</option><option value="due">Due or overdue</option><option value="retry">Needs another try</option><option value="upcoming">Upcoming</option><option value="retained">Retained at 30+ days</option></select></div>
@@ -362,11 +405,27 @@ function decodeFollow(code){
  const key=followKeys[+code.slice(2,4)],j=+code[4];
  return {code,key,kind:code[1]==='q'?'quiz':'retry',j,stage:revisionStages[key]?.[j]||null}
 }
+// Follow-ups have no due date. The eight-digit suffix is zero for ordinary
+// practice. A dated follow-up stores method/baseline, skill and Singapore day.
+// Keep the random assignment ID intact so old evidence cannot match a new task.
+const supportMethods=['Check-in','Reteaching','Guided practice'];
+function supportStamp(x,method,repeated,day){
+ const skill=x.stage?x.stage.join(''):'6'+x.j;
+ return String(1+method+(repeated?3:0))+skill+day
+}
+function readSupport(code,token){
+ const slot=decodeFollow(code);
+ const m=/^[a-f0-9]{16}:([1-6])([0-6])([0-4])([2-4][0-9]{4})$/.exec(token);
+ if(!slot||!m)return null;
+ const item=m[2]==='6'?decodeFollow('fr'+code.slice(2,4)+m[3]):decodeFollow('fs'+m[2]+m[3]);
+ if(!item||item.key!==slot.key||(m[2]==='6'&&item.stage))return null;
+ return {...item,code,support:{day:+m[4],method:supportMethods[(+m[1]-1)%3],repeat:+m[1]>3}}
+}
 function followList(work,history){
  const list=[];
  for(const [code,token] of Object.entries(work||{})){
   const item=decodeFollow(code);
-  if(!item||!/^[a-f0-9]{16}:[0-9]{8}$/.test(token))continue;
+  if(!item||readSupport(code,token)||!/^[a-f0-9]{16}:[0-9]{8}$/.test(token))continue;
   const flags=matchingFlags(history?.[code],token);
   const state=flags.pass?'Passed independently':flags.help?'Needs another try':flags.started?'Started':'Assigned';
   list.push({...item,token,flags,state})
@@ -384,16 +443,16 @@ function recallPlan(work,history,completed,today=recallToday()){
  const out=[];
  for(const [code,token] of Object.entries(work||{})){
   const realm=/^m[0-5]$/.test(code)?+code[1]:-1;
-  const item=realm<0?decodeFollow(code):null;
+  const item=realm<0?(readSupport(code,token)||decodeFollow(code)):null;
   if(!item&&realm<0)continue;
   const flags=matchingFlags(history?.[code],token);
-  if(item?!flags.pass:!completed(realm))continue;
+  if(item?(!item.support&&!flags.pass):!completed(realm))continue;
   const dates={};
   for(const key of Object.keys(flags)){
    const match=/^(base|[ph][123])_([2-4][0-9]{4})$/.exec(key);
    if(match&&+match[2]<=today)(dates[match[1]]??=[]).push(+match[2])
   }
-  const start=dates.base?.sort()[0],rounds=[];
+  const start=item?.support?.day??dates.base?.sort()[0],rounds=[];
   let last=start,due=null,failed=0;
   if(start)for(const [index,gap] of [1,6,23].entries()){
    const step=index+1,misses=dates['h'+step]||[],passes=dates['p'+step]||[];
@@ -428,7 +487,8 @@ function recallTrace(x){
  }
  return history
 }
-function seatRecall(r){
+function seatRecall(r){return seatChecks(r).filter(x=>!x.support)}
+function seatChecks(r){
  return recallPlan({...session.tasks?.all,...session.tasks?.[r.id]},session.evidence?.[r.id],i=>r.groups[i].badge)
 }
 function recallLabel(r,x){
@@ -613,7 +673,7 @@ function supportAction(parent,r,{x,days,band,late}){
  el(block,'p',repeat?'Model one example aloud. Then change the inputs and ask the student to explain each step unaided.':'Ask the student to think aloud before giving a clue. Find the first step they are unsure of.');
  el(block,'p',interventionPrompt(x),'supportPrompt');
  el(block,'small',(x.realm>=0?missionNames[x.realm]:'Assigned follow-up')+' · Check '+x.step+' · '+(x.ready?'Retry available since ':'Retry on ')+recallDate(x.due)+'. Look for a correct first check without hints.');
- supportLinks(block,x)
+ supportLinks(block,x);recordControls(block,r,x,days)
 }
 function supportCard(parent,r,plan,individual=false){
  const card=el(parent,'div','','supportCard');
@@ -630,6 +690,163 @@ function supportCard(parent,r,plan,individual=false){
   for(const item of plan.slice(1))supportAction(more,r,item)
  }
 }
+// Keep the original assignment and its evidence intact. Use an available
+// personal follow-up on the same topic, preferring an exact skill match.
+function trackSlot(r,x){
+ x=decodeFollow(togetherCode(x));
+ const work=session.tasks?.[r.id]||{},codes=[togetherCode(x)];
+ for(const kind of ['retry','quiz'])for(let j=0;j<3;j++){
+  const code=followCode({kind,key:x.key,j});
+  if(supportSkill(decodeFollow(code))===supportSkill(x))codes.push(code)
+ }
+ for(let j=0;j<3;j++)codes.push(followCode({kind:'quiz',key:x.key,j}));
+ return codes.find(code=>!work[code]&&decodeFollow(code)?.key===x.key)
+}
+function tracked(r){
+ return seatChecks(r).filter(x=>x.support)
+}
+function hasTrack(r,x){
+ return tracked(r).some(t=>supportSkill(t)===supportSkill(x))
+}
+function recordControls(block,r,x,days){
+ if(hasTrack(r,x)){
+  el(block,'small','Follow-up scheduled. See Retention after support for results.');return
+ }
+ if(rows.some(v=>v!==r&&v.seat===r.seat)){
+  el(block,'small','Resolve the duplicate seat before recording support.');return
+ }
+ if(!trackSlot(r,x)){
+  el(block,'small','All follow-ups for this topic are in use. Review the revision tracker first.');return
+ }
+ const box=el(block,'details','','recordSupport');
+ el(box,'summary','Record support today');
+ el(box,'small','Choose the help you gave Seat '+r.seat+' today, '+recallDate(recallToday())+' SGT. This schedules same-skill checks on days 1, 7 and 30.');
+ const line=el(box,'div','','row'),type=el(line,'select');
+ type.setAttribute('aria-label','Support given to seat '+r.seat);
+ el(type,'option','Select support…').value='';
+ supportMethods.forEach((v,i)=>el(type,'option',v).value=i);
+ const save=el(line,'button','Record & schedule checks','primary');
+ save.disabled=true;type.onchange=()=>save.disabled=!type.value;
+ const today=recallToday();
+ save.onclick=()=>{if(type.value)saveTrack(r,x,{method:+type.value,days,today})}
+}
+async function saveTrack(r,x,entry){
+ const s=session;
+ if(!s||s.editing||s.closing)return;
+ const removing=!entry,fromSeat=$('student').open;
+ const msg=fromSeat?$('seatMsg'):$('outMsg');
+ const controls=['exit','dismiss','closeClass','compose','withdraw'].map($);
+ s.editing=true;controls.forEach(b=>b.disabled=true);
+ let result='Save unconfirmed. Refresh the class before retrying.';
+ msg.textContent='Saving…';
+ try{
+  if(s.reading)await s.reading.catch(()=>{});
+  if(s!==session)return;
+  if(!s.demo){const data=await loadRoom(s);if(s!==session)return;rows=data}
+  const row=rows.find(v=>v.id===r.id&&v.seat===r.seat);
+  if(!row)throw Error('changed');
+  let code=x.code,token=null;
+  if(removing){
+   if(!tracked(row).some(t=>t.code===code&&t.token===x.token))throw Error('changed')
+  }else{
+   const active=supportPlan(seatRecall(row)).find(a=>a.days&&a.x.token===x.token&&a.x.code===x.code&&supportSkill(a.x)===supportSkill(x));
+   code=trackSlot(row,x);
+   if(!active||entry.today!==recallToday()||entry.days.join()!==active.days.join()||!code||hasTrack(row,x)||
+      rows.some(v=>v!==row&&v.seat===row.seat))throw Error('changed');
+   token=syncHex(crypto.getRandomValues(new Uint8Array(8)))+':'+supportStamp(x,entry.method,active.days.length>1,entry.today)
+  }
+  if(!s.demo)await teacherRoom(s,'PATCH',{['tasks/'+r.id+'/'+code]:token});
+  if(s!==session)return;
+  const work=((s.tasks??={})[r.id]??={});
+  if(removing)delete work[code];else work[code]=token;
+  result=(s.demo?'Sample only · ':'')+(removing?'Tracking removed. Original work unchanged.':
+   'Seat '+row.seat+' · '+supportMethods[entry.method]+' recorded. First check on '+recallDate(entry.today+1)+' SGT.')
+ }catch(e){
+  if(e.message==='changed')result='The recommendation or seat changed. Check the latest results before recording support.'
+ }finally{
+  s.editing=false;controls.forEach(b=>b.disabled=false);
+  if(s===session){
+   render();msg.textContent=result;
+   if(!fromSeat){msg.tabIndex=-1;msg.focus()}
+  }
+ }
+}
+function outcome(x){
+ const last=x.rounds[2];
+ if(last?.misses.length)return 'help';
+ return last?.pass?'retained':'pending'
+}
+function beforeText(x){return x.support.repeat?'Needed help on 2 or more days':'Needed help on 1 day'}
+function outcomeText(x){
+ if(outcome(x)==='retained')return 'Independent at 30+ days';
+ if(outcome(x)==='help')return x.count===3?'Recovered after help at 30+ days':'Needed help at 30+ days';
+ if(x.retry)return 'Needs another try';
+ if(x.ready)return 'Check due';
+ return x.count?'Early progress':'Waiting for first check'
+}
+function roundText(round){
+ if(!round)return '';
+ return [round.misses.length?'Needed help '+round.misses.map(recallDate).join(', '):'',
+  round.pass?'Independent '+recallDate(round.pass):''].filter(Boolean).join(' · ')
+}
+function outcomeCard(parent,r,x,personal=false){
+ const card=el(parent,'article','','outCard');
+ card.dataset.state=outcome(x);card.dataset.code=x.code;
+ const head=el(card,'div','','row');
+ if(!personal){
+  el(head,'button','Seat '+r.seat+' →').onclick=()=>detail(r);
+  if(rows.some(v=>v!==r&&v.seat===r.seat))el(head,'span','Duplicate seat','tag warn')
+ }
+ el(head,'h3',supportName(x,r));
+ el(head,'span',outcomeText(x),'tag '+(x.count===3?'done':x.retry?'warn':'doing'));
+ el(card,'p',x.support.method+' · '+recallDate(x.start)+' SGT · '+beforeText(x)+' before support.');
+ const path=el(card,'div','','outPath');
+ for(const [i,day] of [1,7,30].entries()){
+  const round=x.rounds[i],miss=round?.misses[0],pass=round?.pass;
+  const part=el(path,'div','',miss?'no':pass?'yes':'');
+  el(part,'small','Day '+day+'+');
+  el(part,'strong',miss?'Needed help':pass?'Independent':round?(x.ready?'Due':'Scheduled'):'Pending');
+  if(miss||pass||round)el(part,'small',recallDate(miss||pass||x.due));
+  if(miss&&pass)el(part,'small','Recovered '+recallDate(pass))
+ }
+ if(x.due)el(card,'p',(x.ready?'Due since ':'Next check on ')+recallDate(x.due)+' SGT. '+(x.retry?'Revisit the example before the retry.':x.ready?'Check access if no result appears.':''));
+ const more=el(card,'details');el(more,'summary','Check history and tracking');
+ for(const step of x.rounds)if(roundText(step))el(more,'p','Check '+step.step+' · '+roundText(step));
+ el(more,'button','Remove tracking').onclick=()=>{
+  if(confirm('Remove this support record and its scheduled checks for Seat '+r.seat+'? The original work will stay.'))saveTrack(r,x,null)
+ }
+}
+function outcomeRows(filter=$('outFilter').value){
+ const method=$('outMethod').value;
+ return rows.flatMap(r=>tracked(r).map(x=>({r,x}))).filter(({x})=>
+  (!method||method===x.support.method)&&(!filter||filter===outcome(x)||filter==='retry'&&x.retry||filter==='due'&&x.ready))
+  .sort((a,b)=>Number(b.x.retry)-Number(a.x.retry)||(a.x.due||Infinity)-(b.x.due||Infinity)||a.r.seat-b.r.seat)
+}
+function renderOutcomes(){
+ const all=outcomeRows(''),list=$('outFilter').value?outcomeRows():all,any=rows.some(r=>tracked(r).length);
+ $('outIntro').hidden=any;$('outBody').hidden=!any;$('outCSV').disabled=!list.length;
+ const box=$('outList'),stats=$('outStats');
+ const view=JSON.stringify([any,$('outMethod').value,$('outFilter').value,all.map(o=>outcome(o.x)),list.map(({r,x})=>[r.id,r.seat,x,rows.some(v=>v!==r&&v.seat===r.seat)])]);
+ if(view===box.view)return;
+ box.view=view;box.replaceChildren();stats.replaceChildren();
+ if(!all.length){if(any)stats.textContent='No results for this type of support.';return}
+ const n=all.length,passed=all.filter(o=>outcome(o.x)==='retained').length;
+ const seen=all.filter(o=>outcome(o.x)!=='pending').length;
+ el(stats,'small',($('outMethod').value||'All support types')+' · All outcomes');
+ el(stats,'b',seen?passed+' of '+seen+' independent on the first 30-day check ('+Math.round(passed*100/seen)+'%)':'No 30-day results yet');
+ el(stats,'span',n+' support record'+(n===1?'':'s')+' · '+(seen-passed)+' needed help at 30+ days · '+(n-seen)+' awaiting 30-day evidence');
+ if($('outFilter').value)el(stats,'small','Showing '+list.length+' matching record'+(list.length===1?'':'s')+' below and in the export.').style.display='block';
+ for(const {r,x} of list)outcomeCard(box,r,x)
+}
+$('outFilter').onchange=$('outMethod').onchange=renderOutcomes;
+$('outCSV').onclick=()=>{
+ const lines=[['Seat','Skill','Support','Date (SGT)','Before support','Day 1+','Day 7+','Day 30+','First 30-day result','Current outcome','Next check (SGT)']];
+ for(const {r,x} of outcomeRows())lines.push([r.seat,supportName(x,r),x.support.method,recallDate(x.start),beforeText(x),
+  ...[0,1,2].map(i=>roundText(x.rounds[i])),{pending:'Pending',help:'Needed help',retained:'Independent'}[outcome(x)],outcomeText(x),x.due?recallDate(x.due):'']);
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([lines.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ a.download=(session.demo?'sample-':'')+'retention-after-support.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
 function renderSupport(){
  const host=$('supportList'),filter=$('supportFilter').value;
  const items=rows.map(r=>({r,plan:supportPlan(seatRecall(r))})).filter(o=>o.plan.length);
@@ -641,14 +858,14 @@ function renderSupport(){
   list.length+' student'+(list.length===1?'':'s')+' · '+supportBands[filter]:
   count('repeat')+' to reteach · '+count('check')+' to check in with · '+count('access')+' with overdue work only';
  $('supportSummary').textContent=summary;
- const signature=JSON.stringify([filter,list.map(({r,plan})=>[r.id,r.seat,plan,rows.some(other=>other!==r&&other.seat===r.seat)])]);
+ const signature=JSON.stringify([recallToday(),filter,list.map(({r,plan})=>[r.id,r.seat,plan,session.tasks?.[r.id],rows.some(other=>other!==r&&other.seat===r.seat)])]);
  if(host.view===signature)return;
  host.view=signature;host.replaceChildren();renderPracticeGroups(list);
  for(const {r,plan} of list)supportCard(host,r,plan)
 }
 $('supportFilter').onchange=renderSupport;
 function renderRecall(){
- renderSupport();
+ renderSupport();renderOutcomes();
  const body=$('memoryRows'),filter=$('memoryFilter').value;
  body.replaceChildren();
  const all=rows.flatMap(r=>seatRecall(r).map(x=>({r,x}))).sort((a,b)=>(a.x.due||Infinity)-(b.x.due||Infinity));
@@ -710,7 +927,7 @@ function renderFollow(){
 }
 $('followFilter').onchange=renderFollow;
 function followControls(r,box,plan){
- const work=seatWork(r),open=plan.filter(item=>!work.some(w=>w.code===followCode(item)));
+ const work=seatWork(r),open=plan.filter(item=>!session.tasks?.[r.id]?.[followCode(item)]);
  if(open.length>1){
   const b=el(box,'button','Assign all '+open.length+' recommendations','primary assignSet');
   b.onclick=()=>saveFollow(r,open)
@@ -772,6 +989,8 @@ function showSeatRevision(r){
  el(box,'h3','Suggested revision');
  const plan=seatRevision(r);
  el(box,'small',plan.length?'Based on shared work. The student can also see private practice suggestions and scheduled reviews.':'No outstanding retry in the shared results. Private work and scheduled reviews stay with the student.');
+ const checks=tracked(r);
+ if(checks.length){el(box,'h3','Retention after support');for(const x of checks)outcomeCard(box,r,x,true)}
  const recall=seatRecall(r);
  const advice=supportPlan(recall);
  if(advice.length)supportCard(box,r,advice,true);
@@ -795,6 +1014,7 @@ function showSeatRevision(r){
   next.target='_blank';next.rel='noopener';
   const active=seatWork(r).find(v=>v.code===followCode(item));
   if(active)el(line,'small','Follow-up · '+active.state,'assignStep');
+  else if(session.tasks?.[r.id]?.[followCode(item)])el(line,'small','Follow-up slot in use for a scheduled check.');
   else{
    const btn=el(line,'button','Assign revision + follow-up','primary assignStep');
    btn.onclick=()=>saveFollow(r,[item])
@@ -863,6 +1083,17 @@ function taskSample(s){
  const day=recallToday(),id=rows[0].id;
  s.tasks[id]={fs13:token};
  s.evidence[id].fs13={pass:token,['base_'+(day-2)]:token,['h1_'+day]:token};
+ // Fictional outcomes, including a delayed pass after an assisted attempt.
+ for(const [seat,code,age,method,events] of [
+  [3,'fs13',35,1,[['p1',1],['p2',7],['p3',30]]],
+  [5,'fr200',37,2,[['p1',1],['p2',7],['h3',30],['p3',32]]],
+  [6,'fs31',8,0,[['p1',1],['p2',7]]]
+ ]){
+  const key=rows[seat-1].id,start=day-age;
+  const value='cccccccccccccccc:'+supportStamp(decodeFollow(code),method,method===1,start);
+  (s.tasks[key]??={})[code]=value;
+  (s.evidence[key]??={})[code]=Object.fromEntries(events.map(([event,offset])=>[event+'_'+(start+offset),value]))
+ }
  $('jobSelect').dataset.prefer='m1-'+token
 }
 function jobLabel(job){
@@ -1091,6 +1322,7 @@ function showDesk(s){
  render()
 }
 function exitDesk(){
+ $('outFilter').value=$('outMethod').value=$('outMsg').textContent='';
  $('supportFilter').value='';$('supportInfo').open=false;
  $('followMsg').textContent=$('seatMsg').textContent='';$('followFilter').value=$('memoryFilter').value='';
  $('builder').close();$('jobMessage').textContent='';$('seatChoices').replaceChildren();$('dueDate').value='';
