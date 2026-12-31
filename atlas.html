@@ -900,9 +900,9 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .assignedCard>small{display:block;color:#11675e;font-weight:650;margin:5px 0}
 .assignedCard>b{display:block;font-size:18px}.followBanner,.followOutcome{display:block;background:#d3fbef;color:#063d3c;border-radius:10px;font-size:14px;line-height:1.4;font-weight:650;margin:8px 0;padding:10px}
 #modal .backFollow,#modal .tryFollow{margin-top:8px;display:block;white-space:normal}
-/* Seasonal controls. Remove #nyLaunch to retire the home preview. */
+/* Seasonal controls. Remove #nyLaunch to retire the home replay. */
 #nyLaunch{position:absolute;z-index:4;right:4.3%;top:calc(4.3% + 124px);display:flex;align-items:center;gap:6px}
-.flying #nyLaunch,.inTransit #nyLaunch{display:none}
+#nyLaunch[hidden],.flying #nyLaunch,.inTransit #nyLaunch{display:none}
 #nyLaunch button,#nyShow button{min-height:42px;color:#fff7da;background:#0a1236ee;border:1px solid #ffe4a2a1;border-radius:40px;font-size:14px;line-height:1.2;padding:10px 15px;font-weight:720;box-shadow:0 4px 18px #07092844}
 #nyLaunch #nyPlay,#nyShow #nyAgain{background:linear-gradient(130deg,#ffedac,#ffc556);color:#191138;border-color:#ffedb2}
 #nyLaunch button:hover,#nyShow button:hover{filter:brightness(1.13)}
@@ -939,13 +939,13 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#72fada"/><path d="M9 6.8 17 12l-8 5.2Z" fill="#11213c"/></svg>Start here <small>2:04</small></button>
 <button id="sos" aria-haspopup="dialog" aria-label="Rescue Baya’s spacecraft"><span>SOS</span> Rescue</button>
 <button id="lumi" aria-haspopup="dialog"><span id="lumiLabel">Lumi</span></button>
-<div id="nyLaunch"><button id="nyPlay" aria-haspopup="dialog">✦ Preview countdown</button><button id="nyArm" aria-pressed="false">Mute</button></div>
+<div id="nyLaunch" hidden><button id="nyPlay" aria-haspopup="dialog">✦ Replay countdown</button></div>
 <dialog id="nyShow" aria-label="ComputingSG World countdown to 2027">
 <div id="nyWorld" aria-hidden="true"></div>
 <canvas id="nySky" aria-hidden="true"></canvas>
 <div id="nyNav"><button id="nyAudio" aria-pressed="false">Mute</button><button id="nyClose" aria-label="Close countdown">×</button></div>
 <div id="nyWords"><div id="nyLabel"></div><div id="nyNumber" role="timer"></div></div>
-<div id="nyFoot"><button id="nyAgain">Play countdown</button><div id="nyNote" role="status"></div><small>COMPUTINGSG WORLD · SINGAPORE</small></div>
+<div id="nyFoot"><button id="nyAgain" hidden>Replay countdown</button><div id="nyNote" role="status"></div><small>COMPUTINGSG WORLD · SINGAPORE</small></div>
 <audio id="nyTrack" src="world-2027.mp3" preload="none"></audio>
 </dialog>
 <div id="jump" hidden><small>IN TRANSIT</small><b id="jumpName" role="status"></b><button id="skipJump">Skip flight</button></div>
@@ -8269,9 +8269,9 @@ if(!$('name').textContent)show(0);routeReady=true;openRoute();routeReadyForLumi=
 // The seasonal invitation can be removed without changing any mission or student data.
 (()=>{
  const q=id=>document.getElementById(id),show=q('nyShow'),play=q('nyPlay'),again=q('nyAgain'),track=q('nyTrack');
- const arm=q('nyArm'),sound=q('nyAudio'),note=q('nyNote'),title=q('nyLabel'),number=q('nyNumber');
+ const launch=q('nyLaunch'),sound=q('nyAudio'),note=q('nyNote'),title=q('nyLabel'),number=q('nyNumber');
  const start=Date.parse('2026-12-31T23:59:50+08:00');
- let playing=false,live=false,fired=false,seen=false,muted=false,armed=false,blocked=false,pending=false,began=0,frame=0,last=-1,run=0;
+ let playing=false,live=false,fired=false,muted=false,armed=false,blocked=false,pending=false,began=0,frame=0,last=-1,run=0;
  // One timeline for the recorded voices and fireworks above the island.
 const shells=[[0,0.24,0.32,0],[0,0.76,0.32,1],[0.52,0.51,0.17,2],[1.36,0.14,0.41,4],[1.6,0.82,0.38,3],[2.27,0.4,0.29,1],[2.73,0.68,0.2,4],[3.14,0.22,0.21,2],[3.96,0.49,0.32,5],[4.5,0.1,0.39,0],[4.78,0.89,0.38,1],[5.2,0.28,0.18,3],[5.57,0.75,0.23,2],[6.24,0.5,0.2,0],[6.62,0.17,0.35,4],[6.95,0.8,0.4,1],[7.18,0.32,0.2,2],[7.46,0.68,0.22,2],[7.95,0.13,0.3,1],[7.95,0.87,0.3,0],[8.43,0.5,0.19,2],[8.76,0.29,0.41,2],[8.76,0.71,0.41,2],[9.03,0.06,0.15,4],[9.03,0.94,0.15,3]];
 const tau=2*Math.PI,palette=['#fd748d','#63fce4','#ffd575','#ab99ff','#61b5ff','#ff95d9'];
@@ -8345,17 +8345,14 @@ function paint(t){
  }
  c.globalCompositeOperation='source-over'
 }
+ const replayReady=()=>Date.now()>=start+20000;
  const elapsed=()=>live?(Date.now()-start)/1000:(performance.now()-began)/1000;
  function controls(){
   const label=muted?'Unmute':blocked?'Play sound':'Mute';
-  for(const button of [arm,sound]){
-   if(!button)continue;
-   button.textContent=label;
-   button.setAttribute('aria-label',label+' countdown audio');
-   button.setAttribute('aria-pressed',String(armed&&!muted))
-  }
-  if(arm)arm.hidden=Date.now()>=start+20000;
-  if(play)play.textContent=seen||Date.now()>=start?'✦ Replay countdown':'✦ Preview countdown'
+  sound.textContent=label;
+  sound.setAttribute('aria-label',label+' countdown audio');
+  sound.setAttribute('aria-pressed',String(armed&&!muted));
+  if(launch)launch.hidden=!replayReady()
  }
  // Prime this element synchronously in the gesture, before it can emit any audio.
  function prime(){
@@ -8388,7 +8385,7 @@ function paint(t){
   pending=false;controls()
  }
  function interact(e){
-  if(!e.isTrusted||muted||pending||e.target.closest?.('#nyArm,#nyAudio,#nyClose,#nyPlay,#nyAgain'))return;
+  if(!e.isTrusted||muted||pending||e.target.closest?.('#nyAudio,#nyClose,#nyPlay,#nyAgain'))return;
   if(e.type==='keydown'&&(e.repeat||e.key==='Escape'||e.ctrlKey||e.metaKey||e.altKey))return;
   if(e.type==='pointerdown'&&e.pointerType!=='mouse')return;
   if(playing){if(track.paused)voiceOn()}
@@ -8413,9 +8410,9 @@ function paint(t){
   frameCelebration(true);window.speechSynthesis?.cancel();landscape();controls()
  }
  function intro(){
-  if(playing)return;
-  open();paint(14.5);show.dataset.phase='preview';title.textContent='COMPUTINGSG WORLD';number.textContent='2027';
-  again.hidden=false;again.textContent=Date.now()<start?'Preview countdown':'Replay countdown';note.textContent=Date.now()<start?'20 seconds · Goes live at 11:59:50 pm SGT':'20 seconds · Singapore';again.focus();
+  if(playing||!replayReady())return;
+  open();paint(14.5);show.dataset.phase='replay';title.textContent='COMPUTINGSG WORLD';number.textContent='2027';
+  again.hidden=false;note.textContent='20 seconds · Singapore';again.focus();
   track.preload='auto'
  }
  function close(){
@@ -8428,7 +8425,7 @@ function paint(t){
   const t=Math.max(0,elapsed());
   if(t>=20){
    stop();show.dataset.phase='done';number.textContent='HUAT AH!';title.textContent='HAPPY NEW YEAR · 2027';
-   paint(19.34);again.hidden=false;again.textContent='Replay countdown';note.textContent='';again.focus();controls();return
+   paint(19.34);again.hidden=false;note.textContent='';again.focus();controls();return
   }
   const key=Math.floor(t);
   if(key!==last){
@@ -8443,7 +8440,8 @@ function paint(t){
   paint(t);frame=requestAnimationFrame(draw)
  }
  function begin(auto){
-  stop();open();live=auto;seen=true;last=-1;playing=true;began=performance.now();
+  if(!auto&&!replayReady())return;
+  stop();open();live=auto;last=-1;playing=true;began=performance.now();
   again.hidden=true;note.textContent='';q('nyClose').focus({preventScroll:true});
   if(!muted)voiceOn();draw()
  }
@@ -8455,7 +8453,6 @@ function paint(t){
  }
  if(play)play.onclick=()=>begin(false);
  again.onclick=()=>begin(false);
- if(arm)arm.onclick=toggle;
  sound.onclick=toggle;q('nyClose').onclick=close;
  show.oncancel=e=>{e.preventDefault();close()};
  show.addEventListener('keydown',e=>e.stopPropagation());

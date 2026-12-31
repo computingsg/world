@@ -152,50 +152,51 @@ async function celebrationCheck(browser,url){
  try{
   const start=Date.parse('2026-12-31T23:59:50+08:00');
   await p.addInitScript(t=>{window.testNow=Number(sessionStorage.getItem('testLate'))||t;Date.now=()=>window.testNow},start-2000);
-  await p.goto(url);
-  const audio=()=>p.evaluate(()=>[nyTrack.paused,nyTrack.currentTime]);
-  await p.keyboard.press('Tab');
-  await p.waitForSelector('#nyArm[aria-pressed="true"]');
-  assert.deepEqual(await audio(),[true,0]);
-  await p.click('#nyArm');
-  await p.keyboard.press('Tab');
-  await p.click('#nyPlay');
-  await p.waitForSelector('#nyShow[data-phase="count"]');
-  assert.equal((await audio())[0],true);
-  assert.equal(await p.textContent('#nyAudio'),'Unmute');
-  await p.click('#nyAudio');
-  await p.waitForFunction(()=>!nyTrack.paused&&nyTrack.currentTime>0);
-  await p.click('#nyClose');
-  await p.goto(new URL('#countdown',url).href);
-  await p.waitForSelector('#nyShow[data-phase="preview"]');
-  await p.click('#nyAgain');
-  await p.waitForFunction(()=>{const a=document.querySelector('#nyTrack');return !a.paused&&a.currentTime>0&&Math.abs(a.duration-20)<.15});
-  await p.click('#nyClose');
+  const direct=new URL('#countdown',url).href;
+  const noReplay=async()=>assert.equal(await p.locator('#nyPlay:visible,#nyAgain:visible').count(),0);
+  await p.goto(direct);
+  await noReplay();
   assert(!await p.isVisible('#nyShow'));
-  assert.equal(await p.getAttribute('#nyArm','aria-pressed'),'true');
-  // A fresh page and an ordinary tap must be sufficient for the timed show.
+  await p.keyboard.press('Tab');
+  assert.equal(await p.getAttribute('#nyAudio','aria-pressed'),'true');
+  await p.goto(url);
   await p.reload();
+  await noReplay();
   await p.touchscreen.tap(20,210);
-  await p.waitForSelector('#nyArm[aria-pressed="true"]');
-  assert.deepEqual(await audio(),[true,0]);
+  assert.equal(await p.getAttribute('#nyAudio','aria-pressed'),'true');
+  assert.deepEqual(await p.evaluate(()=>[nyTrack.paused,nyTrack.currentTime]),[true,0]);
   const at=async(ms,phase,n)=>{
    await p.evaluate(t=>window.testNow=t,start+ms);
    await p.waitForSelector('#nyShow[data-phase="'+phase+'"]');
    await p.waitForFunction(v=>document.querySelector('#nyNumber').textContent===v,n);
   };
   await at(0,'count','10');
+  await noReplay();
+  await p.waitForFunction(()=>!nyTrack.paused&&nyTrack.currentTime>0&&Math.abs(nyTrack.duration-20)<.15);
+  await p.click('#nyAudio');
+  await p.keyboard.press('Tab');
+  assert(await p.evaluate(()=>nyTrack.paused&&nyAudio.textContent==='Unmute'));
+  await p.click('#nyAudio');
   await p.waitForFunction(()=>!nyTrack.paused);
   await at(9100,'count','1');
   await at(10000,'fireworks','2027');await at(18000,'finale','HUAT AH!');
+  await at(19999,'finale','HUAT AH!');await noReplay();
   await at(20000,'done','HUAT AH!');
   assert(await p.evaluate(()=>document.querySelector('#nyTrack').paused));
   await p.click('#nyAgain');await p.waitForSelector('#nyShow[data-phase="count"]');
   await p.keyboard.press('Escape');await p.waitForSelector('#nyShow',{state:'hidden'});
+  assert.deepEqual(await p.locator('#nyLaunch button:visible').allTextContents(),['✦ Replay countdown']);
+  await p.click('#nyPlay');await p.waitForSelector('#nyShow[data-phase="count"]');await p.click('#nyClose');
+  await p.goto(direct);await p.waitForSelector('#nyShow[data-phase="replay"]');
+  await p.click('#nyClose');
   await p.evaluate(t=>sessionStorage.setItem('testLate',String(t)),start+14200);
   await p.reload();await p.waitForSelector('#nyShow[data-phase="fireworks"]');
   await p.click('#nyClose');await p.waitForTimeout(350);
   assert(!await p.isVisible('#nyShow'));
-  console.log('Singapore countdown, audio, midnight, HUAT AH!, replay and late arrival OK');
+  await noReplay();
+  await p.evaluate(t=>window.testNow=t,start+20000);
+  await p.waitForSelector('#nyPlay');
+  console.log('Singapore countdown, silent activation, midnight, HUAT AH!, late arrival and replay only after the show OK');
  }finally{await p.close()}
 }
 async function revisionCheck(browser,url,width){
@@ -872,6 +873,10 @@ async function flight(){
  try{
   const p=page=await gl.newPage({viewport:{width:900,height:650}});
   p.on('pageerror',e=>errors.push(e.message));
+  await p.addInitScript(()=>{
+   const now=Date.now,offset=Math.max(0,Date.parse('2027-01-01T00:00:11+08:00')-now());
+   Date.now=()=>now()+offset
+  });
   await p.goto(home,{timeout:90000});
   await p.click('#nyPlay');
   await p.waitForSelector('#nyWorld > #scene');
