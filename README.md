@@ -65,6 +65,14 @@ Try **Test all** with the starter. The boat reaches the dock on map 1, yet the r
 
 Use **New reefs** to try another set with the same code. The Echo keeper badge stays in this browser. Reloading restores the starter. Try “echo strait”, “test all”, “map five”, “step”, “back” and “hint” in Voice controls.
 
+### [River journey](https://computing.sg/world/#orchid-relay/journey)
+
+Open **Missions** or **My passport** and choose **River journey**. Each activity lights one petal. Finish one Orchid Relay delivery, one Midnight Regatta race, all six Python Harbour checks in one run, one Lantern Quay search and [The last crossing](https://computing.sg/world/#orchid-relay/finale) to earn River Navigator. Choose any activity, or use **Continue** to open the first unfinished one.
+
+The finale follows a new shipment through six realms. Work out which records to count, trace growth, correct false alarms, fill packets, compare routes and find the smallest capacity that meets a tighter deadline. Review stops marked with a retry arrow, then try a new crossing. Three voyages rotate through Pulau Ubin, Kusu Island and St John’s Island.
+
+The log uses local browser storage. Completed Orchid Relay deliveries carry over from earlier releases. Race, program and search completions count from this release onwards. The relay and finale resume at the next unanswered stop. Other activities retain completions only. When storage is unavailable, keep the tab open. Voice commands include "river journey", "activity two", "final crossing", "answer eight", "check answer", "next stop" and "new crossing".
+
 ### [Orchid Relay](https://computing.sg/world/#orchid-relay)
 
 Get one shipment to the Singapore River by midnight. Choose **Begin with Baya**. Enter a whole number and select **Check answer**. Each solved stop grows an orchid in its realm and sends the result to the next guide. In the 3D world, tap a relay orchid to open the cargo log. The flower symbols in the log work without WebGL.

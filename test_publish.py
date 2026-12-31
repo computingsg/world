@@ -11,6 +11,40 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_river_journey(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        model=page[page.index('const relayKey='):page.index('let relay,relayStored')]
+        script=model+"""
+const assert=require('node:assert/strict');
+let book=voyageRead(null);
+assert.deepEqual(voyageRead({trip:-1,step:7,won:42,python:1,races:8,retry:'2',search:64}),book);
+assert.equal(voyageStatus(book,relayRead()).next,0);
+assert.equal(voyageStatus(book,relayRead({blooms:6})).next,1);
+for(const [trip,expected] of [[8,32,27,5,13,7],[9,36,31,5,17,11],[10,40,37,5,16,10]].entries()){
+ const {jobs,args}=crossingCase(trip);
+ const [n,r,s,k,t]=args;
+ assert.deepEqual(jobs.map(j=>j[2]),expected);
+ const travel=c=>Math.min(Math.ceil(n/c)*r,s+Math.ceil(n/c)*k);
+ assert.equal(travel(6+trip),expected[4]);
+ assert(travel(expected[5])<=t && travel(expected[5]-1)>t);
+ assert(travel(6+trip)>t);
+ book=voyageRead({...book,step:0,retry:0,trip});
+ for(let i=0;i<6;i++){
+  assert.deepEqual(crossingAdvance(book,i+1,true),book);
+  if(i%2===0)book=crossingAdvance(book,i,false);
+  assert.equal(book.step,i);
+  book=crossingAdvance(book,i,true);
+  assert.deepEqual(voyageRead(JSON.parse(JSON.stringify(book))),book);
+ }
+ assert.equal(book.retry,21);
+ assert.equal(book.won,(1<<(trip+1))-1);
+}
+assert.equal(voyageStatus(book,relayRead()).count,1);
+book=voyageRead({...book,races:4,python:true,search:32});
+assert.deepEqual(voyageStatus(book,relayRead({blooms:6})),{flags:[true,true,true,true,true],count:5,next:-1});
+"""
+        subprocess.run(['node'],input=script.encode(),check=True)
+
     def test_lantern_quay(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         model=page[page.index('const relayKey='):page.index('let relay,relayStored')]

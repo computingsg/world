@@ -783,6 +783,47 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
  .bqFlags i{height:20px;width:65%;margin:6px auto}
  .bqFlags i:before{top:4px}.bqFlags i:after{top:25px}
 }
+.rvChart{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:24px}
+.rvCard{border:1px solid #8385bf88;border-radius:20px;background:linear-gradient(145deg,#252d59,#0b122f);padding:18px;min-width:0}
+.rvCard h3,.rvFinal h3{font-size:24px;line-height:1.16;margin:8px 0}
+.rvSeal{display:block;margin:0 auto;width:min(215px,70%);height:auto}
+.rvCard .xIntro,.rvFinal .xIntro{font-size:15px}
+.rvRows{display:grid;gap:8px;min-width:0}
+.rvRows button{display:grid;align-items:center;grid-template-columns:36px 1fr auto;gap:12px;text-align:left;background:#1f2649;color:#f4f6ff;padding:13px;border-radius:14px;border:1px solid #878dba5c}
+.rvRows i{background:#0d1632;border-radius:50%;font:700 17px/36px Consolas,monospace;text-align:center;color:#e7dbff}
+.rvRows b{display:block;font-size:16px}.rvRows small{display:block;font-size:13px;font-weight:400;color:#c9cfea;line-height:1.35;margin-top:4px}
+.rvRows .rvDone i{color:#8affda;background:#174856}
+.rvRows button[aria-current=step]{border-color:#ffd58d;background:#3d3050}
+.rvRows button[aria-current=step] i{background:#ffdb95;color:#152244}
+.rvRows em{font-style:normal;font-size:19px;color:#ffdb95}
+.rvChart .xMuted{font-size:12px}
+.rvPass{display:block;border:1px solid #377675;color:#144d60;background:#daf5ee;padding:10px 14px;width:100%;border-radius:14px;text-align:left;font-size:15px;margin:6px 0 12px}
+.rvSteps{display:flex;gap:5px;margin:10px 0 0}
+.rvSteps span{line-height:29px;flex:1;color:#cad5eb;background:#ffffff10;text-align:center;border-radius:8px;font-size:13px}
+.rvSteps .rvLit{color:#86ffdc;background:#125255}
+.rvSteps [aria-current=step]{border:1px solid #ffdb84;color:#ffdb84}
+.rvFinal .xWindow{min-height:265px}
+.rvFinal .xText{margin:0}
+.rvFinal .rfFeedback{overflow-wrap:anywhere}
+.rvFinal .xTools{justify-content:flex-start;gap:14px}
+.rvFinal .xMain .sigData{white-space:pre-wrap;overflow-wrap:anywhere}
+.rvFinal .xMain h3{font-size:21px}
+.rvSaved{font-size:13px;color:#d4daf8}
+.rvExplain{background:#102d44;padding:12px 14px;border-radius:12px;color:#e9f5ff;font-size:14px;line-height:1.45}
+.rvRows .rvExplain button{display:block;background:transparent;color:#8affe8;border:none;padding:9px 0 0;font-size:14px}
+@media(max-width:790px),(max-aspect-ratio:1/1){
+ .rvChart{grid-template-columns:minmax(0,1fr);gap:10px}
+ .rvCard{padding:12px 14px}
+ .rvCard h3,.rvFinal .xMain h3{font-size:18px}
+ .rvCard .xIntro,.rvFinal .xIntro{font-size:14px;margin:6px 0}
+ .rvSeal{width:85px;float:right;margin:0 0 3px 6px}
+ .rvCard .xRun{clear:both;font-size:14px}
+ .rvRows{gap:5px}.rvRows button{gap:8px;padding:9px;grid-template-columns:28px 1fr auto}
+ .rvRows b{font-size:14px}.rvRows i{line-height:28px}.rvRows small{font-size:12px;margin-top:2px}
+ .rvFinal .xWindow{height:clamp(120px,22dvh,190px);min-height:0}
+ .rvSteps span{line-height:24px;font-size:11px}.rvSteps{margin-top:6px;gap:3px}
+ .rvFinal .sigData{font-size:14px}
+}
 
 </style>
 <main id="app"><canvas id="scene" aria-label="3D realm. Drag to orbit, scroll to zoom, or use the realm controls."></canvas><div class="shade"></div>
@@ -2448,6 +2489,8 @@ var routeReady=false,routeReadyForLumi=false;const routeNames=['parcel-moon','gl
 function openRoute(){
  const route=location.hash.slice(1);
  if(route==='orchid-relay')return relayMap();
+ if(route==='orchid-relay/journey')return voyageMap();
+ if(route==='orchid-relay/finale')return crossingVisit();
  if(route==='orchid-relay/race')return riverRace();
  const quay=/^orchid-relay\/search(?:\/([1-6]))?$/.exec(route);
  if(quay)return binaryQuay(quay[1]?+quay[1]-1:0);
@@ -3979,8 +4022,226 @@ const quayPython=`def dispatch(n, r, s, k, t):
             lo = mid + 1
     return best`;
 
+const voyageKey='atlas-river-v1';
+const voyageTitles=['Orchid Relay','Midnight Regatta','Python Harbour','Lantern Quay','The last crossing'];
+function voyageRead(raw){
+ const n=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max?v:0;
+ const step=n(raw?.step,6),won=n(raw?.won,7),trip=n(raw?.trip,2);
+ return {races:n(raw?.races,7),python:raw?.python===true,search:n(raw?.search,63),trip,step,
+  retry:n(raw?.retry,63)&((1<<Math.min(6,step+1))-1),won:step===6?won|(1<<trip):won}
+}
+function voyageStatus(v,delivery){
+ const flags=[delivery.blooms===6,!!v.races,v.python,!!v.search,!!v.won];
+ const count=flags.filter(Boolean).length;
+ return {flags,count,next:flags.findIndex(x=>!x)}
+}
+function crossingAdvance(v,i,correct){
+ if(i!==v.step||i<0||i>=6)return v;
+ return voyageRead(correct?{...v,step:i+1}:{...v,retry:v.retry|(1<<i)})
+}
+function crossingCase(trip){
+ const [a,b,c,flagged,falseAlarm,cap,r,s,k,t]=[
+  [3,2,3,6,1,6,3,8,1,12],
+  [4,2,3,7,2,7,4,7,2,13],
+  [4,3,3,5,2,8,5,11,1,15]
+ ][trip];
+ const shoots=a+b+c,grown=shoots*4,n=grown-flagged+falseAlarm;
+ const args=[n,r,s,k,t],plans=dispatchPlans(args),test=plans[cap-3],best=plans.find(v=>v.ok);
+ const time=v=>Math.min(v.reef,v.sky);
+ const proof='Capacity '+best.c+' takes '+time(best)+' min. At '+(best.c-1)+' it takes '+time(plans[best.c-4])+' min. Smaller packets cannot be faster.';
+ const jobs=[
+  ['A wave rocks the scanner. Count each tray ID once. How many seedlings are on board?',
+   'Tray ID    M   N   P   N\nSeedlings  '+[a,b,c,b].join('   '),shoots,'seedlings',
+   'N was scanned twice. Two different IDs can carry the same quantity.',
+   a+' + '+b+' + '+c+' = '+shoots+'. A repeated ID is one tray.'],
+  ['The nursery lights switch on twice. What is the final value of plants?',
+   'plants = '+shoots+'\nfor bell in range(2):\n    plants += plants',grown,'plants',
+   'Each pass adds the current value to itself. Trace both passes.',
+   shoots+' → '+shoots*2+' → '+grown+'. Each pass doubles the latest count.'],
+  ['The camera caught every sick plant, but flagged some healthy ones too. How many healthy plants can travel?',
+   'Inspected      '+grown+'\nFlagged        '+flagged+'\nFalse alarms   '+falseAlarm,n,'plants',
+   'Remove only confirmed sick plants. False alarms are part of the flagged group.',
+   grown+' − ('+flagged+' − '+falseAlarm+') = '+n+'. False alarms stay aboard.'],
+  ['Send one record for each healthy plant. How many packets do you need?',
+   'Records        '+n+'\nPacket size    '+cap,test.p,'packets',
+   'A partly filled packet still counts. Multiply your answer by the packet size.',
+   (test.p-1)+' full packets and '+(n%cap)+' records in the final packet make '+test.p+' packets.'],
+  ['All packets must follow one route in sequence. How many minutes does the faster route take?',
+   test.p+' packets\nReef   '+r+' min each\nSky    '+s+' min setup once\n       + '+k+' min each',time(test),'minutes',
+   'Add the setup once for Sky. Compare both totals.',
+   'Reef takes '+test.reef+' min. Sky takes '+test.sky+' min. '+(test.reef<test.sky?'Reef':'Sky')+' wins.'],
+  ['A squall cuts the time available. What is the smallest packet capacity from 3 to 13 that meets the deadline on either route?',
+   n+' records · '+t+' min limit\nReef   '+r+' min per packet\nSky    '+s+' min setup once\n       + '+k+' min per packet',best.c,'per packet',
+   'Try capacity 8 first. Round the packet count up. If either time is within the limit, save that capacity and try smaller ones.',proof]
+ ];
+ return {args,jobs,proof}
+}
+
 let relay,relayStored=true,refreshGarden=()=>{};
 try{relay=relayRead(JSON.parse(localStorage.getItem(relayKey)))}catch{relay=relayRead();relayStored=false}
+let riverBook,riverStored=true;
+try{riverBook=voyageRead(JSON.parse(localStorage.getItem(voyageKey)))}catch{riverBook=voyageRead();riverStored=false}
+function riverSave(change){
+ riverBook=voyageRead({...riverBook,...change});
+ try{localStorage.setItem(voyageKey,JSON.stringify(riverBook));riverStored=true}catch{riverStored=false}
+}
+function voyageNote(p){
+ add(p,'span',riverStored&&relayStored?'Progress stays in this browser.':'Storage unavailable. Keep this tab open.','rvSaved')
+}
+function voyageSeal(p,flags){
+ const box=add(p,'div','');
+ const lit=flags.every(Boolean);
+ box.innerHTML=`<svg class="rvSeal" viewBox="0 0 220 220" role="img" aria-label="${lit?'River Navigator badge':flags.filter(Boolean).length+' of 5 petals lit'}">
+ <defs><radialGradient id="rvSky"><stop stop-color="#244878"/><stop offset="1" stop-color="#101735"/></radialGradient>
+ <linearGradient id="rvPetal" x2=".55" y2="1"><stop stop-color="#fff4ab"/><stop offset=".4" stop-color="#ffa4bd"/><stop offset="1" stop-color="#a779ff"/></linearGradient></defs>
+ <circle cx="110" cy="110" r="103" fill="url(#rvSky)" stroke="${lit?'#ffdc82':'#7d8abb'}" stroke-width="3"/>
+ <circle cx="110" cy="110" r="95" fill="none" stroke="#87dce2" stroke-width="2" stroke-dasharray="2 9"/>
+ ${flags.map((on,i)=>`<g transform="rotate(${i*72} 110 110)"><path d="M110 107C30 45 106 5 110 31C124 6 188 54 110 107Z" fill="${on?'url(#rvPetal)':'#29365b'}" stroke="${on?'#ffddb2':'#7384ae'}" stroke-width="2"/><path d="M110 98V52m0 27L97 65m13 5 12-13" stroke="${on?'#765284':'#8296bb'}" stroke-width="2" fill="none"/></g>`).join('')}
+ <circle cx="110" cy="110" r="33" fill="#0c2046" stroke="#ffdc93" stroke-width="3"/>
+ <path d="M86 111h47l-10 12H96zM107 87v20H91z" fill="#ffcb72"/><path d="M111 90v17h17zM92 127q9-4 18 0t18 0" stroke="#8ff7de" stroke-width="3" fill="#8ff7de"/>
+ </svg>`
+}
+function voyageEntry(p){
+ const {count}=voyageStatus(riverBook,relay);
+ button(p,(count===5?'✿  River Navigator':'River journey · '+count+' / 5')+'  →',voyageMap,'rvPass')
+}
+function voyageMap(){
+ const {flags,count,next}=voyageStatus(riverBook,relay);
+ const p=returnShell('River journey','ComputingSG  /  Singapore River',0,'orchid-relay/journey');
+ stopReturn();
+ const chart=add(p,'div','','rvChart'),card=add(chart,'section','','rvCard');
+ voyageSeal(card,flags);
+ add(card,'small',count+' / 5  ·  '+(count===5?'BADGE EARNED':'JOURNEY LOG'),'xKicker');
+ add(card,'h3',count===5?'River Navigator':'Five petals for one orchid');
+ add(card,'p',count===5?'You delivered the orchids, compared routes, repaired a Python program and found a minimum by binary search. The final crossing brought those skills together.':'Light a petal for each activity. One delivery, one race, a working Python function, one search and a final crossing earn your River Navigator badge.','xIntro');
+ const firstOpen=(mask,n)=>Array.from({length:n},(_,i)=>i).find(i=>!(mask&(1<<i)))??0;
+ const actions=[()=>relay.stage>0&&relay.stage<6?relayVisit(relay.stage):relayMap(),
+  ()=>riverRace(firstOpen(riverBook.races,3)),()=>dispatchLab(),()=>binaryQuay(firstOpen(riverBook.search,6)),crossingVisit];
+ const go=button(card,count===5?'Visit the garden →':(count?'Continue · ':'Start · ')+voyageTitles[next]+' →',()=>next<0?navigateRealm(0):actions[next](),'xRun');
+ const total=mask=>mask.toString(2).split('1').length-1;
+ const desc=[flags[0]?'Delivery complete · 6 guides':relay.stage+' / 6 guides · Follow one shipment',
+  total(riverBook.races)+' / 3 races · Meet a deadline',
+  flags[2]?'Passed all six shipment tests':'Repair the dispatcher · Pass all six tests',
+  total(riverBook.search)+' / 6 searches · Find the first fit',
+  riverBook.step===6?total(riverBook.won)+' / 3 crossings · Review the voyage':riverBook.step+' / 6 stops · '+crossingPorts[riverBook.trip]];
+ const rows=add(chart,'div','','rvRows');
+ voyageTitles.forEach((title,i)=>{
+  const b=button(rows,'',actions[i],flags[i]?'rvDone':'');
+  if(i===next)b.setAttribute('aria-current','step');
+  add(b,'i',flags[i]?'✓':i+1);const label=add(b,'span','');add(label,'b',title);add(label,'small',desc[i]);add(b,'em','→')
+ });
+ voyageNote(card);
+ add(card,'span','Delivery and final crossing resume at the next stop. Other activities save completions.','xMuted');
+ const bar=add(p,'div','','xFoot');button(bar,'My passport',passport,'');button(bar,'All missions',allMissions,'');
+ go.focus({preventScroll:true});
+ missionCommand=word=>{
+  const n=/^activity (.+)$/.exec(word);
+  const fn=n?actions[relayNumber(n[1])-1]:['start','continue'].includes(word)?()=>go.click():null;
+  if(!fn)return false;dismissVoice();fn();return true
+ }
+}
+const crossingPorts=['Pulau Ubin','Kusu Island','St John’s Island'];
+function crossingVisit(){
+ const i=riverBook.step;
+ if(i===6)return crossingReport();
+ travelToMission(i,()=>crossingBoard(i));
+ if(!$('jump').hidden)pinRoute('orchid-relay/finale')
+}
+function crossingBoard(i){
+ const trip=riverBook.trip,[question,data,answer,unit,hint,why]=crossingCase(trip).jobs[i];
+ const p=returnShell('The last crossing',crossingPorts[trip]+'  /  Stop '+(i+1)+' of 6',i,'orchid-relay/finale');
+ const deck=add(p,'div','','xDeck relayDeck rvFinal'),left=add(deck,'div','','xLeft'),host=add(left,'div','','xWindow');
+ const icon=add(host,'div','✿','xIcon');icon.setAttribute('aria-hidden','true');
+ add(host,'span','NIGHT FERRY','xChip');
+ const banner=add(host,'span',islands[i][1]+' · '+islands[i][0],'xBanner');
+ const state={paused:still,done:0,stage:Math.min(4,i),won:false,selected:0,beat:0};
+ const unmount=!$('app').classList.contains('fallback')&&missionCamera?.(host,i,()=>state);
+ if(unmount)icon.hidden=true;
+ stopReturn(unmount);
+ const steps=add(left,'div','','rvSteps');
+ islands.forEach(([,name],j)=>{
+  const s=add(steps,'span',j<i?'✓':name,j<i?'rvLit':'');
+  if(i===j)s.setAttribute('aria-current','step')
+ });
+ const main=add(deck,'section','','xMain'),h=add(main,'h3',question);
+ h.tabIndex=-1;h.focus({preventScroll:true});
+ add(main,'pre',data,'sigData xLab');
+ const form=add(main,'form','','relayForm');
+ const input=add(form,'input','');input.inputMode='numeric';input.autocomplete='off';input.maxLength=2;input.placeholder='?';
+ input.setAttribute('aria-label','Answer in '+unit);add(form,'b',unit);
+ const check=button(form,'Check answer',()=>{},'xRun');check.type='submit';
+ const clue=button(main,'Hint',()=>miss(hint),'xText');
+ const msg=add(main,'div','','rgNote');msg.setAttribute('role','status');
+ const bottom=add(p,'div','','xFoot');button(bottom,'River journey',voyageMap,'');
+ if(unmount)button(bottom,still?'Enable motion':'Reduce motion',function(){
+  state.paused=!state.paused;this.textContent=state.paused?'Enable motion':'Reduce motion'
+ },'');
+ voyageNote(bottom);
+ let next;
+ function miss(text){
+  riverSave(crossingAdvance(riverBook,i,false));msg.textContent=text;say(text);input.focus();input.select()
+ }
+ form.onsubmit=e=>{
+  e.preventDefault();if(next)return;
+  const raw=input.value.trim();
+  if(!/^\d{1,2}$/.test(raw)){msg.textContent='Enter a whole number from 0 to 99.';input.focus();return}
+  if(+raw!==answer){
+   if(i===5&&+raw>=3&&+raw<=13){
+    const v=dispatchPlans(crossingCase(trip).args)[+raw-3];
+    return miss('At '+v.c+', '+v.p+' packets take '+Math.min(v.reef,v.sky)+' min on the faster route. '+(v.ok?'That works. Could a smaller packet work too?':'That is too late. Try a larger capacity.'))
+   }
+   return miss(hint)
+  }
+  riverSave(crossingAdvance(riverBook,i,true));
+  state.won=true;state.beat=performance.now();state.done=31;cheer();
+  banner.textContent=islands[i][1]+' · Ready';steps.children[i].textContent='✓';steps.children[i].className='rvLit';
+  form.remove();clue.remove();msg.textContent=why;
+  next=button(main,i===5?'See my results →':'Fly to '+islands[i+1][1]+' →',crossingVisit,'xRun');
+  next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'});say(why)
+ };
+ missionCommand=word=>{
+  const match=/^(?:answer|enter) (.+)$/.exec(word),v=match?relayNumber(match[1]):-1;
+  if(match&&!next&&v>=0&&v<=99){dismissVoice();input.value=String(v);input.focus();return true}
+  const b=next?(['continue','next stop'].includes(word)?next:null):word==='hint'?clue:word==='check answer'?check:null;
+  if(!b)return false;dismissVoice();b.click();return true
+ };
+ say(question+' '+data)
+}
+function crossingReport(){
+ const {retry,trip}=riverBook,{count}=voyageStatus(riverBook,relay);
+ const p=returnShell('Ferry delivered',crossingPorts[trip]+'  /  6 stops complete',5,'orchid-relay/finale');
+ stopReturn();
+ const chart=add(p,'div','','rvChart'),card=add(chart,'section','','rvCard');
+ voyageSeal(card,voyageStatus(riverBook,relay).flags);
+ add(card,'h3',count===5?'River Navigator earned':'Final crossing complete');
+ add(card,'p',crossingCase(trip).proof,'xIntro');
+ const go=button(card,'River journey · '+count+' / 5 →',voyageMap,'xRun');
+ const next=button(card,'New crossing · '+crossingPorts[(trip+1)%3]+' →',()=>{
+  riverSave({step:0,trip:(trip+1)%3,retry:0});crossingVisit()
+ },'xText');
+ const review=add(chart,'section','','rvRows');
+ add(review,'small',retry?'Review the stops where you used help or retried':'Explain a solution in your own words','xKicker');
+ const titles=['Unique keys','Loops','False alarms','Packet counts','Route costs','Minimum capacity'];
+ const topics=['sql','loops','evaluation','networks','graphs','search'];
+ crossingCase(trip).jobs.forEach((job,i)=>{
+  const flag=retry&(1<<i),b=button(review,'',()=>{
+   const open=b.getAttribute('aria-expanded')==='true';
+   b.setAttribute('aria-expanded',String(!open));panel.hidden=open;
+   b.lastChild.textContent=open?'+':'−'
+  },flag?'':'rvDone');
+  add(b,'i',flag?'↻':'✓');const span=add(b,'span','');add(span,'b',titles[i]+' · '+job[2]+' '+job[3]);add(span,'small',flag?'Review this step':'Solved without a hint or retry');add(b,'em','+');
+  const panel=add(review,'div','','rvExplain');panel.id='rvExplain'+i;panel.hidden=true;
+  b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',panel.id);
+  add(panel,'div',job[5]);button(panel,'Explore with a guide →',()=>lesson(topics[i]),'xText')
+ });
+ const foot=add(p,'div','','xFoot');button(foot,'My passport',passport,'');voyageNote(foot);
+ go.focus({preventScroll:true});
+ missionCommand=word=>{
+  const b=word==='continue'?go:word==='new crossing'?next:null;
+  if(!b)return false;dismissVoice();b.click();return true
+ }
+}
+
 function relaySave(next){
  relay=next;
  try{localStorage.setItem(relayKey,JSON.stringify(relay));relayStored=true}catch{relayStored=false}
@@ -4079,6 +4340,7 @@ function binaryQuay(port=0){
  const foot=add(p,'div','','xFoot');
  button(foot,'Python Harbour',()=>dispatchLab(port<3?port:0),'');
  button(foot,'Binary search notes',()=>lesson('search'),'');
+ button(foot,'River journey',voyageMap,'');
  button(foot,'All missions',allMissions,'');
  const engine=pythonEngine();
  stopReturn(()=>engine.stop());
@@ -4139,6 +4401,7 @@ function binaryQuay(port=0){
   const msg=add(main,'div',output||'Python loads on demand (~12 MB).','pyPrint');
   msg.setAttribute('role','status');
   const back=button(main,'Back to comparison',()=>{engine.stop();busy=false;showCode=false;render(true)},'xText');
+  button(main,'Final crossing →',crossingVisit,'xText');
   actions={'run python':run,'stop python':run,'back':back};
   return title
  }
@@ -4156,6 +4419,7 @@ function binaryQuay(port=0){
   let title;
   if(showCode)title=showPython();
   else if(done){
+   riverSave({search:riverBook.search|(1<<port)});
    add(main,'div',name+'  /  Search complete','xKicker');
    title=add(main,'h3',best?'Smallest capacity · '+best:'No capacity works. Return 0.');
    const prior=plans[best?best-4:10];
@@ -4167,6 +4431,7 @@ function binaryQuay(port=0){
    }
    add(main,'p',linear<steps?'The linear loop wins here. It tries 3 first and stops immediately.':linear===steps?'A tie. Both searches made the same number of checks.':'Binary search saved '+(linear-steps)+' checks by ruling out whole groups of capacities.','xIntro');
    actions['show python']=button(main,'See the Python trace →',()=>{showCode=true;render(true)},'xRun');
+   button(main,'Final crossing →',crossingVisit,'xText');
    const next=(port+1)%cases.length;
    actions['next shipment']=button(main,'Next · '+cases[next][0]+' →',()=>binaryQuay(next),'xText')
   }else{
@@ -4259,6 +4524,7 @@ function dispatchLab(port=0){
  const foot=add(p,'div','','xFoot');
  button(foot,'Cargo log',relayMap,'');button(foot,'All missions',allMissions,'');
  button(foot,'Lantern Quay →',()=>binaryQuay(selected),'');
+ button(foot,'River journey',voyageMap,'');
  button(foot,'Review loops →',()=>lesson('loops'),'');
  function inspect(i){
   selected=i;
@@ -4331,6 +4597,7 @@ function dispatchLab(port=0){
     report(passes+' / 6 passed. '+cases[failed][0]+' returned '+row.got+' instead of '+row.expected+'.');
     button(status,'Inspect this shipment ↓',()=>{inspect(failed);board.scrollIntoView({block:'nearest'});tabs[failed].focus({preventScroll:true})},'xText')
    }else{
+    riverSave({python:true});
     report('6 / 6 passed. Your dispatcher handles all three waterfronts, the capacity limits and an impossible trip.');
     button(status,'Try a binary search at Lantern Quay →',()=>binaryQuay(selected),'xText');
     button(status,'Try a changing map in Python →',()=>changingTides(),'xText')
@@ -4369,6 +4636,7 @@ function riverRace(round=relay.round){
  const foot=add(p,'div','','xFoot');
  button(foot,'Cargo log',relayMap,'');button(foot,'All missions',allMissions,'');
  button(foot,'Python Harbour →',()=>dispatchLab(round),'');
+ button(foot,'River journey',voyageMap,'');
  button(foot,'Start over',()=>riverRace(round),'');
  let frame=0,plan=base,step=0,choices=[],go,dial;
  stopReturn(()=>cancelAnimationFrame(frame));
@@ -4453,7 +4721,7 @@ function riverRace(round=relay.round){
    if(size>goal.minimum){
     tell(msg,'On time. Can you use less?','Lower the capacity by one. If the boat can still make it, keep going.');return
    }
-   step=2;
+   step=2;riverSave({races:riverBook.races|(1<<round)});
    const prev=riverPlan(round,size-1);
    heading('03 / Prove it',size+' is the smallest capacity.',
     'At '+size+', '+route+' takes '+(60-last)+' minutes. At '+(size-1)+', even the faster route needs '+(60-prev.last)+' minutes. Reducing capacity again cannot reduce the number of packets.');
@@ -4500,6 +4768,7 @@ function relayMap(){
  const revisit=[0,1,2,3,4,5].find(j=>retry&(1<<j));
  if(revisit!==undefined)button(log,'Revisit '+lookup[relayTopics[revisit]][2]+' →',()=>lesson(relayTopics[revisit]),'xText');
  const foot=add(p,'div','','xFoot');button(foot,'All missions',allMissions,'');relayNote(foot);
+ button(foot,'River journey',voyageMap,'');
  if(done)button(foot,'My passport',passport,'');
  button(done?log:foot,done?'Race the routes · Midnight Regatta →':'Midnight Regatta →',()=>riverRace(),'xText');
  go.focus({preventScroll:true});
@@ -4571,7 +4840,7 @@ function relayBoard(i){
 
 
 function missionList(p){
- flightEntry(p);relayLink(p);signalEntry(p);
+ flightEntry(p);relayLink(p);voyageEntry(p);signalEntry(p);
  const n=journey.slice(1).filter(mask=>mask===31).length+Number(rescued);
  add(p,'div','Realm missions · '+n+' / 6 badges','mapLabel');
  const grid=add(p,'div','','xIndex');
@@ -5099,6 +5368,8 @@ function voicePanel(){haltBoat();
  if($('modal').open&&document.querySelector('.sigDeck'))$('tips').textContent='Try “option two”, “check answer”, “reset”, “hint”, “next stage” or “all signals”.';
  if($('modal').open&&document.querySelector('.sigList'))$('tips').textContent='Try “signal one” through “signal seven”.';
  if($('modal').open&&document.querySelector('.relayDeck'))$('tips').textContent='Try “answer seven”, “check answer”, “hint”, “next stop” or “cargo log”.';
+ if($('modal').open&&document.querySelector('.rvChart'))$('tips').textContent=$('modalTitle').textContent==='River journey'?'Try “continue”, “activity three” or “final crossing”.':'Try “river journey” or “new crossing”.';
+ if($('modal').open&&document.querySelector('.rvFinal'))$('tips').textContent='Try “answer seven”, “check answer”, “hint”, “next stop” or “river journey”.';
  if($('modal').open&&document.querySelector('.relayMap'))$('tips').textContent='Say “continue” to take the next flight or “river race” to compare routes.';
  if($('modal').open&&document.querySelector('.bqDeck'))$('tips').textContent='Try “lantern eight”, “smaller”, “larger”, “hint”, “undo”, “show Python”, “run Python”, “back” or “next shipment”.';
  if($('modal').open&&document.querySelector('.dpDeck'))$('tips').textContent='Try “packets”, “route”, “deadline”, “run Python”, “stop Python”, “hint” or “guided race”.';
@@ -5117,6 +5388,8 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if(/^(river journey|journey log)$/.test(word))return act(voyageMap);
+ if(/^(final crossing|last crossing)$/.test(word))return act(crossingVisit);
  if(/^(lantern quay|lantern key)$/.test(word))return act(()=>binaryQuay());
  if(/^(python harbour|python harbor)$/.test(word))return act(()=>dispatchLab());
  if(/^(midnight regatta|river race|packet race)$/.test(word))return act(()=>riverRace());
