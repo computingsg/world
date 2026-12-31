@@ -118,9 +118,23 @@ Compare two ways to find the first capacity that works. The loop in Python Harbo
 
 Each shipment compares the number of capacity checks. Try [Short hop](https://computing.sg/world/#orchid-relay/search/5) and [Missed tide](https://computing.sg/world/#orchid-relay/search/6) to see why the winner depends on the input. **See the Python trace** runs a worked binary search in the browser on all six shipments. Compare each printed low, midpoint and high with the history table. Voice controls include "Lantern Quay", "lantern eight", "smaller", "larger", "undo", "show Python" and "run Python". Each shipment starts fresh when opened.
 
+### [Classroom](https://computing.sg/world/#classroom)
+
+Open Classroom on the World map or Knowledge map, or say “classroom”. All 22 topics have a 15-minute lesson. Use the [Python lesson](https://computing.sg/world/#classroom/python) or [Recursion lesson](https://computing.sg/world/#classroom/recursion) to start. The six trails can share topics.
+
+1. Spend three minutes on the idea and example. Ask for a prediction.
+2. Spend nine minutes on the three Signal Run checkpoints. Swap driver and explainer each time.
+3. Use three minutes for an exit ticket. Have learners justify a result, compare it with the worked answer and change one detail.
+
+Open **Share lesson & teacher notes** for the link and a downloadable plan with a sample round, clues and worked answers. Shared links identify the topic. Inputs can vary across rounds. Exit ticket text clears on leaving the lesson. Learners can download their own text before leaving and a separate practice report from Classroom. The report uses browser-local progress, excludes written responses and needs Lumi awake. It is a self-study record. There is no automatic submission or teacher account.
+
+On publication, the live smoke test also checks the distinct ComputingSG page destinations in the library and guides over HTTPS. It reports page failures in the Actions summary. This check runs after deployment and separately from the branch timer. It checks page availability, excluding fragment anchors and links inside the destination sites.
+
 ### [Signal Run](https://computing.sg/world/#signals)
 
 Choose **Signal Run** in Missions, My passport or a related topic guide. Each signal has three checkpoints. Tap choices in order, or select every matching row when prompted. Tap a choice again to remove it. **Reset** clears your selection. **Check answer** gives feedback. Choose **Topic guide** for an explanation and related resources.
+
+The first seven signals are listed below. Find the other 15 in Classroom or Signal Run.
 
 | Signal | Classroom question |
 | --- | --- |
@@ -134,7 +148,7 @@ Choose **Signal Run** in Missions, My passport or a related topic guide. Each si
 
 Change the final number in a link to 2 or 3 to practise that checkpoint. Links identify the task. Practice data can vary by browser and round. The spreadsheet and SQL tasks use worked examples with predefined operations. Voice controls accept “signal run”, “signal three” on the list, “option two”, “check answer”, “hint”, “next stage” and “all signals”.
 
-Lumi recommends retries first, then due reviews, unfinished signals and new topics. Solving with a hint or after a miss counts towards the 21 checkpoints and leaves a retry marker until you solve it independently. Once all three are clear, Lumi suggests one checkpoint after a day. A successful due review moves the interval to three days, then seven days. Early practice does not postpone a review. There are no notifications.
+Lumi recommends retries first, then due reviews, unfinished signals and new topics. Solving with a hint or after a miss counts towards the 66 checkpoints and leaves a retry marker until you solve it independently. Once all three are clear, Lumi suggests one checkpoint after a day. A successful due review moves the interval to three days, then seven days. Early practice does not postpone a review. There are no notifications.
 
 Progress, practice variants and due dates stay in this browser with Lumi’s memory. **Let Lumi rest** pauses tracking and opens practice mode. **Clear Lumi’s memory** clears these records along with Lumi’s stars. Realm badges are separate.
 

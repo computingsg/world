@@ -233,9 +233,15 @@ for(const [s,v] of Object.entries({'zero':0,'seventeen':17,'twenty five':25,'for
     def test_signal_run(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         model=page[page.index('const signalKeys='):page.index('// Lumi stores quiz')]
+        model+=page[page.index('const topics='):page.index('const pageIndex=')]
+        model+=page[page.index('const outcomes='):page.index('function saveText')]
         tests="""
 const assert=require('node:assert/strict');
-assert.equal(signalKeys.length,7);
+assert.equal(signalKeys.length,22);
+assert.equal(signalMax,66);
+assert.deepEqual(new Set(signalKeys),new Set(topics.map(t=>t[0])));
+assert.deepEqual(new Set(signalKeys),new Set(Object.keys(outcomes)));
+assert.equal(new Set(signalTitles).size,signalKeys.length);
 for(let turn=0;turn<21;turn++)for(const k of signalKeys)for(let j=0;j<3;j++){
  const t=signalTask(k,j,turn);
  assert(t.hint&&t.why&&t.prompt&&t.data);
@@ -244,6 +250,49 @@ for(let turn=0;turn<21;turn++)for(const k of signalKeys)for(let j=0;j<3;j++){
  assert(signalMatches(t,t.answer));
  assert(!signalMatches(t,t.answer.slice(1)));
  if(t.answer.length>1)assert.equal(signalMatches(t,[...t.answer].reverse()),['formula','set'].includes(t.mode));
+ const check=t.answer.map(i=>t.tiles[i]),x=3+turn%7,v=turn%3;
+ const eq=(...args)=>assert.deepEqual(check,args.map(String),k+' / '+j+' / '+turn);
+ if(k==='python')eq([x+2,x,String(x)+x][j]);
+ if(k==='loops'){
+  if(!j)eq(...Array.from({length:3},(_,i)=>x+2*i));
+  if(j===1)eq([x,2,1].reduce((a,b)=>a+b,1));
+  if(j===2){let fuel=2*x+1,flashes=0;while(fuel>0){flashes++;fuel-=2}eq(flashes)}
+ }
+ if(k==='recursion'){
+  const glow=(a,b)=>a===0?x:b+glow(a-1,b);
+  if(!j)eq(2,1,0);
+  if(j===1)eq(...[0,1,2].map(a=>glow(a,2)));
+  if(j===2)eq(glow(3,3))
+ }
+ if(k==='numbers'){
+  const capacity=4+v,group=x*capacity+1+v;
+  eq([Math.floor(group/capacity),group%capacity,Math.ceil(group/capacity)][j])
+ }
+ if(k==='data'){
+  const row=[x+1,x+10,x-1,x,x].sort((a,b)=>a-b);
+  if(!j)eq(row[2]);
+  if(j===1)eq(row.reduce((a,b)=>a+b)/row.length);
+  if(j===2)eq('Mean','Range')
+ }
+ if(k==='knn'){
+  const readings=[x,x+4,x+5,x+9],d=a=>Math.abs(x+3-a);
+  const labels=['Sun','Rain','Mist'];
+  if(!j)eq(...readings.sort((a,b)=>d(a)-d(b)).slice(0,3));
+  else eq(labels[(v+(j===1?1:0))%3])
+ }
+ if(k==='evaluation')eq([x+'/'+(x+2),x+'/'+(x+3),(x+5)+'/'+(x+2+3+5)][j]);
+ if(k==='graphs'){
+  const [a,b,c,d,e]=['ABCDE','PQRST','KLMNO'][v];
+  eq(...[[b,c],[a,b,c,d,e],[a,c,d,e]][j])
+ }
+ if(k==='decisions'){
+  if(!j)eq(x+3,x+4,x+5);
+  if(j===1)eq(x+3,x+4);
+  if(j===2)eq('Amber')
+ }
+ if(k==='testing'&&!j)eq(x+4,x+5);
+ if(k==='networks'&&j===2)eq(x+2);
+ if(k==='steps'&&j===1)eq(x+x-1);
  if(k==='sql'){
   const rows=t.tiles.map(row=>row.trim().split(/ +/));
   const ships=t.answer.map(i=>rows[i][0]);

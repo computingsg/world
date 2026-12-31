@@ -7,6 +7,52 @@ const home=local?'http://127.0.0.1:8123/':'https://computing.sg/world/';
 const projects=JSON.parse(fs.readFileSync('public-projects.json'));
 const errors=[];
 let page;
+async function lessons(p,visit,fit){
+ const keys=await p.evaluate(()=>topics.map(t=>t[0]));
+ assert.equal(keys.length,22);
+ await visit('classroom','.classGroup');
+ await fit();
+ for(const k of keys){
+  await visit('classroom/'+k,'.classStart');
+  await p.waitForFunction(key=>document.querySelector('.classShare input')?.value.endsWith('#classroom/'+key),k);
+  assert(await p.locator('.classSheet .resource').count()>0,k);
+  await fit()
+ }
+ const download=async selector=>{
+  const [d]=await Promise.all([p.waitForEvent('download'),p.click(selector)]);
+  return fs.readFileSync(await d.path(),'utf8')
+ };
+ await visit('classroom','.classRow');
+ const command=async words=>{await p.click('#mic2');await p.fill('#heard',words);await p.click('#go')};
+ await command('lesson recursion');await p.waitForSelector('.classStart');
+ assert.match(p.url(),/#classroom\/recursion$/);
+ await p.click('.classShare summary');await fit();
+ assert.match(await download('.classPlan'),/glow\(2\)/);
+ await command('start lesson');
+ for(let j=0;j<3;j++){
+  await p.waitForFunction(j=>document.querySelector('.sigStages [aria-current=step]')?.textContent.includes('Stage '+(j+1)),j);
+  await fit();
+  const picks=await p.evaluate(j=>{
+   const task=signalTask('recursion',j,0),names=[...document.querySelectorAll('.sigTiles b')].map(b=>b.textContent);
+   return task.answer.map(i=>names.indexOf(task.tiles[i]))
+  },j);
+  for(const i of picks)await p.locator('.sigTiles button').nth(i).click();
+  await p.click('.sigDeck .xTools .xRun');await p.click('.sigDeck .xMain .xRun')
+ }
+ await p.waitForSelector('.classNote');await fit();
+ await p.fill('.classNote','Synthetic exit ticket');
+ assert.match(await download('.classSave'),/Synthetic exit ticket/);
+ await p.click('.classSheet .lumiText');
+ const report=await download('.classReport');
+ assert.match(report,/Recursion · 3 \/ 3 solved independently/);
+ assert(!report.includes('Synthetic exit ticket'));
+ await command('lesson python');await p.waitForSelector('.classNote');
+ await p.fill('.classNote','Discard on close');await p.click('#close');
+ await p.waitForFunction(()=>!document.querySelector('.classNote')?.value);
+ await visit('signals','.sigList');await p.click('#mic2');await p.fill('#heard','signal twenty two');await p.click('#go');
+ await p.waitForSelector('.sigDeck');assert.match(p.url(),/#signals\/design\/1$/);
+ console.log('Classroom OK',keys.length,'topics, 3 downloads, voice selection')
+}
 async function check(browser,width,height){
  const p=page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
  p.setDefaultTimeout(10000);
@@ -63,6 +109,7 @@ async function check(browser,width,height){
  assert.equal(await p.textContent('#badge'),'6 / 6');
  const routes={'first-flight':'.lfGo','return-flight':'.rfChoices','night-mail':'.nmDeck','changing-tides':'.nmPython','reef-radar':'.nmPython','echo-strait':'.nmPython','signals':'.sigList','orchid-relay':'.relayMap','orchid-relay/race':'.rgDeck','orchid-relay/python':'.dpDeck','orchid-relay/search':'.bqDeck','orchid-relay/journey':'.rvChart','trace':'.traceGrid','missions':'.xIndex'};
  for(const [route,selector] of Object.entries(routes))await visit(route,selector);
+ await lessons(p,visit,fit);
  for(const key of await p.evaluate(()=>signalKeys))await visit('signals/'+key+'/1','.sigDeck');
  for(const key of await p.evaluate(()=>topics.map(t=>t[0])))await visit('topic/'+key,'.tutor');
  await visit('library','.libFilters');
@@ -108,6 +155,48 @@ async function flight(){
   assert.equal(await p.textContent('#who'),'Kopi');
   console.log('WebGL flight and arrival OK')
  }finally{await gl.close()}
+}
+// Check public pages once per release, separately from the branch timer.
+async function checkLinks(p){
+ const raw=await p.evaluate(()=>[...catalogue.map(r=>r.path),...topics.flatMap(t=>linksFor(t).map(r=>r[0]))]);
+ const paths=[...new Set(raw.map(s=>s.split('#')[0]))];
+ assert(paths.length>0&&paths.every(s=>/^(?:[A-Za-z0-9][A-Za-z0-9_-]*\/)*(?:[A-Za-z0-9][A-Za-z0-9_-]*\.html?)?$/.test(s)));
+ const bad=[],queue=paths.slice(),deadline=Date.now()+180000;
+ async function probe(path){
+  let url=new URL(path,'https://computing.sg/');
+  for(let hops=0;hops<5;hops++){
+   if(url.origin!=='https://computing.sg'||url.username||url.password||url.search)return 'redirect outside catalogue';
+   const options={redirect:'manual',signal:AbortSignal.timeout(8000)};
+   let r=await fetch(url,{...options,method:'HEAD'});
+   if([405,501].includes(r.status)){
+    r=await fetch(url,options);await r.body?.cancel()
+   }
+   if(r.ok)return '';
+   if(r.status>=300&&r.status<400&&r.headers.has('location')){
+    url=new URL(r.headers.get('location'),url);continue
+   }
+   return 'HTTP '+r.status
+  }
+  return 'redirect loop'
+ }
+ async function worker(){
+  while(queue.length&&Date.now()<deadline){
+   const path=queue.shift();
+   let result;
+   for(let n=0;n<3;n++){
+    await new Promise(resolve=>setTimeout(resolve,[180,1400,5000][n]));
+    result=await probe(path).catch(()=>'network failure');
+    if(!result)break
+   }
+   if(result)bad.push([path,result])
+  }
+ }
+ await Promise.all(Array.from({length:4},worker));
+ const message='Resource links OK '+(paths.length-bad.length-queue.length)+' / '+paths.length+' · unchecked '+queue.length;
+ console.log(message,JSON.stringify(bad));
+ if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+  ['### ComputingSG resource check',message,...bad.map(([path,why])=>'- '+(path||'/')+' · '+why),''].join('\n'));
+ assert.equal(bad.length+queue.length,0,'Resource links failed or not checked')
 }
 async function live(){
  const b=await chromium.launch({channel:'chrome',args:['--disable-webgl','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+process.cwd()+'/command.wav']});
@@ -165,6 +254,14 @@ async function live(){
   assert.match(heard,/find python/i);await p.click('#go');
   await p.waitForSelector('.libRow');assert.equal(await p.inputValue('#inside input'),'python');
   assert.deepEqual(report,[process.env.REVISION,projects.length]);
+  await p.goto(home+'?release='+process.env.GITHUB_SHA+'#classroom');
+  await p.waitForSelector('.classReport');
+  assert.equal(await p.evaluate(()=>signalMax),66);
+  await p.locator('.classRow').filter({hasText:'Recursion'}).first().click();
+  await p.click('.classStart');await p.waitForSelector('.sigDeck');
+  assert.match(p.url(),/#classroom\/recursion\/1$/);
+  console.log('Production classroom and 66 checkpoints OK');
+  await checkLinks(p);
  }finally{await b.close()}
 }
 (async()=>{

@@ -583,6 +583,14 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
  .nmPad,.nmControls{gap:5px;margin:6px 0}.nmPad button,.nmControls button{padding:5px 3px;font-size:14px}
  .nmNote{padding:7px 10px;min-height:52px;font-size:14px}.nmHeading{font-size:13px}
 }
+#modal:has(.classSheet,.classGroup,.sigList){margin:auto;width:min(580px,94vw);max-height:94dvh}
+.classGoal{background:linear-gradient(120deg,#17254b,#154b52);color:white;border-radius:16px;padding:16px;display:grid;gap:6px;line-height:1.4}
+.classGoal small{color:#9ef7d8;font-size:11px;font-weight:800;letter-spacing:2px}
+.classSheet h3{font-size:17px;color:#12625e;margin:19px 0 7px}.classSheet p{margin:7px 0;line-height:1.45}
+.classNote{font:inherit;font-size:16px;width:100%;resize:vertical;padding:10px;margin-top:10px;border-radius:12px;color:#17254b;background:white;border:1px solid #85a4b4}
+.classGroup{border-top:1px solid #b7cdce;margin:10px 0}.classGroup summary{padding:12px 0 5px;color:#134b62;cursor:pointer;font-weight:750}
+.classStatus,.classRow small{display:block;color:#456274;margin:5px 0;font-size:13px;font-weight:500}
+.classSave:disabled{opacity:.55;cursor:default}.classSheet .resource{overflow-wrap:anywhere}
 .sigList .choice{display:flex;align-items:center;gap:10px}
 .sigList .choice>span{background:#e1f5ef;color:#11665c;padding:7px;border-radius:9px}
 .sigList small{display:block;font-size:12px;margin-top:3px;color:#346078;font-weight:500}
@@ -943,7 +951,7 @@ function show(n){
  }
 }
 function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopMission();
- if(location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
+ if(location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(['#lumi','#world-map','#library'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
@@ -1034,8 +1042,9 @@ const starter=['steps','python','decisions','loops','recursion'];
 // Signal Run uses a teaching model, never eval or a remote database.
 // Each board has three checkpoints. Tokens are indexed so the marker and
 // replay agree even when two values on the board happen to be equal.
-const signalKeys=['order','search','structures','sheets','sql','web','ai'];
-const signalTitles=['Jade carousel','Lost transmission','Dockside dispatch','Cloud canteen','Star manifest','Beacon relay','Orchid observatory'];
+const signalKeys=['order','search','structures','sheets','sql','web','ai','steps','python','decisions','loops','recursion','graphs','numbers','data','knn','evaluation','networks','safety','privacy','testing','design'];
+const signalMax=3*signalKeys.length;
+const signalTitles=['Jade carousel','Lost transmission','Dockside dispatch','Cloud canteen','Star manifest','Beacon relay','Orchid observatory','Seed station','Shell keeper','Tide gate','Lantern watch','Echo chamber','Ferry junction','Sky skiffs','Monsoon log','Weather scouts','Orchid alarm','Tide wire','Phantom passes','Harbour poll','Score gate','Moonlight kiosk'];
 const signalDay=86400000;
 function signalRecord(raw){
  const valid=n=>Number.isSafeInteger(n)&&n>=0;
@@ -1152,7 +1161,7 @@ function signalTask(key,j,turn){
    'Which device received a copy of the reading?','Browser storage is local. Sharing the reading would require a transfer, such as syncing with a server.')
  }
  if(key==='ai'){
-  const plant=['orchid','fern','palm'][v];
+  const plant=['orchid','hibiscus','palm'][v];
   if(!j)return task('Which record can check the model’s claim about this plant?',
     'AI · “The '+plant+' bloomed on '+(10+n)+' May.”',
     ['A second fluent AI answer','A dated field photo of this plant','The confidence of the wording'],[1],
@@ -1169,6 +1178,148 @@ function signalTask(key,j,turn){
    'Count true positives for the sick group. Did it ever predict sick?',
    'It missed both sick plants. Overall accuracy of '+(total-2)+'/'+total+' hides zero recall for that group.')
  }
+ // Keep the exercise and its evidence together. Each round changes the inputs.
+ function value(prompt,data,result,a,b,hint,why){
+  return task(prompt,data,[result,a,b],[0],hint,why)
+ }
+ const port=['Keppel','Changi','Punggol'][v],x=3+n;
+ if(key==='steps'){
+  const item=['orchid','mango','lotus'][v];
+  if(!j)return task('Arrange the launch steps. Each step needs the output of the previous one.',
+   port+' · Start with a sealed packet of '+item+' seeds.',
+   ['Count the loose seeds','Open the packet','Print the count'],[1,0,2],
+   'What has to happen before the seeds are loose?','Open, count, print. The count is an input to the printing step.','order');
+  if(j===1)return value('How many packets does the drone deliver?',port+' · Start with '+x+'\nDouble the load\nLeave 1 at the dock',x*2-1,(x-1)*2,x*2,
+   'Follow the instructions from top to bottom.','Double first to get '+2*x+'. Unloading one leaves '+(2*x-1)+'. Reversing the steps changes the result.');
+  return task('Which instructions guarantee a stop at zero?',x+' unopened packets · repeat while any remain',
+   ['Open exactly one each time','Wait a bit and repeat','Open all remaining packets'],[0,2],
+   'Which actions always reduce the number left?','Opening one or all strictly reduces the count. Waiting alone may run forever.','set')
+ }
+ if(key==='python'){
+  const code='shells = '+x+'\nbox = shells\nshells = shells + 2';
+  if(!j)return value('What does Kopi see?',code+'\nprint(shells)',x+2,x,2,'Evaluate the right side before updating shells.',x+' + 2 gives '+(x+2)+'. The assignment replaces the old value.');
+  if(j===1)return value('What does the box label show?',code+'\nprint(box)',x,x+2,2,'When was box assigned?','box still refers to the integer '+x+'. Reassigning shells leaves box alone.');
+  return value('Predict the printed text.',"tag = '"+x+"'\nprint(tag * 2)",String(x).repeat(2),2*x,x+2,'Look closely at the quotes.','tag holds text. Multiplication by two repeats that text twice.')
+ }
+ if(key==='decisions'){
+  const d=x+3,readings=[d-1,d,d+1,d+2];
+  if(!j)return task('Which tides open the gate?',port+' · open if tide >= '+d,readings,[1,2,3],
+   'The equal sign includes the limit.','Only '+(d-1)+' falls below the limit.','set');
+  if(j===1)return task('Which readings pass both tests?',d+' <= tide and tide < '+(d+2),readings,[1,2],
+   'Check the lower and upper bounds separately.','The first limit is included. The second is excluded.','set');
+  return task('Which colour is printed?','tide = '+d+'\nif tide > '+d+': print("red")\nelif tide >= '+(d-1)+': print("amber")\nelse: print("green")',
+   ['Green','Red','Amber'],[2],'Stop at the first true condition.','Equality fails the first test. The second passes, so the amber branch runs.')
+ }
+ if(key==='loops'){
+  if(!j)return task('Tap the printed values in order.','for lamp in range('+x+', '+(x+6)+', 2):\n    print(lamp)',[x+2,x+6,x,x+4],[2,0,3],
+   'Start at '+x+' and stop before '+(x+6)+'.','The step is two. The stop value is excluded.','order');
+  if(j===1)return value('What is the final total?','s = 1\nfor rain in ['+x+', 2, 1]:\n    s += rain\nprint(s)',x+4,x+3,1,
+   'Include the starting value.','Trace s after each addition → '+[x+1,x+3,x+4].join(', ')+'.');
+  return value('How many times does the beacon flash?','fuel = '+(2*x+1)+'\nwhile fuel > 0:\n    flash()\n    fuel -= 2',x+1,x,2*x+1,
+   'One final flash happens at fuel = 1.','The odd values from '+(2*x+1)+' down to 1 each trigger a flash. Fuel ends at −1.')
+ }
+ if(key==='recursion'){
+  const code='def glow(n):\n    if n == 0: return '+x+'\n    return 2 + glow(n - 1)';
+  if(!j)return task('Trace the calls, starting with glow(2). Tap each argument in order.',code,[0,1,2,3],[2,1,0],
+   'Pass one less until you reach the base case.','The calls descend 2 → 1 → 0. The zero case makes no further call.','order');
+  if(j===1)return task('Tap the return values from the deepest call back to glow(2).',code,[x+2,x+4,x,x+6],[2,0,1],
+   'Start with glow(0), then unwind one frame at a time.','Return '+x+' first. Each waiting call adds 2, giving '+(x+2)+' and '+(x+4)+'.','order');
+  return value('What does glow(3) return after this edit?',code.replace('2 +','3 +'),x+9,x+6,x+12,
+   'How many calls add 3 before reaching zero?','Three waiting calls each add 3 to the base value '+x+'.')
+ }
+ if(key==='graphs'){
+  const [a,b,c,d,e]=[['A','B','C','D','E'],['P','Q','R','S','T'],['K','L','M','N','O']][v];
+  const edges='Two-way ferry links\n'+[a+b,a+c,b+d,c+d,d+e].join('   ')+'\nEach pair is one link.';
+  if(!j)return task('Select every direct neighbour of '+a+'.',edges,[b,c,d,e],[0,1],
+   'Read every pair containing '+a+'.','One hop reaches '+b+' or '+c+'. Getting to '+d+' needs another hop.','set');
+  if(j===1)return task('Breadth-first search from '+a+'. Tap the stations in visit order.',edges+'\nQueue neighbours alphabetically.',[d,c,e,a,b],[3,4,1,0,2],
+   'Visit every one-hop neighbour before any two-hop neighbour.','The layers are '+a+' → '+b+', '+c+' → '+d+' → '+e+'. Queue each station only once.','order');
+  return task('A crossing closes. Trace the shortest route from '+a+' to '+e+', including both ends.',edges+'\nClosed · '+b+d,[a,b,c,d,e],[0,2,3,4],
+   'Which remaining neighbour of '+a+' leads to '+d+'?','The route via '+c+' takes three hops. The spur to '+b+' now leads back to the start.','order')
+ }
+ if(key==='numbers'){
+  const size=4+v,count=x*size+v+1,line=count+' passengers · '+size+' seats per skiff';
+  if(!j)return value('How many skiffs can you fill completely?',line,x,x+1,v+1===x?x+2:v+1,'Use whole groups only.',x+' × '+size+' = '+x*size+'. There are too few left to fill another.');
+  if(j===1)return value('How many people are left after filling those skiffs?',line,v+1,size,size+1,
+   'Subtract the seats in all full skiffs.',count+' − '+x*size+' = '+(v+1)+'. This is the remainder.');
+  return value('How many skiffs must sail to take everyone at once?',line,x+1,x,x+2,
+   'A partial group still needs a boat.',x+' full skiffs and one more for the remaining '+(v+1)+' passenger(s).')
+ }
+ if(key==='data'){
+  const row='Wait in minutes\n'+[x+1,x+10,x-1,x,x].join('   ');
+  if(!j)return value('Find the median wait.',row,x,x+2,x+1,'Sort first and pick the middle value.','In order → '+[x-1,x,x,x+1,x+10].join(', ')+'. The third value is '+x+'.');
+  if(j===1)return value('Find the mean wait in minutes.',row,x+2,x,x+10,'Add the five waits, then divide by five.',(5*x+10)+' minutes across five trips gives '+(x+2)+' minutes per trip.');
+  return task('Which summaries change when the longest wait doubles?',row,['Mean','Median','Range'],[0,2],
+   'Check the sum, the middle rank and the gap between extremes.','The sum and maximum rise. The middle observation stays at '+x+' minutes.','set')
+ }
+ if(key==='knn'){
+  const labels=['Sun','Rain','Mist'],a=labels[v],b=labels[(v+1)%3];
+  const line='Target '+(x+3)+' · distance = absolute difference\n'+[x,x+4,x+5,x+9].map((z,i)=>z+' '+[a,b,a,b][i]).join('  ·  ');
+  if(!j)return task('Tap the three nearest readings, closest first.',line,[x,x+4,x+5,x+9],[1,2,0],
+   'Subtract the target and ignore the sign.','The distances are 3, 1, 2 and 6. Keep the first three by distance.','order');
+  return task(j===1?'What does k = 1 predict?':'What does k = 3 predict by majority vote?',line,[a,b,'Tie'],[j===1?1:0],
+   'Count one vote per selected neighbour.',j===1?'The closest point is '+(x+4)+', labelled '+b+'.':a+' wins two votes to one. The closest point alone would predict '+b+'.')
+ }
+ if(key==='evaluation'){
+  const line='Orchid alarm · positive = sick\nCorrect alerts '+x+'   False alerts 2\nMissed sick 3   Correctly cleared 5';
+  const ratios=[x+'/'+(x+2),x+'/'+(x+3),(x+5)+'/'+(x+10)];
+  return task(['What fraction of alerts were correct (precision)?','What fraction of sick plants were found (recall)?','What fraction of all decisions were correct (accuracy)?'][j],
+   line,ratios,[j],['Count every alert in the denominator.','Count every sick plant in the denominator.','Include correct negative decisions too.'][j],
+   ['There were '+(x+2)+' alerts and '+x+' were correct.','Of '+(x+3)+' sick plants, '+x+' triggered an alert.','Correct decisions = '+x+' + 5 out of '+(x+10)+'.'][j])
+ }
+ if(key==='networks'){
+  if(!j)return task('Put the browser steps in order.',port+' tide board · new connection\nNo cached address or response.',
+   ['Send the web request over the connection','Look up the host address with DNS','Display the received tide chart','Connect to that address'],[1,3,0,2],
+   'Find the destination before connecting.','DNS supplies the address. A connection carries the request and response. The browser renders the chart.','order');
+  if(j===1)return task('Reassemble the message. Tap fragments in sequence number order.',
+   'Arrival order · '+(x+2)+', '+x+', '+(x+1),[(x+2)+' · TIDE',x+' · '+port,(x+1)+' · HIGH'],[1,2,0],
+   'Arrival order can differ from send order.','The sequence numbers restore the message “'+port+' HIGH TIDE”.','order');
+  return value('Which sequence number is missing?','Expected '+x+' through '+(x+4)+' inclusive\nReceived '+[x+3,x,x+4,x+1,x].join(', '),x+2,x,x+4,
+   'Cross off each received number once.','A duplicate '+x+' cannot replace '+(x+2)+'. A reliable transport can retransmit the missing data.')
+ }
+ if(key==='safety'){
+  const note='“Claim '+(10*x)+' free rides at '+port+'! Sign in via this link in 2 minutes.”';
+  if(!j)return task('Select the two warning signs.',note,['An unexpected reward','A place name','Pressure to sign in immediately'],[0,2],
+   'What makes you want to skip checking the sender?','The reward and urgency invite a rushed decision. The familiar location proves little.','set');
+  if(j===1)return task('How can you independently verify this offer?',note,
+   ['Use the official app you already have','Call the number in the message','Reply to the sender'],[0],
+   'Who supplied the contact route?','Use a trusted route you already know. The message sender may control the link and number.');
+  return task('The operator confirms a scam. You never opened the link. Choose both safe actions.',port+' · group chat',
+   ['Report the message in the app','Forward the live link to everyone','Warn friends without sharing the link'],[0,2],
+   'Avoid exposing anyone else to the link.','Reporting helps moderators investigate. A warning can describe the scam without spreading it.','set')
+ }
+ if(key==='privacy'){
+  if(!j)return task('Choose only the field needed to count votes by route.','Anonymous poll · '+(10*x)+' votes\nOne response per paper slip',
+   ['Home address','Preferred route','Full name'],[1],'Could the tally work without names?','Count route choices directly. Identity and address add nothing to the tally.');
+  if(j===1)return task('Which riders cannot use this poll unaided?','Only a spoken prompt · voice reply required\nNo text or alternative input',
+   ['Someone who cannot hear the prompt','Someone who can hear and speak','Someone unable to speak a reply'],[0,2],
+   'Think about both receiving and giving information.','Provide the prompt in text and allow taps or typing as well as speech.','set');
+  return task('Which conclusion does this sample support?','Only morning riders polled\n'+x+' of '+(x+2)+' chose '+port,
+   ['Most evening riders chose '+port,'Most respondents chose '+port,'Every rider chose '+port],[1],
+   'Which people actually answered?','The sample has a majority for '+port+'. Evening riders were left out, so their preferences remain unknown.')
+ }
+ if(key==='testing'){
+  const limit=x+5;
+  if(!j)return task('Select the closest integer on each side of the pass/fail boundary.','Pass if points >= '+limit,[limit-2,limit-1,limit,limit+1],[1,2],
+   'Find the largest failure and smallest pass.','Test '+(limit-1)+' and '+limit+' to catch an off-by-one error.','set');
+  if(j===1)return value('Which test exposes this bug?','Rule · at least '+limit+'\nCode · pass if points > '+limit,limit,limit+1,limit-1,
+   'When do > and >= disagree?','Exactly '+limit+' should pass. The code rejects it.');
+  return task('The equality test now passes. Select the remaining tests for lower and higher scores.','Rule · pass at '+limit+' or above',
+   [(limit-1)+' → fail',(limit+1)+' → fail',(limit+1)+' → pass'],[0,2],
+   'Write the expected result from the rule.','Retesting both neighbours helps catch regressions if the fix accepts too much or too little.','set')
+ }
+ if(key==='design'){
+  if(!j)return task('Choose the prompt that tests whether a visitor can find a ferry without coaching.',port+' · new ticket kiosk',
+   ['Tap the blue icon','Find the next ferry to '+port,'Do you like the colours?'],[1],
+   'Give a goal without revealing the controls.','A destination gives the visitor a real task. Naming the button would hide navigation problems.');
+  if(j===1)return task('Select both ways to make the status meaningful without colour.',port+' · red = full, green = available',
+   ['Show “Full” or “Available”','Change red to orange','Show the number of seats left'],[0,2],
+   'Imagine the display in greyscale.','Words and seat counts carry meaning even when colours look identical.','set');
+  return task('Which results directly measure finding the next ferry unaided?',x+' visitors · same task before and after redesign',
+   ['Number who finished without help','Number who liked the mascot','Time to find the correct sailing'],[0,2],
+   'Measure completion and effort.','Track unaided success and time together. Account for practice effects when people repeat a task.','set')
+ }
+ throw new Error('Unknown signal topic')
 }
 function signalMatches(t,picks){
  const same=seq=>seq.length===picks.length&&seq.every((v,i)=>v===picks[i]);
@@ -1474,6 +1625,7 @@ function topicMap(){
  selectedTopic='';pinRoute('topics');
  button(p,'World map · My next stop  →',worldMap,'libHome');
  button(p,'▶  Start here · Python to Recursion',startTour,'askPrompt');
+ button(p,'Classroom · Share a 15-minute lesson →',classroom,'lumiText');
  button(p,'Learning trail · '+trail.length+' / 8   →',trailPage,'choice trailBtn');
  let input=add(p,'input','');input.type='search';input.placeholder='Find a topic, guide or resource';input.setAttribute('aria-label',input.placeholder);
  const out=add(p,'div','');
@@ -2402,7 +2554,7 @@ function lesson(k,mode='idea'){
  let ctl=add(p,'div','','nodeButtons');
  let pin=button(ctl,trail.includes(k)?'Remove from trail':trail.length===8?'Trail full':'+ Add to trail',()=>{flipTopic(k);lesson(k,mode)},'chip');
  pin.disabled=trail.length===8&&!trail.includes(k);
- button(ctl,'My trail ('+trail.length+')',trailPage,'chip');button(ctl,'Map',topicMap,'chip');
+ button(ctl,'My trail ('+trail.length+')',trailPage,'chip');button(ctl,'Map',topicMap,'chip');button(ctl,'Class lesson',()=>classLesson(k),'chip');
  const links=linksFor(t);
  add(p,'div','Activities · '+links.length,'label');
  if(!links.length)button(p,'See the realm resources',()=>directory(true),'choice');
@@ -2432,9 +2584,15 @@ function askPanel(unknown=false){
 
 
 $('mapBtn').onclick=topicMap;
-$('modal').addEventListener('close',()=>{
- if(!$('modal').open){stopMission();stopRescue();stopTrace();stopTour();pinRoute(inFlight?'fly':routeNames[current]);selectedTopic='';if(readAloud)window.speechSynthesis?.cancel()}
-});
+// A queued close event can arrive after a new deep link. Clear the route
+// synchronously on browsers with dialog beforetoggle support.
+function leavePanel(){
+ const note=$('inside').querySelector('.classNote');if(note)note.value='';
+ stopMission();stopRescue();stopTrace();stopTour();pinRoute(inFlight?'fly':routeNames[current]);selectedTopic='';
+ if(readAloud)window.speechSynthesis?.cancel()
+}
+if('onbeforetoggle' in $('modal'))$('modal').addEventListener('beforetoggle',e=>{if(e.newState==='closed')leavePanel()});
+else $('modal').addEventListener('close',()=>{if(!$('modal').open)leavePanel()});
 function talk(){
  if(inFlight)landAt(current);wave();let [place,guide,cap,color,msg,opts,right,yes,hint,links]=islands[current];
  let p=panel(guide,place+'   /   Mini challenge');button(p,'Ask '+guide+' a question  →',()=>askPanel(),'askPrompt');add(p,'p',msg,'message');say(msg+' '+opts.join('. '));
@@ -2517,6 +2675,123 @@ function nextWorldStep(){
  if(topic)return ['Learn '+topic[2],()=>lesson(topic[0])];
  return ['Explore the library',()=>directory()]
 }
+// Share only a topic key. Keep drafts out of links, storage and progress exports.
+const outcomes={
+ steps:'Order instructions by what they need and explain why a loop stops.',
+ python:'Predict how assignment and value types change Python output.',
+ decisions:'Choose the branch that runs at a boundary value.',
+ loops:'Trace each pass and explain why a loop stops.',
+ recursion:'Trace calls down to a base case and return values back up.',
+ order:'Trace a bubble sort pass and identify the value in its final position.',
+ search:'Narrow a sorted search interval and explain what can be discarded.',
+ structures:'Predict the order in which a stack or queue releases items.',
+ graphs:'Trace breadth-first search and find a shortest path in hops.',
+ numbers:'Use a quotient and remainder to plan enough seats for everyone.',
+ sheets:'Build a formula and predict which references change when copied.',
+ data:'Compare the mean and median when an extreme value changes.',
+ sql:'Predict which records a query returns and in what order.',
+ web:'Trace a browser request and the response it receives.',
+ ai:'Choose evidence for a claim and spot a misleading model result.',
+ knn:'Rank neighbours by distance and justify a prediction by voting.',
+ evaluation:'Choose the right denominator for precision, recall and accuracy.',
+ networks:'Explain how a browser reaches a host and how a message is reassembled.',
+ safety:'Recognise a suspicious offer and verify it through a trusted channel.',
+ privacy:'Limit data collection and identify who a survey may leave out.',
+ testing:'Choose tests either side of a boundary and isolate a comparison bug.',
+ design:'Plan an accessible task and measure whether people can complete it.'
+};
+function saveText(name,lines){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/plain;charset=utf-8'}));
+ a.href=url;a.download='ComputingSG-'+name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+function classProgress(k){
+ if(resting)return 'Practice only';
+ const r=signalBook[k],retry=signalCount(r.retry);
+ return signalCount(r.bits)+' / 3 solved'+(retry?' · '+retry+' to retry':r.bits===7?' independently':'')+
+  (again.has(k)?' · Retry quiz':solved.has(k)?' · ★ Quiz solved':'')+(r.due&&r.due<=Date.now()?' · Review due':'')
+}
+function focusClassTitle(){
+ const title=$('modalTitle');title.tabIndex=-1;title.focus({preventScroll:true})
+}
+function classroom(){
+ const p=panel('Classroom','ComputingSG  /  15-minute lessons');pinRoute('classroom');
+ focusClassTitle();
+ add(p,'p','Pick a lesson to share. Predict together, tackle three checkpoints, then explain one answer in your own words.','message');
+ const bar=add(p,'div','','nodeButtons');
+ button(bar,'World map',worldMap,'chip');
+ if(!resting)button(bar,'Download my progress',()=>{
+  const plan=signalPlan(signalBook,Date.now());
+  saveText('progress',['ComputingSG World · My practice',new Date().toLocaleDateString('en-SG'),
+   'Self-study record from this browser. A retry means a clue was used or an answer missed.',
+   'Topic stars · '+solved.size+' / '+topics.length,'Signal Run · '+signalTotal()+' / '+signalMax,
+   signalLabel(plan),...topics.flatMap(([k,,name])=>['',name+' · '+classProgress(k),routeBase+'#classroom/'+k])])
+ },'chip classReport');
+ for(const [name,keys] of worldPaths){
+  const group=add(p,'details','','classGroup');group.open=keys===starter;
+  add(group,'summary',name+' · '+keys.length);
+  for(const k of keys){
+   const b=button(group,'',()=>classLesson(k),'choice classRow');
+   add(b,'b',lookup[k][2]+' →');add(b,'small',classProgress(k))
+  }
+ }
+ add(p,'small',signalStatus()+'. Shared lessons contain only a topic link. Your teacher receives nothing automatically.','lumiHelp')
+}
+function classLesson(k,ticket=false){
+ if(!topicKey(k))return classroom();
+ const t=lookup[k],[,i,title]=t;
+ const [idea,example,question,answer]=k==='order'?[
+  'For an ascending bubble sort, compare adjacent values from left to right. Swap if the left one is larger.',
+  'Start with 4, 1, 3, 2. One pass gives 1, 3, 2, 4.',
+  'Which value is guaranteed to be in its final position after this pass? Why?',
+  '4. Each comparison carries the larger value to the right. The maximum reaches the end, even though 3 and 2 still need sorting.'
+ ]:t.slice(5,9);
+ const p=panel(title,islands[i][1]+'  /  Classroom  /  15 min'),path='classroom/'+k;
+ pinRoute(path);
+ const sheet=add(p,'div','','classSheet');
+ const goal=add(sheet,'div','','classGoal');
+ add(goal,'small','TODAY’S GOAL');add(goal,'b',outcomes[k]);
+ add(sheet,'h3','01   Predict together · 3 min');
+ add(sheet,'p',idea);add(sheet,'p',example);
+ add(sheet,'h3','02   Signal Run · 9 min');
+ add(sheet,'p','Take turns predicting each result. Explain your choice before checking. Try any missed steps again without hints.');
+ const r=signalBook[k];
+ button(sheet,signalTitles[signalKeys.indexOf(k)]+' →',()=>signalOpen(k,0,true),'askPrompt classStart');
+ add(sheet,'small',classProgress(k),'classStatus');
+ const row=add(sheet,'div','','nodeButtons');
+ for(let j=0;j<3;j++)button(row,'Stage '+(j+1)+(resting?'':r.retry&(1<<j)?' ↻':r.bits&(1<<j)?' ✓':''),()=>signalOpen(k,j,true),'chip');
+ add(sheet,'h3','03   Exit ticket · 3 min');
+ add(sheet,'p',example);
+ add(sheet,'b',question);
+ const note=add(sheet,'textarea','','classNote');note.rows=3;note.maxLength=900;
+ note.setAttribute('aria-label',question);note.placeholder='My prediction and why…';
+ add(sheet,'small','Leave out personal details. Download before leaving this lesson. Your writing clears when you leave.','classStatus');
+ const model=add(sheet,'details','','classGroup');
+ add(model,'summary','Check my reasoning');add(model,'p',answer);
+ add(model,'p','Did you give a reason? Change one detail and explain whether the result still holds.');
+ const save=button(sheet,'Download exit ticket',()=>saveText(k+'-ticket',['ComputingSG World · '+title,outcomes[k],classProgress(k),'',example,question,note.value.trim(),'',routeBase+'#'+path]),'cta gold classSave');
+ save.disabled=true;note.oninput=()=>save.disabled=!note.value.trim();
+ add(sheet,'h3','Keep exploring');
+ button(sheet,'Quiz with '+islands[i][1]+' →',()=>lesson(k,'quiz'),'chip');
+ const links=linksFor(t).slice(0,2);for(const link of links)resource(sheet,link);
+ if(!links.length)button(sheet,'Resource library',()=>directory(),'chip');
+ const share=add(sheet,'details','','classGroup classShare');
+ add(share,'summary','Share lesson & teacher notes');
+ add(share,'p','Ask pairs to swap driver and explainer after each stage. Listen for a valid rule, an example and a reason. Use the exit ticket to decide who needs another example.');
+ const url=add(share,'input','');url.readOnly=true;url.value=routeBase+'#'+path;url.setAttribute('aria-label','Lesson link');url.onclick=()=>url.select();
+ button(share,'Copy lesson link',async function(){
+  try{await navigator.clipboard.writeText(url.value);this.textContent='Link copied ✓'}catch{url.select();this.textContent='Select and copy the link'}
+ },'chip');
+ button(share,'Download lesson plan',()=>saveText(k+'-lesson',[title+' · 15 minutes',url.value,outcomes[k],'','3 min · Introduce the idea',idea,example,
+  '','9 min · Signal Run · sample round','Switch roles after each stage. Inputs can change on retries.',
+  ...[0,1,2].flatMap(j=>{
+   const q=signalTask(k,j,0);
+   return ['',(j+1)+'. '+q.prompt,q.data,'Options · '+q.tiles.join('  |  '),'Clue · '+q.hint,'Answer · '+q.answer.map(i=>q.tiles[i]).join(q.mode==='set'?', ':q.mode==='formula'?'':' → '),q.why]
+  }),'','3 min · Exit ticket',question,answer,'Success check · Give the result, justify the rule and apply it to a changed example.',
+  ...links.map(([path,title])=>title+' · '+base+path)]),'chip classPlan');
+ button(sheet,'All classroom lessons →',classroom,'lumiText');
+ if(ticket){note.focus({preventScroll:true});note.scrollIntoView({block:'center'})}
+ else focusClassTitle()
+}
 function worldMap(){
  const p=returnShell('World map','ComputingSG  /  My journey',0,'world-map');stopReturn();
  const deck=add(p,'div','','xDeck wmDeck'),left=add(deck,'section',''),right=add(deck,'section','');
@@ -2528,6 +2803,7 @@ function worldMap(){
  button(nav,'▶  Walkthrough · 2:04',startTour,'');
  button(nav,'Resource library',()=>directory(),'');
  button(nav,'My passport',passport,'');
+ button(nav,'Classroom',classroom,'');
  add(left,'h3','Six realm missions');
  const realms=add(left,'div','','xIndex');
  islands.forEach(([place,name,,color],i)=>{
@@ -2552,7 +2828,7 @@ function worldMap(){
  }
  trip('First flight','Try one puzzle with each guide.',lightCount()+' / 6',lanternMap);
  trip('Return flight','Use what you remember on a fresh problem.',6-round.queue.length+' / 6',returnFlight);
- trip('Signal Run','Practise seven skills and revisit tricky questions.',resting?'Practice':signalTotal()+' / 21',signalHub);
+ trip('Signal Run','Practise all 22 topics and revisit tricky questions.',resting?'Practice':signalTotal()+' / '+signalMax,signalHub);
  trip('Night Mail','Plot a delivery route with arrows or Python.',mailCount()+' / 6',()=>nightMail());
  trip('River journey','Race boats, repair code and find the smallest load that works.',voyageStatus(riverBook,relay).count+' / 5',voyageMap);
  add(right,'h3','Python challenges');
@@ -2687,6 +2963,9 @@ function openRoute(){
  if(regatta)return riverRace(+regatta[1]-1);
  const delivery=/^orchid-relay\/([1-6])$/.exec(route);
  if(delivery)return relayVisit(+delivery[1]-1);
+ if(route==='classroom')return classroom();
+ const cls=/^classroom\/([a-z]+)(?:\/([1-3]))?$/.exec(route);
+ if(cls&&topicKey(cls[1]))return cls[2]?signalOpen(cls[1],Number(cls[2])-1,true):classLesson(cls[1]);
  if(route==='signals')return signalHub();
  const sig=/^signals\/([a-z]+)(?:\/([1-3]))?$/.exec(route);
  if(sig&&signalKeys.includes(sig[1]))return signalOpen(sig[1],sig[2]?Number(sig[2])-1:undefined);
@@ -2727,7 +3006,7 @@ function openRoute(){
  }
 
  const index=routeNames.indexOf(location.hash.slice(1));
- if(index>=0){if($('modal').matches('.tracing,.rescuing,.expedition')||$('modal').querySelector('.xIndex,.lfChart,.sigList'))$('modal').close();if(inFlight)landAt(index);else show(index)}
+ if(index>=0){if($('modal').matches('.tracing,.rescuing,.expedition')||$('modal').querySelector('.xIndex,.lfChart,.sigList,.classGroup'))$('modal').close();if(inFlight)landAt(index);else show(index)}
 }
 window.addEventListener('hashchange',openRoute);
 const clues=[
@@ -3895,17 +4174,17 @@ function signalEntry(p,lumi=false){
  add(b,'b',lumi?'✦  '+signalLabel(plan)+' →':'Signal Run  →');
  const reason=plan?.[2];
  add(b,'span',lumi?(reason==='retry'?'You used a clue or missed a check. Try a fresh round on your own.':
-  reason==='review'?'Time for a quick memory check.':reason==='resume'?'Pick up the next unfinished checkpoint.':'Seven short missions across the islands.'):
-  resting?'7 missions · Practice only':signalTotal()+' / 21 solved · '+signalLabel(plan))
+  reason==='review'?'Time for a quick memory check.':reason==='resume'?'Pick up the next unfinished checkpoint.':'Three checkpoints for every topic.'):
+  resting?'22 missions · Practice only':signalTotal()+' / '+signalMax+' solved · '+signalLabel(plan))
 }
 function signalTotal(){return signalKeys.reduce((n,k)=>n+signalCount(signalBook[k].bits),0)}
 function signalStatus(){
  return resting?'Lumi is resting · Practice only':localOnly?'Progress lasts for this visit':'Saved in this browser'
 }
 function signalHub(){
- const p=panel('Signal Run','ComputingSG  /  Seven missions');pinRoute('signals');
+ const p=panel('Signal Run','ComputingSG  /  22 missions');pinRoute('signals');
  const plan=!resting&&signalPlan(signalBook,Date.now());
- add(p,'p',resting?'Try any signal. Wake Lumi to save progress.':signalTotal()+' of 21 checkpoints solved. Each guide has three tasks per signal.','message');
+ add(p,'p',resting?'Try any signal. Wake Lumi to save progress.':signalTotal()+' of '+signalMax+' checkpoints solved. Three tasks per topic.','message');
  if(plan)signalEntry(p,true);
  const list=add(p,'div','','sigList');
  signalKeys.forEach((k,i)=>{
@@ -3924,20 +4203,20 @@ function signalHub(){
  button(p,'Meet Lumi',companion,'lumiText');button(p,'All missions',allMissions,'skip');
  missionCommand=word=>{
   const m=word.match(/^(?:signal|option) (.+)$/);
-  const k=m&&signalKeys[parseNumber(m[1])-1];if(!k)return false;
+  const k=m&&signalKeys[relayNumber(m[1])-1];if(!k)return false;
   dismissVoice();signalOpen(k);return true
  };
  stopMission=()=>{stopMission=()=>{};missionCommand=()=>false}
 }
-function signalOpen(k,j){
+function signalOpen(k,j,inClass=false){
  if(!signalKeys.includes(k))return signalHub();
  const r=signalBook[k],i=lookup[k][1];
  if(j===undefined)j=resting?0:([0,1,2].find(x=>r.retry&(1<<x))??[0,1,2].find(x=>!(r.bits&(1<<x)))??r.turn%3);
- const path='signals/'+k+'/'+(j+1);
- travelToMission(i,()=>signalBoard(k,j,i,path));
+ const path=(inClass?'classroom/':'signals/')+k+'/'+(j+1);
+ travelToMission(i,()=>signalBoard(k,j,i,path,inClass));
  if(!$('jump').hidden)pinRoute(path)
 }
-function signalBoard(k,j,i,path){
+function signalBoard(k,j,i,path,inClass){
  const r=signalBook[k],title=signalTitles[signalKeys.indexOf(k)],turn=resting?0:r.turn;
  const t=signalTask(k,j,turn),p=returnShell(title,islands[i][1]+'  /  Signal Run  /  '+lookup[k][2],i,path);
  const deck=add(p,'div','','xDeck sigDeck'),left=add(deck,'div','','xLeft'),host=add(left,'div','','xWindow');
@@ -3950,7 +4229,7 @@ function signalBoard(k,j,i,path){
  stopReturn(unmount);
  const stations=add(left,'div','','xStages sigStages');
  const tabs=[0,1,2].map(x=>{
-  const b=button(stations,'',()=>signalOpen(k,x),'');
+  const b=button(stations,'',()=>signalOpen(k,x,inClass),'');
   b.setAttribute('aria-current',x===j?'step':'false');
   return b
  });
@@ -3968,13 +4247,16 @@ function signalBoard(k,j,i,path){
  const multi=t.mode!=='one',formula=t.mode==='formula',set=t.mode==='set';
  const order=t.tiles.map((_,x)=>x);
  // Rotate textual answers on new rounds. Physical rows and sorted keys stay in place.
- if(k==='ai'||k==='web'||(k==='sheets'&&j))order.push(...order.splice(0,(turn+j)%order.length));
+ if(!['order','search','structures','sql'].includes(k)&&(k!=='sheets'||j)){
+  const offset=['ai','web','sheets'].includes(k)?0:signalKeys.indexOf(k);
+  order.push(...order.splice(0,(offset+turn+j)%order.length))
+ }
  const tiles=add(main,'div','','sigTiles'+(k==='search'?' sigKeys':k==='sql'?' sigTable':formula?' sigFormula':''));
  const pick=add(main,'div','','sigPick'),actions=add(main,'div','','xTools');
  const feedback=add(main,'div','','rfFeedback');feedback.setAttribute('role','status');
  const nextRow=add(main,'div',''),picks=[];
  const bar=add(p,'div','','xFoot');
- button(bar,'All signals',signalHub,'');button(bar,'Topic guide',()=>lesson(k),'');
+ button(bar,inClass?'Back to lesson':'Classroom',()=>classLesson(k),'');button(bar,'All signals',signalHub,'');button(bar,'Topic guide',()=>lesson(k),'');
  const saved=add(bar,'span',signalStatus(),'xMuted');
  if(unmount)button(bar,still?'Enable motion':'Reduce motion',function(){state.paused=!state.paused;this.textContent=state.paused?'Enable motion':'Reduce motion'},'');
  let helped=false,next=null;
@@ -4027,10 +4309,12 @@ function signalBoard(k,j,i,path){
   if(!resting&&helped)add(feedback,'small','Lumi saved this for another try without clues.');
   if(!resting&&r.due>now)add(feedback,'small','Next review · '+new Date(r.due).toLocaleDateString('en-SG',{day:'numeric',month:'short'}));
   const plan=resting?null:signalPlan(signalBook,now);
-  if(helped&&!resting)next=button(nextRow,'Try without a hint →',()=>signalOpen(k,j),'xRun');
+  if(helped&&!resting)next=button(nextRow,'Try without a hint →',()=>signalOpen(k,j,inClass),'xRun');
+   else if(inClass)next=j===2?button(nextRow,'Exit ticket →',()=>classLesson(k,true),'xRun'):button(nextRow,'Next stage →',()=>signalOpen(k,j+1,true),'xRun');
   else if(j<2&&(!due||resting)&&(resting||!(r.bits&(1<<(j+1)))))next=button(nextRow,'Next stage →',()=>signalOpen(k,j+1),'xRun');
   else if(plan)next=button(nextRow,signalLabel(plan)+' →',()=>signalOpen(plan[0],plan[1]),'xRun');
   else next=button(nextRow,'All signals →',signalHub,'xRun');
+   if(!inClass&&j===2)button(nextRow,'Explain it · Exit ticket',()=>classLesson(k,true) ,'xText');
   next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'});say(t.why)
  }
  missionCommand=word=>{
@@ -5556,7 +5840,9 @@ function voicePanel(){haltBoat();
  if($('modal').open&&document.querySelector('.nmPython'))$('tips').textContent='Try “run Python”, “step”, “rewind”, “hint”, “arrows” or “next route”.';
  if($('modal').open&&document.querySelector('.rfChoices'))$('tips').textContent='Try “option two” or “next stop”.';
  if($('modal').open&&document.querySelector('.sigDeck'))$('tips').textContent='Try “option two”, “check answer”, “reset”, “hint”, “next stage” or “all signals”.';
- if($('modal').open&&document.querySelector('.sigList'))$('tips').textContent='Try “signal one” through “signal seven”.';
+ if($('modal').open&&document.querySelector('.sigList'))$('tips').textContent='Try “signal one” through “signal twenty two”.';
+ if($('modal').open&&document.querySelector('.classRow'))$('tips').textContent='Say “lesson” and the topic, such as “lesson recursion”.';
+ if($('modal').open&&document.querySelector('.classSheet'))$('tips').textContent='Try “start lesson”, “exit ticket” or “classroom”.';
  if($('modal').open&&document.querySelector('.relayDeck'))$('tips').textContent='Try “answer seven”, “check answer”, “hint”, “next stop” or “cargo log”.';
  if($('modal').open&&document.querySelector('.rvChart'))$('tips').textContent=$('modalTitle').textContent==='River journey'?'Try “continue”, “activity three” or “final crossing”.':'Try “river journey” or “new crossing”.';
  if($('modal').open&&document.querySelector('.rvFinal'))$('tips').textContent='Try “answer seven”, “check answer”, “hint”, “next stop” or “river journey”.';
@@ -5579,6 +5865,14 @@ function execute(text){
  const closePanels=()=>{dismissVoice();$('modal').close()};
  const act=fn=>{closePanels();fn();return true};
  if(!word)return false;
+ if(/^(classroom|class room|class lessons)$/.test(word))return act(classroom);
+ if(word.startsWith('lesson ')){
+  const t=matchTopic(word.slice(7));if(t)return act(()=>classLesson(t[0]))
+ }
+ if($('modal').open&&document.querySelector('.classSheet')){
+  if(word==='start lesson'){dismissVoice();document.querySelector('.classStart').click();return true}
+  if(word==='exit ticket'){dismissVoice();document.querySelector('.classNote').focus();return true}
+ }
  if(/^(world map|my journey|my progress|show world map)$/.test(word))return act(worldMap);
  if(/^(library|resource library|open library)$/.test(word))return act(()=>directory());
  if(/^(saved|saved resources|bookmarks)$/.test(word))return act(()=>directory(false,'',true));
