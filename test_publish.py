@@ -11,6 +11,30 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_python_visualiser(self):
+        import lesson_traces
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        traces=json.loads(page.split('const pyScenes=')[1].split('; // End Python scenes')[0])
+        self.assertEqual(traces,lesson_traces.build())
+        self.assertEqual(set(traces),{'g3','h2'})
+        for course,lessons in traces.items():
+            self.assertEqual(len(lessons),6)
+            for question,examples in lessons:
+                self.assertEqual(len(examples),3)
+                for label,lines,events in examples:
+                    self.assertTrue(question and label)
+                    self.assertEqual(events[0][1],'Ready')
+                    self.assertEqual(events[-1][1],'Output')
+                    self.assertTrue(any(e[5] for e in events[:-1]))
+                    depth=1
+                    for line,action,_,stack,_,_ in events:
+                        self.assertIn(line,range(len(lines)+1))
+                        depth+=int(action=='Call')-int(action=='Return')
+                        self.assertEqual(len(stack),depth)
+                        if course=='g3':
+                            self.assertEqual(depth,1)
+                    self.assertEqual(depth,1)
+
     def test_passport_validation_and_merge(self):
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
         model=page[page.index('const passportLimit='):page.index('function passportData()')]

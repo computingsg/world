@@ -571,6 +571,11 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <p>Share individual links privately. In a live room this sets the class default. You can suggest another path to a seat during practice. Learners can switch at any time. Local lessons use the link or a verbal instruction.</p>
 <details><summary>How automatic practice works</summary><p>A relevant skill with 0/2 and no completed bridge suggests Supported. Extension needs 2/2 on each relevant skill and at least 9/10 overall. Other results and skipped checks start on Standard. These starting rules are provisional. Ask for an explanation before changing support.</p></details>
 </details>
+<details class="rdPanel"><summary>Interactive Python Visualiser and confidence</summary>
+<p><a id="pvDemo" target="_blank" rel="noopener">Open demonstration ↗</a> · <a id="pvStudent" target="_blank" rel="noopener">Student trace ↗</a></p>
+<p>Ask students to predict the next value before stepping. Compare two inputs, then step back to the first change. Ask what evidence changed their minds.</p>
+<p>Project the demonstration tab only. Students can rate confidence privately or opt in for a single live vote. Look in the private confidence panel during a live lesson. Keep reflection separate from assessment.</p>
+</details>
 <details id="mcLibrary"><summary>Student Misconception Engine · Preview teaching moves</summary><div id="mcPreview"></div></details>
 <ol id="lpOnlineSteps"><li>Open the projector on a second screen. Keep this dashboard private.</li><li>Invite students to scan the QR code or type the lesson code. Assign each a different seat number.</li><li>Start the prediction, discuss the vote, then practise and explain. You control every transition.</li></ol>
 <p class="muted" id="lpPolicy"></p>
@@ -578,7 +583,7 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <div class="lcPrep"><a id="lpReady" href="./#ready" target="_blank" rel="noopener">Check this device and prepare offline lessons ↗</a></div>
 </div>
 <div id="lpRunning" hidden>
-<div class="row lpTools"><button id="lpProject" class="primary">Open projector ↗</button><button id="lpCopy">Copy invitation</button><button id="lpRefresh">Check now</button><button id="lpToLocal">Teach locally</button><button id="lpRestore" hidden>Restore live slide</button><span class="end" id="lpSync"></span></div>
+<div class="row lpTools"><button id="lpProject" class="primary">Open projector ↗</button><a id="pvRunning" target="_blank" rel="noopener">Project Python trace ↗</a><button id="lpCopy">Copy invitation</button><button id="lpRefresh">Check now</button><button id="lpToLocal">Teach locally</button><button id="lpRestore" hidden>Restore live slide</button><span class="end" id="lpSync"></span></div>
 <div class="lpColumns">
 <div>
 <section class="panel" id="rhCoach" hidden></section>
@@ -595,6 +600,11 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <p id="lcCount"></p><p id="lcAdvice"></p><small>Manual counts clear with each new question. They never enter a class record.</small>
 </section>
 <div class="panel" id="lpPrivate">
+<details class="rdPanel" id="cfPrivate" hidden>
+<summary>Confidence and metacognition · Private</summary>
+<p id="cfSummary"></p><div id="cfRows"></div>
+<p>Only opted-in votes count. Two similar responses are a reason to ask for an explanation. Low confidence alone cannot tell you whether a learner guessed. Never use confidence for marks.</p>
+</details>
 <details class="rdPanel" id="rdRoom" hidden>
 <summary>Differentiated Classroom Mode · Private</summary>
 <p id="rdNow"></p>
@@ -788,7 +798,7 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <h2 id="stTitle"></h2>
 <p id="stAim"></p>
 <div class="row"><a id="ssLink" class="primary" target="_blank" rel="noopener">Student Starter Mode ↗</a><button id="ssCopy">Copy guided lesson link</button></div>
-<div class="row"><a id="rdStarter" target="_blank" rel="noopener">Learning readiness check ↗</a><button id="rdStarterPlan">Differentiate practice</button></div>
+<div class="row"><a id="pvStarter" target="_blank" rel="noopener">Python visualiser ↗</a><a id="rdStarter" target="_blank" rel="noopener">Learning readiness check ↗</a><button id="rdStarterPlan">Differentiate practice</button></div>
 <details class="ssDirect"><summary>Original activity</summary><div class="row"><a id="stLink" target="_blank" rel="noopener">Open activity ↗</a><button id="stCopy">Copy activity link</button></div></details>
 </div>
 <section id="stPlan">
@@ -4314,6 +4324,7 @@ function renderStarter(rebuild){
  for(const b of $('stSteps').children)b.setAttribute('aria-pressed',Number(b.dataset.step)===step);
  $('stLabel').textContent='Lesson '+(unit+1)+' of 6 · 15 minutes';
  $('stTitle').textContent=lesson[0];$('stAim').textContent=lesson[3];
+ $('pvStarter').href='./#visualise/'+course+'/'+(unit+1)+'/show';
  $('rdStarter').href='./#diagnostic/'+course+'/'+(unit+1);
  $('ssLink').href='./#student/'+course+'/'+(unit+1);$('ssCopy').textContent='Copy guided lesson link';
  $('stLink').href='./#'+lesson[2];$('stCopy').textContent='Copy activity link';
@@ -5864,6 +5875,56 @@ function wire(phase,round){
 function readVotes(row,round){
  return [1,13,14].slice(0,round+1).map(k=>Number(row.score[k]||0))
 }
+// Vote confidence occupies positions 15–17 only inside the disposable live seat record.
+// Zero means no shared rating. Missing votes and duplicate seats are excluded.
+function confidenceRows(c,i,round,records){
+ const bySeat=new Map();
+ for(const row of Object.values(records)){
+  const seat=Number(row.seat);
+  if(!Number.isInteger(seat)||seat<1||seat>9999||!/^1[0-3][01]{3}/.test(row.score))continue;
+  bySeat.set(seat,bySeat.has(seat)?null:row)
+ }
+ const groups=[[],[],[],[]],repeat=[[],[],[],[]];
+ for(const [seat,row] of bySeat){
+  if(!row)continue;
+  const votes=readVotes(row,round),hits=[0,0,0,0];
+  for(let j=0;j<=round;j++){
+   const level=+row.score[15+j],vote=votes[j];
+   if(![1,2].includes(level)||![1,2,3].includes(vote))continue;
+   const id=(vote-1===mcItem(c,i,j).answer?0:2)+(level===1?1:0);
+   hits[id]++;
+   if(j===round)groups[id].push(seat)
+  }
+  hits.forEach((n,j)=>{if(n>=2)repeat[j].push(seat)})
+ }
+ return {groups,repeat}
+}
+function confidenceView(l){
+ const visible=!!l.target&&!l.local&&l.phase>0;
+ show('cfPrivate',visible);
+ if(!visible)return;
+ const {groups,repeat}=confidenceRows(l.c,l.i,l.round,l.records);
+ const key=JSON.stringify([l.round,groups,repeat]);
+ if(key===l.cfKey)return;
+ l.cfKey=key;
+ const box=$('cfRows');box.replaceChildren();
+ const total=groups.flat().length;
+ set('cfSummary','Question '+(l.round+1)+' · '+total+' shared ratings');
+ if(!total)el(box,'p','No confidence ratings shared for this prediction. Continue with the class discussion.');
+ const actions=[
+  ['Confident and correct','Ask for an explanation with a different input.'],
+  ['Unsure and correct','Ask which line supports the answer. Invite another independent attempt.'],
+  ['Confident and incorrect','Ask for the rule used. Trace a counterexample before reteaching.'],
+  ['Unsure and incorrect','Model one step with a smaller input, then ask for a fresh prediction.']
+ ];
+ for(const j of [2,3,1,0]){
+  if(!groups[j].length&&!repeat[j].length)continue;
+  const card=el(box,'div','','mcGroup');el(card,'b',actions[j][0]);
+  if(groups[j].length)el(card,'p','This question · Seat '+groups[j].join(', '));
+  if(repeat[j].length)el(card,'p','At least twice this lesson · Seat '+repeat[j].join(', '));
+  el(card,'p',actions[j][1])
+ }
+}
 function evidence(l,r){
  const box=$('mcEvidence'),items=[],groups=new Map();
  show('mcPanel',l.phase>0);
@@ -6072,7 +6133,10 @@ function setup(){
  $('lpUnit').value=session?.st?.units[c]??0;
  $('lpSize').value=session?.st?.trials[c]?.sizes[0]||20;aim()
 }
-function aim(){rdPrepare();$('lpReady').href='./#ready/'+$('lpCourse').value;preview();set('lpAim',ssUnits[$('lpCourse').value][+$('lpUnit').value][2])}
+function aim(){
+ const url='./#visualise/'+$('lpCourse').value+'/'+(Number($('lpUnit').value)+1);
+ $('pvStudent').href=url;$('pvRunning').href=$('pvDemo').href=url+'/show';
+ rdPrepare();$('lpReady').href='./#ready/'+$('lpCourse').value;preview();set('lpAim',ssUnits[$('lpCourse').value][+$('lpUnit').value][2])}
 function open(){
  if(!session||busy||session.closing||session.editing)return;
  show('lp',true);document.body.classList.add('lpOpen');
@@ -6087,6 +6151,7 @@ function open(){
  $('lpTitle').focus();window.scrollTo(0,0)
 }
 function reset(){
+ $('cfPrivate').open=false;set('cfRows','');set('cfSummary','');
  $('rdAudience').replaceChildren();$('rdSendMode').replaceChildren();$('rdRoom').open=$('rdPlan').open=false;set('rdStatus','');
  if(location.hash.startsWith('#continuity')||location.hash.startsWith('#differentiate'))history.replaceState(null,'',location.pathname+location.search);
  live=null;busy=reading=false;
@@ -6262,7 +6327,7 @@ function draw(){
  show('lpStep',l.phase===2&&l.step<l.example.length);
  show('mcAsk',l.phase===1&&l.round<2);set('mcAsk','Ask a fresh question · '+(l.round+2)+'/3');
  if(!l.local){evidence(l,r);coach(l,r)}
- localControls(l);rdControls(l);
+ localControls(l);rdControls(l);confidenceView(l);
  const sig=JSON.stringify([l.phase,l.round,l.step,l.show,l.offline,r.ready,r.counts,r.started,r.done]);
  if(sig!==l.last){
   board($('lpSlide'),l,r);if(project&&!project.closed)board(project.document.body,l,r);

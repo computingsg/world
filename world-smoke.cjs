@@ -1415,11 +1415,13 @@ async function studentStarterTest(browser,url,width){
     for(const i of a)await p.click('.ssTiles button[data-tile="'+i+'"]');
     await p.click('.ssCheck');await p.waitForSelector('.ssNext')
    };
-   await correct(0);await p.click('.ssNext');
+   await p.locator('.cfPick').first().click();await correct(0);
+   assert.match(await p.textContent('.cfCoach'),/Unsure and correct/);await p.click('.ssNext');
    if(course==='g3'){
     await p.reload();await p.waitForSelector('.ssHint');
     const a=await p.evaluate(()=>ssQuestion('g3',0,1).answer);
-    await p.click('.ssHint');
+    await p.locator('.cfPick').last().click();await p.click('.ssHint');
+    assert.equal(await p.locator('.cfCoach,.cfPick').count(),0);
     for(const i of a)await p.click('.ssTiles button[data-tile="'+i+'"]');
     await p.click('.ssCheck');await p.waitForSelector('.ssRetry');await fit();
     assert(await p.evaluate(()=>!!(signalBook.steps.retry&1)));
@@ -1614,6 +1616,69 @@ function checkReadinessRules(){
  console.log('Learning readiness rules OK',seen,'G3 and H2 combinations, content parity and invalid local data')
 }
 checkReadinessRules();
+
+async function visualiserJourney(p,t,c){
+ const start=await p.evaluate(()=>JSON.stringify([signalBook,ssMemory]));
+ const demo=await t.locator('#pvDemo').evaluate(a=>a.href);
+ assert(demo.endsWith('#visualise/'+c+'/1/show'));
+ await p.goto(demo);await p.waitForSelector('.pvNext');
+ const visited=await p.evaluate(c=>{
+  const sel=q=>document.querySelector(q),click=q=>sel(q).click(),choose=(q,value)=>{
+   const field=sel(q);field.value=value;field.dispatchEvent(new Event('change'))
+  };
+  let count=0,stack=0,activeIndex=false;
+  for(let i=0;i<6;i++){
+   choose('.pvUnit',i);
+   for(let j=0;j<3;j++){
+    choose('.pvInput',j);
+    const events=pyScenes[c][i][1][j][2];
+    for(const [k,e] of events.entries()){
+     if(sel('.cfPick,.cfHistory,.cfCoach'))throw Error('Private controls on demonstration');
+     const frames=document.querySelectorAll('.pvFrame').length;
+     stack=Math.max(stack,frames);activeIndex||=!!sel('.pvHere');
+     if(e[3].length!==frames||sel('.pvStep').textContent!==k+' / '+(events.length-1))throw Error('Wrong trace state');
+     if(k&&!sel('.pvCode [aria-current=step]'))throw Error('Missing active line');
+     if(k===events.length-1){
+      if(!sel('.pvNext').disabled||sel('.pvOut').textContent.trim()!=='Output   '+e[4][0])throw Error('Wrong output')
+     }else click('.pvNext');
+     count++
+    }
+    for(let k=1;k<events.length;k++)click('.pvBack');
+    if(!sel('.pvBack').disabled||sel('.pvOut').textContent.includes('0'))throw Error('Failed rewind')
+   }
+  }
+  return [count,stack,activeIndex]
+ },c);
+ assert(visited[0]>70);if(c==='h2')assert(visited[1]>=5);else assert(visited[1]===1&&visited[2]);
+ await p.goto(home+'#visualise/'+c+(c==='g3'?'/4':'/1'));await p.waitForSelector('.pvPlay');
+ await p.click('.pvPlay');await p.waitForSelector('.pvGuess');
+ assert.equal(await p.textContent('.pvPlay'),'Play');
+ const predict=async(level,correct)=>{
+  const answer=await p.evaluate(c=>{
+   const v=pyScenes[c][c==='g3'?3:0][1][0][2][+document.querySelector('.pvStep').textContent.split(' ')[0]+1][5][1];
+   return typeof v==='boolean'?(v?'True':'False'):String(v)
+  },c);
+  await p.locator('.cfPick').nth(level-1).click();
+  const opts=await p.locator('.pvGuess').allTextContents();
+  await p.locator('.pvGuess').nth(opts.findIndex(s=>(s===answer)===correct)).click()
+ };
+ await predict(2,false);assert.match(await p.textContent('.cfCoach'),/Confident and incorrect/);
+ await p.click('.cfCoach summary');await p.fill('.cfCoach textarea','Private trace thought');
+ assert(await p.evaluate(()=>!JSON.stringify(localStorage).includes('Private trace thought')));
+ await p.click('.pvBack');assert.equal(await p.locator('.pvGuess').count(),0);
+ await p.click('.pvNext');
+ for(const [level,ok] of [[1,true],[2,true],[1,false]]){
+  for(let j=0;j<10&&!await p.locator('.pvGuess').count();j++)await p.click('.pvNext');
+  await predict(level,ok)
+ }
+ assert(await p.evaluate(()=>document.querySelector('#modal').scrollWidth<=document.querySelector('#modal').clientWidth+2));
+ await p.click('.pvReset');await p.click('.cfHistory');await p.reload();await p.waitForSelector('.cfValue');
+ assert.deepEqual(await p.locator('.cfValue').allTextContents(),['1','1','1','1']);
+ p.once('dialog',d=>d.accept());await p.click('.cfClear');
+ assert.deepEqual(await p.locator('.cfValue').allTextContents(),['0','0','0','0']);
+ assert.equal(await p.evaluate(()=>JSON.stringify([signalBook,ssMemory])),start);
+ console.log('Python visualiser and metacognition OK',local?'staged':'production',c,visited[0],'offline states, rewind, calls, predictions, four outcomes, note privacy, reset and mastery isolation')
+}
 
 async function readinessJourney(p,t,c){
  const fit=async()=>assert(await p.locator('#modal').evaluate(m=>m.scrollWidth<=m.clientWidth+2),'Diagnostic overflow');
@@ -1816,13 +1881,18 @@ async function liveClassTest(browser,t,url,fit){
    assert(await p.isVisible('.lsState'),'Live seat failed to join');
    await t.waitForFunction(()=>document.getElementById('lpCount').textContent==='1 / 23 ready');
    await p.click('.lsHelp');await t.waitForFunction(()=>document.getElementById('lpAdvice').textContent.includes('Help requested'));
-   await stage();await p.waitForSelector('.lsVote');await p.locator('.lsVote').nth(2).click();
+   await stage();await p.waitForSelector('.lsVote');
+   assert(!await p.isChecked('.cfShare'));await p.locator('.cfPick').last().click();await p.check('.cfShare');
+   await p.locator('.lsVote').nth(2).click();
    await t.waitForFunction(()=>document.getElementById('lpAdvice').textContent.includes('C 1'));
    await t.click('#lpShow');assert.equal(await t.locator('#lpSlide .option strong').count(),0);
    assert(!/Seat 14|✓|Help requested/.test(await t.textContent('#lpSlide')));
    assert.match(await t.textContent('#mcEvidence'),/Possible pattern/);
+   assert.match(await t.textContent('#cfRows'),/Confident and incorrect.*Seat 14/);
+   assert(!/Confident|Unsure/.test(await t.textContent('#lpSlide')));
    await t.click('#mcAsk');
    await p.waitForFunction(()=>document.querySelector('.mcQuestion')?.textContent.includes('Question 2'));
+   assert(!await p.isChecked('.cfShare'));await p.locator('.cfPick').last().click();await p.check('.cfShare');
    await p.locator('.lsVote').nth(1).click();
    await t.waitForFunction(()=>document.getElementById('mcEvidence').textContent.includes('Repeated pattern'));
    await t.locator('.mcGroup summary').first().click();
@@ -1832,11 +1902,18 @@ async function liveClassTest(browser,t,url,fit){
    assert(!/Seat 14|Repeated pattern|Misconception|Different explanation/.test(await t.textContent('#lpSlide')));
    await t.click('#mcAsk');
    await p.waitForFunction(()=>document.querySelector('.mcQuestion')?.textContent.includes('Question 3'));
+   assert(!await p.isChecked('.cfShare'));await p.locator('.cfPick').first().click();
    await p.locator('.lsVote').nth(c==='g3'?1:2).click();
    await t.waitForFunction(()=>document.getElementById('mcEvidence').textContent.includes('Correct on latest check'));
    assert(!await t.isVisible('#mcAsk'));
+   assert.match(await t.textContent('#cfSummary'),/0 shared ratings/);
+   assert.match(await t.textContent('#cfRows'),/At least twice this lesson · Seat 14/);
+   assert(!/Unsure/.test(await t.textContent('#cfRows')));
+   assert(!/Confident|Unsure|Seat 14/.test(await t.textContent('#lpSlide')));
    console.log('Live misconception checks OK',local?'staged':'production',c,'possible, repeated, teacher review, corrected, projector privacy')
    await stage();await p.waitForSelector('.ssOK');await p.waitForSelector('.mcPersonal');
+   assert.match(await p.textContent('.cfCoach'),/Unsure and correct/);
+   console.log('Live confidence OK',local?'staged':'production',c,'opt-in per vote, repeated pattern, private reveal and projector isolation')
    if(c==='g3'){
     await t.context().setOffline(true);await t.click('#lpToLocal');await stage();
     await t.waitForSelector('#lcPrivate');assert(!await t.isVisible('#lpPrivate'));
@@ -2600,7 +2677,7 @@ async function continuityCheck(browser,url){
    await t.click('#mcAsk');assert.equal(await board.locator('.option strong').count(),0);
    await t.click('#lpNext');await t.click('#lpStep');await board.waitForSelector('.trace');
    await t.click('#lpNext');await t.click('#lpNext');await t.click('#lpNext');await board.waitForSelector('.work');
-   await t.click('#lpClose');await t.waitForSelector('#lp',{state:'hidden'});await readinessJourney(p,t,c);await t.close();
+   await t.click('#lpClose');await t.waitForSelector('#lp',{state:'hidden'});await readinessJourney(p,t,c);await visualiserJourney(p,t,c);await t.close();
    await p.goto(home+'#ready/'+c);await run(true);assert.match(await p.textContent('.lcOutcome'),/Lesson Continuity Mode/);
    await ctx.setOffline(false);await p.reload();await packStatus();
    assert.equal(await p.locator('meta[name=world-fallback]').count(),0);

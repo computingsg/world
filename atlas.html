@@ -608,6 +608,48 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .ssSheet .ssChoice:hover:not(:disabled){outline:2px solid #008878}
 .ssSheet .ssChoice:disabled{cursor:default;opacity:.8}
 #modal:has(.lcChecks){width:min(650px,95vw);max-height:94dvh}
+#modal:has(.pvSheet){width:min(945px,96vw);padding:clamp(13px,3vw,24px)}
+.pvStage,.cfSummary{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:10px;margin:12px 0}
+.pvRow,.cfRow,.cfShareRow,.pvVar{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.pvRow label{font-size:14px;font-weight:bold;max-width:100%}
+.pvRow select{display:block;max-width:100%;border-radius:10px;background:#fff;border:1px solid #6e999f;color:#133951;font-size:15px;padding:9px}
+.pvCode,.pvMemory{border-radius:15px;min-width:0;align-self:start}
+.pvCode{background:#112944;color:#e2f8fb;padding:12px 0;font:clamp(13px,1.7vw,16px)/1.55 ui-monospace,monospace}
+.pvCode div{display:grid;grid-template-columns:2.2em 1fr;padding:3px 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pvCode small{color:#99bdce;text-align:center}
+.pvCode [aria-current=step]{background:#fdd975;color:#142e4b;font-weight:800}
+.pvCode [aria-current=step] small{color:inherit}
+.pvMemory{padding:12px;background:#deeeef;color:#163954}
+.pvMemory>small{font-weight:bold;letter-spacing:.06em}
+.pvFrame{background:#fff;border-radius:9px;margin:5px 0;padding:7px 10px;font-size:14px}
+.pvFrame.active{box-shadow:inset 4px 0 #007b6b}
+.pvVar{font:15px/1.4 ui-monospace,monospace;padding:4px;border-radius:6px}
+.pvChanged{background:#ffedb1;color:#49340c}
+.pvIndex{padding:2px 7px;border:1px solid #88a3a7;border-radius:7px;text-align:center}
+.pvIndex small,.cfCoach span,.cfAsk small{display:block}
+.pvHere,.pvOut{background:#155065;color:#fff}
+.pvOut{border-radius:8px;padding:7px 10px;font:700 15px monospace}
+.pvNote,.pvAsk:not(:empty),.cfSummary div,.cfCoach,.cfAsk{background:#e6f4f1;color:#124943;border-radius:12px;padding:12px 14px;margin:10px 0}
+.pvNote{font-weight:650}
+.pvAsk:not(:empty){border:1px solid #accac9;background:#f7fafc}
+.pvRow .pvNext,.cfRow button[aria-pressed=true]{background:#08675f;color:white;border-color:#08675f}
+.pvStep{margin-left:auto}
+.pvRow button:disabled{opacity:.5}
+.pvSheet progress{height:8px}
+.pvAsk .chip{min-width:60px}
+.cfAsk,.cfCoach{font-size:15px}
+.cfAsk small{margin-top:4px}
+.cfRow .chip,.pvRow .chip{padding:6px 12px;font-size:14px}
+.cfShareRow{font-size:14px;margin-top:8px;flex-wrap:nowrap}
+.cfShareRow input{flex:none;width:20px;height:20px}
+.cfCoach summary{cursor:pointer;padding:8px 0;font-weight:bold}
+.cfCoach textarea{display:block;width:100%;font:inherit;min-height:80px;border-radius:7px;padding:7px}
+.cfSummary{grid-template-columns:1fr 1fr}
+.cfSummary div{margin:0;font-size:15px}
+.cfSummary b{display:block;font-size:24px}
+.pvOpen{display:inline-block;padding:9px 12px;font-weight:650;color:#005c60}
+@media(prefers-reduced-motion:no-preference){.pvChanged,.pvFrame.active,.pvHere{animation:pvArrive .28s ease-out}@keyframes pvArrive{from{opacity:.55;transform:translateY(-5px)}}}
+@media(max-width:680px){.pvStage{grid-template-columns:1fr}.pvRow .chip,.cfRow .chip{padding:6px 9px}.pvFrame{padding:5px 8px}.pvCode div{padding:1px 4px}.pvMemory{padding:8px}.pvStep{font-size:13px}}
 .rdSummary,.rdPractice{background:#e6f4f2;color:#103c40;border:1px solid #aed6ce;border-radius:16px;padding:14px 16px;margin:12px 0}
 .rdSummary b,.rdPractice small{display:block}
 .rdSummary b{font-size:20px}
@@ -1166,7 +1208,7 @@ function show(n){
  }
 }
 function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopMission();
- if(location.hash.startsWith('#diagnostic')||location.hash.startsWith('#lesson/')||location.hash.startsWith('#ready')||location.hash.startsWith('#continuity')||location.hash.startsWith('#check')||location.hash.startsWith('#live')||location.hash.startsWith('#student')||location.hash.startsWith('#together/')||location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
+ if(location.hash.startsWith('#visualise')||location.hash.startsWith('#confidence')||location.hash.startsWith('#diagnostic')||location.hash.startsWith('#lesson/')||location.hash.startsWith('#ready')||location.hash.startsWith('#continuity')||location.hash.startsWith('#check')||location.hash.startsWith('#live')||location.hash.startsWith('#student')||location.hash.startsWith('#together/')||location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(['#lumi','#world-map','#library','#passport','#transfer','#sync','#assignments','#revision'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
@@ -5172,6 +5214,7 @@ function ssWrite(course,data){
  try{localStorage.setItem(ssSlot,JSON.stringify(ssMemory))}catch{ssLocal=false}
 }
 function ssClear(){
+ reflection.clear('g3');reflection.clear('h2');
  readiness.clear('g3');readiness.clear('h2');
  ssMemory={};try{localStorage.removeItem(ssSlot)}catch{}
 }
@@ -5359,6 +5402,208 @@ const readiness=(()=>{
  return {menu,enter,clear,practice,linked,recommend,rememberChoice:(c,i,m)=>(chosen[c]??={})[i]=m}
 })();
 
+// Optional first-attempt reflection. No changes to mastery, revision or passport scores.
+const reflection=(()=>{
+ const store=c=>'world-reflect-v1-'+c,session={},seen=new Set();
+ const labels=['Confident and correct','Unsure and correct','Confident and incorrect','Unsure and incorrect'];
+ const tips=['Explain why it works. Change one input and predict again.','You got it. Which step supports your answer? Try explaining it without a hint.','What assumption would you change? Find the first step where your prediction differs.','Start with a smaller input. Trace one step and ask a partner to check your reasoning.'];
+ function read(c){
+  if(resting)return [];
+  if(session[c])return session[c];
+  try{
+   const rows=JSON.parse(localStorage.getItem(store(c)));
+   if(Array.isArray(rows))return rows.filter(e=>Array.isArray(e)&&e.length===3&&e.every(Number.isInteger)&&e[0]>=0&&e[0]<6&&e[1]>=0&&e[1]<4&&e[2]>=0&&e[2]<3).slice(-48)
+  }catch{}
+  return []
+ }
+ function clear(c){
+  delete session[c];
+  try{localStorage.removeItem(store(c))}catch{}
+ }
+ function record(c,i,level,ok,source){
+  if(!level)return;
+  const id=(ok?0:2)+(level===1?1:0);
+  if(!resting){
+   const list=[...read(c),[i,id,source]].slice(-48);
+   try{localStorage.setItem(store(c),JSON.stringify(list));delete session[c]}catch{session[c]=list}
+  }
+  return id
+ }
+ function ask(parent,live=false){
+  const box=add(parent,'div','','cfAsk');
+  const row=add(box,'div','','cfRow');row.setAttribute('role','group');row.setAttribute('aria-label','Confidence before answering');
+  add(row,'span','How sure are you?');
+  let level=0,share;
+  const bs=['Unsure','Confident'].map((v,j)=>{
+   const b=button(row,v,()=>{
+    level=level===j+1?0:j+1;bs.forEach((n,k)=>n.setAttribute('aria-pressed',level===k+1));
+    if(share){share.disabled=!level;if(!level)share.checked=false}
+   },'chip cfPick');
+   b.setAttribute('aria-pressed','false');return b
+  });
+  add(box,'small','Optional · Private by default · No marks');
+  if(live){
+   const lab=add(box,'label','','cfShareRow');share=add(lab,'input','','cfShare');
+   share.type='checkbox';share.disabled=true;
+   add(lab,'span','Share confidence for this vote with my teacher until the room is removed.')
+  }
+  return {box,get:()=>level,shared:()=>share?.checked?level:0}
+ }
+ function coach(p,id){
+  if(id===undefined)return;
+  const host=add(p,'div','','cfCoach');host.setAttribute('role','status');
+  add(host,'b',labels[id]);add(host,'span',tips[id]);
+  const d=add(host,'details');add(d,'summary','Reflect privately');
+  const field=add(d,'textarea');field.placeholder='Which step helped or surprised me? What will I check next?';
+  field.setAttribute('aria-label','Private reflection');field.maxLength=420;
+  add(d,'small','This note clears when you move on. It is never saved or shared.')
+ }
+ function guided(p,c,i,step,q){
+  const key=[c,i,step,q.turn??0,q.prompt].join('|');
+  if(seen.has(key))return ()=>{};
+  const pick=ask(p),result=add(p,'div');
+  let locked=false;
+  return (ok,hint=false)=>{
+   if(locked)return;
+   locked=true;seen.add(key);pick.box.remove();
+   if(hint)return;
+   coach(result,record(c,i,pick.get(),ok,0))
+  }
+ }
+ function history(c){
+  const p=ssScreen('My confidence', 'confidence/'+c,c.toUpperCase()+' / Reflection'),rows=read(c);
+  add(p,'p','Compare how sure you felt with your first answers. Look for a pattern, then choose one action to try.');
+  add(p,'small',resting?'Lumi is resting. History is unavailable.':session[c]?'Storage unavailable. This tab only.':'Last 48 rated predictions on this browser. Unrated answers and checks after a hint are excluded.','ssNote');
+  const summary=add(p,'div','','cfSummary');
+  for(let j=0;j<4;j++){
+   const count=rows.filter(e=>e[1]===j).length;
+   const cell=add(summary,'div');add(cell,'b',count,'cfValue');add(cell,'span',labels[j])
+  }
+  if(!rows.length)add(p,'p','Choose Unsure or Confident before a guided check, trace prediction or live vote to get started.');
+  else{
+   const focus=[2,3,1,0].find(id=>rows.some(r=>r[1]===id));
+   const target=rows.filter(r=>r[1]===focus).at(-1)[0];
+   add(p,'h3','Try next · '+ssUnits[c][target][0]);add(p,'p',tips[focus]);
+   button(p,'Trace this lesson',()=>visualise(c,target),'cta gold');
+   const d=add(p,'details','','classGroup');add(d,'summary','Review my last predictions');
+   for(const [i,id,src] of rows.slice().reverse())add(d,'p',ssUnits[c][i][0]+' · '+['Lesson','Python trace','Live vote'][src]+' · '+labels[id]);
+   button(p,'Clear confidence history',()=>{if(confirm('Clear confidence history for this pathway on this browser? This does not change your progress.')){clear(c);history(c)}},'chip cfClear')
+  }
+  button(p,'My lessons',()=>ssHome(c),'chip')
+ }
+ return {ask,coach,record,history,clear,guided}
+})();
+const pyScenes={"g3":[["Which values must exist before the total can be calculated?",[["4",["price = 4","fee = 2","total = price + fee","print(total)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","price",[["\u003cmodule>",{"price":4}]],[],null],[2,"Store","fee",[["\u003cmodule>",{"price":4,"fee":2}]],[],["What will fee hold?",2]],[3,"Store","total",[["\u003cmodule>",{"price":4,"fee":2,"total":6}]],[],["What will total hold?",6]],[4,"Output",6,[["\u003cmodule>",{"price":4,"fee":2,"total":6}]],[6],["What number is printed?",6]]]],["10",["price = 10","fee = 2","total = price + fee","print(total)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","price",[["\u003cmodule>",{"price":10}]],[],null],[2,"Store","fee",[["\u003cmodule>",{"price":10,"fee":2}]],[],["What will fee hold?",2]],[3,"Store","total",[["\u003cmodule>",{"price":10,"fee":2,"total":12}]],[],["What will total hold?",12]],[4,"Output",12,[["\u003cmodule>",{"price":10,"fee":2,"total":12}]],[12],["What number is printed?",12]]]],["0",["price = 0","fee = 2","total = price + fee","print(total)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","price",[["\u003cmodule>",{"price":0}]],[],null],[2,"Store","fee",[["\u003cmodule>",{"price":0,"fee":2}]],[],["What will fee hold?",2]],[3,"Store","total",[["\u003cmodule>",{"price":0,"fee":2,"total":2}]],[],["What will total hold?",2]],[4,"Output",2,[["\u003cmodule>",{"price":0,"fee":2,"total":2}]],[2],["What number is printed?",2]]]]]],["Which value is doubled? What if you reverse the two updates?",[["5",["points = 5","points = points + 3","points = points * 2","print(points)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","points",[["\u003cmodule>",{"points":5}]],[],null],[2,"Store","points",[["\u003cmodule>",{"points":8}]],[],["What will points hold?",8]],[3,"Store","points",[["\u003cmodule>",{"points":16}]],[],["What will points hold?",16]],[4,"Output",16,[["\u003cmodule>",{"points":16}]],[16],["What number is printed?",16]]]],["0",["points = 0","points = points + 3","points = points * 2","print(points)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","points",[["\u003cmodule>",{"points":0}]],[],null],[2,"Store","points",[["\u003cmodule>",{"points":3}]],[],["What will points hold?",3]],[3,"Store","points",[["\u003cmodule>",{"points":6}]],[],["What will points hold?",6]],[4,"Output",6,[["\u003cmodule>",{"points":6}]],[6],["What number is printed?",6]]]],["9",["points = 9","points = points + 3","points = points * 2","print(points)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","points",[["\u003cmodule>",{"points":9}]],[],null],[2,"Store","points",[["\u003cmodule>",{"points":12}]],[],["What will points hold?",12]],[3,"Store","points",[["\u003cmodule>",{"points":24}]],[],["What will points hold?",24]],[4,"Output",24,[["\u003cmodule>",{"points":24}]],[24],["What number is printed?",24]]]]]],["Try the boundary and its neighbours. Which input would expose a missing equals sign?",[["8",["score = 8","if score >= 8:","    bonus = 2","else:","    bonus = 0","print(score + bonus)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","score",[["\u003cmodule>",{"score":8}]],[],null],[2,"Decision",true,[["\u003cmodule>",{"score":8}]],[],["Is the condition true?",true]],[3,"Store","bonus",[["\u003cmodule>",{"score":8,"bonus":2}]],[],["What will bonus hold?",2]],[6,"Output",10,[["\u003cmodule>",{"score":8,"bonus":2}]],[10],["What number is printed?",10]]]],["7",["score = 7","if score >= 8:","    bonus = 2","else:","    bonus = 0","print(score + bonus)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","score",[["\u003cmodule>",{"score":7}]],[],null],[2,"Decision",false,[["\u003cmodule>",{"score":7}]],[],["Is the condition true?",false]],[5,"Store","bonus",[["\u003cmodule>",{"score":7,"bonus":0}]],[],["What will bonus hold?",0]],[6,"Output",7,[["\u003cmodule>",{"score":7,"bonus":0}]],[7],["What number is printed?",7]]]],["9",["score = 9","if score >= 8:","    bonus = 2","else:","    bonus = 0","print(score + bonus)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","score",[["\u003cmodule>",{"score":9}]],[],null],[2,"Decision",true,[["\u003cmodule>",{"score":9}]],[],["Is the condition true?",true]],[3,"Store","bonus",[["\u003cmodule>",{"score":9,"bonus":2}]],[],["What will bonus hold?",2]],[6,"Output",11,[["\u003cmodule>",{"score":9,"bonus":2}]],[11],["What number is printed?",11]]]]]],["Which number is excluded? Can the loop body run zero times?",[["4",["stop = 4","total = 0","for i in range(1, stop):","    total = total + i","print(total)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","stop",[["\u003cmodule>",{"stop":4}]],[],null],[2,"Store","total",[["\u003cmodule>",{"stop":4,"total":0}]],[],["What will total hold?",0]],[3,"Loop",true,[["\u003cmodule>",{"stop":4,"total":0,"i":1}]],[],["Will the loop body run now?",true]],[4,"Store","total",[["\u003cmodule>",{"stop":4,"total":1,"i":1}]],[],["What will total hold?",1]],[3,"Loop",true,[["\u003cmodule>",{"stop":4,"total":1,"i":2}]],[],["Will the loop body run now?",true]],[4,"Store","total",[["\u003cmodule>",{"stop":4,"total":3,"i":2}]],[],["What will total hold?",3]],[3,"Loop",true,[["\u003cmodule>",{"stop":4,"total":3,"i":3}]],[],["Will the loop body run now?",true]],[4,"Store","total",[["\u003cmodule>",{"stop":4,"total":6,"i":3}]],[],["What will total hold?",6]],[3,"Loop",false,[["\u003cmodule>",{"stop":4,"total":6,"i":3}]],[],["Will the loop body run now?",false]],[5,"Output",6,[["\u003cmodule>",{"stop":4,"total":6,"i":3}]],[6],["What number is printed?",6]]]],["1",["stop = 1","total = 0","for i in range(1, stop):","    total = total + i","print(total)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","stop",[["\u003cmodule>",{"stop":1}]],[],null],[2,"Store","total",[["\u003cmodule>",{"stop":1,"total":0}]],[],["What will total hold?",0]],[3,"Loop",false,[["\u003cmodule>",{"stop":1,"total":0}]],[],["Will the loop body run now?",false]],[5,"Output",0,[["\u003cmodule>",{"stop":1,"total":0}]],[0],["What number is printed?",0]]]],["6",["stop = 6","total = 0","for i in range(1, stop):","    total = total + i","print(total)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","stop",[["\u003cmodule>",{"stop":6}]],[],null],[2,"Store","total",[["\u003cmodule>",{"stop":6,"total":0}]],[],["What will total hold?",0]],[3,"Loop",true,[["\u003cmodule>",{"stop":6,"total":0,"i":1}]],[],["Will the loop body run now?",true]],[4,"Store","total",[["\u003cmodule>",{"stop":6,"total":1,"i":1}]],[],["What will total hold?",1]],[3,"Loop",true,[["\u003cmodule>",{"stop":6,"total":1,"i":2}]],[],["Will the loop body run now?",true]],[4,"Store","total",[["\u003cmodule>",{"stop":6,"total":3,"i":2}]],[],["What will total hold?",3]],[3,"Loop",true,[["\u003cmodule>",{"stop":6,"total":3,"i":3}]],[],["Will the loop body run now?",true]],[4,"Store","total",[["\u003cmodule>",{"stop":6,"total":6,"i":3}]],[],["What will total hold?",6]],[3,"Loop",true,[["\u003cmodule>",{"stop":6,"total":6,"i":4}]],[],["Will the loop body run now?",true]],[4,"Store","total",[["\u003cmodule>",{"stop":6,"total":10,"i":4}]],[],["What will total hold?",10]],[3,"Loop",true,[["\u003cmodule>",{"stop":6,"total":10,"i":5}]],[],["Will the loop body run now?",true]],[4,"Store","total",[["\u003cmodule>",{"stop":6,"total":15,"i":5}]],[],["What will total hold?",15]],[3,"Loop",false,[["\u003cmodule>",{"stop":6,"total":15,"i":5}]],[],["Will the loop body run now?",false]],[5,"Output",15,[["\u003cmodule>",{"stop":6,"total":15,"i":5}]],[15],["What number is printed?",15]]]]]],["At which indices does count change? Explain what happens for zero.",[["[3, 6, 8]",["data = [3, 6, 8]","count = 0","for i in range(len(data)):","    x = data[i]","    if x % 2 == 0:","        count += 1","print(count)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","data",[["\u003cmodule>",{"data":[3,6,8]}]],[],null],[2,"Store","count",[["\u003cmodule>",{"data":[3,6,8],"count":0}]],[],["What will count hold?",0]],[3,"Loop",true,[["\u003cmodule>",{"data":[3,6,8],"count":0,"i":0}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[3,6,8],"count":0,"i":0,"x":3}]],[],["What will x hold?",3]],[5,"Decision",false,[["\u003cmodule>",{"data":[3,6,8],"count":0,"i":0,"x":3}]],[],["Is the condition true?",false]],[3,"Loop",true,[["\u003cmodule>",{"data":[3,6,8],"count":0,"i":1,"x":3}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[3,6,8],"count":0,"i":1,"x":6}]],[],["What will x hold?",6]],[5,"Decision",true,[["\u003cmodule>",{"data":[3,6,8],"count":0,"i":1,"x":6}]],[],["Is the condition true?",true]],[6,"Store","count",[["\u003cmodule>",{"data":[3,6,8],"count":1,"i":1,"x":6}]],[],["What will count hold?",1]],[3,"Loop",true,[["\u003cmodule>",{"data":[3,6,8],"count":1,"i":2,"x":6}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[3,6,8],"count":1,"i":2,"x":8}]],[],["What will x hold?",8]],[5,"Decision",true,[["\u003cmodule>",{"data":[3,6,8],"count":1,"i":2,"x":8}]],[],["Is the condition true?",true]],[6,"Store","count",[["\u003cmodule>",{"data":[3,6,8],"count":2,"i":2,"x":8}]],[],["What will count hold?",2]],[3,"Loop",false,[["\u003cmodule>",{"data":[3,6,8],"count":2,"i":2,"x":8}]],[],["Will the loop body run now?",false]],[7,"Output",2,[["\u003cmodule>",{"data":[3,6,8],"count":2,"i":2,"x":8}]],[2],["What number is printed?",2]]]],["[1, 5]",["data = [1, 5]","count = 0","for i in range(len(data)):","    x = data[i]","    if x % 2 == 0:","        count += 1","print(count)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","data",[["\u003cmodule>",{"data":[1,5]}]],[],null],[2,"Store","count",[["\u003cmodule>",{"data":[1,5],"count":0}]],[],["What will count hold?",0]],[3,"Loop",true,[["\u003cmodule>",{"data":[1,5],"count":0,"i":0}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[1,5],"count":0,"i":0,"x":1}]],[],["What will x hold?",1]],[5,"Decision",false,[["\u003cmodule>",{"data":[1,5],"count":0,"i":0,"x":1}]],[],["Is the condition true?",false]],[3,"Loop",true,[["\u003cmodule>",{"data":[1,5],"count":0,"i":1,"x":1}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[1,5],"count":0,"i":1,"x":5}]],[],["What will x hold?",5]],[5,"Decision",false,[["\u003cmodule>",{"data":[1,5],"count":0,"i":1,"x":5}]],[],["Is the condition true?",false]],[3,"Loop",false,[["\u003cmodule>",{"data":[1,5],"count":0,"i":1,"x":5}]],[],["Will the loop body run now?",false]],[7,"Output",0,[["\u003cmodule>",{"data":[1,5],"count":0,"i":1,"x":5}]],[0],["What number is printed?",0]]]],["[0, 2, 4]",["data = [0, 2, 4]","count = 0","for i in range(len(data)):","    x = data[i]","    if x % 2 == 0:","        count += 1","print(count)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","data",[["\u003cmodule>",{"data":[0,2,4]}]],[],null],[2,"Store","count",[["\u003cmodule>",{"data":[0,2,4],"count":0}]],[],["What will count hold?",0]],[3,"Loop",true,[["\u003cmodule>",{"data":[0,2,4],"count":0,"i":0}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[0,2,4],"count":0,"i":0,"x":0}]],[],["What will x hold?",0]],[5,"Decision",true,[["\u003cmodule>",{"data":[0,2,4],"count":0,"i":0,"x":0}]],[],["Is the condition true?",true]],[6,"Store","count",[["\u003cmodule>",{"data":[0,2,4],"count":1,"i":0,"x":0}]],[],["What will count hold?",1]],[3,"Loop",true,[["\u003cmodule>",{"data":[0,2,4],"count":1,"i":1,"x":0}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[0,2,4],"count":1,"i":1,"x":2}]],[],["What will x hold?",2]],[5,"Decision",true,[["\u003cmodule>",{"data":[0,2,4],"count":1,"i":1,"x":2}]],[],["Is the condition true?",true]],[6,"Store","count",[["\u003cmodule>",{"data":[0,2,4],"count":2,"i":1,"x":2}]],[],["What will count hold?",2]],[3,"Loop",true,[["\u003cmodule>",{"data":[0,2,4],"count":2,"i":2,"x":2}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[0,2,4],"count":2,"i":2,"x":4}]],[],["What will x hold?",4]],[5,"Decision",true,[["\u003cmodule>",{"data":[0,2,4],"count":2,"i":2,"x":4}]],[],["Is the condition true?",true]],[6,"Store","count",[["\u003cmodule>",{"data":[0,2,4],"count":3,"i":2,"x":4}]],[],["What will count hold?",3]],[3,"Loop",false,[["\u003cmodule>",{"data":[0,2,4],"count":3,"i":2,"x":4}]],[],["Will the loop body run now?",false]],[7,"Output",3,[["\u003cmodule>",{"data":[0,2,4],"count":3,"i":2,"x":4}]],[3],["What number is printed?",3]]]]]],["How would adding one instead of x change the output?",[["[4, 3, 6]",["data = [4, 3, 6]","total = 0","for i in range(len(data)):","    x = data[i]","    if x > 3:","        total += x","print(total)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","data",[["\u003cmodule>",{"data":[4,3,6]}]],[],null],[2,"Store","total",[["\u003cmodule>",{"data":[4,3,6],"total":0}]],[],["What will total hold?",0]],[3,"Loop",true,[["\u003cmodule>",{"data":[4,3,6],"total":0,"i":0}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[4,3,6],"total":0,"i":0,"x":4}]],[],["What will x hold?",4]],[5,"Decision",true,[["\u003cmodule>",{"data":[4,3,6],"total":0,"i":0,"x":4}]],[],["Is the condition true?",true]],[6,"Store","total",[["\u003cmodule>",{"data":[4,3,6],"total":4,"i":0,"x":4}]],[],["What will total hold?",4]],[3,"Loop",true,[["\u003cmodule>",{"data":[4,3,6],"total":4,"i":1,"x":4}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[4,3,6],"total":4,"i":1,"x":3}]],[],["What will x hold?",3]],[5,"Decision",false,[["\u003cmodule>",{"data":[4,3,6],"total":4,"i":1,"x":3}]],[],["Is the condition true?",false]],[3,"Loop",true,[["\u003cmodule>",{"data":[4,3,6],"total":4,"i":2,"x":3}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[4,3,6],"total":4,"i":2,"x":6}]],[],["What will x hold?",6]],[5,"Decision",true,[["\u003cmodule>",{"data":[4,3,6],"total":4,"i":2,"x":6}]],[],["Is the condition true?",true]],[6,"Store","total",[["\u003cmodule>",{"data":[4,3,6],"total":10,"i":2,"x":6}]],[],["What will total hold?",10]],[3,"Loop",false,[["\u003cmodule>",{"data":[4,3,6],"total":10,"i":2,"x":6}]],[],["Will the loop body run now?",false]],[7,"Output",10,[["\u003cmodule>",{"data":[4,3,6],"total":10,"i":2,"x":6}]],[10],["What number is printed?",10]]]],["[2, 1]",["data = [2, 1]","total = 0","for i in range(len(data)):","    x = data[i]","    if x > 3:","        total += x","print(total)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","data",[["\u003cmodule>",{"data":[2,1]}]],[],null],[2,"Store","total",[["\u003cmodule>",{"data":[2,1],"total":0}]],[],["What will total hold?",0]],[3,"Loop",true,[["\u003cmodule>",{"data":[2,1],"total":0,"i":0}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[2,1],"total":0,"i":0,"x":2}]],[],["What will x hold?",2]],[5,"Decision",false,[["\u003cmodule>",{"data":[2,1],"total":0,"i":0,"x":2}]],[],["Is the condition true?",false]],[3,"Loop",true,[["\u003cmodule>",{"data":[2,1],"total":0,"i":1,"x":2}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[2,1],"total":0,"i":1,"x":1}]],[],["What will x hold?",1]],[5,"Decision",false,[["\u003cmodule>",{"data":[2,1],"total":0,"i":1,"x":1}]],[],["Is the condition true?",false]],[3,"Loop",false,[["\u003cmodule>",{"data":[2,1],"total":0,"i":1,"x":1}]],[],["Will the loop body run now?",false]],[7,"Output",0,[["\u003cmodule>",{"data":[2,1],"total":0,"i":1,"x":1}]],[0],["What number is printed?",0]]]],["[5, 8, 4]",["data = [5, 8, 4]","total = 0","for i in range(len(data)):","    x = data[i]","    if x > 3:","        total += x","print(total)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Store","data",[["\u003cmodule>",{"data":[5,8,4]}]],[],null],[2,"Store","total",[["\u003cmodule>",{"data":[5,8,4],"total":0}]],[],["What will total hold?",0]],[3,"Loop",true,[["\u003cmodule>",{"data":[5,8,4],"total":0,"i":0}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[5,8,4],"total":0,"i":0,"x":5}]],[],["What will x hold?",5]],[5,"Decision",true,[["\u003cmodule>",{"data":[5,8,4],"total":0,"i":0,"x":5}]],[],["Is the condition true?",true]],[6,"Store","total",[["\u003cmodule>",{"data":[5,8,4],"total":5,"i":0,"x":5}]],[],["What will total hold?",5]],[3,"Loop",true,[["\u003cmodule>",{"data":[5,8,4],"total":5,"i":1,"x":5}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[5,8,4],"total":5,"i":1,"x":8}]],[],["What will x hold?",8]],[5,"Decision",true,[["\u003cmodule>",{"data":[5,8,4],"total":5,"i":1,"x":8}]],[],["Is the condition true?",true]],[6,"Store","total",[["\u003cmodule>",{"data":[5,8,4],"total":13,"i":1,"x":8}]],[],["What will total hold?",13]],[3,"Loop",true,[["\u003cmodule>",{"data":[5,8,4],"total":13,"i":2,"x":8}]],[],["Will the loop body run now?",true]],[4,"Store","x",[["\u003cmodule>",{"data":[5,8,4],"total":13,"i":2,"x":4}]],[],["What will x hold?",4]],[5,"Decision",true,[["\u003cmodule>",{"data":[5,8,4],"total":13,"i":2,"x":4}]],[],["Is the condition true?",true]],[6,"Store","total",[["\u003cmodule>",{"data":[5,8,4],"total":17,"i":2,"x":4}]],[],["What will total hold?",17]],[3,"Loop",false,[["\u003cmodule>",{"data":[5,8,4],"total":17,"i":2,"x":4}]],[],["Will the loop body run now?",false]],[7,"Output",17,[["\u003cmodule>",{"data":[5,8,4],"total":17,"i":2,"x":4}]],[17],["What number is printed?",17]]]]]]],"h2":[["When does the function return without creating another frame?",[["2",["def count(n):","    if n == 0:","        return 0","    return 1 + count(n - 1)","","result = count(2)","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","count",[["\u003cmodule>",{}]],[],null],[1,"Call","count",[["\u003cmodule>",{}],["count",{"n":2}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["count",{"n":2}]],[],["Is the condition true?",false]],[1,"Call","count",[["\u003cmodule>",{}],["count",{"n":2}],["count",{"n":1}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["count",{"n":2}],["count",{"n":1}]],[],["Is the condition true?",false]],[1,"Call","count",[["\u003cmodule>",{}],["count",{"n":2}],["count",{"n":1}],["count",{"n":0}]],[],null],[2,"Decision",true,[["\u003cmodule>",{}],["count",{"n":2}],["count",{"n":1}],["count",{"n":0}]],[],["Is the condition true?",true]],[3,"Return",["count",0],[["\u003cmodule>",{}],["count",{"n":2}],["count",{"n":1}]],[],["What value returns to the caller?",0]],[4,"Return",["count",1],[["\u003cmodule>",{}],["count",{"n":2}]],[],["What value returns to the caller?",1]],[4,"Return",["count",2],[["\u003cmodule>",{}]],[],["What value returns to the caller?",2]],[6,"Store","result",[["\u003cmodule>",{"result":2}]],[],["What will result hold?",2]],[7,"Output",2,[["\u003cmodule>",{"result":2}]],[2],["What number is printed?",2]]]],["0",["def count(n):","    if n == 0:","        return 0","    return 1 + count(n - 1)","","result = count(0)","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","count",[["\u003cmodule>",{}]],[],null],[1,"Call","count",[["\u003cmodule>",{}],["count",{"n":0}]],[],null],[2,"Decision",true,[["\u003cmodule>",{}],["count",{"n":0}]],[],["Is the condition true?",true]],[3,"Return",["count",0],[["\u003cmodule>",{}]],[],["What value returns to the caller?",0]],[6,"Store","result",[["\u003cmodule>",{"result":0}]],[],["What will result hold?",0]],[7,"Output",0,[["\u003cmodule>",{"result":0}]],[0],["What number is printed?",0]]]],["4",["def count(n):","    if n == 0:","        return 0","    return 1 + count(n - 1)","","result = count(4)","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","count",[["\u003cmodule>",{}]],[],null],[1,"Call","count",[["\u003cmodule>",{}],["count",{"n":4}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["count",{"n":4}]],[],["Is the condition true?",false]],[1,"Call","count",[["\u003cmodule>",{}],["count",{"n":4}],["count",{"n":3}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["count",{"n":4}],["count",{"n":3}]],[],["Is the condition true?",false]],[1,"Call","count",[["\u003cmodule>",{}],["count",{"n":4}],["count",{"n":3}],["count",{"n":2}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["count",{"n":4}],["count",{"n":3}],["count",{"n":2}]],[],["Is the condition true?",false]],[1,"Call","count",[["\u003cmodule>",{}],["count",{"n":4}],["count",{"n":3}],["count",{"n":2}],["count",{"n":1}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["count",{"n":4}],["count",{"n":3}],["count",{"n":2}],["count",{"n":1}]],[],["Is the condition true?",false]],[1,"Call","count",[["\u003cmodule>",{}],["count",{"n":4}],["count",{"n":3}],["count",{"n":2}],["count",{"n":1}],["count",{"n":0}]],[],null],[2,"Decision",true,[["\u003cmodule>",{}],["count",{"n":4}],["count",{"n":3}],["count",{"n":2}],["count",{"n":1}],["count",{"n":0}]],[],["Is the condition true?",true]],[3,"Return",["count",0],[["\u003cmodule>",{}],["count",{"n":4}],["count",{"n":3}],["count",{"n":2}],["count",{"n":1}]],[],["What value returns to the caller?",0]],[4,"Return",["count",1],[["\u003cmodule>",{}],["count",{"n":4}],["count",{"n":3}],["count",{"n":2}]],[],["What value returns to the caller?",1]],[4,"Return",["count",2],[["\u003cmodule>",{}],["count",{"n":4}],["count",{"n":3}]],[],["What value returns to the caller?",2]],[4,"Return",["count",3],[["\u003cmodule>",{}],["count",{"n":4}]],[],["What value returns to the caller?",3]],[4,"Return",["count",4],[["\u003cmodule>",{}]],[],["What value returns to the caller?",4]],[6,"Store","result",[["\u003cmodule>",{"result":4}]],[],["What will result hold?",4]],[7,"Output",4,[["\u003cmodule>",{"result":4}]],[4],["What number is printed?",4]]]]]],["Which call is waiting when the empty list reaches the base case?",[["[5, 8]",["def size(items):","    if not items:","        return 0","    rest = items[1:]","    return 1 + size(rest)","","result = size([5, 8])","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","size",[["\u003cmodule>",{}]],[],null],[1,"Call","size",[["\u003cmodule>",{}],["size",{"items":[5,8]}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["size",{"items":[5,8]}]],[],["Is the condition true?",false]],[4,"Store","rest",[["\u003cmodule>",{}],["size",{"items":[5,8],"rest":[8]}]],[],null],[1,"Call","size",[["\u003cmodule>",{}],["size",{"items":[5,8],"rest":[8]}],["size",{"items":[8]}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["size",{"items":[5,8],"rest":[8]}],["size",{"items":[8]}]],[],["Is the condition true?",false]],[4,"Store","rest",[["\u003cmodule>",{}],["size",{"items":[5,8],"rest":[8]}],["size",{"items":[8],"rest":[]}]],[],null],[1,"Call","size",[["\u003cmodule>",{}],["size",{"items":[5,8],"rest":[8]}],["size",{"items":[8],"rest":[]}],["size",{"items":[]}]],[],null],[2,"Decision",true,[["\u003cmodule>",{}],["size",{"items":[5,8],"rest":[8]}],["size",{"items":[8],"rest":[]}],["size",{"items":[]}]],[],["Is the condition true?",true]],[3,"Return",["size",0],[["\u003cmodule>",{}],["size",{"items":[5,8],"rest":[8]}],["size",{"items":[8],"rest":[]}]],[],["What value returns to the caller?",0]],[5,"Return",["size",1],[["\u003cmodule>",{}],["size",{"items":[5,8],"rest":[8]}]],[],["What value returns to the caller?",1]],[5,"Return",["size",2],[["\u003cmodule>",{}]],[],["What value returns to the caller?",2]],[7,"Store","result",[["\u003cmodule>",{"result":2}]],[],["What will result hold?",2]],[8,"Output",2,[["\u003cmodule>",{"result":2}]],[2],["What number is printed?",2]]]],["[]",["def size(items):","    if not items:","        return 0","    rest = items[1:]","    return 1 + size(rest)","","result = size([])","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","size",[["\u003cmodule>",{}]],[],null],[1,"Call","size",[["\u003cmodule>",{}],["size",{"items":[]}]],[],null],[2,"Decision",true,[["\u003cmodule>",{}],["size",{"items":[]}]],[],["Is the condition true?",true]],[3,"Return",["size",0],[["\u003cmodule>",{}]],[],["What value returns to the caller?",0]],[7,"Store","result",[["\u003cmodule>",{"result":0}]],[],["What will result hold?",0]],[8,"Output",0,[["\u003cmodule>",{"result":0}]],[0],["What number is printed?",0]]]],["[3, 1, 9]",["def size(items):","    if not items:","        return 0","    rest = items[1:]","    return 1 + size(rest)","","result = size([3, 1, 9])","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","size",[["\u003cmodule>",{}]],[],null],[1,"Call","size",[["\u003cmodule>",{}],["size",{"items":[3,1,9]}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["size",{"items":[3,1,9]}]],[],["Is the condition true?",false]],[4,"Store","rest",[["\u003cmodule>",{}],["size",{"items":[3,1,9],"rest":[1,9]}]],[],null],[1,"Call","size",[["\u003cmodule>",{}],["size",{"items":[3,1,9],"rest":[1,9]}],["size",{"items":[1,9]}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["size",{"items":[3,1,9],"rest":[1,9]}],["size",{"items":[1,9]}]],[],["Is the condition true?",false]],[4,"Store","rest",[["\u003cmodule>",{}],["size",{"items":[3,1,9],"rest":[1,9]}],["size",{"items":[1,9],"rest":[9]}]],[],null],[1,"Call","size",[["\u003cmodule>",{}],["size",{"items":[3,1,9],"rest":[1,9]}],["size",{"items":[1,9],"rest":[9]}],["size",{"items":[9]}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["size",{"items":[3,1,9],"rest":[1,9]}],["size",{"items":[1,9],"rest":[9]}],["size",{"items":[9]}]],[],["Is the condition true?",false]],[4,"Store","rest",[["\u003cmodule>",{}],["size",{"items":[3,1,9],"rest":[1,9]}],["size",{"items":[1,9],"rest":[9]}],["size",{"items":[9],"rest":[]}]],[],null],[1,"Call","size",[["\u003cmodule>",{}],["size",{"items":[3,1,9],"rest":[1,9]}],["size",{"items":[1,9],"rest":[9]}],["size",{"items":[9],"rest":[]}],["size",{"items":[]}]],[],null],[2,"Decision",true,[["\u003cmodule>",{}],["size",{"items":[3,1,9],"rest":[1,9]}],["size",{"items":[1,9],"rest":[9]}],["size",{"items":[9],"rest":[]}],["size",{"items":[]}]],[],["Is the condition true?",true]],[3,"Return",["size",0],[["\u003cmodule>",{}],["size",{"items":[3,1,9],"rest":[1,9]}],["size",{"items":[1,9],"rest":[9]}],["size",{"items":[9],"rest":[]}]],[],["What value returns to the caller?",0]],[5,"Return",["size",1],[["\u003cmodule>",{}],["size",{"items":[3,1,9],"rest":[1,9]}],["size",{"items":[1,9],"rest":[9]}]],[],["What value returns to the caller?",1]],[5,"Return",["size",2],[["\u003cmodule>",{}],["size",{"items":[3,1,9],"rest":[1,9]}]],[],["What value returns to the caller?",2]],[5,"Return",["size",3],[["\u003cmodule>",{}]],[],["What value returns to the caller?",3]],[7,"Store","result",[["\u003cmodule>",{"result":3}]],[],["What will result hold?",3]],[8,"Output",3,[["\u003cmodule>",{"result":3}]],[3],["What number is printed?",3]]]]]],["Read the return values from the deepest frame upwards. When is each multiplication done?",[["3",["def grow(n):","    if n == 0:","        return 1","    small = grow(n - 1)","    return 2 * small","","result = grow(3)","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","grow",[["\u003cmodule>",{}]],[],null],[1,"Call","grow",[["\u003cmodule>",{}],["grow",{"n":3}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["grow",{"n":3}]],[],["Is the condition true?",false]],[1,"Call","grow",[["\u003cmodule>",{}],["grow",{"n":3}],["grow",{"n":2}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["grow",{"n":3}],["grow",{"n":2}]],[],["Is the condition true?",false]],[1,"Call","grow",[["\u003cmodule>",{}],["grow",{"n":3}],["grow",{"n":2}],["grow",{"n":1}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["grow",{"n":3}],["grow",{"n":2}],["grow",{"n":1}]],[],["Is the condition true?",false]],[1,"Call","grow",[["\u003cmodule>",{}],["grow",{"n":3}],["grow",{"n":2}],["grow",{"n":1}],["grow",{"n":0}]],[],null],[2,"Decision",true,[["\u003cmodule>",{}],["grow",{"n":3}],["grow",{"n":2}],["grow",{"n":1}],["grow",{"n":0}]],[],["Is the condition true?",true]],[3,"Return",["grow",1],[["\u003cmodule>",{}],["grow",{"n":3}],["grow",{"n":2}],["grow",{"n":1}]],[],["What value returns to the caller?",1]],[4,"Store","small",[["\u003cmodule>",{}],["grow",{"n":3}],["grow",{"n":2}],["grow",{"n":1,"small":1}]],[],["What will small hold?",1]],[5,"Return",["grow",2],[["\u003cmodule>",{}],["grow",{"n":3}],["grow",{"n":2}]],[],["What value returns to the caller?",2]],[4,"Store","small",[["\u003cmodule>",{}],["grow",{"n":3}],["grow",{"n":2,"small":2}]],[],["What will small hold?",2]],[5,"Return",["grow",4],[["\u003cmodule>",{}],["grow",{"n":3}]],[],["What value returns to the caller?",4]],[4,"Store","small",[["\u003cmodule>",{}],["grow",{"n":3,"small":4}]],[],["What will small hold?",4]],[5,"Return",["grow",8],[["\u003cmodule>",{}]],[],["What value returns to the caller?",8]],[7,"Store","result",[["\u003cmodule>",{"result":8}]],[],["What will result hold?",8]],[8,"Output",8,[["\u003cmodule>",{"result":8}]],[8],["What number is printed?",8]]]],["1",["def grow(n):","    if n == 0:","        return 1","    small = grow(n - 1)","    return 2 * small","","result = grow(1)","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","grow",[["\u003cmodule>",{}]],[],null],[1,"Call","grow",[["\u003cmodule>",{}],["grow",{"n":1}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["grow",{"n":1}]],[],["Is the condition true?",false]],[1,"Call","grow",[["\u003cmodule>",{}],["grow",{"n":1}],["grow",{"n":0}]],[],null],[2,"Decision",true,[["\u003cmodule>",{}],["grow",{"n":1}],["grow",{"n":0}]],[],["Is the condition true?",true]],[3,"Return",["grow",1],[["\u003cmodule>",{}],["grow",{"n":1}]],[],["What value returns to the caller?",1]],[4,"Store","small",[["\u003cmodule>",{}],["grow",{"n":1,"small":1}]],[],["What will small hold?",1]],[5,"Return",["grow",2],[["\u003cmodule>",{}]],[],["What value returns to the caller?",2]],[7,"Store","result",[["\u003cmodule>",{"result":2}]],[],["What will result hold?",2]],[8,"Output",2,[["\u003cmodule>",{"result":2}]],[2],["What number is printed?",2]]]],["0",["def grow(n):","    if n == 0:","        return 1","    small = grow(n - 1)","    return 2 * small","","result = grow(0)","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","grow",[["\u003cmodule>",{}]],[],null],[1,"Call","grow",[["\u003cmodule>",{}],["grow",{"n":0}]],[],null],[2,"Decision",true,[["\u003cmodule>",{}],["grow",{"n":0}]],[],["Is the condition true?",true]],[3,"Return",["grow",1],[["\u003cmodule>",{}]],[],["What value returns to the caller?",1]],[7,"Store","result",[["\u003cmodule>",{"result":1}]],[],["What will result hold?",1]],[8,"Output",1,[["\u003cmodule>",{"result":1}]],[1],["What number is printed?",1]]]]]],["Try an odd input. Why would stopping only at zero fail?",[["5",["def hops(n):","    if n \u003c= 0:","        return 0","    return 1 + hops(n - 2)","","result = hops(5)","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","hops",[["\u003cmodule>",{}]],[],null],[1,"Call","hops",[["\u003cmodule>",{}],["hops",{"n":5}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["hops",{"n":5}]],[],["Is the condition true?",false]],[1,"Call","hops",[["\u003cmodule>",{}],["hops",{"n":5}],["hops",{"n":3}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["hops",{"n":5}],["hops",{"n":3}]],[],["Is the condition true?",false]],[1,"Call","hops",[["\u003cmodule>",{}],["hops",{"n":5}],["hops",{"n":3}],["hops",{"n":1}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["hops",{"n":5}],["hops",{"n":3}],["hops",{"n":1}]],[],["Is the condition true?",false]],[1,"Call","hops",[["\u003cmodule>",{}],["hops",{"n":5}],["hops",{"n":3}],["hops",{"n":1}],["hops",{"n":-1}]],[],null],[2,"Decision",true,[["\u003cmodule>",{}],["hops",{"n":5}],["hops",{"n":3}],["hops",{"n":1}],["hops",{"n":-1}]],[],["Is the condition true?",true]],[3,"Return",["hops",0],[["\u003cmodule>",{}],["hops",{"n":5}],["hops",{"n":3}],["hops",{"n":1}]],[],["What value returns to the caller?",0]],[4,"Return",["hops",1],[["\u003cmodule>",{}],["hops",{"n":5}],["hops",{"n":3}]],[],["What value returns to the caller?",1]],[4,"Return",["hops",2],[["\u003cmodule>",{}],["hops",{"n":5}]],[],["What value returns to the caller?",2]],[4,"Return",["hops",3],[["\u003cmodule>",{}]],[],["What value returns to the caller?",3]],[6,"Store","result",[["\u003cmodule>",{"result":3}]],[],["What will result hold?",3]],[7,"Output",3,[["\u003cmodule>",{"result":3}]],[3],["What number is printed?",3]]]],["4",["def hops(n):","    if n \u003c= 0:","        return 0","    return 1 + hops(n - 2)","","result = hops(4)","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","hops",[["\u003cmodule>",{}]],[],null],[1,"Call","hops",[["\u003cmodule>",{}],["hops",{"n":4}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["hops",{"n":4}]],[],["Is the condition true?",false]],[1,"Call","hops",[["\u003cmodule>",{}],["hops",{"n":4}],["hops",{"n":2}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["hops",{"n":4}],["hops",{"n":2}]],[],["Is the condition true?",false]],[1,"Call","hops",[["\u003cmodule>",{}],["hops",{"n":4}],["hops",{"n":2}],["hops",{"n":0}]],[],null],[2,"Decision",true,[["\u003cmodule>",{}],["hops",{"n":4}],["hops",{"n":2}],["hops",{"n":0}]],[],["Is the condition true?",true]],[3,"Return",["hops",0],[["\u003cmodule>",{}],["hops",{"n":4}],["hops",{"n":2}]],[],["What value returns to the caller?",0]],[4,"Return",["hops",1],[["\u003cmodule>",{}],["hops",{"n":4}]],[],["What value returns to the caller?",1]],[4,"Return",["hops",2],[["\u003cmodule>",{}]],[],["What value returns to the caller?",2]],[6,"Store","result",[["\u003cmodule>",{"result":2}]],[],["What will result hold?",2]],[7,"Output",2,[["\u003cmodule>",{"result":2}]],[2],["What number is printed?",2]]]],["0",["def hops(n):","    if n \u003c= 0:","        return 0","    return 1 + hops(n - 2)","","result = hops(0)","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","hops",[["\u003cmodule>",{}]],[],null],[1,"Call","hops",[["\u003cmodule>",{}],["hops",{"n":0}]],[],null],[2,"Decision",true,[["\u003cmodule>",{}],["hops",{"n":0}]],[],["Is the condition true?",true]],[3,"Return",["hops",0],[["\u003cmodule>",{}]],[],["What value returns to the caller?",0]],[6,"Store","result",[["\u003cmodule>",{"result":0}]],[],["What will result hold?",0]],[7,"Output",0,[["\u003cmodule>",{"result":0}]],[0],["What number is printed?",0]]]]]],["Compare with f(0) = 1 and f(n) = 2 + f(n - 1). Why is only one function frame needed here?",[["3",["def add_steps(n):","    total = 1","    for i in range(n):","        total += 2","    return total","","result = add_steps(3)","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","add_steps",[["\u003cmodule>",{}]],[],null],[1,"Call","add_steps",[["\u003cmodule>",{}],["add_steps",{"n":3}]],[],null],[2,"Store","total",[["\u003cmodule>",{}],["add_steps",{"n":3,"total":1}]],[],["What will total hold?",1]],[3,"Loop",true,[["\u003cmodule>",{}],["add_steps",{"n":3,"total":1,"i":0}]],[],["Will the loop body run now?",true]],[4,"Store","total",[["\u003cmodule>",{}],["add_steps",{"n":3,"total":3,"i":0}]],[],["What will total hold?",3]],[3,"Loop",true,[["\u003cmodule>",{}],["add_steps",{"n":3,"total":3,"i":1}]],[],["Will the loop body run now?",true]],[4,"Store","total",[["\u003cmodule>",{}],["add_steps",{"n":3,"total":5,"i":1}]],[],["What will total hold?",5]],[3,"Loop",true,[["\u003cmodule>",{}],["add_steps",{"n":3,"total":5,"i":2}]],[],["Will the loop body run now?",true]],[4,"Store","total",[["\u003cmodule>",{}],["add_steps",{"n":3,"total":7,"i":2}]],[],["What will total hold?",7]],[3,"Loop",false,[["\u003cmodule>",{}],["add_steps",{"n":3,"total":7,"i":2}]],[],["Will the loop body run now?",false]],[5,"Return",["add_steps",7],[["\u003cmodule>",{}]],[],["What value returns to the caller?",7]],[7,"Store","result",[["\u003cmodule>",{"result":7}]],[],["What will result hold?",7]],[8,"Output",7,[["\u003cmodule>",{"result":7}]],[7],["What number is printed?",7]]]],["0",["def add_steps(n):","    total = 1","    for i in range(n):","        total += 2","    return total","","result = add_steps(0)","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","add_steps",[["\u003cmodule>",{}]],[],null],[1,"Call","add_steps",[["\u003cmodule>",{}],["add_steps",{"n":0}]],[],null],[2,"Store","total",[["\u003cmodule>",{}],["add_steps",{"n":0,"total":1}]],[],["What will total hold?",1]],[3,"Loop",false,[["\u003cmodule>",{}],["add_steps",{"n":0,"total":1}]],[],["Will the loop body run now?",false]],[5,"Return",["add_steps",1],[["\u003cmodule>",{}]],[],["What value returns to the caller?",1]],[7,"Store","result",[["\u003cmodule>",{"result":1}]],[],["What will result hold?",1]],[8,"Output",1,[["\u003cmodule>",{"result":1}]],[1],["What number is printed?",1]]]],["2",["def add_steps(n):","    total = 1","    for i in range(n):","        total += 2","    return total","","result = add_steps(2)","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","add_steps",[["\u003cmodule>",{}]],[],null],[1,"Call","add_steps",[["\u003cmodule>",{}],["add_steps",{"n":2}]],[],null],[2,"Store","total",[["\u003cmodule>",{}],["add_steps",{"n":2,"total":1}]],[],["What will total hold?",1]],[3,"Loop",true,[["\u003cmodule>",{}],["add_steps",{"n":2,"total":1,"i":0}]],[],["Will the loop body run now?",true]],[4,"Store","total",[["\u003cmodule>",{}],["add_steps",{"n":2,"total":3,"i":0}]],[],["What will total hold?",3]],[3,"Loop",true,[["\u003cmodule>",{}],["add_steps",{"n":2,"total":3,"i":1}]],[],["Will the loop body run now?",true]],[4,"Store","total",[["\u003cmodule>",{}],["add_steps",{"n":2,"total":5,"i":1}]],[],["What will total hold?",5]],[3,"Loop",false,[["\u003cmodule>",{}],["add_steps",{"n":2,"total":5,"i":1}]],[],["Will the loop body run now?",false]],[5,"Return",["add_steps",5],[["\u003cmodule>",{}]],[],["What value returns to the caller?",5]],[7,"Store","result",[["\u003cmodule>",{"result":5}]],[],["What will result hold?",5]],[8,"Output",5,[["\u003cmodule>",{"result":5}]],[5],["What number is printed?",5]]]]]],["Which value of n belongs to each waiting call? How would you multiply the integers instead?",[["4",["def sum_to(n):","    if n == 0:","        return 0","    smaller = sum_to(n - 1)","    return n + smaller","","result = sum_to(4)","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","sum_to",[["\u003cmodule>",{}]],[],null],[1,"Call","sum_to",[["\u003cmodule>",{}],["sum_to",{"n":4}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["sum_to",{"n":4}]],[],["Is the condition true?",false]],[1,"Call","sum_to",[["\u003cmodule>",{}],["sum_to",{"n":4}],["sum_to",{"n":3}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["sum_to",{"n":4}],["sum_to",{"n":3}]],[],["Is the condition true?",false]],[1,"Call","sum_to",[["\u003cmodule>",{}],["sum_to",{"n":4}],["sum_to",{"n":3}],["sum_to",{"n":2}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["sum_to",{"n":4}],["sum_to",{"n":3}],["sum_to",{"n":2}]],[],["Is the condition true?",false]],[1,"Call","sum_to",[["\u003cmodule>",{}],["sum_to",{"n":4}],["sum_to",{"n":3}],["sum_to",{"n":2}],["sum_to",{"n":1}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["sum_to",{"n":4}],["sum_to",{"n":3}],["sum_to",{"n":2}],["sum_to",{"n":1}]],[],["Is the condition true?",false]],[1,"Call","sum_to",[["\u003cmodule>",{}],["sum_to",{"n":4}],["sum_to",{"n":3}],["sum_to",{"n":2}],["sum_to",{"n":1}],["sum_to",{"n":0}]],[],null],[2,"Decision",true,[["\u003cmodule>",{}],["sum_to",{"n":4}],["sum_to",{"n":3}],["sum_to",{"n":2}],["sum_to",{"n":1}],["sum_to",{"n":0}]],[],["Is the condition true?",true]],[3,"Return",["sum_to",0],[["\u003cmodule>",{}],["sum_to",{"n":4}],["sum_to",{"n":3}],["sum_to",{"n":2}],["sum_to",{"n":1}]],[],["What value returns to the caller?",0]],[4,"Store","smaller",[["\u003cmodule>",{}],["sum_to",{"n":4}],["sum_to",{"n":3}],["sum_to",{"n":2}],["sum_to",{"n":1,"smaller":0}]],[],["What will smaller hold?",0]],[5,"Return",["sum_to",1],[["\u003cmodule>",{}],["sum_to",{"n":4}],["sum_to",{"n":3}],["sum_to",{"n":2}]],[],["What value returns to the caller?",1]],[4,"Store","smaller",[["\u003cmodule>",{}],["sum_to",{"n":4}],["sum_to",{"n":3}],["sum_to",{"n":2,"smaller":1}]],[],["What will smaller hold?",1]],[5,"Return",["sum_to",3],[["\u003cmodule>",{}],["sum_to",{"n":4}],["sum_to",{"n":3}]],[],["What value returns to the caller?",3]],[4,"Store","smaller",[["\u003cmodule>",{}],["sum_to",{"n":4}],["sum_to",{"n":3,"smaller":3}]],[],["What will smaller hold?",3]],[5,"Return",["sum_to",6],[["\u003cmodule>",{}],["sum_to",{"n":4}]],[],["What value returns to the caller?",6]],[4,"Store","smaller",[["\u003cmodule>",{}],["sum_to",{"n":4,"smaller":6}]],[],["What will smaller hold?",6]],[5,"Return",["sum_to",10],[["\u003cmodule>",{}]],[],["What value returns to the caller?",10]],[7,"Store","result",[["\u003cmodule>",{"result":10}]],[],["What will result hold?",10]],[8,"Output",10,[["\u003cmodule>",{"result":10}]],[10],["What number is printed?",10]]]],["0",["def sum_to(n):","    if n == 0:","        return 0","    smaller = sum_to(n - 1)","    return n + smaller","","result = sum_to(0)","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","sum_to",[["\u003cmodule>",{}]],[],null],[1,"Call","sum_to",[["\u003cmodule>",{}],["sum_to",{"n":0}]],[],null],[2,"Decision",true,[["\u003cmodule>",{}],["sum_to",{"n":0}]],[],["Is the condition true?",true]],[3,"Return",["sum_to",0],[["\u003cmodule>",{}]],[],["What value returns to the caller?",0]],[7,"Store","result",[["\u003cmodule>",{"result":0}]],[],["What will result hold?",0]],[8,"Output",0,[["\u003cmodule>",{"result":0}]],[0],["What number is printed?",0]]]],["2",["def sum_to(n):","    if n == 0:","        return 0","    smaller = sum_to(n - 1)","    return n + smaller","","result = sum_to(2)","print(result)"],[[0,"Ready",null,[["\u003cmodule>",{}]],[],null],[1,"Define","sum_to",[["\u003cmodule>",{}]],[],null],[1,"Call","sum_to",[["\u003cmodule>",{}],["sum_to",{"n":2}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["sum_to",{"n":2}]],[],["Is the condition true?",false]],[1,"Call","sum_to",[["\u003cmodule>",{}],["sum_to",{"n":2}],["sum_to",{"n":1}]],[],null],[2,"Decision",false,[["\u003cmodule>",{}],["sum_to",{"n":2}],["sum_to",{"n":1}]],[],["Is the condition true?",false]],[1,"Call","sum_to",[["\u003cmodule>",{}],["sum_to",{"n":2}],["sum_to",{"n":1}],["sum_to",{"n":0}]],[],null],[2,"Decision",true,[["\u003cmodule>",{}],["sum_to",{"n":2}],["sum_to",{"n":1}],["sum_to",{"n":0}]],[],["Is the condition true?",true]],[3,"Return",["sum_to",0],[["\u003cmodule>",{}],["sum_to",{"n":2}],["sum_to",{"n":1}]],[],["What value returns to the caller?",0]],[4,"Store","smaller",[["\u003cmodule>",{}],["sum_to",{"n":2}],["sum_to",{"n":1,"smaller":0}]],[],["What will smaller hold?",0]],[5,"Return",["sum_to",1],[["\u003cmodule>",{}],["sum_to",{"n":2}]],[],["What value returns to the caller?",1]],[4,"Store","smaller",[["\u003cmodule>",{}],["sum_to",{"n":2,"smaller":1}]],[],["What will smaller hold?",1]],[5,"Return",["sum_to",3],[["\u003cmodule>",{}]],[],["What value returns to the caller?",3]],[7,"Store","result",[["\u003cmodule>",{"result":3}]],[],["What will result hold?",3]],[8,"Output",3,[["\u003cmodule>",{"result":3}]],[3],["What number is printed?",3]]]]]]]}; // End Python scenes
+function visualise(c='g3',i=0,project=false){
+ const p=ssScreen('Interactive Python Visualiser','visualise/'+c+'/'+(i+1)+(project?'/show':''),c.toUpperCase()+' / '+(project?'Class demonstration':'Predict and trace'));
+ p.classList.add('pvSheet');
+ const row=add(p,'div','','pvRow');
+ function selector(title,items,value,fn,cls){
+  const label=add(row,'label',title),s=add(label,'select','',cls);
+  items.forEach((v,j)=>add(s,'option',v).value=j);s.value=value;s.onchange=()=>fn(+s.value);return s
+ }
+ selector('Lesson',ssUnits[c].map((u,j)=>(j+1)+' · '+u[0]),i,j=>visualise(c,j,project),'pvUnit');
+ const [task,examples]=pyScenes[c][i];
+ let variant=0,at=0,timer,code,events,playing=false;
+ const visited=examples.map(()=>0);
+ selector('Input',examples.map(e=>e[0]),0,j=>{variant=j;load()},'pvInput');
+ const stage=add(p,'div','','pvStage');
+ const source=add(stage,'div','','pvCode');source.setAttribute('aria-label','Python code');
+ const memory=add(stage,'div','','pvMemory');
+ const caption=add(p,'div','','pvNote');caption.setAttribute('role','status');
+ const tools=add(p,'div','','pvRow');
+ const back=button(tools,'← Back',()=>move(-1),'chip pvBack');
+ const next=button(tools,'Next →',()=>move(1),'chip pvNext');
+ const play=button(tools,'Play',()=>{if(playing)pause();else{playing=true;run()}},'chip pvPlay');
+ button(tools,'Restart',()=>{pause();at=0;draw()},'chip pvReset');
+ const step=add(tools,'b','','pvStep');
+ const progress=add(p,'progress');progress.setAttribute('aria-label','Trace progress');
+ const response=add(p,'div','','pvResponse'),question=add(p,'div','','pvAsk');
+ add(p,'p',task,'pvTask');
+ add(p,'small','Recorded Python runs · Change the input to compare. Play pauses for new predictions. Next reveals a step without rating it.','ssNote');
+ if(!project){
+  const nav=add(p,'div','','nodeButtons');
+  button(nav,'My confidence',()=>reflection.history(c),'chip cfHistory');
+  button(nav,'My lessons',()=>ssHome(c),'chip')
+ }
+ function pause(){clearTimeout(timer);playing=false;play.textContent='Play'}
+ function load(){
+  pause();at=0;[,code,events]=examples[variant];
+  source.replaceChildren();
+  code.forEach((line,j)=>{const r=add(source,'div');add(r,'small',j+1);add(r,'span',line||' ')});
+  draw()
+ }
+ function run(){
+  if(!p.isConnected||!$('modal').open||document.hidden||at===events.length-1){pause();return}
+  if(question.firstChild&&play.textContent==='Pause'){
+   pause();question.querySelector('button')?.focus();return
+  }
+  play.textContent='Pause';
+  timer=setTimeout(()=>{if(!p.isConnected||!$('modal').open||document.hidden){pause();return}at++;draw();run()},1050)
+ }
+ function move(n,guess,level){
+  pause();const prev=at;at=Math.min(events.length-1,Math.max(0,at+n));
+  const predict=events[at][5],fresh=at>visited[variant];
+  draw();
+  if(n>0&&at!==prev&&guess!==undefined){
+   const ok=guess===predict[1];
+   add(response,'b',(ok?'Correct. ':'Compare your prediction. ')+'You chose '+fmt(guess)+' · Result '+fmt(predict[1]));
+   if(fresh&&!project)reflection.coach(response,reflection.record(c,i,level,ok,1))
+  }
+ }
+ const fmt=v=>Array.isArray(v)?'['+v.join(', ')+']':typeof v==='boolean'?(v?'True':'False'):String(v);
+ function draw(){
+  const [line,type,detail,frames,output]=events[at],before=events[at-1]?.[3]||[];
+  visited[variant]=Math.max(visited[variant],at);
+  back.disabled=at===0;next.disabled=play.disabled=at===events.length-1;
+  step.textContent=at+' / '+(events.length-1);progress.max=events.length-1;progress.value=at;
+  [...source.children].forEach((r,k)=>r.setAttribute('aria-current',k+1===line?'step':'false'));
+  memory.replaceChildren();response.replaceChildren();question.replaceChildren();
+  add(memory,'small',c==='h2'?'CALL STACK · TOP FIRST':'VARIABLES');
+  for(let k=frames.length-1;k>=0;k--){
+   const [name,vars]=frames[k],active=k===frames.length-1;
+   const box=add(memory,'section','',active?'pvFrame active':'pvFrame');
+   if(c==='h2')add(box,'b',(k?name+' · '+k:'Main')+(active?' · active':' · waiting'));
+   if(!Object.keys(vars).length)add(box,'small','No values yet');
+   for(const [key,value] of Object.entries(vars)){
+    const old=before[k]?.[1][key],changed=fmt(value)!==fmt(old);
+    const cell=add(box,'div','',changed?'pvVar pvChanged':'pvVar');add(cell,'b',key);
+    if(Array.isArray(value)&&value.length){
+     for(const [j,v] of value.entries()){
+      const mark=key==='data'&&vars.i===j;
+      const item=add(cell,'span','',mark?'pvIndex pvHere':'pvIndex');add(item,'small','['+j+']');add(item,'b',v)
+     }
+    }else add(cell,'span',(changed&&old!==undefined?fmt(old)+' → ':'')+fmt(value))
+   }
+  }
+  add(memory,'div','Output   '+(output.length?output.join(' '):'—'),'pvOut');
+  const vars=frames.at(-1)[1];
+  let message='Choose Next to step through the code. Highlighted values have just changed.';
+  if(type==='Store')message=detail+' now holds '+fmt(vars[detail])+'.';
+  if(type==='Loop')message=detail?'Start the next pass with i = '+vars.i+'.':'No items remain. Leave the loop.';
+  if(type==='Decision')message=detail?'True. Enter the indented block.':'False. Skip the indented block.';
+  if(type==='Define')message='Define '+detail+'. The body runs only when called.';
+  if(type==='Call')message='Enter '+detail+' with '+Object.entries(vars).map(([k,v])=>k+' = '+fmt(v)).join(', ')+'. The caller waits.';
+  if(type==='Return')message=detail[0]+' returns '+detail[1]+'. Remove its frame and resume the caller.';
+  if(type==='Output')message='Print '+detail+'. The run has finished.';
+  caption.textContent=(line?'Line '+line+' · ':'')+message;
+  const upcoming=events[at+1],q=upcoming?.[5];
+  if(!q||at<visited[variant])return;
+  const [prompt,answer]=q;
+  add(question,'b','Predict line '+upcoming[0]+' · '+prompt);
+  const pick=project?null:reflection.ask(question);
+  const opts=add(question,'div','','pvRow');
+  const choices=typeof answer==='boolean'?[true,false]:[answer-1,answer,answer+1];
+  if(choices.length===3)choices.push(...choices.splice(0,(at+i+variant)%3));
+  for(const v of choices)button(opts,fmt(v),()=>move(1,v,pick?.get()),'chip pvGuess')
+ }
+ load()
+}
+
+function traceLink(p,c,i){
+ const a=add(p,'a','Trace Python ↗','pvOpen');
+ a.href='./#visualise/'+c+'/'+(i+1);a.target='_blank';a.rel='noopener'
+}
 function ssPick(){
  const p=ssScreen('Student Starter Mode','student','Computing World  /  First lesson');
  add(p,'p','Choose your class. Predict a result, practise with feedback, then explain it yourself. You can begin without an account.','message');
@@ -5386,6 +5631,9 @@ function ssHome(course){
  add(intro,'b','Predict · 3 min   →   Practise · 9 min   →   Explain · 3 min');
  add(intro,'span',course==='g3'?'No coding experience needed. Start by putting instructions in order.':'Use functions, lists and loops first. Then learn how a function calls itself.');
  readiness.menu(p,course);
+ const study=add(p,'div','','nodeButtons');
+ button(study,'Interactive Python Visualiser',()=>visualise(course,resting?0:progress.lesson),'chip pvLaunch');
+ button(study,'My confidence',()=>reflection.history(course),'chip cfHistory');
  const index=resting?0:progress.lesson;
  const go=button(p,(count===6?'Revisit':progress.step&&!resting?'Resume':'Start')+' · '+lessons[index][0]+' →',()=>ssLesson(course,index,resting?0:progress.step),'cta gold ssGo');
  const meter=add(p,'progress','');meter.max=6;meter.value=count;meter.setAttribute('aria-label','Lessons completed');
@@ -5453,7 +5701,7 @@ function ssLesson(course,index,step=0){
  const card=add(p,'div','','classGoal');
  add(card,'small',!step?'3 MIN · START HERE':step===4?'3 MIN · WORK ALONE':'9 MIN · CHECK '+step+' OF 3');
  add(card,'b',goal);
- if(step>0&&step<4)readiness.practice(p,course,index,step);
+ if(step>0&&step<4){readiness.practice(p,course,index,step);traceLink(p,course,index)}
  if(!step){
   add(p,'p','Make a prediction before checking. In pairs, explain your choice and swap roles after each check.');
   if(!index)add(p,'p',course==='h2'?'A recursive function calls itself on a smaller problem. The base case gives an immediate result.':'A sequence is a list of instructions carried out in order. Think about what each step needs.')
@@ -5520,10 +5768,12 @@ function ssPlay(p,course,index,step,save){
   b.dataset.tile=id;buttons.push(b)
  }
  const line=add(p,'div','','ssNote');line.setAttribute('aria-live','polite');
+ const reflect=reflection.guided(p,course,index,step,q);
  const controls=add(p,'div','','nodeButtons');
  const check=button(controls,step?'Check answer':'Check prediction',()=>{
   if(won||!picks.length)return;
-  if(!signalMatches(q,picks)){
+  const correct=signalMatches(q,picks);reflect(correct);
+  if(!correct){
    help();reply.textContent=step?'Try again. '+(q.hint||q.why):'Think again. '+q.why;return
   }
   won=true;
@@ -5554,7 +5804,7 @@ function ssPlay(p,course,index,step,save){
   }
   helped=true
  }
- if(q.hint)button(controls,'Hint',()=>{help();reply.textContent=q.hint},'chip ssHint');
+ if(q.hint)button(controls,'Hint',()=>{reflect(false,true);help();reply.textContent=q.hint},'chip ssHint');
  if(multi)button(controls,'Reset choices',()=>{picks.length=0;refresh()},'chip ssUndo');
  const reply=add(p,'div','','ssReply');reply.setAttribute('role','status');
  function refresh(){
@@ -5959,11 +6209,15 @@ const liveStudent=(()=>{
  function request(l,path,method,body){return classRequest(l.who,'rooms/'+l.id+'/'+path,method,body)}
  function changePhase(l,p){
   l.wire=p;l.phase=p>=8?2:p>=6?1:p;l.round=p>=8?p-7:p>=6?p-5:0;
-  l.vote=l.votes[l.round]
+  l.vote=l.votes[l.round];
+  if(l.phase>=2)for(let j=0;j<3;j++){
+   if(l.levels[j]&&l.votes[j]&&l.reflections[j]===undefined)
+    l.reflections[j]=reflection.record(l.c,l.i,l.levels[j],l.votes[j]-1===mcItem(l.c,l.i,j).answer,2)
+  }
  }
  function row(l){
   return {seat:l.seat,rev:1,updated:{'.sv':'timestamp'},
-   score:(('1'+l.votes[0]+Number(l.help)+Number(l.started)+Number(l.done)).padEnd(13,'0')+l.votes[1]+l.votes[2]).padEnd(79,'0')}
+   score:(('1'+l.votes[0]+Number(l.help)+Number(l.started)+Number(l.done)).padEnd(13,'0')+l.votes[1]+l.votes[2]+l.shared.join('')).padEnd(79,'0')}
  }
  async function phase(l){
   const tasks=await request(l,'tasks/all'),value=tasks?.m0;
@@ -6026,12 +6280,16 @@ const liveStudent=(()=>{
   if(l.phase===0)add(root,'h3','Ready. Wait for your teacher to start the prediction.');
   if(l.phase===1||l.phase===2){
    add(root,'h3','Question '+(l.round+1)+' · '+question,'mcQuestion');
+   const pick=l.phase===1&&!l.vote?reflection.ask(root,true):null;
+   if(l.phase===1&&l.vote&&l.levels[l.round])add(root,'small',l.shared[l.round]?'Confidence included with this vote.':'Confidence kept private.','cfReceipt');
    answers.forEach((a,i)=>{
     const b=button(root,'ABC'[i]+' · '+a,async()=>{
      if(l.vote||l.phase!==1||l.voting)return;
+     const level=pick?.get()||0,share=pick?.shared()||0;
      l.voting=true;
      try{
       if(await phase(l)!==pollId||pollId!==l.wire||current!==l){refresh(l);return}
+      l.levels[l.round]=level;l.shared[l.round]=share;
       l.votes[l.round]=l.vote=i+1;draw(l);push(l)
      }catch{showState(l,'Vote not sent. Try again.')}
      finally{l.voting=false}
@@ -6040,6 +6298,7 @@ const liveStudent=(()=>{
    });
    if(l.phase===2){
     add(root,'p','Answer '+ 'ABC'[right]+' · '+why,'ssReply ssOK');
+    reflection.coach(root,l.reflections[l.round]);
     const guide=add(root,'details','','classGroup mcPersonal');
     add(guide,'summary','My next step · Private');
     add(guide,'p',mcFeedback(l.c,l.i,l.votes));
@@ -6125,7 +6384,7 @@ const liveStudent=(()=>{
   if(current||go.disabled)return;
   if(!/^[1-9]\d{0,3}$/.test(seat)){err.textContent='Enter the number your teacher assigned, from 1 to 9999.';return}
   go.disabled=true;err.textContent='Connecting…';
-  const l={id,c:id[0]==='3'?'g3':'h2',i:Number(id[1])-1,seat,code:newPairing(),votes:[0,0,0],vote:0,help:false,started:false,done:false,checks:0,began:Date.now()};
+  const l={id,c:id[0]==='3'?'g3':'h2',i:Number(id[1])-1,seat,code:newPairing(),votes:[0,0,0],levels:[0,0,0],shared:[0,0,0],reflections:[],vote:0,help:false,started:false,done:false,checks:0,began:Date.now()};
   try{
    const old=sessionStorage.getItem(tag);
    if(old&&/^[a-f0-9]{44}$/.test(old))await clearAccount(old).catch(()=>{});
@@ -6163,7 +6422,7 @@ const liveStudent=(()=>{
   const c=id[0]==='3'?'g3':'h2',i=Number(id[1])-1;
   add(p,'h3',ssNames[c]+' · '+ssUnits[c][i][0]);
   add(p,'b',formatId(id));
-  add(p,'p','Check the code with your teacher. Live mode creates a temporary Firebase sign-in and shares your seat number, connection activity, up to three predictions, help requests and practice status. Your teacher can review patterns in your choices. Exit writing stays private. Your usual progress settings still apply.');
+  add(p,'p','Check the code with your teacher. Live mode creates a temporary Firebase sign-in and shares your seat number, connection activity, up to three predictions, help requests and practice status. For each vote you can optionally share confidence. Your teacher can review patterns in your choices. Exit writing stays private. Your usual progress settings still apply.');
   const seat=add(add(p,'label','Assigned seat number'),'input','','lsSeat');
   seat.inputMode='numeric';seat.maxLength=4;seat.autocomplete='off';
   const err=add(p,'p','','lsError');err.setAttribute('role','status');
@@ -6294,6 +6553,8 @@ const continuity=(()=>{
   choose(p,c,home);banner(p,true);
   const progress=ssProgress(c);
   readiness.menu(p,c);
+  button(p,'Interactive Python Visualiser',()=>visualise(c,resting?0:progress.lesson),'chip pvLaunch');
+  button(p,'My confidence',()=>reflection.history(c),'chip cfHistory');
   add(p,'p','Use your teacher’s lesson number. Read the code, predict, practise and explain. No live vote is required.','ssNote');
   for(const [i,u] of ssUnits[c].entries()){
    const row=add(p,'div','','lcRow');
@@ -6395,6 +6656,10 @@ const continuity=(()=>{
 })();
 
 function openRoute(){
+ const traceRoute=/^#visualise(?:\/(g3|h2)(?:\/([1-6])(?:\/(show))?)?)?$/.exec(location.hash);
+ if(traceRoute)return visualise(traceRoute[1],Number(traceRoute[2]||1)-1,!!traceRoute[3]);
+ const cfRoute=/^#confidence\/(g3|h2)$/.exec(location.hash);
+ if(cfRoute)return reflection.history(cfRoute[1]);
  const academic=/^#diagnostic(?:\/(g3|h2)(?:\/([1-6]))?)?$/.exec(location.hash);
  if(academic)return readiness.enter(academic[1],academic[2]);
  const plan=/^#lesson\/(g3|h2)\/([1-6])\/([0-3])$/.exec(location.hash);

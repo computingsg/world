@@ -20,6 +20,20 @@ The dashboard checks for updates every 30 seconds while visible. Click a realm t
 
 **Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
 
+### Interactive Python Visualiser and Student Confidence and Metacognition Engine
+
+| Course | Student trace | Projector demonstration | My confidence |
+|---|---|---|---|
+| Sec 3 G3 | [Sequence](https://computing.sg/world/#visualise/g3) | [G3 demonstration](https://computing.sg/world/#visualise/g3/1/show) | [Private review](https://computing.sg/world/#confidence/g3) |
+| JC1 H2 | [Base case](https://computing.sg/world/#visualise/h2) | [H2 demonstration](https://computing.sg/world/#visualise/h2/1/show) | [Private review](https://computing.sg/world/#confidence/h2) |
+
+1. In Teacher Starter Mode or Launchpad select a lesson and open the Python demonstration on a second screen. Project only that tab. The demonstration omits personal history and rating controls. Students use the visualiser in Student Starter Mode or **Trace Python** during guided practice.
+2. Choose one of three inputs for the selected example. Ask students to predict the next value, decision or output before stepping. Use **Back** to examine the first point of disagreement. The highlighted line is the completed step. The active frame appears first. A return removes a frame and resumes the caller. Change the input to test a boundary or compare two traces.
+3. Students can choose **Unsure** or **Confident** before an answer. A confident error prompts a counterexample. An unsure success prompts a justification. For an unsure error, model one smaller step. For a confident success, try transfer to a new input. A written reflection disappears when moving on. Do not enter identifying information.
+4. **My confidence** groups up to 48 rated observations per pathway on this browser. Unrated checks, answers after a hint and replayed steps within a trace are excluded. A new visit can repeat a question. The history describes practice, not independent assessment. Confidence does not change marks, mastery or revision. Clear the history on shared devices. Resting Lumi pauses saved history.
+5. During live predictions, students must opt in separately for each vote to include confidence. The teacher's private panel shows the current question and patterns repeated on at least two different questions in this temporary room. Missing ratings and duplicate seats are excluded. Ask about the reasoning before interpreting the pattern. Confidence alone cannot establish guessing. End the room online to remove shared ratings with the votes.
+6. Update saved offline lessons before using the visualiser offline. All 36 examples use recorded CPython execution and work without downloading a runtime. To revise these examples, edit the fixed teaching programs in `lesson_traces.py`, run `python3 lesson_traces.py` and run `python3 -m unittest test_publish`. The generator accepts no learner input.
+
 ### Student Learning Readiness Diagnostic and Differentiated Classroom Mode
 
 | Pathway | Before lesson one | Teacher planning |
