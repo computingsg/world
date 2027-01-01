@@ -20,6 +20,28 @@ The dashboard checks for updates every 30 seconds while visible. Click a realm t
 
 **Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
 
+### Intelligent Lesson Planner and Classroom Trial Research Dashboard
+
+| Pathway | Lesson planner | Trial research |
+|---|---|---|
+| Sec 3 G3 · Python | [Plan a lesson](https://computing.sg/world/teacher.html#planner/g3) | [Review a study](https://computing.sg/world/teacher.html#research/g3) |
+| JC1 H2 · Recursion | [Plan a lesson](https://computing.sg/world/teacher.html#planner/h2) | [Review a study](https://computing.sg/world/teacher.html#research/h2) |
+
+**Before teaching**
+
+1. Open **Plan this lesson** in Teacher Starter Mode or use a link above. Choose a lesson, 15–120 minutes, enrolment, class profile and objective. The default is 50 minutes. Replace the suggested 20 learners with the actual class size.
+2. **Generate plan** uses the lesson bank, class profile and a rule-based allocation. With three or more unique shared topic records, at least one third with retries suggests more modelling. At least 80% clear suggests extension. Otherwise the suggestion is mixed readiness. Confirm with a prediction. A topic can span several lessons. Records from a sample class are fictional.
+3. Edit the prompts and timings. Keep all six blocks positive and the total equal to the lesson duration. Save the editable JSON or download text notes. **Use in Classroom Launchpad** carries over the class size, practice suggestion, private objective and prompts. The prediction timer combines retrieval and prediction. Discussion uses the modelling time. Practice combines paired and solo work. The exit question has its own timer. The public lesson questions remain fixed.
+4. Use the separate projector. Without a class sign-in use local slides. During a trial administer the independent baseline before practice or diagnostic work.
+
+**After assessment**
+
+1. Choose **Analyse in research dashboard** from the assessment summary, open a saved markbook or start a blank study. Use a stable number per learner in each class. Record 0–20 marks, A for absent, and blank for unrecorded. Enter lessons attended out of six and total preparation and delivery minutes separately for each class.
+2. Keep the three main papers at baseline, immediate and Day 90. Only enter Days 7, 14, 30 and 60 when equivalent independent checks are available. Decide this schedule in advance because extra testing may change retention. Day 14 is optional and does not modify the original trial calendar. Do not substitute completion, confidence or practice scores.
+3. Select **Update dashboard**. The chart follows the same three-paper cohort. Optional points require every learner in that cohort. Use the paired tables for earlier evidence and inspect the numbers contributing to each estimate. Open individual trajectories privately. Compare the starting scores of those with and without Day 90 marks.
+4. Paired gain is the mean change from baseline. Change since immediate indicates maintenance or decline. The dashboard reports a paired standardised change and an approximate t interval for mean gain where estimable. Small cohorts, class effects and selective absence limit interpretation. A difference between two classes cannot isolate the effect of Computing World.
+5. **Save private study** before reloading, signing out or closing the tab. Store the JSON in restricted school storage. Reopening a matching markbook replaces all three main columns, including missing values, while preserving additional checks, attendance and time. Confirm the class order and numbering first. The aggregate CSV omits learner identifiers and suppresses means and effects for fewer than five contributing learners. Review small counts before sharing. No study is uploaded to a live class.
+
 ### Interactive Python Visualiser and Student Confidence and Metacognition Engine
 
 | Course | Student trace | Projector demonstration | My confidence |

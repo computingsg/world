@@ -1574,6 +1574,8 @@ async function testTeachingTools(t,fit){
   assert(!await t.isVisible('#examTransfer'));
   t.once('dialog',d=>d.accept());await file('#examBackup',marks);
   await t.waitForFunction(()=>document.getElementById('examNotice').textContent.includes('Opened set'));
+  // Space the restore verification out from the batch of paper downloads.
+  await t.waitForTimeout(1100);
   assert.deepEqual(JSON.parse(await dl(t,'#examSave')),marks)
  }
  await t.click('#kitBack');assert(await t.isVisible('#entry'));
@@ -1965,6 +1967,104 @@ async function liveClassTest(browser,t,url,fit){
  }
 }
 
+function testStudioRules(){
+ const s=fs.readFileSync('teacher.html','utf8');
+ const slice=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+a.length));
+ const def=slice('const rdSkills=','const ssUnits=')+slice('const ssUnits=','\n};')+'\n};'+slice('const mcBank=','const launchpad=')+
+  slice(' const blocks=[\'Retrieve\'',' function planner(c,unit)')+slice(' const waves=[\'Baseline\'',' function chart(p,series,title)');
+ const sample=[];
+ const api=Function('rows','const session=null,recordTotal=a=>a?.reduce((s,v)=>s+v,0)??null,sum=(a,f)=>a.reduce((s,v)=>s+f(v),0),num=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;'+def+';return {context,generate,validPlan,paired,analyse,newStudy,validStudy,fromBook}') (sample);
+ let cases=0;
+ for(const c of ['g3','h2'])for(let i=0;i<6;i++)for(let p=0;p<=3;p++)for(let minutes=15;minutes<=120;minutes++){
+  const plan=api.generate(c,i,minutes%25+1,minutes,p,'Explain the trace');
+  assert(api.validPlan(plan,c));assert(!api.validPlan(plan,c==='g3'?'h2':'g3'));
+  assert.equal(plan.times.reduce((a,b)=>a+b),minutes);
+  if(c==='g3')assert(!/recurs|countdown/i.test(JSON.stringify(plan)));
+  cases++
+ }
+ for(let i=1;i<=3;i++)sample.push({seat:i,records:[{key:'steps',bits:7,retry:0}]});
+ assert.equal(api.context('g3',0).profile,3);sample[1].records[0].retry=1;
+ assert.equal(api.context('g3',0).profile,1);sample.push(sample[2]);assert.equal(api.context('g3',0).profile,2);
+ const z=api.paired([[0,1],[5,7],[8,11],[4,null],['A',0]],0,1);
+ assert.equal(z.n,3);assert.equal(z.d,2);assert.equal(z.dz,2);assert(Math.abs(z.hi-4.4842)<.001);
+ assert.equal(api.paired([[0,0],[0,0]],0,1).lo,null);
+ assert.equal(api.paired([[0,'A'],[null,2]],0,1).d,null);
+ const study=api.newStudy('g3',[4,1]);assert(api.validStudy(study,'g3'));
+ study.groups[0].rows[0][0]=-1;assert(!api.validStudy(study,'g3'));
+ const book={course:'h2',sizes:[3],set:456789,records:[[[[0,0,0,0,0],[1,2,3,4,0],[2,2,2,2,2]],['absent',null,[2,2,2,2,2]],[[1,1,1,1,1],null,null]]]};
+ const a=api.fromBook(book);a.groups[0].rows[0][3]=8;
+ const b=api.fromBook(book,a),analysis=api.analyse(b.groups[0]);
+ assert.equal(analysis.core.length,1);assert.equal(analysis.series[0].absent,1);
+ assert.equal(analysis.series[3].fixed,8);assert.equal(analysis.series[6].gain.d,10);
+ assert.equal(analysis.series[6].retention.d,0);
+ assert.equal(api.fromBook({...book,set:234567},a).groups[0].rows[0][3],null);
+ console.log('Lesson planner and research rules OK',cases,'timings, evidence, zero, missing, pairing, intervals, effects and set isolation')
+}
+testStudioRules();
+
+async function studioJourney(browser,link,width){
+ const p=await browser.newPage({viewport:{width,height:830},reducedMotion:'reduce'});
+ const issues=[];p.on('pageerror',e=>issues.push(e.name+' '+e.message.slice(0,100)));p.setDefaultTimeout(16000);
+ const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Workspace overflow '+p.url());
+ const download=async id=>{
+  const [d]=await Promise.all([p.waitForEvent('download'),p.click(id)]);
+  return fs.readFileSync(await d.path(),'utf8')
+ };
+ const load=async(id,data)=>p.setInputFiles(id,{name:'study.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+ try{
+  for(const c of ['g3','h2']){
+   await p.goto(link+'#planner/'+c);await p.waitForSelector('#ipGenerate');await fit();
+   assert.equal(await p.locator('.ipPrompt').count(),6);
+   assert.equal(await p.inputValue('#studioCourse'),c);
+   if(c==='g3')assert(!/recurs/i.test(await p.textContent('#studioWork')));
+   await p.selectOption('#ipUnit','3');await p.fill('#ipSize','17');await p.fill('#ipLength','45');
+   await p.selectOption('#ipProfile','1');await p.fill('#ipGoal','Explain a changed input');
+   await p.click('#ipGenerate');assert.match(await p.textContent('#ipTotal'),/45 of 45/);
+   const n=Number(await p.inputValue('#ipMin0'));await p.fill('#ipMin0',''+(n+1));assert(await p.isDisabled('#ipLaunch'));
+   await p.fill('#ipMin0',''+n);await p.locator('.ipPrompt').first().fill('Private teacher cue');
+   const plan=JSON.parse(await download('#ipSave'));assert.equal(plan.activity[0],'Private teacher cue');
+   assert((await download('#ipText')).includes('Explain a changed input'));
+   await load('#ipImport',{...plan,course:c==='g3'?'h2':'g3'});
+   await p.waitForFunction(()=>document.querySelector('#studioInfo').textContent.includes('Cannot open'));
+   p.once('dialog',d=>d.accept());await load('#ipImport',plan);
+   await p.waitForFunction(()=>!document.querySelector('#studioInfo').textContent);
+   await p.click('#ipLaunch');await p.waitForSelector('#lpSetup');await fit();
+   assert.equal(await p.inputValue('#lpCourse'),c);assert.equal(await p.inputValue('#lpUnit'),'3');assert.equal(await p.inputValue('#lpSize'),'17');
+   await p.click('#lpCreate');await p.click('#lpNext');
+   assert.match(await p.textContent('#ipNote'),/Private teacher cue/);
+   assert(!(await p.textContent('#lpSlide')).includes('Private teacher cue'));
+   const time=await p.textContent('#lpSlide time');assert(time.includes(String(plan.times[0]+plan.times[1]).padStart(2,'0')+':'));
+   await p.click('#lpClose');
+   await p.goto(link+'#research/'+c);await p.waitForSelector('#rsCreate');
+   assert.equal(await p.inputValue('#studioCourse'),c);
+   assert.equal(await p.inputValue('#rsSize'),'20');
+   await p.fill('#rsSize','0');await p.click('#rsCreate');assert.match(await p.textContent('#studioInfo'),/1–500/);
+   await p.fill('#rsSize','5');if(c==='h2'){await p.selectOption('#rsDesign','1');await p.fill('#rsOther','3')}
+   await p.click('#rsCreate');await p.waitForSelector('#rsResults');await fit();
+   await p.fill('#rs-0-0-0','21');assert(await p.isDisabled('#rsSave'));assert(await p.isDisabled('#rsCalculate'));
+   for(const [k,value] of [0,10,9,8,7,6,5,6].entries())await p.fill('#rs-0-0-'+k,''+value);
+   await p.fill('#rs-0-1-0','A');await p.fill('#rsprep0','40');await p.fill('#rsminutes0','150');
+   await p.click('#rsCalculate');assert.match(await p.textContent('#rsResults'),/1 \/ 5.*\+10.00.*\+5.00.*-5.00/);
+   assert.equal(await p.locator('#rsResults .trialChart').count(),2);
+   await p.click('#rsIndividual summary');await p.fill('#rsWho','2');assert.match(await p.textContent('#rsIndividual'),/Absent/);
+   await fit();
+   const study=JSON.parse(await download('#rsSave'));assert.equal(study.groups.length,c==='h2'?2:1);
+   const csv=await download('#rsCSV');assert(!/Private teacher cue|Study number|Seat |10\.00/.test(csv));
+   assert.equal(csv.trim().split('\n').length,c==='h2'?15:8);
+   if(c==='h2')assert.match(await p.textContent('#rsResults'),/Difference in gains/);
+   p.once('dialog',d=>d.accept());await p.click('#rsClear');
+   await load('#rsImport',study);await p.waitForSelector('#rsSave');
+   assert.equal(await p.inputValue('#rs-0-0-3'),'8');
+   assert.equal(await p.inputValue('#rs-0-1-0'),'A');
+   assert.equal(await p.inputValue('#rs-0-2-0'),'');
+   await p.click('#studioBack');assert(await p.isVisible('#entry'));
+   assert(await p.evaluate(()=>!session&&!rows.length&&!JSON.stringify(localStorage).includes('Private teacher cue')));
+   console.log('Planner and research OK',local?'staged':'production',c,width,'editable plan, file restore, Launchpad timing, private cues, retention, absence, attendance, CSV')
+  }
+  assert.deepEqual(issues,[])
+ }finally{if(issues.length)console.log('Studio errors',issues);await p.close()}
+}
+
 async function teacherCheck(browser,url,real){
  const link=new URL('teacher.html',url);link.search=new URL(url).search;
  const open=async(width,path)=>{
@@ -1985,6 +2085,7 @@ async function teacherCheck(browser,url,real){
   await rehearsalScenarios(t,browser,url,fit);
   await launchRehearsal(t,fit);
   await testFeedback(t,fit);
+  await studioJourney(browser,link.href,real?1280:390);
   await testTeachingTools(t,fit);
   await testStarter(t,fit);
   await fullDemo(t);await fit(t);
@@ -2251,7 +2352,12 @@ async function teacherCheck(browser,url,real){
    for(const input of await t.locator('#examScript input').all())await input.fill(String(mark));
    await t.click('#examRecord')
   }
-  await t.click('#examReview');t.once('dialog',d=>d.accept());await t.click('#examTransfer');
+  await t.click('#examReview');await t.click('#examResearch');await t.waitForSelector('#rsSave');
+  assert.equal(await t.inputValue('#rsSize'),'23');
+  assert.deepEqual(await t.evaluate(()=>[0,1,6].map(j=>document.getElementById('rs-0-0-'+j).value)),['0','20','15']);
+  assert.match(await t.textContent('#rsResults'),/1 \/ 23.*\+15.00/);
+  await t.click('#studioBack');await t.click('#trialExam');await t.click('#examReview');
+  t.once('dialog',d=>d.accept());await t.click('#examTransfer');
   assert.match(await t.textContent('#trResults'),/1 of 23.*Day 90 gain \+15.00/);
   assert(await t.evaluate(()=>!localStorage.getItem(session.stSlot).includes('records')&&rows.length===0));
   console.log('Trial integration OK',local?'staged':'live','one matched learner including zero, class-size import and no learner writes')

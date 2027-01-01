@@ -415,6 +415,42 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
  #trial .row label{flex:1 1 120px}#trial input{width:100%}
  #trScores fieldset{padding:8px}
 }
+body.studioOpen main.wrap> :not(#teachingStudio){display:none!important}
+#teachingStudio{overflow-wrap:anywhere}
+#teachingStudio .panel,#teachingStudio details{margin:14px 0}
+#teachingStudio .row>*{min-width:0;max-width:100%}
+#teachingStudio label{font-size:14px;margin:5px 0}
+#teachingStudio :is(input,select,textarea){display:block;margin:4px 0;min-width:0}
+#teachingStudio textarea{font:inherit;font-weight:400;color:#163b4b;padding:10px 12px;border-radius:10px;border:1px solid #afc6cc;width:100%;resize:vertical;min-height:66px}
+#teachingStudio summary,#ipGuide summary{font-weight:750;cursor:pointer;padding:8px 0}
+#teachingStudio .kitScroll{overflow:auto;max-width:100%;max-height:440px}
+#teachingStudio table{font-size:14px;min-width:100%;border-collapse:collapse}
+#teachingStudio :is(td,th){text-align:right;white-space:nowrap;padding:9px 12px;border-bottom:1px solid #d6e4e6}
+#teachingStudio th{background:#eff5f6;color:#103b4b;position:sticky;top:0;z-index:1}
+#teachingStudio tr>:first-child{position:sticky;left:0;text-align:left;background:#eff5f6;font-weight:bold}
+#teachingStudio th:first-child{z-index:2}
+#teachingStudio .studioNote,#ipGuide{background:#e2f5ef;border-radius:14px;padding:13px 16px;color:#0b504c;margin:10px 0}
+#teachingStudio .studioTop{background:#102b46;border-radius:18px;padding:22px;color:white;margin:12px 0}
+#teachingStudio .studioTop .kicker{color:#7ee5ca}
+.studioTop select{color:#102b46}
+.studioTop h1{font-size:clamp(25px,3.7vw,38px);margin:6px 0}
+#teachingStudio .studioStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px;margin:15px 0}
+.studioStats div{background:#e9f2f5;border-radius:12px;padding:12px}
+.studioStats b{display:block;font-size:22px}
+#teachingStudio input[type=number]{width:105px}
+#teachingStudio td input{width:72px;padding:6px;min-height:38px}
+#teachingStudio td{padding:5px 8px}
+#teachingStudio input[aria-invalid=true]{outline:2px solid #bc401d}
+.ipBlock{display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:center;border-top:1px solid #dbe7eb;padding:10px 0}
+.ipBlock strong{display:block;color:#0a665b;font-size:16px}
+.ipBand{display:flex;height:11px;gap:2px;border-radius:9px;overflow:hidden;margin:10px 0}
+.ipBand i{background:#08695f}.ipBand i:nth-child(2n){background:#359c99}.ipBand i:nth-child(3n){background:#264863}
+#teachingStudio .trialChart{display:block;min-width:480px;width:100%;max-width:820px;margin:4px auto}
+#teachingStudio .trialWarn{border-left:4px solid #b97513;background:#fff4d7;padding:12px;color:#68430a}
+#teachingStudio .filePick{width:min(300px,100%)}
+#teachingStudio button:disabled{cursor:not-allowed}
+#ipGuide{white-space:pre-wrap}
+@media(max-width:620px){.ipBlock{grid-template-columns:1fr;gap:1px}.ipBlock>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#teachingStudio .panel{padding:14px}#teachingStudio .studioStats{grid-template-columns:1fr 1fr}#teachingStudio .studioStats b{font-size:18px}}
 body.kitOpen main.wrap> :not(#cwKit){display:none!important}
 #cwKit{max-width:990px;margin:auto;overflow-wrap:anywhere}
 #cwKit h1{font-size:clamp(26px,4vw,38px);margin:10px 0}
@@ -550,11 +586,20 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <body>
 <header><div class="wrap"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#7ee6cc"/><path d="M7 15Q-9 28 11 27T37 12Q35 9 29 10" fill="none" stroke="#ffcc67" stroke-width="3"/><circle cx="30" cy="6" r="3" fill="white"/></svg><b>ComputingSG World</b><a href="./#classroom">Open Classroom ↗</a></div></header>
 <main class="wrap">
+<section id="teachingStudio" hidden>
+<div class="row"><button id="studioBack">← Back to teachers</button><span class="end muted">Private workspace · Save files before leaving</span></div>
+<div class="studioTop row">
+<div><div class="kicker">Computing World · Teacher tools</div><h1 id="studioTitle" tabindex="-1"></h1></div>
+<label class="end">Pathway<select id="studioCourse"><option value="g3">Sec 3 G3 · Python</option><option value="h2">JC1 H2 · Recursion</option></select></label>
+</div>
+<div id="studioWork"></div>
+</section>
 <section id="lp" hidden>
 <div class="row"><div class="kicker" id="lpMode"></div><button class="end" id="lpClose">Back to dashboard</button></div>
 <h1 id="lpTitle" tabindex="-1">Classroom Launchpad</h1>
+<details id="ipGuide" hidden><summary>Private lesson plan · Timed prompts</summary><div id="ipNote"></div></details>
 <div id="lpSetup" class="panel">
-<h2>Prepare a 15-minute lesson</h2>
+<h2 id="lpPrepTitle">Prepare a 15-minute lesson</h2>
 <div class="row"><label>Pathway<select id="lpCourse"><option value="g3">Sec 3 G3 · Python</option><option value="h2">JC1 H2 · Recursion</option></select></label>
 <label>Lesson<select id="lpUnit"></select></label><label>Students expected<input id="lpSize" type="number" min="1" max="9999" value="20"></label></div>
 <p id="lpAim"></p>
@@ -742,7 +787,7 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <section class="panel" id="examSummary" hidden>
 <h2>Learning and retention</h2>
 <div id="examResults"></div>
-<div class="row"><button id="examCSV">Export results CSV</button><button id="examTransfer" class="primary" hidden>Use matched means in trial</button></div>
+<div class="row"><button id="examResearch">Analyse in research dashboard</button><button id="examCSV">Export results CSV</button><button id="examTransfer" class="primary" hidden>Use matched means in trial</button></div>
 <p id="examTransferHint" class="muted"></p>
 </section>
 </section>
@@ -766,7 +811,7 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <section class="panel"><h2>Return to your class</h2><label>Private teacher key<input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Enter your saved teacher key"></label><button id="openClass" class="primary">Open dashboard</button></section>
 </div>
 <div class="row lcPrep"><a href="./#ready" target="_blank" rel="noopener">Classroom Readiness Checker ↗</a><button id="entryLocal">Lesson Continuity Mode</button><button id="entryRD">Differentiated Classroom Mode</button></div>
-<div class="row kitLinks"><button id="entryRehearse">Teacher Rehearsal Mode</button><button id="entryLaunch">Classroom Launchpad</button><button id="entrySim">Classroom Simulation Lab</button><button id="entryExam">Independent Assessment Engine</button><button id="entryFeedback">Teacher Feedback Centre</button></div>
+<div class="row kitLinks"><button id="entryRehearse">Teacher Rehearsal Mode</button><button id="entryLaunch">Classroom Launchpad</button><button id="entryPlan">Intelligent Lesson Planner</button><button id="entryResearch">Classroom Trial Research Dashboard</button><button id="entrySim">Classroom Simulation Lab</button><button id="entryExam">Independent Assessment Engine</button><button id="entryFeedback">Teacher Feedback Centre</button></div>
 <p class="muted">One key per class. Anyone with the teacher key can see and close that class. The key stays in this tab until you sign out or reload. Only students who choose to share appear.</p>
 </div>
 <section id="access" class="panel" hidden>
@@ -798,7 +843,7 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <h2 id="stTitle"></h2>
 <p id="stAim"></p>
 <div class="row"><a id="ssLink" class="primary" target="_blank" rel="noopener">Student Starter Mode ↗</a><button id="ssCopy">Copy guided lesson link</button></div>
-<div class="row"><a id="pvStarter" target="_blank" rel="noopener">Python visualiser ↗</a><a id="rdStarter" target="_blank" rel="noopener">Learning readiness check ↗</a><button id="rdStarterPlan">Differentiate practice</button></div>
+<div class="row"><button id="stPlanner">Plan this lesson</button><a id="pvStarter" target="_blank" rel="noopener">Python visualiser ↗</a><a id="rdStarter" target="_blank" rel="noopener">Learning readiness check ↗</a><button id="rdStarterPlan">Differentiate practice</button></div>
 <details class="ssDirect"><summary>Original activity</summary><div class="row"><a id="stLink" target="_blank" rel="noopener">Open activity ↗</a><button id="stCopy">Copy activity link</button></div></details>
 </div>
 <section id="stPlan">
@@ -828,7 +873,7 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <section class="panel" id="trial" hidden>
 <div class="kicker" id="trLabel"></div><h2>Classroom trial</h2>
 <p id="trStorage"></p>
-<div class="row kitLinks"><button id="trialSim">Classroom Simulation Lab</button><button id="trialExam">Independent Assessment Engine</button><button id="trialFeedback">Teacher Feedback Centre</button></div>
+<div class="row kitLinks"><button id="trialPlan">Plan a lesson</button><button id="trialResearch">Research dashboard</button><button id="trialSim">Classroom Simulation Lab</button><button id="trialExam">Independent Assessment Engine</button><button id="trialFeedback">Teacher Feedback Centre</button></div>
 <div id="trForm">
 <label>Design <select id="trDesign"><option value="1">One class · track progress</option><option value="2">Two classes · compare gains</option></select></label>
 <p id="trAdvice"></p>
@@ -5205,6 +5250,7 @@ function kitClose(){
  window.scrollTo(0,0)
 }
 function resetWorkspace(){
+ studio.reset();
  kitClose();delete books.g3;delete books.h2;simulation=null;
  $('simOutput').hidden=true;$('examPaper').replaceChildren();$('examMeta').textContent='';examInfo('');
  for(const id of ['simN','simM','examN','examM'])$(id).value='20'
@@ -5238,7 +5284,7 @@ function kitRoute(){
 }
 window.addEventListener('hashchange',kitRoute);
 kitRoute();
-return resetWorkspace
+return Object.assign(resetWorkspace,{kitClose,book:activeBook,fileOut,kitCSV,kitTable,validBook,recordTotal})
 })();
 
 
@@ -6049,6 +6095,24 @@ $('mcAsk').onclick=async()=>{
  finally{lock(false);draw();poll()}
 };
 // Local teaching shares the slide renderer, never live seat evidence.
+let planned=null;
+function detachPlan(){
+ planned=null;show('ipGuide',false);set('ipNote','');set('lpPrepTitle','Prepare a 15-minute lesson')
+}
+function fromPlan(x){
+ if(live||busy)return;
+ if(session){open();$('lpCourse').value=x.course;setup();$('lpUnit').value=x.i;aim()}
+ else localSetup(x.course,x.i);
+ $('lpSize').value=x.n;$('rdDefault').value=[0,1,0,3][x.profile];rdPrepare();
+ planned=x;set('lpPrepTitle','Prepare a '+x.minutes+'-minute lesson');
+ show('ipGuide',true);$('ipGuide').open=true;planGuide(0)
+}
+function planGuide(phase){
+ if(!planned)return;
+ const x=planned,steps=['Retrieve','Predict','Model','Practise together','Try independently','Exit ticket'];
+ const parts=phase===0?[0,1,2,3,4,5]:phase===1?[0,1]:phase===2?[2]:phase===3?[3,4]:phase===4?[5]:[];
+ set('ipNote',[x.goal,...parts.map(j=>steps[j]+' · '+x.times[j]+' min\n'+x.activity[j]),phase===5?x.revision:x.moves,x.fallback].join('\n\n'))
+}
 function localSetup(c='g3',i=0){
  if(live||busy||session)return;
  show('lp',true);document.body.classList.add('lpOpen');show('rhSetup',false);
@@ -6134,6 +6198,7 @@ function setup(){
  $('lpSize').value=session?.st?.trials[c]?.sizes[0]||20;aim()
 }
 function aim(){
+ detachPlan();
  const url='./#visualise/'+$('lpCourse').value+'/'+(Number($('lpUnit').value)+1);
  $('pvStudent').href=url;$('pvRunning').href=$('pvDemo').href=url+'/show';
  rdPrepare();$('lpReady').href='./#ready/'+$('lpCourse').value;preview();set('lpAim',ssUnits[$('lpCourse').value][+$('lpUnit').value][2])}
@@ -6151,6 +6216,7 @@ function open(){
  $('lpTitle').focus();window.scrollTo(0,0)
 }
 function reset(){
+ detachPlan();
  $('cfPrivate').open=false;set('cfRows','');set('cfSummary','');
  $('rdAudience').replaceChildren();$('rdSendMode').replaceChildren();$('rdRoom').open=$('rdPlan').open=false;set('rdStatus','');
  if(location.hash.startsWith('#continuity')||location.hash.startsWith('#differentiate'))history.replaceState(null,'',location.pathname+location.search);
@@ -6327,7 +6393,7 @@ function draw(){
  show('lpStep',l.phase===2&&l.step<l.example.length);
  show('mcAsk',l.phase===1&&l.round<2);set('mcAsk','Ask a fresh question · '+(l.round+2)+'/3');
  if(!l.local){evidence(l,r);coach(l,r)}
- localControls(l);rdControls(l);confidenceView(l);
+ localControls(l);rdControls(l);confidenceView(l);planGuide(l.phase);
  const sig=JSON.stringify([l.phase,l.round,l.step,l.show,l.offline,r.ready,r.counts,r.started,r.done]);
  if(sig!==l.last){
   board($('lpSlide'),l,r);if(project&&!project.closed)board(project.document.body,l,r);
@@ -6358,7 +6424,9 @@ async function next(){
   if(!l.demo&&!l.local)await teacherRoom(l.target,'PATCH',{'tasks/all/m0':token(l,phase)});
   if(l!==live)return;
   l.phase=phase;
-  if(phase===1||phase===3||phase===4){l.left=phase===3?540:180;l.until=Date.now()+l.left*1000}
+  if(planned&&phase<=4){
+   const [a,b,c,d,e,f]=planned.times;l.left=[0,a+b,c,d+e,f][phase]*60;l.until=Date.now()+l.left*1000
+  }else if(phase===1||phase===3||phase===4){l.left=phase===3?540:180;l.until=Date.now()+l.left*1000}
   else{l.left=remaining(l);l.until=0}
   draw()
  }catch{note('Could not confirm the change. Check your connection and retry.')}
@@ -6403,7 +6471,415 @@ $('lpPause').onclick=()=>{
 };
 setInterval(tick,500);setInterval(poll,4000);
 window.addEventListener('beforeunload',e=>{if(live&&!live.demo){e.preventDefault();e.returnValue=''}});
-return {reset,cleanup,report,open,localSetup}
+return {reset,cleanup,report,open,localSetup,fromPlan}
+})();
+
+// Private teaching workspaces. Drafts are deliberately scoped to this teacher tab.
+const studio=(()=>{
+ const {fileOut,kitCSV,kitTable,validBook,recordTotal}=clearTeachingTools;
+ const plans={},studies={},names=['World','Comparison'],work=$('studioWork');
+ let mode='',course='',version=0;
+ const num=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+ const opt=(p,id,title,values,selected=0)=>{
+  const field=el(el(p,'label',title),'select');field.id=id;
+  values.forEach((v,j)=>mapChoice(field,j,v));field.value=selected;return field
+ };
+ function number(p,id,title,v,lo,hi){
+  const x=el(el(p,'label',title),'input');x.type='number';x.min=lo;x.max=hi;x.step=1;x.id=id;x.value=v??'';return x
+ }
+ function action(p,id,text,fn,primary=false){
+  const b=el(p,'button',text,primary?'primary':'');b.id=id;b.onclick=fn;return b
+ }
+ function link(p,label,path){
+  const a=el(p,'a',label+' ↗');a.target='_blank';a.rel='noopener';a.href='./#'+path
+ }
+ function area(p,title,value,change,cls=''){
+  const t=el(el(p,'label',title),'textarea','',cls);t.value=value;t.rows=Math.max(2,Math.ceil(value.length/88));t.maxLength=1200;t.oninput=()=>change(t.value);return t
+ }
+ function file(p,id,label,accept){
+  const input=el(el(p,'label',label),'input','','filePick');input.type='file';input.accept='.json';input.id=id;
+  input.onchange=async()=>{
+   const f=input.files[0],v=version;input.value='';if(!f)return;
+   try{
+    if(f.size>300000)throw Error();
+    const obj=JSON.parse(await f.text());
+    if(v!==version||!input.isConnected)return;
+    accept(obj)
+   }catch{if(v===version&&input.isConnected)notify('Cannot open this file. Check its pathway, format and values. Current data kept.')}
+  }
+ }
+ function notify(s){$('studioInfo').textContent=s;$('studioInfo').scrollIntoView({block:'nearest'})}
+ function close(){
+  version++;mode='';$('teachingStudio').hidden=true;document.body.classList.remove('studioOpen');work.replaceChildren();
+  if(/^#(planner|research)(\/|$)/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
+  window.scrollTo(0,0)
+ }
+ function reset(){close();for(const c of ['g3','h2']){delete plans[c];delete studies[c]}}
+ function open(m,c,i){
+  if(!$('lp').hidden||!$('access').hidden)return;
+  mode=m;course=c;version++;
+  if(!$('cwKit').hidden)clearTeachingTools.kitClose();
+  $('teachingStudio').hidden=false;document.body.classList.add('studioOpen');
+  $('studioTitle').textContent=m==='planner'?'Intelligent Lesson Planner':'Classroom Trial Research Dashboard';
+  $('studioCourse').value=c;
+  history.replaceState(null,'','#'+m+'/'+c);
+  work.replaceChildren();const status=el(work,'p','','notice');status.id='studioInfo';status.setAttribute('role','status');
+  if(m==='planner')planner(c,i);else research(c);
+  window.scrollTo(0,0);$('studioTitle').focus({preventScroll:true})
+ }
+ $('studioBack').onclick=close;
+ $('studioCourse').onchange=()=>open(mode,$('studioCourse').value);
+ const current=()=>session?.st?.course||$('stEntry').value||'g3';
+ for(const id of ['entryPlan','stPlanner','trialPlan'])$(id).onclick=()=>open('planner',current(),session?.st?.units[current()]);
+ for(const id of ['entryResearch','trialResearch'])$(id).onclick=()=>open('research',current());
+ $('examResearch').onclick=()=>{
+  const b=clearTeachingTools.book();open('research',b.course);useBook(b)
+ };
+ function route(){
+  const m=/^#(planner|research)(?:\/(g3|h2)(?:\/([1-6]))?)?$/.exec(location.hash);
+  if(m)open(m[1],m[2]||current(),m[3]?Number(m[3])-1:undefined)
+ }
+ window.addEventListener('hashchange',route);
+
+ const blocks=['Retrieve','Predict','Model','Practise together','Try independently','Exit ticket'];
+ const profiles=['Use class evidence','More modelling','Mixed readiness','Ready to extend'];
+ function context(c,i){
+  const key=ssUnits[c][i][1],seen=new Set(),duplicates=new Set();
+  for(const r of rows){if(seen.has(r.seat))duplicates.add(r.seat);seen.add(r.seat)}
+  const records=rows.filter(r=>!duplicates.has(r.seat)).map(r=>r.records.find(v=>v.key===key)).filter(r=>r&&(r.bits||r.retry));
+  const retry=records.filter(r=>r.retry).length,secure=records.filter(r=>r.bits===7&&!r.retry).length;
+  const profile=records.length<3?2:retry*3>=records.length?1:secure*5>=records.length*4?3:2;
+  const info=records.length<3?'Fewer than three shared checkpoint records. Start with mixed readiness.':
+    records.length+' shared records in this topic. '+retry+' with retries and '+secure+' with all three checkpoints clear. Suggested approach · '+profiles[profile]+'.';
+  return {profile,info:(session?.demo?'Fictional class · ':'')+info}
+ }
+ function allocate(minutes,profile){
+  const weights=[[10,10,30,27,13,10],[10,10,20,30,20,10],[10,10,12,23,35,10]][profile-1];
+  const raw=weights.map(v=>v*(minutes-6)/100),a=raw.map(v=>Math.floor(v)+1);
+  const order=raw.map((v,i)=>[i,v%1]).sort((a,b)=>b[1]-a[1]);
+  for(let j=0,extra=minutes-sum(a,x=>x);j<extra;j++)a[order[j][0]]++;
+  return a
+ }
+ function generate(c,i,n,minutes,p,goal){
+  const u=ssUnits[c][i],prior=ssUnits[c][i-1],e=context(c,i),profile=p||e.profile;
+  const [needs,steps,extra]=rdLessons[c][i],skills=rdSkills[c],q=mcItem(c,i,1);
+  const group=n===1?'Work individually and explain aloud.':Math.floor(n/2)-(n%2)+' pairs'+(n%2?' and one trio':'')+'. Swap driver and navigator. '+(n%2?'The third learner checks each step.':'');
+  const first=prior?prior[3]:skills[needs[0]][1][0];
+  const review=prior?prior[6]:skills[needs[0]][1][1][skills[needs[0]][1][2]];
+  const activity=[
+   'Recall without notes. '+first+'\nListen for · '+review,
+   u[3]+'\n'+u[4].map((v,k)=>'ABC'[k]+' · '+v).join('   ')+'\nAsk for confidence before revealing. '+u[6],
+   ['','Reveal one step at a time. Ask learners to explain each change.','Pause before the last step. Compare two possible outcomes.','Ask learners to lead the trace, then test a boundary input.'][profile]+'\n'+steps.join('\n'),
+   group.trim()+'\n'+['','Walk through the supported example before the common checks.','Offer worked steps or extension privately. Use the same three common checks.','Complete the common checks and justify a new input to a partner.'][profile]+'\nCheck · '+q.prompt+' '+q.choices.join(' / ')+'\nListen for · '+q.why,
+   (profile===1?'Trace this smaller example first. '+skills[needs[0]][3]+'\n':'')+extra[0]+' '+extra[1].join(' / ')+'\nTeacher key · '+extra[3],
+   u[7]+'\nCollect explanations before revealing. '+u[8]
+  ];
+  return {type:'CW-plan-1',course:c,i,n,minutes,p,profile,goal,activity,times:allocate(minutes,profile),
+   moves:mcBank[c][i][0].filter(Boolean).map(v=>v.join(' → ')).join('\n'),
+   fallback:'If devices fail, project the saved example or draw each step on paper. Tally A, B and C by hand. If time is short, reduce paired practice and keep the exit ticket.',
+   revision:'At the next lesson, repeat the idea with a changed input. Ask learners to explain one change. Check My revision for due practice. In a trial, give the independent assessment first.'}
+ }
+ function validPlan(x,c){
+  const note=v=>typeof v==='string'&&v.trim()&&v.length<=1200;
+  return x?.type==='CW-plan-1'&&x.course===c&&num(x.i,0,5)&&num(x.n,1,9999)&&num(x.minutes,15,120)&&num(x.p,0,3)&&num(x.profile,1,3)&&
+   [x.goal,x.moves,x.fallback,x.revision].every(note)&&Array.isArray(x.activity)&&x.activity.length===6&&x.activity.every(note)&&Array.isArray(x.times)&&x.times.length===6&&x.times.every(v=>num(v,1,120))&&sum(x.times,v=>v)===x.minutes
+ }
+ function planner(c,unit){
+  const old=plans[c],i=unit??old?.i??0,init=old?.i===i?old:generate(c,i,session?.st?.trials[c]?.sizes[0]||20,50,0,ssUnits[c][i][2]);
+  const form=el(work,'section','','panel'),r=el(form,'div','','row');
+  const topic=opt(r,'ipUnit','Lesson',ssUnits[c].map((u,j)=>(j+1)+' · '+u[0]),i);
+  const duration=number(r,'ipLength','Minutes',init.minutes,15,120),size=number(r,'ipSize','Class size',init.n,1,9999);
+  const group=opt(r,'ipProfile','Class profile',profiles,init.p);
+  const evidence=el(form,'p',context(c,i).info,'studioNote');
+  const objective=area(form,'Learning objective',init.goal,()=>{if(+topic.value===plan.i)plan.goal=objective.value;validate()});objective.id='ipGoal';
+  const buttons=el(form,'div','','row');
+  action(buttons,'ipGenerate','Generate plan',()=>{
+   if(!num(+duration.value,15,120)||!num(+size.value,1,9999)||!objective.value.trim())return notify('Choose 15–120 whole minutes, 1–9,999 students and an objective.');
+   if(edited&&!confirm('Replace your edited teaching notes and timings with a new plan?'))return;
+   paint(generate(c,+topic.value,+size.value,+duration.value,+group.value,objective.value.trim()))
+  },true);
+  file(buttons,'ipImport','Open saved plan',x=>{
+   if(!validPlan(x,c))throw Error();
+   if(edited&&!confirm('Replace your current edited plan?'))return;
+   paint(x)
+  });
+  const result=el(work,'section','','panel');
+  let plan,edited=false;
+  function validate(){
+   const total=sum(plan.times,v=>v),diff=plan.minutes-total;
+   const stale=+topic.value!==plan.i||+duration.value!==plan.minutes||+group.value!==plan.p||+size.value!==plan.n;
+   const valid=validPlan(plan,c)&&!stale;
+   $('ipTotal').textContent=stale?'Settings changed. Generate a plan to apply them.':total+' of '+plan.minutes+' min'+(valid?' · Ready':diff?' · '+(diff>0?'Add ':'Remove ')+Math.abs(diff)+' min':' · Complete all teaching notes and enter positive whole minutes.');
+   let start=0;
+   plan.times.forEach((t,k)=>{
+    $('ipWhen'+k).textContent=start+'–'+(start+t)+' min';start+=t;
+    $('ipBand'+k).style.flexGrow=Math.max(0,t)
+   });
+   for(const id of ['ipSave','ipText','ipLaunch'])$(id).disabled=!valid;
+   return valid
+  }
+  topic.onchange=()=>{
+   objective.value=+topic.value===plan.i?plan.goal:ssUnits[c][+topic.value][2];evidence.textContent=context(c,+topic.value).info;validate()
+  };
+  size.oninput=duration.oninput=group.onchange=validate;
+  function paint(x){
+   plan=plans[c]=x;edited=false;result.replaceChildren();$('studioInfo').textContent='';
+   topic.value=x.i;duration.value=x.minutes;size.value=x.n;group.value=x.p;objective.value=x.goal;evidence.textContent=context(c,x.i).info;
+   el(result,'div',profiles[x.profile]+' · '+x.n+' learners','kicker');
+   el(result,'h2',ssUnits[c][x.i][0]);
+   el(result,'p','Allow more modelling time if at least a third of shared records show retries. Extend when at least 80% are clear. Confirm the choice with a prediction. Keep names out of notes.','muted');
+   const nav=el(result,'div','','row'),path=c+'/'+(x.i+1);
+   link(nav,'Learning check','diagnostic/'+path);link(nav,'Demonstration','visualise/'+path+'/show');link(nav,'Student lesson','lesson/'+path+'/'+[0,1,0,3][x.profile]);link(nav,'Offline lessons','continuity/'+c);
+   const band=el(result,'div','','ipBand');
+   el(result,'p','','studioNote').id='ipTotal';
+   const actions=el(result,'div','','row');
+   action(actions,'ipLaunch','Use in Classroom Launchpad',()=>{if(validate()){close();launchpad.fromPlan(structuredClone(x))}},true);
+   action(actions,'ipSave','Save editable plan',()=>{if(validate())fileOut('plan-'+c+'-'+(x.i+1)+'.json',JSON.stringify(x))});
+   action(actions,'ipText','Download teacher notes',()=>{
+    if(!validate())return;
+    const text=[starterName[c],ssUnits[c][x.i][0],x.n+' learners · '+x.minutes+' min · '+profiles[x.profile],x.goal,...blocks.map((b,j)=>$('ipWhen'+j).textContent+' · '+b+'\n'+x.activity[j]),x.moves,x.fallback,x.revision,...[...nav.children].map(a=>a.textContent+' '+a.href)];
+    fileOut('lesson-'+c+'-'+(x.i+1)+'.txt',text.join('\n\n'),'text/plain')
+   });
+   el(result,'p','Edit timings or prompts below. Launchpad uses the timed agenda and private notes. Student questions and answers stay aligned to the selected lesson.','muted');
+   blocks.forEach((title,j)=>{
+    el(band,'i').id='ipBand'+j;
+    const box=el(result,'div','','ipBlock'),cell=el(box,'div');
+    el(cell,'strong').id='ipWhen'+j;
+    const m=number(cell,'ipMin'+j,'Minutes',x.times[j],1,120);
+    m.oninput=()=>{edited=true;x.times[j]=+m.value;validate()};
+    area(box,(j+1)+' · '+title,x.activity[j],v=>{x.activity[j]=v;edited=true;validate()},'ipPrompt')
+   });
+   for(const [key,title] of [['moves','Likely misconceptions and teaching moves'],['fallback','Contingency'],['revision','After the lesson']])
+    area(result,title,x[key],v=>{x[key]=v;edited=true;validate()});
+   validate()
+  }
+  paint(init)
+ }
+
+ const waves=['Baseline','Immediate','Day 7','Day 14','Day 30','Day 60','Day 90'];
+ const fmt=x=>Number.isFinite(x)?x.toFixed(2):'—';
+ const signed=x=>x>0?'+'+fmt(x):fmt(x);
+ const mean=a=>a.length?sum(a,x=>x)/a.length:null;
+ const observed=Number.isFinite;
+ // Two-sided 95% Student t quantiles, df 1..30, then conservative lower-df bands.
+ function critical(df){
+  const t=[null,12.7062,4.3027,3.1824,2.7765,2.5706,2.4469,2.3646,2.3061,2.2622,2.2282,2.2010,2.1789,2.1604,2.1448,2.1315,2.1199,2.1099,2.1010,2.0931,2.0860,2.0796,2.0739,2.0687,2.0639,2.0596,2.0556,2.0519,2.0485,2.0452,2.0423];
+  return df<=30?t[df]:df<40?t[30]:df<60?2.0211:df<120?2.0003:1.9800
+ }
+ function paired(records,a,b){
+  const pairs=records.filter(r=>observed(r[a])&&observed(r[b]));
+  const changes=pairs.map(r=>r[b]-r[a]),n=pairs.length,d=mean(changes);
+  const sd=n>=2?Math.sqrt(sum(changes,x=>(x-d)**2)/(n-1)):null;
+  const width=sd>1e-10?critical(n-1)*sd/Math.sqrt(n):null;
+  return {n,pre:mean(pairs.map(r=>r[a])),post:mean(pairs.map(r=>r[b])),d,
+   dz:width===null?null:d/sd,lo:width===null?null:d-width,hi:width===null?null:d+width}
+ }
+ function analyse(g){
+  const all=g.rows,core=all.filter(r=>[0,1,6].every(t=>observed(r[t])));
+  return {core,series:waves.map((label,j)=>{
+   const marks=all.map(r=>r[j]).filter(observed),absent=all.filter(r=>r[j]==='A').length;
+   const tracked=core.map(r=>r[j]).filter(observed);
+   return {label,n:marks.length,avg:mean(marks),absent,blank:all.length-marks.length-absent,
+    fixed:tracked.length===core.length?mean(tracked):null,gain:paired(all,0,j),retention:paired(all,1,j)}
+  })}
+ }
+ function newStudy(c,sizes){
+  return {type:'CW-research-1',course:c,set:null,groups:sizes.map(n=>({prep:null,minutes:null,rows:Array.from({length:n},()=>Array(8).fill(null))}))}
+ }
+ function validStudy(x,c){
+  return x?.type==='CW-research-1'&&x.course===c&&(x.set===null||num(x.set,100000,999999))&&Array.isArray(x.groups)&&num(x.groups.length,1,2)&&x.groups.every(g=>
+   [g?.prep,g?.minutes].every(n=>n===null||num(n,0,9999))&&Array.isArray(g.rows)&&num(g.rows.length,1,500)&&g.rows.every(r=>Array.isArray(r)&&r.length===8&&r.every((v,i)=>v===null||(i<7?v==='A'||num(v,0,20):num(v,0,6)))))
+ }
+ function fromBook(b,previous){
+  const x=newStudy(b.course,b.sizes);x.set=b.set;
+  const merge=previous?.set===b.set&&previous.course===b.course&&previous.groups.map(g=>g.rows.length).join()===b.sizes.join();
+  b.records.forEach((rows,a)=>{
+   const g=x.groups[a],old=merge?previous.groups[a]:null;
+   if(old){g.prep=old.prep;g.minutes=old.minutes}
+   rows.forEach((scores,j)=>{
+    if(old)g.rows[j]=old.rows[j].slice();
+    scores.forEach((v,k)=>g.rows[j][[0,1,6][k]]=v==='absent'?'A':recordTotal(v))
+   })
+  });
+  return x
+ }
+
+ function chart(p,series,title){
+  const host=el(p,'div','','kitScroll');
+  const svg=(tag,parent,attrs,text)=>{
+   const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+   for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+   if(text!==undefined)n.textContent=text;parent.append(n);return n
+  };
+  const board=svg('svg',host,{viewBox:'0 0 720 244',class:'trialChart',role:'img','aria-label':title});
+  const x=i=>72+98*i,y=v=>202-v*9;
+  for(const n of [0,5,10,15,20]){
+   svg('line',board,{x1:42,y1:y(n),x2:690,y2:y(n),stroke:'#c8dadf'});
+   svg('text',board,{x:30,y:y(n)+5,'text-anchor':'end',fill:'#41586c','font-size':14},n)
+  }
+  waves.forEach((v,j)=>svg('text',board,{x:x(j),y:230,'text-anchor':'middle',fill:'#23445a','font-size':14},v));
+  series.forEach((values,k)=>{
+   const color=k?'#a44c0e':'#007970';
+   values.forEach((v,j)=>{
+    if(!observed(v))return;
+    if(j&&observed(values[j-1]))svg('line',board,{x1:x(j-1),x2:x(j),y1:y(values[j-1]),y2:y(v),stroke:color,'stroke-width':3,'stroke-dasharray':k?'7 4':'none'});
+    const dot=svg(k?'rect':'circle',board,{...(k?{x:x(j)-5,y:y(v)-5,width:10,height:10}:{cx:x(j),cy:y(v),r:6}),fill:color,stroke:'#fff'});
+    svg('title',dot,{},waves[j]+' · '+fmt(v))
+   })
+  })
+ }
+ function statsPanel(p,pairs){
+  const stats=el(p,'div','','studioStats');
+  for(const [title,value] of pairs){const box=el(stats,'div');el(box,'small',title);el(box,'b',value)}
+ }
+ function report(x,host){
+  host.replaceChildren();
+  const data=x.groups.map(analyse);
+  el(host,'h2','Learning and retention');
+  el(host,'p','Scores out of 20 · Solid teal circles show World'+(data.length===2?' and dashed amber squares show Comparison.':'.')+' The chart follows the same learners with all three main papers. Optional points require the whole matched group. Gaps remain blank.','muted');
+  if(data.some(a=>a.core.length))chart(host,data.map(a=>a.series.map(s=>s.fixed)),'Matched class means out of 20 from baseline to Day 90');
+  else el(host,'p','The curve needs baseline, immediate and Day 90 marks for at least one learner. Earlier paired gains appear in the tables.','studioNote');
+  const warnings=['A single class cannot establish causation. With two classes, teaching, prior attainment and class differences can explain a gap.'];
+  if(data.some(a=>a.core.length<10))warnings.push('Small or incomplete sample. Treat effects as exploratory and inspect individual results.');
+  if(data.some(a=>a.series[6].n<a.series[0].n))warnings.push('Fewer Day 90 results than baseline results. Check for selective absence.');
+  el(host,'p',warnings.join(' '),'trialWarn');
+  const csv=[['Pathway','Class','Sitting','Enrolled','Marked','Absent','Unrecorded','Mean /20','Baseline pairs','Gain','CI low','CI high','Paired dz','Immediate pairs','Since immediate','Prep min','Teaching min','Mean lessons attended']];
+  for(const [a,g] of x.groups.entries()){
+   const {core,series}=data[a],present=g.rows.map(r=>r[7]).filter(observed);
+   const initial=paired(core,0,1),end=paired(core,0,6),decay=paired(core,1,6);
+   el(host,'h3',names[a]+' · '+g.rows.length+' enrolled');
+   statsPanel(host,[['All three papers',core.length+' / '+g.rows.length],['Immediate gain',signed(initial.d)],['Day 90 gain',signed(end.d)],['Day 90 vs immediate',signed(decay.d)]]);
+   el(host,'p','These four figures use the same three-paper cohort. Each table row below uses all available results or the indicated pairs.');
+   el(host,'p','Preparation '+(g.prep??'—')+' min · Teaching '+(g.minutes??'—')+' min · Mean attendance '+fmt(mean(present))+' / 6 for '+present.length+' learners.');
+   kitTable(host,['Sitting','Marked','Absent','No mark','Mean','Chart mean','Pairs vs pre','Gain','95% CI','Paired d𝓏','Pairs vs post','Since post'],series.map((s,j)=>{
+    const q=s.gain,r=s.retention;
+    const show=(v,n)=>n>=5&&observed(v)?fmt(v):'';
+    csv.push([course,names[a],s.label,g.rows.length,s.n,s.absent,s.blank,show(s.avg,s.n),j?q.n:'',...[q.d,q.lo,q.hi,q.dz].map(v=>j?show(v,q.n):''),j>1?r.n:'',j>1?show(r.d,r.n):'',g.prep,g.minutes,show(mean(present),present.length)]);
+    return [s.label,s.n,s.absent,s.blank,fmt(s.avg),fmt(s.fixed),j?q.n:'—',j?signed(q.d):'—',j&&q.lo!==null?fmt(q.lo)+' to '+fmt(q.hi):'—',j?fmt(q.dz):'—',j>1?r.n:'—',j>1?signed(r.d):'—']
+   }));
+   const missing=g.rows.filter(r=>observed(r[0])&&!observed(r[6])),kept=g.rows.filter(r=>observed(r[0])&&observed(r[6]));
+   el(host,'p','Baseline mean for learners with Day 90 results · '+fmt(mean(kept.map(r=>r[0])))+' (n = '+kept.length+'). Without Day 90 results · '+fmt(mean(missing.map(r=>r[0])))+' (n = '+missing.length+').','muted')
+  }
+  if(data.length===2){
+   el(host,'h3','Difference in gains · World minus Comparison');
+   kitTable(host,['Sitting','World pairs','Comparison pairs','Difference /20'],waves.slice(1).map((label,j)=>{
+    const [a,b]=data.map(d=>d.series[j+1].gain);
+    return [label,a.n,b.n,a.n&&b.n?signed(a.d-b.d):'—']
+   }));
+   el(host,'p','One class per condition gives no independent replication at class level. Treat this difference as descriptive only.')
+  }
+  const methods=el(host,'details');
+  el(methods,'summary','How to read the results');
+  el(methods,'p','Pre means baseline and post means immediate. Gain is the mean within-student difference from baseline in marks. Since post compares each later check with the immediate paper. Participants can differ across pairs. A negative value means a lower later score.');
+  el(methods,'p','Paired dz divides the mean change by its sample standard deviation. The approximate 95% interval is for mean change using Student t with conservative critical values above 30 degrees of freedom. It assumes independent, approximately normal differences within a class. Neither statistic is shown for fewer than two pairs or zero variation. The interval does not account for class clustering, repeated comparisons or missing data.');
+  el(methods,'p','Keep score scales, difficulty, timing and supervision comparable. Extra testing can itself change retention. Decide follow-ups before teaching and give independent papers before revision.');
+  action(host,'rsCSV','Export aggregate CSV',()=>kitCSV('trial-summary-'+course+'.csv',csv));
+  el(host,'small',' No study numbers. Means and effects below five contributing learners are withheld. Review small counts before sharing.');
+  const privateBox=el(host,'details');privateBox.id='rsIndividual';el(privateBox,'summary','Individual trajectories · Private');
+  const r=el(privateBox,'div','','row'),arm=opt(r,'rsArm','Class',names.slice(0,data.length)),who=number(r,'rsWho','Study number',1,1,x.groups[0].rows.length),panel=el(privateBox,'div');
+  function draw(){
+   const group=x.groups[+arm.value];who.max=group.rows.length;panel.replaceChildren();
+   if(!num(+who.value,1,group.rows.length))return el(panel,'p','Choose a valid study number.');
+   const values=group.rows[+who.value-1].slice(0,7);
+   chart(panel,[values],'Individual marks across seven checks');
+   kitTable(panel,waves,[values.map(v=>v==='A'?'Absent':v??'—')])
+  }
+  arm.onchange=()=>{who.value=1;draw()};who.oninput=draw;draw()
+ }
+
+ function research(c){
+  const setup=el(work,'section','','panel'),panel=el(work,'div');panel.id='rsBody';
+  const sizes=studies[c]?.groups.map(g=>g.rows.length)||session?.st?.trials[c]?.sizes||[20];
+  el(setup,'h2','Start with study numbers');
+  el(setup,'p','Use one stable study number per learner within each class. Leave names, keys and contact details out. Work stays in this tab until you save a private file. Signing out or reloading clears it.');
+  const r=el(setup,'div','','row'),design=opt(r,'rsDesign','Trial design',['One class','Two classes'],sizes.length-1);
+  const n=number(r,'rsSize','World',sizes[0],1,500),m=number(r,'rsOther','Comparison',sizes[1]||20,1,500);
+  design.onchange=()=>m.parentElement.hidden=design.value==='0';design.onchange();
+  action(r,'rsCreate','Create blank study',()=>{
+   const counts=design.value==='0'?[+n.value]:[+n.value,+m.value];
+   if(!counts.every(v=>num(v,1,500)))return notify('Enter 1–500 whole study numbers per class.');
+   replace(newStudy(c,counts))
+  },true);
+  file(r,'rsImport','Open markbook or study',v=>{
+   if(validBook(v,c))useBook(v);
+   else if(validStudy(v,c))replace({type:v.type,course:c,set:v.set,groups:v.groups.map(({prep,minutes,rows})=>({prep,minutes,rows}))});
+   else throw Error()
+  });
+  const b=clearTeachingTools.book();
+  if(b?.course===c)action(setup,'rsCurrent','Use open markbook '+b.set,()=>useBook(b));
+  el(setup,'p','A markbook supplies baseline, immediate and Day 90. Reopening the same set with matching class sizes replaces all three columns and keeps the optional checks, attendance and minutes. Verify the study numbers first.','muted');
+  if(studies[c])paintStudy(studies[c])
+ }
+ function useBook(b){
+  if(!validBook(b,course))return notify('Choose a valid markbook for this pathway.');
+  replace(fromBook(b,studies[course]))
+ }
+ function replace(x){
+  if(studies[course]&&!confirm('Replace the current study in this tab? Save a private copy first. For a matching markbook, confirm class sizes, set and study numbers before continuing.'))return;
+  studies[course]=x;paintStudy(x);notify('Opened '+course.toUpperCase()+' · '+(x.set?'Markbook '+x.set:'Manual study')+'. Verify all entries before interpreting results.')
+ }
+ function paintStudy(x){
+  const panel=$('rsBody');panel.replaceChildren();
+  $('rsDesign').value=x.groups.length-1;$('rsDesign').onchange();$('rsSize').value=x.groups[0].rows.length;$('rsOther').value=x.groups[1]?.rows.length||20;
+  const editor=el(panel,'section','','panel'),tools=el(editor,'div','','row');
+  el(tools,'h2',x.set?'Study · Set '+x.set:'Manual study');
+  const save=action(tools,'rsSave','Save private study',()=>fileOut('trial-private-'+course+'.json',JSON.stringify(x)));
+  const calc=action(tools,'rsCalculate','Update dashboard',calculate,true);
+  action(tools,'rsClear','Clear study',()=>{
+   if(!confirm('Clear this pathway’s private research draft from the tab? The assessment markbook stays unchanged.'))return;
+   delete studies[course];open('research',course)
+  });
+  el(editor,'p','Enter independent marks out of 20. Use A for absent, blank for no record and 0 for a real zero. Days 7, 14, 30 and 60 are optional equivalent checks. Do not substitute practice scores. Enter attendance out of six lessons.','studioNote');
+  const t=session?.st?.trials[course];
+  if(t){
+   const events=trialEvents(course,t);
+   el(editor,'p','Trial targets · '+[events[0].date,events[7].date,...[7,14,30,60,90].map(v=>t.day+v)].map((v,j)=>waves[j]+' '+recallDate(v)).join(' · ')+'. Day 14 is additional. Check local teaching dates.','muted')
+  }
+  const status=el(editor,'p','','notice');status.id='rsStatus';status.setAttribute('role','status');
+  const results=el(panel,'section','','panel');results.id='rsResults';
+  function dirty(){
+   const bad=!!editor.querySelector('[aria-invalid=true]');
+   save.disabled=calc.disabled=bad;results.hidden=true;results.replaceChildren();
+   status.textContent=bad?'Correct highlighted entries. Use 0–20 or A for marks, 0–6 for attendance and 0–9,999 for minutes. Invalid entries cannot be saved.':'Changes in this tab · Update the dashboard and save your study.'
+  }
+  function calculate(){
+   if(calc.disabled)return;
+   status.textContent='';results.hidden=false;report(x,results);results.scrollIntoView({block:'start'})
+  }
+  for(const [a,g] of x.groups.entries()){
+   const d=el(editor,'details');d.open=a===0;
+   el(d,'summary',names[a]+' · '+g.rows.length+' learners');
+   const r=el(d,'div','','row');
+   for(const [k,title] of [['prep','Total preparation minutes'],['minutes','Total teaching minutes']]){
+    const field=number(r,'rs'+k+a,title,g[k],0,9999);
+    field.oninput=()=>{
+     const ok=field.validity.valid;field.setAttribute('aria-invalid',!ok);
+     if(ok)g[k]=field.value===''?null:+field.value;
+     dirty()
+    }
+   }
+   const table=el(el(d,'div','','kitScroll'),'table'),head=el(el(table,'thead'),'tr');
+   for(const title of ['Study no.',...waves,'Attended'])el(head,'th',title).scope='col';
+   const body=el(table,'tbody');
+   g.rows.forEach((values,j)=>{
+    const tr=el(body,'tr');el(tr,'th',j+1).scope='row';
+    values.forEach((v,k)=>{
+     const box=el(el(tr,'td'),'input','','rsMark');box.value=v??'';box.id='rs-'+a+'-'+j+'-'+k;box.autocomplete='off';
+     box.setAttribute('aria-label',names[a]+' '+(j+1)+' '+(waves[k]||'Attendance'));
+     box.oninput=()=>{
+      const raw=box.value.trim().toUpperCase();
+      const ok=!raw||k<7&&raw==='A'||/^\d{1,2}$/.test(raw)&&num(+raw,0,k===7?6:20);
+      box.setAttribute('aria-invalid',!ok);
+      if(ok)values[k]=raw===''?null:raw==='A'?'A':+raw;
+      dirty()
+     }
+    })
+   })
+  }
+  report(x,results)
+ }
+ route();
+ return {open,reset,analyse,paired,allocate,generate,validPlan,validStudy,fromBook}
 })();
 
 function localLessonRoute(){
