@@ -684,6 +684,8 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .ssSheet .lsBar .nodeButtons{margin:3px 0 0}
 .lsError{color:#993b09}
 .ssSheet .ssCode{background:#142c48;color:#e2fff9;border-radius:14px;padding:15px 16px;font:15px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.ssSheet .cuInput{display:block;color:#142c48;background:white;border:2px solid #82a8b2;font:inherit;font-size:18px;border-radius:12px;margin:7px 0 12px;padding:12px;width:100%;box-sizing:border-box}
+.cuFeedback:not(:empty){border-left:4px solid #00756e;background:#e1f2ef;color:#13435a;border-radius:6px;padding:12px}
 .ssStrip{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:16px}
 .ssStrip span{font-size:14px;text-align:center;font-weight:750;border-top:5px solid #c6dfe0;padding:5px 0;color:#456074}
 .ssStrip span[aria-current]{color:#005f58;border-color:#008477}
@@ -1208,7 +1210,7 @@ function show(n){
  }
 }
 function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopMission();
- if(location.hash.startsWith('#visualise')||location.hash.startsWith('#confidence')||location.hash.startsWith('#diagnostic')||location.hash.startsWith('#lesson/')||location.hash.startsWith('#ready')||location.hash.startsWith('#continuity')||location.hash.startsWith('#check')||location.hash.startsWith('#live')||location.hash.startsWith('#student')||location.hash.startsWith('#together/')||location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
+ if(location.hash.startsWith('#catch-up')||location.hash.startsWith('#visualise')||location.hash.startsWith('#confidence')||location.hash.startsWith('#diagnostic')||location.hash.startsWith('#lesson/')||location.hash.startsWith('#ready')||location.hash.startsWith('#continuity')||location.hash.startsWith('#check')||location.hash.startsWith('#live')||location.hash.startsWith('#student')||location.hash.startsWith('#together/')||location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(['#lumi','#world-map','#library','#passport','#transfer','#sync','#assignments','#revision'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
@@ -5214,6 +5216,7 @@ function ssWrite(course,data){
  try{localStorage.setItem(ssSlot,JSON.stringify(ssMemory))}catch{ssLocal=false}
 }
 function ssClear(){
+ catchUp.clear();
  reflection.clear('g3');reflection.clear('h2');
  readiness.clear('g3');readiness.clear('h2');
  ssMemory={};try{localStorage.removeItem(ssSlot)}catch{}
@@ -5622,6 +5625,170 @@ function ssJoining(p){
  add(d,'p','Return with your lesson link or choose Student Starter Mode in Classroom. Find assigned revision in My assignments.');
  const row=add(d,'div','','nodeButtons');button(row,'Cloud sync',cloudPanel,'chip');button(row,'My assignments',myTasks,'chip')
 }
+// Private recovery path. An answer here never awards a topic checkpoint or a trial mark.
+const catchUp=(()=>{
+ const examples={
+ g3:[
+ ['A ticket costs $4.','Read price → 4','Double → 8','Display → $8'],
+ ['Start with 8.','Subtract 3 → 5','Double the current value → 10'],
+ ['Test score >= 10.','9 → False','10 → True','11 → True'],
+ ['Trace range(2, 6).','Visit 2, 3, 4, 5.','6 is the stop. Do not visit it.'],
+ ['Count the positive values in [2, −4, 7].','Start once at 0.','2 → 1,  −4 → 1,  7 → 2'],
+ ['Add the positive values in [2, −4, 7].','2 → total 2','−4 → total 2','7 → total 9, not a count of 2']
+ ],
+ h2:[
+ ['count(2) calls count(1).','count(1) calls count(0).','count(0) returns without calling itself.'],
+ ['count(3) → count(2)','→ count(1) → count(0)','Four calls, including the base case.'],
+ ['f(0) returns 0.','f(1) returns 2 + 0 = 2.','f(2) returns 2 + 2 = 4.','f(3) returns 2 + 4 = 6.'],
+ ['f(2) → f(2) → f(2) …','Change the argument to n − 1.','f(2) → f(1) → f(0). Return at zero.'],
+ ['Replace three additions of 2.','total = 0','for _ in range(3):\n    total += 2','total moves through 0 → 2 → 4 → 6.'],
+ ['Sum 1 to 3. Let s(0) = 0.','s(3) = 3 + s(2)','= 3 + 2 + s(1)','= 3 + 2 + 1 + 0 = 6']
+ ]};
+ const support={
+  g3:[
+   ['Read the inputs before calculating. Display the value only after its final change.','A machine displays the price before doubling it. What appears?',['The original price','Twice the price'],0,'Printing captures the value at that step.'],
+   ['Read the current value on the right, then replace the stored value on the left.','If x is 7 and x = x + 2 runs, what is stored in x?',['7','9'],1,'The new value replaces 7.'],
+   ['Test the boundary itself, one value below it and one above it.','What does 12 > 12 give?',['True','False'],1,'Strictly greater excludes equality.'],
+   ['Write out the visited values. A positive step stops before the upper limit.','Which values are in range(1, 4)?',['1, 2, 3','1, 2, 3, 4'],0,'The stop value 4 is excluded.'],
+   ['Set a counter to zero once. Increase it by one for each match.','Two values match. What is the final count from zero?',['2','The sum of those values'],0,'Each match adds exactly one.'],
+   ['Keep the running sum. A non-match leaves it unchanged.','The sum is 6 and the next matching value is 4. What is the new sum?',['7','10'],1,'Add the matching value, so 6 + 4 = 10.']
+  ],
+  h2:[
+   ['A base case returns directly. Check that the changing argument can reach it.','For n ≥ 1, f(n) calls f(n − 1) until n = 1. What must f(1) do?',['Call f(0)','Return directly'],1,'The stopping branch makes no further call.'],
+   ['Draw one frame per call, including the first and the stopping call.','f(2) calls f(1), which calls f(0). How many frames are active before f(0) returns?',['3','2'],0,'All three frames are still active.'],
+   ['Start with the base result. Finish the most recent waiting call next.','Given f(0) = 1 and f(n) = 2 + f(n − 1), what is f(1)?',['2','3'],1,'Substitute 1 for f(0), then add 2.'],
+   ['Check the base case, the direction of change and whether a step skips the stopping value.','A countdown subtracts 2 from 5. Is equality with 0 a sufficient stopping test?',['No','Yes'],0,'The sequence 5, 3, 1, −1 skips zero.'],
+   ['Use the base value as the initial accumulator. Repeat the update once for each non-base call.','If f(0) = 5, what is the accumulator before any additions?',['0','5'],1,'Zero updates must give the same answer as the base case.'],
+   ['Define the smaller problem first. Combine its result with the part you removed.','Which term is missing from the sum of 1 to n − 1 to give the sum of 1 to n?',['n','n − 1'],0,'The smaller sum already includes n − 1.']
+  ]
+ };
+ const slot='world-catch-up-v1';
+ let memory={},local=true;
+ function read(){
+  try{memory=JSON.parse(localStorage.getItem(slot)||'{}');if(!memory||Array.isArray(memory)||typeof memory!=='object')memory={}}
+  catch{local=false}
+ }
+ read();
+ window.addEventListener('storage',e=>{if(!e.key||e.key===slot)read()});
+ function clear(){memory={};try{localStorage.removeItem(slot)}catch{}}
+ function state(c,i){
+  const a=resting?null:memory[c+i];
+  return {step:[0,1,2,3].includes(a?.step)?a.step:0,turn:Number.isInteger(a?.turn)&&a.turn>=0?a.turn%6:0,
+   date:/^20\d\d-\d\d-\d\d$/.test(a?.date)?a.date:''}
+ }
+ function write(c,i,x){
+  if(resting)return;
+  memory[c+i]=x;
+  try{localStorage.setItem(slot,JSON.stringify(memory))}catch{local=false}
+ }
+ function challenge(c,i,t){
+  const n=t+3,a=2+t%3,b=2+t%2;
+  if(c==='g3')return [
+   ['Read '+n+', add 2, multiply by 3, then display. What number appears?',(n+2)*3,'Add first. The multiplication uses '+(n+2)+'.'],
+   ['x = '+n+'\nx = x * 2\nx = x - 1\nWhat is x now?',2*n-1,'Double to '+(2*n)+', then subtract one.'],
+   ['How many whole numbers from 0 through 10 satisfy x >= '+n+'?',11-n,'Count both '+n+' and 10. Use 10 − '+n+' + 1.'],
+   ['What is the last value visited by range(1, '+(2*n)+', 2)?',2*n-1,'The visits are odd. Stop just below '+(2*n)+'.'],
+   ['How many values in ['+[0,n,-3,6,3,a,5,t].join(', ')+'] are strictly greater than '+a+'?',[0,n,-3,6,3,a,5,t].filter(v=>v>a).length,'Tick each value above '+a+' and count the ticks. Exclude equality.'],
+   ['Sum only the even values in ['+[1,2*n,3,4,-1].join(', ')+']. What is the result?',2*n+4,'Only '+(2*n)+' and 4 are even. Add their values.']
+  ][i];
+  return [
+   ['f(n) returns n if n <= '+a+', otherwise it returns f(n − 2). What does f('+(a+2*n-b%2)+') return?',a-b%2,'Subtract 2 until the first value at or below '+a+'.'],
+   ['f(n) calls f(n − 1) until n = 1. How many calls, including the first and last, occur for f('+(n+1)+')?',n+1,'Count every integer from '+(n+1)+' down through 1.'],
+   ['f(0) = '+a+' and f(n) = f(n − 1) + '+b+'. What is f('+n+')?',a+n*b,'Start at '+a+' and add '+b+' exactly '+n+' times.'],
+   ['A faulty function calls itself with n unchanged. Repair it with n − 1 and stop at 0. How many times will the repaired f('+n+') call a smaller instance?',n,'Count the transitions, excluding the initial call. The base case makes none.'],
+   ['Replace f(0) = '+b+', f(n) = 3 + f(n − 1) by a loop. What is the accumulator after '+n+' updates?',b+3*n,'Start at '+b+' and add 3 per update.'],
+   ['s(0) = 0 and s(n) = n + s(n − 1). What is s('+n+')?',n*(n+1)/2,'Add the integers from 1 through '+n+' once each.']
+  ][i]
+ }
+ function menu(c='g3'){
+  const p=ssScreen('Student Catch-Up Mode','catch-up/'+c,ssNames[c]);
+  add(p,'p','Missed a lesson or want another go? Choose the lesson your teacher set. You can work privately.','message');
+  const nav=add(p,'div','','nodeButtons');
+  for(const k of ['g3','h2'])button(nav,k==='g3'?'Sec 3 G3':'JC H2',()=>menu(k),'chip').setAttribute('aria-pressed',k===c);
+  const j=resting?0:ssProgress(c).lesson;
+  const next=ssUnits[c].findIndex((u,i)=>[1,2].includes(state(c,i).step));
+  add(p,'p',next>=0?'Resume lesson '+(next+1)+' where you paused.':'Starter position · Lesson '+(j+1)+'. Choose a different lesson if needed.','ssNote');
+  ssUnits[c].forEach(([name],i)=>{
+   const x=state(c,i);
+   const b=button(p,(i+1)+' · '+name,()=>open(c,i),'choice ssChoice cuLesson');
+   add(b,'small',x.step===3?'Completed · '+x.date:x.step?'Resume · '+(x.step===1?'Guided practice':'Independent check'):'Start · About 8 minutes')
+  });
+  button(p,'Student Starter Mode',()=>ssHome(c),'chip')
+ }
+ function open(c,i,x=state(c,i)){
+  const [title,,goal]=ssUnits[c][i],d=support[c][i],j=x.step;
+  const p=ssScreen(title,'catch-up/'+c+'/'+(i+1),'Student Catch-Up Mode / '+ssNames[c]+' / Lesson '+(i+1));
+  const go=(step,turn=x.turn)=>{
+   const y={step,turn:turn%6,date:step===3?new Date(Date.now()+28800000).toISOString().slice(0,10):''};
+   write(c,i,y);open(c,i,y)
+  };
+  const nav=add(p,'div','','ssStrip');
+  ['1 Recap','2 Practise','3 Check'].forEach((v,k)=>{
+   const tab=add(nav,'span',v,k<j?'ssDone':'');
+   if(k===j)tab.setAttribute('aria-current','step')
+  });
+  const box=add(p,'section','','rdSummary');add(box,'b',goal);
+  if(!j){
+   add(box,'p','3 min · '+d[0]);
+   add(p,'h3','Worked example');
+   add(p,'p','Predict what happens next before revealing each step.');
+   const steps=examples[c][i],trace=add(p,'pre',steps[0],'ssCode cuTrace');
+   let k=1;
+   const reveal=button(p,'Reveal next step',()=>{
+    trace.textContent+='\n'+steps[k++];
+    if(k===steps.length){reveal.hidden=true;start.hidden=false;start.focus()}
+   },'chip cuReveal');
+   const start=button(p,'Guided practice →',()=>go(1),'cta gold cuPractice');start.hidden=true
+  }else if(j===1){
+   add(box,'p',d[0]);add(p,'h3',d[1]);
+   const status=add(p,'p','','cuFeedback');status.setAttribute('role','status');
+   const buttons=d[2].map((v,k)=>button(p,v,()=>{
+    status.textContent=(k===d[3]?'Correct. ':'Try again. ')+d[4];
+    if(k!==d[3])return;
+    for(const b of buttons)b.disabled=true;
+    check.hidden=false;check.focus()
+   },'choice ssChoice cuChoice'));
+   const check=button(p,'Try independently →',()=>go(2),'cta gold cuCheck');check.hidden=true
+  }else if(j===2){
+   const [prompt,answer,explain]=challenge(c,i,x.turn);
+   add(box,'p','Try without hints. Explain your steps aloud before checking.');
+   add(p,'pre',prompt,'ssCode');
+   const form=add(p,'form',''),input=add(add(form,'label','Your answer · whole number'),'input','','cuInput');
+   input.inputMode='numeric';input.maxLength=5;input.autocomplete='off';
+   const submit=add(form,'button','Check answer','cta gold cuSubmit');submit.type='submit';
+   const reply=add(p,'p','','cuFeedback');reply.setAttribute('role','status');
+   form.onsubmit=e=>{
+    e.preventDefault();
+    if(submit.disabled)return;
+    if(!/^\d+$/.test(input.value.trim())){reply.textContent='Enter a whole number.';input.focus();return}
+    if(Number(input.value)===answer)return go(3);
+    submit.disabled=input.disabled=true;
+    reply.textContent='Review this step. '+explain+' The answer is '+answer+'. Try a different input.';
+    const turn=(x.turn+1)%6;
+    write(c,i,{step:2,turn,date:''});
+    button(p,'Try a fresh check',()=>go(2,turn),'cta gold cuAgain').focus();
+    button(p,'Practise the foundation',()=>go(0,turn),'chip cuReview');
+    traceLink(p,c,i)
+   }
+  }else{
+   add(box,'b','Catch-up complete · '+x.date,'cuDone');
+   add(box,'p','You passed the independent check. Explain how you got the answer to your teacher.');
+   const next=ssUnits[c].findIndex((u,k)=>k>i&&!(ssProgress(c).done&(1<<k))&&state(c,k).step!==3);
+   if(next>=0)button(p,'Next lesson · '+ssUnits[c][next][0]+' →',()=>ssLesson(c,next),'cta gold cuNext');
+   else button(p,'Review this pathway',()=>ssHome(c),'cta gold cuNext');
+   add(p,'p','Show this screen privately or save a receipt. In a live room for this lesson you can choose to share completion only. This practice does not change trial marks or mastery.','ssNote');
+   button(p,'Save completion receipt',()=>saveText('catch-up-'+c+'-'+(i+1),['Computing World · Student Catch-Up Mode',ssNames[c],(i+1)+' · '+title,x.date+' SGT · Independent check passed','Practice receipt only. Verify with an explanation.']),'chip cuSave');
+   button(p,'Practise again',()=>go(0,(x.turn+1)%6),'chip cuRestart')
+  }
+  add(p,'small',resting?'Practice only · No saving or sharing while resting.':local?'Stage and completion stay in this browser. Use Clear memory on shared devices.':'Storage unavailable · Keep this page open.','ssNote');
+  const footer=add(p,'div','','nodeButtons');
+  button(footer,'All catch-up lessons',()=>menu(c),'chip cuMenu');
+  if(j!==3)button(footer,'Revisit recap',()=>go(0,x.turn),'chip cuRecap');
+  button(footer,'Student Starter Mode',()=>ssHome(c),'chip')
+ }
+ return {menu,open,clear,challenge,state}
+})();
+
 function ssHome(course){
  const lessons=ssUnits[course],progress=ssProgress(course),done=resting?0:progress.done;
  const count=lessons.filter((_,i)=>done&(1<<i)).length;
@@ -5633,6 +5800,7 @@ function ssHome(course){
  readiness.menu(p,course);
  const study=add(p,'div','','nodeButtons');
  button(study,'Interactive Python Visualiser',()=>visualise(course,resting?0:progress.lesson),'chip pvLaunch');
+ button(study,'Student Catch-Up Mode',()=>catchUp.menu(course),'chip cuOpen');
  button(study,'My confidence',()=>reflection.history(course),'chip cfHistory');
  const index=resting?0:progress.lesson;
  const go=button(p,(count===6?'Revisit':progress.step&&!resting?'Resume':'Start')+' · '+lessons[index][0]+' →',()=>ssLesson(course,index,resting?0:progress.step),'cta gold ssGo');
@@ -6217,7 +6385,7 @@ const liveStudent=(()=>{
  }
  function row(l){
   return {seat:l.seat,rev:1,updated:{'.sv':'timestamp'},
-   score:(('1'+l.votes[0]+Number(l.help)+Number(l.started)+Number(l.done)).padEnd(13,'0')+l.votes[1]+l.votes[2]+l.shared.join('')).padEnd(79,'0')}
+   score:(('1'+l.votes[0]+Number(l.help)+Number(l.started)+Number(l.done)).padEnd(13,'0')+l.votes[1]+l.votes[2]+l.shared.join('')+Number(!!l.caught)).padEnd(79,'0')}
  }
  async function phase(l){
   const tasks=await request(l,'tasks/all'),value=tasks?.m0;
@@ -6244,6 +6412,16 @@ const liveStudent=(()=>{
   const box=add(parent,'div','','lsBar');
   add(box,'small','Seat '+l.seat+' · Live lesson','lsState').setAttribute('role','status');
   const tools=add(box,'div','','nodeButtons');
+  const recovery=catchUp.state(l.c,l.i);
+  if(recovery.step===3||l.caught){
+   const label=()=>l.caught?'Withdraw catch-up flag':'Share catch-up completion · '+recovery.date;
+   const send=button(tools,label(),()=>{
+    if(current!==l)return;
+    if(!l.caught&&!confirm('Share completion for this lesson with your live seat? Your teacher can confirm it in a private local log. Your answers and date stay private.'))return;
+    l.caught=!l.caught;send.textContent=label();send.setAttribute('aria-pressed',l.caught);push(l)
+   },'chip lsCatch');
+   send.setAttribute('aria-pressed',!!l.caught)
+  }
   const help=button(tools,l.help?'Cancel help request':'Ask teacher for help',()=>{
    l.help=!l.help;help.textContent=l.help?'Cancel help request':'Ask teacher for help';push(l)
   },'chip lsHelp');
@@ -6422,7 +6600,7 @@ const liveStudent=(()=>{
   const c=id[0]==='3'?'g3':'h2',i=Number(id[1])-1;
   add(p,'h3',ssNames[c]+' · '+ssUnits[c][i][0]);
   add(p,'b',formatId(id));
-  add(p,'p','Check the code with your teacher. Live mode creates a temporary Firebase sign-in and shares your seat number, connection activity, up to three predictions, help requests and practice status. For each vote you can optionally share confidence. Your teacher can review patterns in your choices. Exit writing stays private. Your usual progress settings still apply.');
+  add(p,'p','Check the code with your teacher. Live mode creates a temporary Firebase sign-in and shares your seat number, connection activity, up to three predictions, help requests and practice status. You can separately share a matching catch-up completion and confidence for each vote. Your teacher can review patterns in your choices. Exit writing stays private. Your usual progress settings still apply.');
   const seat=add(add(p,'label','Assigned seat number'),'input','','lsSeat');
   seat.inputMode='numeric';seat.maxLength=4;seat.autocomplete='off';
   const err=add(p,'p','','lsError');err.setAttribute('role','status');
@@ -6656,6 +6834,8 @@ const continuity=(()=>{
 })();
 
 function openRoute(){
+ const recovery=/^#catch-up(?:\/(g3|h2)(?:\/([1-6]))?)?$/.exec(location.hash);
+ if(recovery)return recovery[2]?catchUp.open(recovery[1],+recovery[2]-1):catchUp.menu(recovery[1]);
  const traceRoute=/^#visualise(?:\/(g3|h2)(?:\/([1-6])(?:\/(show))?)?)?$/.exec(location.hash);
  if(traceRoute)return visualise(traceRoute[1],Number(traceRoute[2]||1)-1,!!traceRoute[3]);
  const cfRoute=/^#confidence\/(g3|h2)$/.exec(location.hash);

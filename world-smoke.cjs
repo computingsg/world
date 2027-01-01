@@ -1877,11 +1877,19 @@ async function liveClassTest(browser,t,url,fit){
     return document.querySelector('.ssSheet').textContent.includes(unit[0])&&!syncSession
    }));
    assert.deepEqual(await p.evaluate(()=>ssUnits),await t.evaluate(()=>ssUnits));
+   await p.evaluate(c=>{localStorage.setItem('world-catch-up-v1',JSON.stringify({[c+'0']:{step:3,turn:0,date:'2027-01-01'}}));window.dispatchEvent(new StorageEvent('storage',{key:'world-catch-up-v1'}))},c);
    await p.fill('.lsSeat','0');await p.click('.lsJoin');assert.match(await p.textContent('.lsError'),/9999/);
    await p.fill('.lsSeat','14');await p.click('.lsJoin');
    await p.waitForFunction(()=>document.querySelector('.lsState')||document.querySelector('.lsError')?.textContent.startsWith('Unable'));
    assert(await p.isVisible('.lsState'),'Live seat failed to join');
    await t.waitForFunction(()=>document.getElementById('lpCount').textContent==='1 / 23 ready');
+   assert(await t.isHidden('#lpCatch'));
+   p.once('dialog',d=>d.accept());await p.click('.lsCatch');await t.waitForSelector('#lpCaught');
+   assert.match(await t.textContent('#lpCaught'),/Seat 14/);assert(!/Seat 14|Catch-up/.test(await t.textContent('#lpSlide')));
+   t.once('dialog',d=>d.accept());await t.click('#lpConfirmCatch');
+   await t.waitForFunction(c=>session.dayLog[c+'-0-14']?.[1]===1,c);
+   assert(await t.evaluate(()=>!localStorage.getItem(todayDesk.slot(session)).includes('-0-14')));
+   console.log('Catch-up sharing OK',local?'staged':'production',c,'explicit live flag, teacher confirmation, projector privacy');
    await p.click('.lsHelp');await t.waitForFunction(()=>document.getElementById('lpAdvice').textContent.includes('Help requested'));
    await stage();await p.waitForSelector('.lsVote');
    assert(!await p.isChecked('.cfShare'));await p.locator('.cfPick').last().click();await p.check('.cfShare');
@@ -1965,6 +1973,74 @@ async function liveClassTest(browser,t,url,fit){
   await p.waitForFunction(()=>!sessionStorage.getItem('world-live-guest-v1'),null,{timeout:12000}).catch(()=>console.log('Live seat cleanup unconfirmed'));
   await p.close();await t.evaluate(()=>launchpad.cleanup(session)).catch(()=>console.log('Live room cleanup unconfirmed'))
  }
+}
+
+function catchUpRules(){
+ const a=fs.readFileSync('atlas.html','utf8'),t=fs.readFileSync('teacher.html','utf8');
+ const code=a.slice(a.indexOf('const catchUp=(()=>'),a.indexOf('function ssHome(course)'));
+ const store=new Map();
+ const api=Function('window','localStorage','const resting=false;'+code.replace('return {menu,open,clear,challenge,state}','return {menu,open,clear,challenge,state,examples,support,write}')+';return catchUp')({addEventListener(){}},{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)});
+ assert.deepEqual(api.examples,Function(t.slice(t.indexOf('const lessonExamples='),t.indexOf('const launchpad='))+';return lessonExamples')());
+ for(const c of ['g3','h2'])for(let i=0;i<6;i++){
+  const [tip,q,opts,right,why]=api.support[c][i];assert(tip&&q&&opts[right]&&why);
+  if(c==='g3')assert(!/recurs|countdown/i.test(JSON.stringify([api.examples[c],api.support[c]])));
+  const seen=new Set();
+  for(let j=0;j<6;j++){
+   const [task,result,explain]=api.challenge(c,i,j),n=j+3,a=2+j%3,b=2+j%2;
+   const f=v=>v<=a?v:f(v-2);
+   const values=[0,n,-3,6,3,a,5,j];
+   const expected=c==='g3'?[(n+2)*3,n+n-1,11-n,1+(n-1)*2,values.reduce((s,v)=>s+(v>a),0),4+n+n]:
+    [f(a+2*n-b%2),n+1,a+b*n,n,3*n+b,Array.from({length:n},(_,k)=>k+1).reduce((s,v)=>s+v)];
+   assert.equal(result,expected[i]);assert(task&&explain&&!seen.has(task));seen.add(task)
+  }
+ }
+ api.write('g3',1,{step:3,turn:0,date:'2027-01-01'});assert.equal(api.state('h2',1).step,0);assert.equal(api.state('g3',1).step,3);
+ api.clear();assert.equal(api.state('g3',1).step,0);
+ console.log('Catch-up rules OK 72 checks, worked examples, private storage and pathway isolation')
+}
+catchUpRules();
+
+async function todayJourney(browser,link,url,width){
+ const opts={viewport:{width,height:830},reducedMotion:'reduce'};
+ const t=await browser.newPage(opts),p=await browser.newPage(opts);
+ for(const page of [p,t]){page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message))}
+ try{
+  for(const c of ['g3','h2']){
+   await t.goto(link+'#today/'+c);await t.waitForSelector('#dayStart');
+   assert.equal(await t.inputValue('#stPath'),c);
+   assert(await t.evaluate(()=>session.demo&&todayDesk.summary([rows[0],...rows],'steps',recallToday()).entries.length===7));
+   await t.selectOption('#stLesson','2');
+   assert.equal(await t.getAttribute('#dayCatch','href'),'./#catch-up/'+c+'/3');
+   await t.click('#dayReview');await t.fill('#daySeat','0');await t.click('#dayRecord');
+   assert.match(await t.textContent('#dayStatus'),/9999/);
+   await t.fill('#daySeat','17');await t.selectOption('#dayWhy','1');await t.click('#dayRecord');
+   assert.match(await t.textContent('#dayTally'),/1 pending/);
+   await t.selectOption('#stLesson','3');assert.match(await t.textContent('#dayTally'),/No catch-up/);
+   await t.selectOption('#stLesson','2');await t.click('#dayReview');await t.click('#dayList button:first-of-type');
+   await t.selectOption('#dayDone','1');await t.click('#dayRecord');
+   assert.match(await t.textContent('#dayTally'),/1 confirmed complete.*1 confirmed missed/);
+   assert(await t.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Today overflow');
+   await t.click('#dayPlan');await t.waitForSelector('#ipGenerate');await t.fill('#ipLength','35');await t.click('#ipGenerate');
+   await t.click('#studioBack');assert.match(await t.textContent('#dayTitle'),/35 min/);
+   await t.click('#dayStart');await t.waitForSelector('#lpSetup');
+   assert.equal(await t.inputValue('#lpCourse'),c);assert.equal(await t.inputValue('#lpUnit'),'2');
+   await t.click('#lpClose');await t.click('#exit');assert.equal(await t.textContent('#dayList'),'');
+   await p.goto(url+'#catch-up/'+c);await p.waitForSelector('.cuLesson');
+   assert.equal(await p.locator('.cuLesson').count(),6);await p.locator('.cuLesson').nth(2).click();
+   if(c==='g3')assert(!/recurs/i.test(await p.textContent('.ssSheet')));
+   for(let j=0;j<6&&await p.isVisible('.cuReveal');j++)await p.click('.cuReveal');
+   await p.click('.cuPractice');await p.locator('.cuChoice').first().click();assert(await p.isHidden('.cuCheck'));
+   await p.locator('.cuChoice').last().click();await p.click('.cuCheck');
+   await p.click('.cuSubmit');assert.match(await p.textContent('.cuFeedback'),/whole number/);
+   await p.fill('.cuInput','999');await p.click('.cuSubmit');assert(await p.isHidden('.cuDone'));
+   await p.click('.cuAgain');await p.reload();await p.waitForSelector('.cuInput');
+   assert(await p.locator('#modal').evaluate(m=>m.scrollWidth<=m.clientWidth+2),'Catch-up overflow');
+   await p.fill('.cuInput',c==='g3'?'7':'15');await p.click('.cuSubmit');await p.waitForSelector('.cuDone');
+   assert(await p.evaluate(c=>ssProgress(c).done===0&&catchUp.state(c,2).step===3&&!syncSession,c));
+   await p.click('.cuMenu');await p.waitForSelector('.cuLesson');assert.match(await p.locator('.cuLesson').nth(2).textContent(),/Completed/);
+   console.log('Today and catch-up OK',local?'staged':'production',c,width,'seat review, absence, planning, fresh question, resume, mastery isolation')
+  }
+ }finally{await p.close();await t.close()}
 }
 
 function testStudioRules(){
@@ -2095,6 +2171,7 @@ async function teacherCheck(browser,url,real){
   await rehearsalScenarios(t,browser,url,fit);
   await launchRehearsal(t,fit);
   await testFeedback(t,fit);
+  await todayJourney(browser,link.href,url,real?1280:390);
   await studioJourney(browser,link.href,real?1280:390);
   await testTeachingTools(t,fit);
   await testStarter(t,fit);
@@ -2374,6 +2451,7 @@ async function teacherCheck(browser,url,real){
   assert.equal(room.length,19);assert(!t.url().includes(key));
   await t.click('#exit');await t.fill('#key',key);await t.click('#openClass');await t.waitForSelector('#desk');
   assert((await t.textContent('#roomKey'))===room);
+  assert(await t.evaluate(()=>['g3','h2'].every(c=>session.dayLog[c+'-0-14']?.[1]===1)));
   assert.match(await t.textContent('#stReminder'),/1\/12 complete/);
   await t.click('#stReminder');assert.match(await t.textContent('#trDescription'),/23 enrolled/);
   await t.click('#trialFeedback');await t.waitForSelector('#fbList article');

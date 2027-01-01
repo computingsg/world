@@ -375,6 +375,20 @@ details{margin:18px 0}summary{font-weight:600;padding:8px 0}#closeClass{color:#a
 #thresholds{margin:8px 0 16px}
 #thresholds p{font-size:14px}
 #thresholdNote{display:block;margin:8px 0}
+#stModes{flex-wrap:wrap}
+#todayPanel{max-width:960px;margin:12px auto 26px;overflow-wrap:anywhere}
+#todayPanel .panel{margin:12px 0}
+#todayPanel .dayTop{background:linear-gradient(110deg,#e0f6f0,#f1f6fa);border-left:5px solid #087769}
+#todayPanel h2,#todayPanel h3{margin:8px 0}
+#dayStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px}
+#dayStats div{padding:14px;border-radius:14px;border:1px solid #cbdde3;background:white;font-size:14px;color:#284457}
+#dayStats b{display:block;font-size:25px;color:#075d57}
+#dayDetails summary{font-weight:bold;cursor:pointer;padding:10px 0}
+#dayDetails .row{margin:10px 0}
+#dayDetails input,#dayDetails select{display:block;width:100%;min-width:0;margin-top:6px;font-size:16px}
+#dayDetails label{min-width:0;max-width:100%}
+#dayQueue .row,#dayList .row{border-top:1px solid #d3e5e5;padding:8px 0}
+#dayStatus{color:#135b58}
 .stSwitch{margin:18px 0 8px}#stModes,#stSteps{display:flex;background:#e3edf0;padding:4px;border-radius:13px;gap:4px}
 #stModes button,#stSteps button{background:transparent;border-color:transparent;flex:1;white-space:nowrap;color:#284457}
 #stSteps button{min-width:0}
@@ -661,6 +675,7 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <div class="kicker">Private · Teacher only</div>
 <h2 id="lpCount"></h2><p id="lpStats"></p>
 <div id="lpAdvice"></div>
+<div id="lpCatch" hidden><b id="lpCaught"></b><p>Match the live seats to your class before saving. Share only the projector window.</p><button id="lpConfirmCatch">Confirm in Teacher Today</button><p id="lpCatchMsg" role="status"></p></div>
 <section id="mcPanel" hidden><h3>Student Misconception Engine</h3>
 <p id="mcSummary"></p><div id="mcEvidence"></div>
 <details><summary>How to read this</summary><p>Use a fresh question before revealing the answer. A single error is a possibility. The same reasoning on two different questions is a repeated pattern. Different errors give mixed evidence. A correct latest answer needs a later check. Missing answers, hints and duplicate seats do not count as errors.</p><p>Ask students to explain. A choice alone cannot establish a misconception. These signals last only for this lesson.</p></details></section>
@@ -804,7 +819,7 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <p>Try a guided 15-minute lesson, review one class or plan a trial with one or two classes. The full dashboard is always available.</p>
 <label>Choose your pathway<br><select id="stEntry" style="color:#132d40;margin-top:6px">
 <option value="">Resume or start with G3</option><option value="g3">Sec 3 G3 · Python</option><option value="h2">JC1 H2 · Recursion</option></select></label>
-<button id="demo">Explore a sample class →</button>
+<button id="entryToday">Teacher Today · Preview</button> <button id="demo">Explore a sample class →</button>
 </section>
 <div class="grid">
 <section class="panel"><h2>Start a class</h2><p>Get a private teacher key and a separate class code. Assign each student a seat number. Keep your seating list offline.</p><button id="newClass" class="primary">Create a class</button></section>
@@ -824,7 +839,7 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <div class="row" id="invite"><b>Class code</b><span id="roomKey"></span><button id="copyRoom">Copy code</button><a href="./#sync" target="_blank" rel="noopener">Student sign-up ↗</a></div>
 <details id="instructions"><summary>How students join</summary><p>Open <a href="./#sync">World → Cloud sync</a>. Start or connect an 11-group Firebase passport. Under <b>Share with my teacher</b>, choose <b>Join a class</b>. Enter the class code and assigned seat number, then confirm. Find work in <a href="./#assignments" target="_blank" rel="noopener">My assignments</a>. Keep personal pairing codes private.</p><p>One class per passport at a time. A learner can stop sharing from Cloud sync. Each seat is self-reported. Check duplicate numbers with the class.</p></details>
 <div class="row stSwitch">
-<div id="stModes" role="group" aria-label="Teacher view"><button id="stSimple">Starter mode</button><button id="stFull">Full dashboard</button></div>
+<div id="stModes" role="group" aria-label="Teacher view"><button id="stToday">Today</button><button id="stSimple">Starter mode</button><button id="stFull">Full dashboard</button></div>
 <button id="deskLaunch" class="end primary">Classroom Launchpad</button>
 <button id="deskFeedback">Feedback Centre</button>
 <button id="stTrial" aria-pressed="false">Classroom trial</button>
@@ -835,6 +850,34 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <label>Pathway <select id="stPath"><option value="g3">Sec 3 G3 · Python</option><option value="h2">JC1 H2 · Recursion</option></select></label>
 <label id="stUnit">Lesson <select id="stLesson"></select></label>
 </div>
+<section id="todayPanel" hidden aria-label="Teacher Today">
+ <div class="panel dayTop">
+  <div class="kicker" id="dayWhen"></div><h2 id="dayTitle"></h2>
+  <p id="dayAim"></p><p id="dayCue"></p>
+  <div class="row"><button class="primary" id="dayStart">Start lesson</button><button id="dayPlan">Edit lesson plan</button><button id="dayReview">Review students</button></div>
+ </div>
+ <div id="dayStats"></div>
+ <section id="dayTrial" class="panel"><h3>Classroom trial</h3><p id="dayReminder"></p><button id="dayDates">Review trial dates</button></section>
+ <section class="panel">
+  <div class="kicker">Return to learning</div><h2>Student Catch-Up Mode</h2>
+  <p id="dayCatchTitle"></p>
+  <div class="row"><a target="_blank" rel="noopener" id="dayCatch">Preview catch-up ↗</a><button id="dayCopy">Copy student link</button></div>
+  <p id="dayTally"></p>
+  <details id="dayDetails"><summary>Review seats and confirm catch-up</summary>
+   <p id="dayCaution"></p><div id="dayQueue"></div>
+   <h3>Record a check-in</h3>
+   <p>Confirm the reason with the learner first. Keep absence separate from difficulty. Check the completion screen or optional live update before marking complete.</p>
+   <div class="row"><label>Seat number <input id="daySeat" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+    <label>Reason <select id="dayWhy"><option value="1">Missed lesson</option><option value="2">Needs practice</option><option value="3">Other / unconfirmed</option></select></label>
+    <label>Catch-up <select id="dayDone"><option value="0">Pending</option><option value="1">Confirmed complete</option></select></label>
+    <button id="dayRecord" class="primary">Save check-in</button>
+   </div>
+   <p id="dayStatus" role="status"></p><div id="dayList"></div>
+   <small>Real class check-ins are encrypted on this browser with the teacher key. They stay separate from attendance, mastery and research results. Remove old entries before reusing seat numbers.</small>
+  </details>
+ </section>
+ <div class="row"><button id="dayNext"></button><button id="dayFull">Explore full dashboard</button></div>
+</section>
 <div id="stRoutine">
 <nav id="stSteps" aria-label="First lesson guide"><button data-step="0">1 · Prepare</button><button data-step="1">2 · Teach</button><button data-step="2">3 · Review</button></nav>
 <div id="stGuide" class="panel">
@@ -4258,7 +4301,140 @@ function trialEvents(course,t){
   minutes:i===0||i===7||i===11?course==='g3'?20:25:i<7?15:10,
   done:t.sizes.map((_,j)=>t.done[i*t.sizes.length+j])}))
 }
+// Per-lesson check-ins stay separate from topic analytics and trial marks.
+const todayDesk=(()=>{
+ const reason=['','Missed lesson','Needs practice','Other / unconfirmed'];
+ const path=(c,i)=>c+'-'+i+'-';
+ const validSeat=n=>/^[1-9][0-9]{0,3}$/.test(n);
+ const slot=s=>'world-today-v1-'+s.peSlot.slice('world-forecasts-v1-'.length);
+ const dataFor=s=>new TextEncoder().encode(slot(s));
+ async function load(s){
+  s.dayLog={};
+  try{
+   s.dayRaw=localStorage.getItem(slot(s));
+   if(!s.dayRaw)return;
+   const a=Uint8Array.from(atob(s.dayRaw),ch=>ch.charCodeAt(0));
+   const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12),additionalData:dataFor(s)},s.peKey,a.slice(12));
+   const log=JSON.parse(new TextDecoder().decode(buf));
+   if(!log||Array.isArray(log)||typeof log!=='object'||Object.entries(log).some(([k,v])=>!/^(g3|h2)-[0-5]-[1-9][0-9]{0,3}$/.test(k)||!Array.isArray(v)||v.length!==3||![1,2,3].includes(v[0])||![0,1].includes(v[1])||!Number.isInteger(v[2])||v[2]<0||v[2]>50000))throw Error();
+   s.dayLog=log
+  }catch{s.dayError='Local check-ins unavailable. Check storage or reopen this class. Existing data kept.'}
+ }
+ function message(s,msg){
+  if(session!==s)return;
+  $('dayStatus').textContent=msg;$('lpCatchMsg').textContent=msg
+ }
+ async function change(s,edit){
+  if(!s||session!==s||s.closing||s.dayBusy||s.dayError)return;
+  const log={...s.dayLog};edit(log);
+  s.dayBusy=true;message(s,'Saving…');
+  try{
+   if(!s.demo){
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const box=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:dataFor(s)},s.peKey,new TextEncoder().encode(JSON.stringify(log))));
+    if(session!==s||s.closing)return;
+    if(localStorage.getItem(slot(s))!==s.dayRaw)throw Error();
+    let body=String.fromCharCode(...iv);
+    for(let j=0;j<box.length;j+=8192)body+=String.fromCharCode(...box.subarray(j,j+8192));
+    const raw=btoa(body);localStorage.setItem(slot(s),raw);s.dayRaw=raw
+   }
+   s.dayLog=log;message(s,s.demo?'Sample only · Clears on exit.':'Saved privately on this browser.');
+   refreshStarter()
+  }catch{message(s,'Not saved. Check storage or reopen after changes in another tab.')}
+  finally{s.dayBusy=false}
+ }
+ function summary(roster,key,today){
+  const dup=duplicateSeats(roster),entries=[];
+  for(const r of roster){
+   if(dup.includes(r.seat))continue;
+   const q=r.records.find(v=>v.key===key);
+   const due=seatChecks(r).map(v=>v.path||v).filter(v=>v.key===key&&v.due&&v.due<=today);
+   const retry=!!(q?.retry||q?.repeat),clear=q?.bits===7&&!retry;
+   entries.push({seat:r.seat,clear,retry,due:due.length>0})
+  }
+  return {dup,entries:entries.sort((a,b)=>a.seat-b.seat)}
+ }
+ let prev='';
+ function reset(){
+  prev='';if(session)session.daySignature='';$('dayDetails').open=false;
+  for(const id of ['dayQueue','dayList','dayTally','dayStatus','dayStats','dayCaution','dayTitle','dayCue','dayAim','dayReminder','dayCatchTitle','lpCatchMsg','lpCaught'])$(id).replaceChildren();
+  $('dayCatch').removeAttribute('href');$('daySeat').value='';$('dayWhy').value='1';$('dayDone').value='0'
+ }
+ function fill(n,focus=true){
+  const s=session,c=s.st.course,i=s.st.units[c],v=s.dayLog[path(c,i)+n];
+  $('daySeat').value=n;$('dayWhy').value=v?.[0]||3;$('dayDone').value=v?.[1]||0;
+  if(focus)$('dayWhy').focus()
+ }
+ function renderDay(){
+  const s=session;if(!s?.st?.today)return;
+  const c=s.st.course,i=s.st.units[c],k=path(c,i),day=recallToday(),plan=s.st.trials[c];
+  const [title,key,goal]=ssUnits[c][i],draft=studio.draft(c,i);
+  if(prev!==k){reset();prev=k;$('dayCopy').textContent='Copy student link'}
+  $('dayWhen').textContent=(s.demo?'Sample class · Fictional data · ':'')+recallDate(day)+' SGT · Lesson '+(i+1)+' of 6';
+  $('dayTitle').textContent=title+' · '+(draft?.minutes||15)+' min';
+  $('dayAim').textContent=draft?.goal||goal;
+  $('dayStart').textContent=draft?'Start planned lesson':'Start guided lesson';
+  $('dayNext').textContent=i===5?'Review this pathway':'Prepare next lesson →';
+  const {dup,entries}=summary(rows,key,day),ready=entries.filter(v=>v.clear).length,retry=entries.filter(v=>v.retry).length,due=entries.filter(v=>v.due).length;
+  const cards=$('dayStats');cards.replaceChildren();
+  for(const [value,label] of [[entries.length,'Unique sharing seats'],[ready,'All 3 topic checks clear'],[retry,'Topic retry pending'],[due,'Seats with a due topic check']]){
+   const box=el(cards,'div');el(box,'b',value);el(box,'span',label)
+  }
+  const next=plan&&trialEvents(c,plan).find(e=>e.done.includes(null));
+  $('dayTrial').hidden=!plan;
+  $('dayReminder').textContent=plan?trialSummary(c,plan,day):'';
+  $('dayCue').textContent=next?.i===0?'Check the independent baseline before teaching or assigning practice.':
+   due?'Give due memory checks before showing worked solutions.':retry?'Model one example, then ask for a fresh explanation.':c==='h2'?'Check functions, lists and loops before teaching recursion.':'Start with a prediction and check one explanation.';
+  $('dayCatchTitle').textContent=title+' · Recap, guided practice and an independent check. Share the lesson link privately.';
+  $('dayCatch').href='./#catch-up/'+c+'/'+(i+1);
+  const list=Object.entries(s.dayLog).filter(([key])=>key.startsWith(k)).map(([key,v])=>[key.slice(k.length),...v]).sort((a,b)=>a[0]-b[0]);
+  const done=list.filter(v=>v[2]).length;
+  $('dayTally').textContent=list.length?(list.length-done)+' pending · '+done+' confirmed complete · '+list.filter(v=>v[1]===1).length+' confirmed missed lesson':'No catch-up check-ins recorded for this lesson.';
+  $('dayCaution').textContent='Topic evidence can span lessons. These counts overlap. No record does not establish absence. '+(dup.length?'Verify duplicate seats '+dup.join(', ')+'. They are excluded from shared counts.':'');
+  if(s.dayError)$('dayStatus').textContent=s.dayError;
+  $('dayRecord').disabled=!!s.dayError;
+  const queue=$('dayQueue'),log=$('dayList');
+  const signature=JSON.stringify([k,list,entries,dup]);
+  if(s.daySignature===signature)return;
+  s.daySignature=signature;
+  queue.replaceChildren();log.replaceChildren();
+  for(const x of entries.filter(v=>v.due||v.retry)){
+   const r=el(queue,'div','','row');el(r,'b','Seat '+x.seat+' · '+[x.due?'Check due':'',x.retry?'Retry':''].filter(Boolean).join(' · '));
+   el(r,'button','Review seat').onclick=()=>fill(x.seat)
+  }
+  if(!queue.childElementCount)el(queue,'p','No pending topic retries or memory checks among unique sharing seats.');
+  for(const [n,why,ok,date] of list){
+   const r=el(log,'div','','row');el(r,'span','Seat '+n+' · '+reason[why]+' · '+(ok?'Complete':'Pending')+' · '+recallDate(date));
+   el(r,'button','Edit').onclick=()=>fill(n);
+   el(r,'button','Remove').onclick=()=>{if(confirm('Remove this catch-up record for seat '+n+'?'))change(s,x=>{delete x[k+n]})}
+  }
+ }
+ $('daySeat').oninput=()=>fill($('daySeat').value,false);
+ $('dayRecord').onclick=()=>{
+  const s=session,c=s.st.course,i=s.st.units[c],n=$('daySeat').value;
+  if(!validSeat(n))return message(s,'Enter a seat from 1 to 9999.');
+  if(duplicateSeats(rows).includes(n))return message(s,'Resolve duplicate seat '+n+' before recording.');
+  change(s,x=>{x[path(c,i)+n]=[+$('dayWhy').value,+$('dayDone').value,recallToday()]})
+ };
+ $('dayReview').onclick=()=>{$('dayDetails').open=true;$('dayDetails').scrollIntoView({block:'start'});$('daySeat').focus({preventScroll:true})};
+ $('dayCopy').onclick=()=>copy($('dayCopy'),$('dayCatch').href);
+ $('dayDates').onclick=()=>setStarter('trial');
+ $('dayPlan').onclick=()=>$('stPlanner').click();
+ $('dayStart').onclick=()=>{
+  const {course:c,units}=session.st,draft=studio.draft(c,units[c]);
+  if(draft)launchpad.fromPlan(structuredClone(draft));else launchpad.open()
+ };
+ $('dayNext').onclick=()=>{
+  const {course:c,units}=session.st,i=units[c];
+  if(i===5){setStarter('simple');moveStarter(2);return}
+  moveStarter(0,i+1);$('dayPlan').click()
+ };
+ $('dayFull').onclick=()=>setStarter('full');
+ $('stToday').onclick=()=>setStarter('today');
+ return {renderDay,change,slot,load,path,reset,summary}
+})();
 function starterState(s){
+ s.dayLog??={};
  const state={course:'g3',full:false,step:0,units:{g3:0,h2:0},trials:{}};
  s.st=state;
  if(!s.demo){
@@ -4266,7 +4442,7 @@ function starterState(s){
   try{
    const data=JSON.parse(localStorage.getItem(s.stSlot)||'{}');
    if(data.course==='h2')state.course='h2';
-   state.full=data.full===true;
+   state.full=data.full===true;state.today=data.today===true;
    if([0,1,2].includes(data.step))state.step=data.step;
    for(const k of ['g3','h2']){
     const i=data.units?.[k];
@@ -4280,6 +4456,9 @@ function starterState(s){
  if(['#starter','#trial','#g3','#h2'].includes(hash))state.full=false;
  if(hash==='#g3'||hash==='#h2')state.course=hash.slice(1);
  if(['g3','h2'].includes($('stEntry').value)){state.course=$('stEntry').value;state.step=0;state.full=false}
+ const direct=/^#today(?:\/(g3|h2))?$/.exec(hash);
+ if(direct){state.full=false;state.today=true;state.course=direct[1]||state.course}
+ else if(state.full||['#starter','#g3','#h2','#trial','#launch','#rehearse','#misconceptions'].includes(hash)||$('stEntry').value)state.today=false;
  s.trialView=hash==='#trial';
  s.stSignature='';
  if(!s.demo&&$('stEntry').value)saveStarter();
@@ -4297,7 +4476,7 @@ function saveStarter(){
 }
 function setStarter(view){
  const s=session;
- s.st.full=view==='full';s.trialView=view==='trial';
+ s.st.today=view==='today';s.st.full=view==='full';s.trialView=view==='trial';
  if(!s.demo)saveStarter();
  renderStarter(false);
  if(location.hash)history.replaceState(null,'',location.pathname+location.search)
@@ -4306,6 +4485,7 @@ function refreshStarter(){
  const s=session;
  if(!s?.st||s.st.full)return;
  const {course,units}=s.st,key=starterUnits[course][units[course]][1],today=recallToday();
+ if(s.st.today){todayDesk.renderDay();return}
  const dup=duplicateSeats(rows),list=[];
  for(const r of rows){
   if(dup.includes(r.seat))continue;
@@ -4352,12 +4532,14 @@ function refreshStarter(){
 function renderStarter(rebuild){
  const s=session,a=s.st,course=a.course,unit=a.units[course],step=a.step;
  $('advanced').hidden=!a.full;
- $('stHeading').textContent=a.full?'Class progress':s.trialView?'Trial planner':'Teacher Starter Mode';
+ $('todayPanel').hidden=!a.today;
+ $('stToday').setAttribute('aria-pressed',!!a.today);
+ $('stHeading').textContent=a.today?'Teacher Today':a.full?'Class progress':s.trialView?'Trial planner':'Teacher Starter Mode';
  $('starter').hidden=a.full;
- $('stSimple').setAttribute('aria-pressed',!a.full&&!s.trialView);
+ $('stSimple').setAttribute('aria-pressed',!a.today&&!a.full&&!s.trialView);
  $('stFull').setAttribute('aria-pressed',a.full);
  $('stTrial').setAttribute('aria-pressed',s.trialView);
- $('stRoutine').hidden=s.trialView;$('trial').hidden=!s.trialView;$('stUnit').hidden=s.trialView;
+ $('stRoutine').hidden=a.today||s.trialView;$('trial').hidden=!s.trialView;$('stUnit').hidden=s.trialView;
  $('stPath').value=course;
  const lessons=starterUnits[course],lesson=lessons[unit];
  if(rebuild){
@@ -4582,6 +4764,7 @@ $('trCalendar').onclick=()=>{
  link.download=course+'-classroom-trial.ics';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
 };
 function clearStarter(){
+ todayDesk.reset();
  for(const id of ['trPreview','trTerm','trSharing','stSeats','stFeedback','stSummary','stSave','stReminder','stPrompts','trDates','trInputs','trToday','trDescription','trResults','trError','stLesson','stKey','stAim','stTitle','stSetup'])$(id).replaceChildren();
  for(const id of [...trialFields,'trSize','trOther'])$(id).value='';
  $('ssLink').removeAttribute('href');$('stLink').removeAttribute('href');$('starter').hidden=true;$('trial').hidden=true
@@ -4603,7 +4786,7 @@ function showDesk(s){
  starterState(s);render();if(['#launch','#rehearse','#misconceptions'].includes(location.hash))launchpad.open()
 }
 function exitDesk(){
- if(['#rehearse','#misconceptions'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
+ if(location.hash.startsWith('#today')||['#rehearse','#misconceptions'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
  launchpad.reset();
  feedbackCentre.reset();clearTeachingTools();
  clearStarter();$('stEntry').value='';
@@ -4651,7 +4834,7 @@ async function enter(create){
   s.room=(await s.keys).alias.slice(0,16);
   if(create)await teacherRoom(s,'PUT',{owner:auth.uid});
   const data=await loadRoom(s);
-  await peOpen(s);
+  await peOpen(s);await todayDesk.load(s);
   if(generation!==version)return;
   rows=data;showDesk(s);$('time').textContent='Checked '+when(Date.now());
   $('instructions').open=create
@@ -4688,7 +4871,7 @@ $('closeClass').onclick=async()=>{
  try{
   s.auth=null;const who=await teacherAuth(s);
   await launchpad.cleanup(s);await teacherRoom(s,'DELETE');removed=true;peClear(s);
-  try{localStorage.removeItem(s.stSlot);localStorage.removeItem(feedbackCentre.slot(s))}catch{}
+  try{localStorage.removeItem(todayDesk.slot(s));localStorage.removeItem(s.stSlot);localStorage.removeItem(feedbackCentre.slot(s))}catch{}
   await firebaseAccount('delete',{idToken:who.idToken});
   exitDesk();$('msg').textContent='Class closed. The shared summaries and teacher sign-in were deleted.'
  }catch{
@@ -5819,6 +6002,22 @@ function rdSeats(records){
  }
  return [...seen].filter(([,uid])=>uid).sort((a,b)=>a[0]-b[0])
 }
+// Position 18 is only used in temporary live seats. Exclude duplicates in both rosters.
+function sharedCatch(l){
+ if(!l?.target||l.local||l.demo)return [];
+ const skip=duplicateSeats(rows);
+ return rdSeats(l.records).filter(([n,id])=>!skip.includes(n)&&l.records[id].score?.[18]==='1').map(([n])=>n)
+}
+$('lpConfirmCatch').onclick=()=>{
+ const l=live,seats=sharedCatch(l);
+ if(!seats.length||!confirm('Verify these seat numbers for '+l.unit[0]+' and save completion on this browser? '+seats.join(', ')))return;
+ todayDesk.change(session,log=>{
+  for(const n of seats){
+   const key=todayDesk.path(l.c,l.i)+n;
+   log[key]=[log[key]?.[0]||3,1,recallToday()]
+  }
+ })
+};
 function rdTarget(){
  const uid=$('rdAudience').value,select=$('rdSendMode'),l=live;
  if(!l||!uid)return;
@@ -6233,7 +6432,7 @@ function open(){
  $('lpTitle').focus();window.scrollTo(0,0)
 }
 function reset(){
- detachPlan();
+ detachPlan();show('lpCatch',false);set('lpCaught','');set('lpCatchMsg','');
  $('cfPrivate').open=false;set('cfRows','');set('cfSummary','');
  $('rdAudience').replaceChildren();$('rdSendMode').replaceChildren();$('rdRoom').open=$('rdPlan').open=false;set('rdStatus','');
  if(location.hash.startsWith('#continuity')||location.hash.startsWith('#differentiate'))history.replaceState(null,'',location.pathname+location.search);
@@ -6403,6 +6602,11 @@ function draw(){
   if(r.miss.length)el(advice,'p','Most frequent incorrect choice · '+letters[common]+' — '+l.unit[4][common]+'. Check seats '+r.miss.join(', ')+'.');
   if(l.phase>=3)el(advice,'p','Ask for a trace of the next step. '+l.unit[6])
  }else el(advice,'p','Check numbers and connections. Start when the class is ready.');
+ const caught=sharedCatch(l);
+ show('lpCatch',!!caught.length);
+ set('lpCaught',caught.length?'Catch-up shared · '+caught.map(n=>'Seat '+n).join(', '):'');
+ $('lpConfirmCatch').disabled=!!session?.dayError;
+ if(session?.dayError)set('lpCatchMsg',session.dayError);
  const seats=$('lpSeats');seats.replaceChildren();
  for(const [id,label,warn] of r.seats)el(seats,'span','Seat '+id+' · '+label,warn?'lpWarn':'');
  set('lpNext',actions[l.phase]);set('lpPause',l.until?'Pause timer':'Resume timer');set('lpShow',l.show?'Hide votes':'Show votes');
@@ -6544,7 +6748,7 @@ const studio=(()=>{
   if(m==='planner')planner(c,i);else research(c);
   window.scrollTo(0,0);$('studioTitle').focus({preventScroll:true})
  }
- $('studioBack').onclick=close;
+ $('studioBack').onclick=()=>{close();if(session?.st?.today)refreshStarter()};
  $('studioCourse').onchange=()=>open(mode,$('studioCourse').value);
  const current=()=>session?.st?.course||$('stEntry').value||'g3';
  for(const id of ['entryPlan','stPlanner','trialPlan'])$(id).onclick=()=>open('planner',current(),session?.st?.units[current()]);
@@ -6897,9 +7101,21 @@ const studio=(()=>{
   report(x,results)
  }
  route();
- return {open,reset,analyse,paired,allocate,generate,validPlan,validStudy,fromBook}
+ const draft=(c,i)=>validPlan(plans[c]?.[i],c)?plans[c][i]:null;
+ return {open,reset,draft,analyse,paired,allocate,generate,validPlan,validStudy,fromBook}
 })();
 
+function todayRoute(){
+ const m=/^#today(?:\/(g3|h2))?$/.exec(location.hash);
+ if(!m||!$('access').hidden||!$('lp').hidden||!$('teachingStudio').hidden)return;
+ if(!session){$('demo').click();return}
+ if(m[1])session.st.course=m[1];
+ session.st.full=false;session.st.today=true;session.trialView=false;
+ saveStarter();renderStarter(true)
+}
+$('entryToday').onclick=()=>{history.replaceState(null,'','#today/'+($('stEntry').value||'g3'));todayRoute()};
+window.addEventListener('hashchange',todayRoute);
+todayRoute();
 function localLessonRoute(){
  const plan=/^#differentiate(?:\/(g3|h2)(?:\/([1-6]))?)?$/.exec(location.hash);
  if(plan&&!session){

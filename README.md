@@ -20,6 +20,19 @@ The dashboard checks for updates every 30 seconds while visible. Click a realm t
 
 **Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
 
+### Teacher Today and Student Catch-Up Mode
+
+| Course | Teacher Today with sample seats | Student Catch-Up Mode |
+|---|---|---|
+| Sec 3 G3 · Python | [Preview Today](https://computing.sg/world/teacher.html#today/g3) | [Choose a G3 lesson](https://computing.sg/world/#catch-up/g3) |
+| JC1 H2 · Recursion | [Preview Today](https://computing.sg/world/teacher.html#today/h2) | [Choose an H2 lesson](https://computing.sg/world/#catch-up/h2) |
+
+1. **Before class**, try the preview, then exit the sample and open your own class. Choose **Today**, the pathway and the lesson. Today remembers the view in this browser for a real class. Confirm the selected lesson against your timetable. Check any trial milestone and give independent assessments before supported practice. H2 assumes functions, lists and loops.
+2. **Plan or teach.** Start the guided lesson or edit the lesson plan. A valid draft in this tab supplies the duration and prompts. Save the plan separately before leaving. The counts cover unique shared seats for the selected topic. More than one lesson may share a topic. A cleared checkpoint does not establish lesson completion. Check due memory work before showing worked examples.
+3. **Review students.** Verify the seat and ask what happened. Choose a missed lesson, a need for practice or an unconfirmed reason. A quiet or missing seat may be practising privately. Log a pending check-in and copy the student link. It contains only the course and lesson number. The log is encrypted under the teacher key on this browser. Remove old records before reassigning seats. Closing the class removes the local log from that browser.
+4. **Students** can open the link without signing in or enter through Student Starter Mode. Predict each step, reveal the example, practise with feedback and solve a new case without a hint. After an error, review the explanation and try a different input. The browser remembers the step and completion date. Use Clear memory on shared devices. Catch-up gives no trial marks or checkpoint credit.
+5. **Confirm the outcome.** Ask for an explanation and check the completion screen or the student's optional text receipt. Edit the seat in Today and mark it complete. Alternatively, a learner on the same browser in a live room for the matching lesson can opt to share a completion flag. Verify the seats privately in Launchpad and choose **Confirm in Teacher Today** before ending the room. This saves a separate check-in on the teacher device. Withdrawing the live flag removes it from the live view. A saved teacher check-in must be removed separately. No answers, completion dates or reasons travel with the flag.
+
 ### Intelligent Lesson Planner and Classroom Trial Research Dashboard
 
 | Pathway | Lesson planner | Trial research |
