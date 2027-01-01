@@ -850,6 +850,11 @@ body.lpOpen main.wrap> :not(#lp){display:none!important}
 <label>Pathway <select id="stPath"><option value="g3">Sec 3 G3 · Python</option><option value="h2">JC1 H2 · Recursion</option></select></label>
 <label id="stUnit">Lesson <select id="stLesson"></select></label>
 </div>
+<details class="panel" id="codingTools"><summary>Python Coding Workshop &amp; Debugging Coach</summary>
+<p>Open the selected lesson or copy its link for students. Start with a prediction. Follow a value through the trace, then ask learners to modify a program and build one independently. For debugging, find the first faulty line before editing.</p>
+<div class="row"><a id="wsStudent" target="_blank" rel="noopener">Coding workshop ↗</a><button id="wsCopy">Copy workshop link</button><a id="dbStudent" target="_blank" rel="noopener">Debugging coach ↗</a><button id="dbCopy">Copy coach link</button></div>
+<p>Use the workshop on a connected device. The first run loads Python. Ask for an explanation and a new test case. Students can share their own progress summary separately. Give any independent trial assessment before practice.</p>
+</details>
 <section id="todayPanel" hidden aria-label="Teacher Today">
  <div class="panel dayTop">
   <div class="kicker" id="dayWhen"></div><h2 id="dayTitle"></h2>
@@ -4548,6 +4553,9 @@ function renderStarter(rebuild){
   trialEditor()
  }
  $('stLesson').value=unit;
+ $('codingTools').hidden=s.trialView;
+ $('wsStudent').href='./#workshop/'+course+'/'+(unit+1);$('dbStudent').href='./#debug/'+course+'/'+(unit+1);
+ $('wsCopy').textContent='Copy workshop link';$('dbCopy').textContent='Copy coach link';
  for(const b of $('stSteps').children)b.setAttribute('aria-pressed',Number(b.dataset.step)===step);
  $('stLabel').textContent='Lesson '+(unit+1)+' of 6 · 15 minutes';
  $('stTitle').textContent=lesson[0];$('stAim').textContent=lesson[3];
@@ -4577,6 +4585,8 @@ function moveStarter(step,unit){
 $('stSimple').onclick=()=>setStarter('simple');
 $('stFull').onclick=()=>setStarter('full');
 $('stTrial').onclick=$('stReminder').onclick=()=>setStarter('trial');
+$('wsCopy').onclick=()=>copy($('wsCopy'),$('wsStudent').href);
+$('dbCopy').onclick=()=>copy($('dbCopy'),$('dbStudent').href);
 $('ssCopy').onclick=async()=>{
  const url=$('ssLink').href;
  try{await navigator.clipboard.writeText(url);if(url===$('ssLink').href)$('ssCopy').textContent='Guided link copied'}
@@ -6851,7 +6861,7 @@ const studio=(()=>{
    el(result,'h2',ssUnits[c][x.i][0]);
    el(result,'p','Allow more modelling time if at least a third of shared records show retries. Extend when at least 80% are clear. Confirm the choice with a prediction. Keep names out of notes.','muted');
    const nav=el(result,'div','','row'),path=c+'/'+(x.i+1);
-   link(nav,'Learning check','diagnostic/'+path);link(nav,'Demonstration','visualise/'+path+'/show');link(nav,'Student lesson','lesson/'+path+'/'+[0,1,0,3][x.profile]);link(nav,'Offline lessons','continuity/'+c);
+   link(nav,'Coding workshop','workshop/'+path);link(nav,'Debugging coach','debug/'+path);link(nav,'Learning check','diagnostic/'+path);link(nav,'Demonstration','visualise/'+path+'/show');link(nav,'Student lesson','lesson/'+path+'/'+[0,1,0,3][x.profile]);link(nav,'Offline lessons','continuity/'+c);
    const band=el(result,'div','','ipBand');
    el(result,'p','','studioNote').id='ipTotal';
    const actions=el(result,'div','','row');

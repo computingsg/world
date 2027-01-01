@@ -1977,7 +1977,7 @@ async function liveClassTest(browser,t,url,fit){
 
 function catchUpRules(){
  const a=fs.readFileSync('atlas.html','utf8'),t=fs.readFileSync('teacher.html','utf8');
- const code=a.slice(a.indexOf('const catchUp=(()=>'),a.indexOf('function ssHome(course)'));
+ const code=a.slice(a.indexOf('const catchUp=(()=>'),a.indexOf('const codingBank='));
  const store=new Map();
  const api=Function('window','localStorage','const resting=false;'+code.replace('return {menu,open,clear,challenge,state}','return {menu,open,clear,challenge,state,examples,support,write}')+';return catchUp')({addEventListener(){}},{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)});
  assert.deepEqual(api.examples,Function(t.slice(t.indexOf('const lessonExamples='),t.indexOf('const launchpad='))+';return lessonExamples')());
@@ -2000,6 +2000,90 @@ function catchUpRules(){
 }
 catchUpRules();
 
+// Run the same editor sequence against CPython on staging and the deployed Pyodide worker live.
+async function codingJourney(browser,url,width){
+ const p=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
+ const issues=[];p.on('pageerror',e=>issues.push(e.message));p.setDefaultTimeout(16000);
+ const defs=[
+  ['g3','7','9','    return n * 2 + 4','    return n * 3 + 2',3,'    return (n + 2) * 3','    return (n + 1) * 2'],
+  ['h2','8','0','    if n == 0: return 3\n    return 2 * solve(n - 1)','    if n == 0: return 2\n    return 3 * solve(n - 1)',3,
+    '    if n == 0: return 1\n    return n * solve(n - 1)','    if n == 0: return 1\n    return (2 * n - 1) * solve(n - 1)']
+ ];
+ const code=body=>'def solve(n):\n'+body;
+ const fit=async()=>assert(await p.locator('#modal').evaluate(m=>m.scrollWidth<=m.clientWidth+2),'Coding overflow '+p.url());
+ try{
+  if(local){
+   // Generate only the fixed test cases below. There is no browser-to-host code execution.
+   const script=`
+from pathlib import Path
+import sys,json
+src=Path("atlas.html").read_text()
+bank=json.loads(src.split("const codingBank=")[1].split("; // End coding activities")[0])
+runner=Path("orchid-worker.js").read_text().split("const orchidRunner=String.raw"+chr(96))[1].split(chr(96)+";")[0]
+out={}
+for c,_,_,mod,make,_,fix,transfer in json.load(sys.stdin):
+    u=bank[c][0]
+    for key,body in (("model",None),("modify",mod),("make",make),("bug",None),("bug",fix),("transfer",transfer),("make","    return n +")):
+        code="def solve(n):"+chr(10)+body if body else u[key]["source"]
+        args=dict(name="solve",tests=u[key]["tests"],workshop=c,method=u["method"])
+        env=dict(_level=5,_practice=json.dumps(args),_student=code)
+        exec(runner,env)
+        out[c+code]=json.loads(env["_result"])
+print(json.dumps(out))
+`;
+   const samples=JSON.parse(require('node:child_process').execFileSync('python',['-c',script],{input:JSON.stringify(defs),encoding:'utf8'}));
+   await p.addInitScript(results=>{
+    const real=window.Worker;
+    window.Worker=class extends real{
+     postMessage(m,...other){
+      if(!m?.args?.workshop)return super.postMessage(m,...other);
+      const data=results[m.args.workshop+m.code];
+      queueMicrotask(()=>this.onmessage({data:{kind:'done',...data}}))
+     }
+    }
+   },samples)
+  }
+  async function predict(value){
+   await p.fill('.labGuess',value);await p.click('.labPredict');
+   await p.waitForSelector('.labStep',{timeout:75000});
+   assert(await p.isDisabled('.labInvestigated'));
+   await p.click('.labStep');await fit();await p.click('.labInvestigated')
+  }
+  async function solve(body){
+   await p.fill('.labEditor',code(body));await p.click('.labRun');await p.waitForSelector('.labPass',{timeout:75000});
+   assert.equal(await p.locator('.labCases .pass').count(),6);await fit();await p.click('.labPass')
+  }
+  for(const [c,v,w,mod,make,line,fix,transfer] of defs){
+   await p.goto(url+'#workshop/'+c+'/1');await p.waitForSelector('.labGuess');await fit();
+   if(c==='g3')assert(!/recurs/i.test(await p.textContent('.pyLab')));
+   await predict(v);
+   await p.click('.labBlock');await p.click('.labUndo');
+   const count=await p.locator('.labBlock').count();
+   for(let i=0;i<count;i++)await p.click('.labBlock[data-pos="'+i+'"]');
+   await p.click('.labOrdered');assert((await p.inputValue('.labEditor')).includes('___'));
+   await solve(mod);await p.fill('.labEditor',code('    return n +'));await p.click('.labRun');
+   await p.waitForFunction(()=>document.querySelector('.labCue')?.textContent.includes('Syntax'));
+   assert(await p.isHidden('.labPass'));await solve(make);await p.waitForSelector('.labToDebug');
+   await p.click('.labToDebug');await predict(w);
+   await p.click('.labLine[data-line="1"]');assert(await p.isHidden('.labLocated'));
+   await p.click('.labLine[data-line="'+line+'"]');await p.click('.labLocated');await p.click('.labHint');await solve(fix);
+   assert(await p.isDisabled('.labTransfer'));await p.fill('.labExplain','My private explanation of the first failing case');await p.click('.labTransfer');
+   await solve(transfer);await p.waitForSelector('.labNext');
+   assert(await p.evaluate(c=>{
+    const x=pythonLab.history(c,0);
+    return x.make===2&&x.bug===1&&x.transfer===2&&x.Syntax===1&&x.Diagnosis===1&&x.hints===1&&x.fixes===1&&
+     !/private explanation|def solve/.test(localStorage.getItem('world-python-lab-v1'))&&!ssProgress(c).done&&!syncSession
+   },c));
+   await p.goto(url+'#debug/'+c+'/2');await p.waitForSelector('.labGuess');
+   assert.equal(await p.evaluate(c=>pythonLab.history(c,1).runs,c),0);
+   console.log('Workshop and coach OK',local?'staged CPython':'production Pyodide',c,width,'prediction, trace, reorder, modify, make, syntax, repair, hint tracking, explanation, transfer, isolation')
+  }
+  assert.deepEqual(issues,[])
+ }catch(e){
+  console.log('Coding journey',p.url(),issues.slice(0,2),await p.locator('.labStatus,.labCue').allTextContents().catch(()=>[]));throw e
+ }finally{await p.close()}
+}
+
 async function todayJourney(browser,link,url,width){
  const opts={viewport:{width,height:830},reducedMotion:'reduce'};
  const t=await browser.newPage(opts),p=await browser.newPage(opts);
@@ -2011,6 +2095,8 @@ async function todayJourney(browser,link,url,width){
    assert(await t.evaluate(()=>session.demo&&todayDesk.summary([rows[0],...rows],'steps',recallToday()).entries.length===7));
    await t.selectOption('#stLesson','2');
    assert.equal(await t.getAttribute('#dayCatch','href'),'./#catch-up/'+c+'/3');
+   assert.equal(await t.getAttribute('#wsStudent','href'),'./#workshop/'+c+'/3');
+   assert.equal(await t.getAttribute('#dbStudent','href'),'./#debug/'+c+'/3');
    await t.click('#dayReview');await t.fill('#daySeat','0');await t.click('#dayRecord');
    assert.match(await t.textContent('#dayStatus'),/9999/);
    await t.fill('#daySeat','17');await t.selectOption('#dayWhy','1');await t.click('#dayRecord');
@@ -2171,6 +2257,7 @@ async function teacherCheck(browser,url,real){
   await rehearsalScenarios(t,browser,url,fit);
   await launchRehearsal(t,fit);
   await testFeedback(t,fit);
+  await codingJourney(browser,url,real?1280:390);
   await todayJourney(browser,link.href,url,real?1280:390);
   await studioJourney(browser,link.href,real?1280:390);
   await testTeachingTools(t,fit);

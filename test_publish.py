@@ -11,6 +11,62 @@ import publish as p
 HEAD={'sha':'a'*40,'date':'2026-12-30T00:00:00+00:00'}
 
 class PublicChecks(unittest.TestCase):
+    def test_coding_workshop(self):
+        page=(p.ROOT/'atlas.html').read_text(encoding='utf8')
+        bank=json.loads(page.split('const codingBank=')[1].split('; // End coding activities')[0])
+        worker=(p.ROOT/'orchid-worker.js').read_text(encoding='utf8')
+        runner=worker.split('const orchidRunner=String.raw`',1)[1].split('`;',1)[0]
+        # One working repair, modification, independent solution and transfer per unit.
+        solutions=[
+            ['def solve(n):\n    x = n + 2\n    x = x * 3\n    return x', 'def solve(n):\n    x = n * 2\n    x = x + 4\n    return x', 'def solve(n):\n    x = n * 3\n    x = x + 2\n    return x', 'def solve(n):\n    x = n + 1\n    x = x * 2\n    return x'],
+            ['def solve(n):\n    x = n + 4\n    x = x - 1\n    return x', 'def solve(n):\n    x = n + 5\n    x = x * 2\n    return x', 'def solve(n):\n    x = n + 4\n    x = x * 3 - 2\n    return x', 'def solve(n):\n    x = n + 6\n    x = x - x // 2\n    return x'],
+            ['def solve(n):\n    if n >= 10:\n        return 1\n    return 0', 'def solve(n):\n    if n > 10:\n        return 1\n    return 0', 'def solve(n):\n    if 9 <= n <= 12:\n        return 1\n    return 0', 'def solve(n):\n    if n < 10 or n > 12:\n        return 1\n    return 0'],
+            ['def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        total += i\n    return total', 'def solve(n):\n    total = 1\n    for i in range(1, n + 1):\n        total += 3\n    return total', 'def solve(n):\n    total = 2\n    for i in range(1, n + 1):\n        total = total * 2\n    return total', 'def solve(n):\n    total = 3\n    for i in range(1, n + 1):\n        total += 2 * i\n    return total'],
+            ['def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        if i > 2:\n            total += 1\n    return total', 'def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        if i % 2 == 1:\n            total += 1\n    return total', 'def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        if i % 3 == 0:\n            total += 1\n    return total', 'def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        if i % 3 == 1:\n            total += 1\n    return total'],
+            ['def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        if i > 3:\n            total += i\n    return total', 'def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        if i % 2 == 1:\n            total += i\n    return total', 'def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        if i % 3 == 0:\n            total += i\n    return total', 'def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        if i % 3 != 0:\n            total += i\n    return total'],
+            ['def solve(n):\n    if n == 0:\n        return 1\n    return n * solve(n - 1)', 'def solve(n):\n    if n == 0:\n        return 3\n    return 2 * solve(n - 1)', 'def solve(n):\n    if n == 0:\n        return 2\n    return 3 * solve(n - 1)', 'def solve(n):\n    if n == 0:\n        return 1\n    return (2 * n - 1) * solve(n - 1)'],
+            ['def solve(n):\n    if n == 0:\n        return 1\n    return solve(n - 1) + 1', 'def solve(n):\n    if n == 0:\n        return 0\n    return solve(n - 1) + 1', 'def solve(n):\n    if n <= 0:\n        return 1\n    return 1 + solve(n - 2)', 'def solve(n):\n    if n <= 0:\n        return 1\n    return 1 + solve(n - 3)'],
+            ['def solve(n):\n    if n == 0:\n        return 5\n    return solve(n - 1) + 2', 'def solve(n):\n    if n == 0:\n        return 0\n    return solve(n - 1) + n', 'def solve(n):\n    if n == 0:\n        return 0\n    return n * n + solve(n - 1)', 'def solve(n):\n    if n == 0:\n        return 1\n    return 2 * solve(n - 1) + 1'],
+            ['def solve(n):\n    if n == 0:\n        return 0\n    return solve(n - 1) + 1', 'def solve(n):\n    if n <= 0:\n        return 0\n    return 1 + solve(n - 2)', 'def solve(n):\n    if n == 0:\n        return 0\n    return 1 + solve(n // 2)', 'def solve(n):\n    if n == 0:\n        return 0\n    return 1 + solve(n - 1 if n % 2 else n // 2)'],
+            ['def solve(n):\n    total = 4\n    for i in range(1, n + 1):\n        total += i\n    return total', 'def solve(n):\n    total = 1\n    for i in range(1, n + 1):\n        total = 2 * total\n    return total', 'def solve(n):\n    total = 1\n    for i in range(1, n + 1):\n        total = total * i\n    return total', 'def solve(n):\n    total = 2\n    for i in range(1, n + 1):\n        total = 2 * total + 1\n    return total'],
+            ['def solve(n):\n    if n == 0:\n        return 0\n    return n % 10 + solve(n // 10)', 'def solve(n):\n    if n == 0:\n        return 0\n    return (n % 10) * (n % 10) + solve(n // 10)', 'def solve(n):\n    if n == 0:\n        return 0\n    return n % 2 + solve(n // 10)', 'def solve(n):\n    if n == 0:\n        return 0\n    return max(n % 10, solve(n // 10))'],
+        ]
+        def check(source,tests,course,method):
+            args=dict(name='solve',tests=tests,workshop=course,method=method)
+            scope={'_level':5,'_student':source,'_practice':json.dumps(args)}
+            exec(runner,scope)
+            return json.loads(scope['_result'])
+        for j,c in enumerate(('g3','h2')):
+            self.assertEqual(len(bank[c]),6)
+            for i,u in enumerate(bank[c]):
+                self.assertNotRegex(json.dumps(u) if c=='g3' else '',r'(?i)recurs|countdown')
+                keys=['model','bug','modify','make','transfer']
+                for k,source in zip(keys,[u['model']['source']]+solutions[j*6+i],strict=True):
+                    x=u[k]
+                    self.assertEqual(len({v[0][0] for v in x['tests']}),6)
+                    result=check(source,x['tests'],c,u['method'])
+                    self.assertNotIn('error',result)
+                    self.assertEqual(len(result['rows']),6)
+                    self.assertTrue(all(r['pass'] and r['trace'][-1][1].startswith('Return ') for r in result['rows']))
+                    if u['method']:
+                        self.assertTrue(any(r[u['method']] for r in result['rows']))
+                    if k=='bug':
+                        original=check(x['source'],x['tests'],c,u['method'])['rows'][0]
+                        self.assertFalse(original['pass'])
+                        self.assertIn(x['line'],[event[0] for event in original['trace']])
+                        self.assertNotEqual(x['source'].splitlines()[x['line']-1],source.splitlines()[x['line']-1])
+                    if k=='modify':
+                        self.assertIn('___',x['source'])
+        def probe(body,c='g3'):
+            return check('def solve(n):\n    '+body,[[[2],2]],c,'')
+        self.assertIn('error',probe('import math'))
+        self.assertIn('error',probe('return n +'))
+        self.assertIn('Call limit',probe('return solve(n)','h2')['rows'][0]['got'])
+        self.assertIn('instead of calling',probe('return solve(n)')['rows'][0]['got'])
+        self.assertIn('Step limit',probe('while True: pass')['rows'][0]['got'])
+        self.assertIn('None',probe('print(n)')['rows'][0]['got'])
+        self.assertFalse(probe('return 1')['rows'][0]['pass'])
+
     def test_python_visualiser(self):
         import lesson_traces
         page=(p.ROOT/'atlas.html').read_text(encoding='utf8')

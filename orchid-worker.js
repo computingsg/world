@@ -4,6 +4,7 @@ import json
 
 def _check(source, level, inputs):
     custom = level==5
+    workshop = custom and inputs.get('workshop') in ('g3','h2')
     echo = level==9
     radar = level in (8,9)
     mail = level in (6,7,8,9)
@@ -111,9 +112,26 @@ def _check(source, level, inputs):
             if isinstance(node,ast.Return):
                 node.value = ast.copy_location(ast.Call(ast.Name('_return_at',ast.Load()),
                     [node.value or ast.Constant(None),ast.Constant(node.lineno)],[]),node)
+    if workshop:
+        # Inject probes only after the ordinary language checks. No learner-supplied
+        # expression can address these names. Keep the original line numbers.
+        class Steps(ast.NodeTransformer):
+            def visit(self, node):
+                node = super().visit(node)
+                if not isinstance(node, ast.stmt) or node is fn:
+                    return node
+                args = [ast.Constant(node.lineno),ast.Constant(isinstance(node,(ast.For,ast.While)))]
+                tick = ast.Expr(ast.Call(ast.Name('_step',ast.Load()),args,[]))
+                if isinstance(node,ast.Return):
+                    node.value = ast.Call(ast.Name('_returned',ast.Load()),
+                        [ast.Constant(node.lineno),node.value or ast.Constant(None)],[])
+                return [ast.copy_location(tick,node),node]
+        Steps().visit(tree)
     program = compile(ast.fix_missing_locations(Products().visit(tree)), '<editor>', 'exec')
     def test(values):
         output, signals, calls = [], [], []
+        frames, trace = [], []
+        used_loop = nested = False
         moves = []
         returns = []
         if radar:
@@ -179,6 +197,36 @@ def _check(source, level, inputs):
         try:
             exec(program,ns)
             original = ns[name]
+            if workshop:
+                import sys
+                def capture(line,event,frame):
+                    if len(trace)>=250:
+                        raise ValueError('Step limit reached. Check progress towards the stopping condition.')
+                    local = {k[:32]:str(v)[:24] for k,v in list(frame.f_locals.items())[:10]
+                             if type(v) in (int,bool)}
+                    trace.append([line,event,len(frames),local])
+                def step(line,loop):
+                    nonlocal used_loop
+                    used_loop |= loop
+                    capture(line,'Before',sys._getframe(1))
+                def returned(line,value):
+                    capture(line,'Return '+str(value)[:24],sys._getframe(1))
+                    return value
+                def enter(*args):
+                    nonlocal nested
+                    if frames:
+                        if inputs['workshop']=='g3' or inputs.get('method')=='loop':
+                            raise ValueError('Use a loop or direct steps instead of calling the function again.')
+                        nested=True
+                    if len(frames)>=24:
+                        raise ValueError('Call limit reached. Check the base case and the next argument.')
+                    frames.append(1)
+                    try:
+                        return original(*args)
+                    finally:
+                        frames.pop()
+                ns.update(_step=step,_returned=returned)
+                ns[name]=enter
             if level==4:
                 def countdown(n):
                     if type(n)!=int or n<0 or (calls and n>=calls[-1]):
@@ -228,7 +276,8 @@ def _check(source, level, inputs):
             if mail:
                 return {'error':got, 'output':'\n'.join(output)}
         return {'name':name+'('+', '.join(map(str,values))+')','expected':display(want),
-                'got':got,'pass':ok,'output':'\n'.join(output)}
+                'got':got,'pass':ok,'output':'\n'.join(output),
+                **({'trace':trace,'loop':used_loop,'nested':nested} if workshop else {})}
     return {'rows':[test(v) for v in cases]}
 
 try:

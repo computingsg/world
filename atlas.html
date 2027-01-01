@@ -699,6 +699,39 @@ dialog{width:min(440px,95vw);max-height:86dvh;background:#fffef5;border:none;col
 .ssSheet .ssSmall{color:#155e59;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 .ssSheet progress{width:100%;accent-color:#00776a}
 #modal:has(.classSheet,.classGroup,.sigList){margin:auto;width:min(580px,94vw);max-height:94dvh}
+#modal:has(.pyLab){width:min(970px,96vw);padding:clamp(14px,3vw,28px)}
+.pyLab{--ink:#122b48;--sea:#08695e;color:var(--ink);overflow-wrap:anywhere}
+.pyLab .labHeader,.pyLab .labRail,.pyLab .labControls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pyLab select,.pyLab input{border:1px solid #84a7b7;background:white;border-radius:9px;color:var(--ink);padding:10px;font:inherit;font-size:16px;max-width:100%;min-width:0}
+.pyLab .labRail{gap:5px}
+.labRail span{flex:1;min-width:72px;color:#3d5d75;border-radius:8px;background:#eaf0f5;padding:9px 4px;text-align:center;font-size:14px;font-weight:700}
+.labRail [aria-current]{color:white;background:var(--sea)}
+.labRail .visited{background:#dcf4eb;color:#135d4c}
+.labGrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.labGrid>div{min-width:0}.labBrief,.labHelp,.labHistory{background:#e7f4f0;padding:13px 16px;border-radius:14px;margin:10px 0;color:#103e41}
+.labHistory{background:#eef3fa;color:#24435a}.labHistory summary{font-weight:700;cursor:pointer}
+.labBrief b{display:block;font-size:18px}.labBrief small{font-size:14px}
+.labEditor,.labTrace,.labBlock,.labOrder{font:15px/1.58 ui-monospace,Consolas,monospace;white-space:pre-wrap;tab-size:4;overflow-wrap:anywhere}
+.pyLab .labEditor,.pyLab .labTrace{display:block;width:100%;box-sizing:border-box;color:#f1f6ff;background:#11233f;border-radius:14px;padding:14px;border:2px solid #233e56;margin:6px 0;resize:vertical}
+.pyLab .labEditor{white-space:pre;overflow:auto;font-size:16px}
+.pyLab .labEditor:focus{outline:3px solid #288e88}
+.labTrace span{display:block;padding:1px 5px;border-left:3px solid transparent}
+.labTrace .lit{color:#ffe5a3;background:#364559;border-color:#f4b04d}
+.pyLab .labBlock,.labOrder{display:block;border:1px solid #a8c6d1;background:white;width:100%;border-radius:8px;padding:8px;margin:4px 0;text-align:left;color:#122b48}
+.labOrder{border:1px dashed #76a49e;min-height:48px;background:#edf8f5}
+.pyLab .labCases{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pyLab .labCases button{flex:1 1 92px;font-size:14px;border-radius:9px;color:#773f13;border:1px solid #d2a16e;background:#fff2dd;padding:6px}
+.pyLab .labCases .pass{color:#185950;border-color:#7fb9ac;background:#e2f6ed}
+.pyLab .labCases [aria-pressed=true]{outline:2px solid #183d5b;outline-offset:1px}
+.labStatus,.labFeedback{font-weight:650}
+.pyLab .labCue{color:#7b3d08;background:#fff0d6;border-radius:10px;padding:12px}
+.pyLab .labCue:empty,.labHelp:empty{display:none}
+.pyLab .labState{display:flex;gap:6px;flex-wrap:wrap}
+.labState code{display:inline-block;padding:6px 9px;background:#d6eee8;color:#0d5047;border-radius:7px}
+.pyLab .labRange{width:100%;padding:0;accent-color:#087966}
+.pyLab label{display:block;min-width:0}
+.pyLab .labExplain{font:inherit;font-size:16px;display:block;width:100%;box-sizing:border-box;padding:12px;border-radius:10px}
+@media(max-width:720px){.labGrid{grid-template-columns:minmax(0,1fr)}.pyLab .labRail span{font-size:12px;min-width:57px}.pyLab .labTrace{font-size:13px;padding:9px}.pyLab .labEditor{padding:8px}}
 .classGoal{background:linear-gradient(120deg,#17254b,#154b52);color:white;border-radius:16px;padding:16px;display:grid;gap:6px;line-height:1.4}
 .classGoal small{color:#9ef7d8;font-size:11px;font-weight:800;letter-spacing:2px}
 .classSheet h3{font-size:17px;color:#12625e;margin:19px 0 7px}.classSheet p{margin:7px 0;line-height:1.45}
@@ -1209,8 +1242,8 @@ function show(n){
   try{history.replaceState(null,'','#'+routeNames[current])}catch{}
  }
 }
-function panel(title,tag){finishTrip();stopTour();stopTrace();stopRescue();stopMission();
- if(location.hash.startsWith('#catch-up')||location.hash.startsWith('#visualise')||location.hash.startsWith('#confidence')||location.hash.startsWith('#diagnostic')||location.hash.startsWith('#lesson/')||location.hash.startsWith('#ready')||location.hash.startsWith('#continuity')||location.hash.startsWith('#check')||location.hash.startsWith('#live')||location.hash.startsWith('#student')||location.hash.startsWith('#together/')||location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
+function panel(title,tag){pythonLab.stop();finishTrip();stopTour();stopTrace();stopRescue();stopMission();
+ if(location.hash.startsWith('#workshop')||location.hash.startsWith('#debug')||location.hash.startsWith('#catch-up')||location.hash.startsWith('#visualise')||location.hash.startsWith('#confidence')||location.hash.startsWith('#diagnostic')||location.hash.startsWith('#lesson/')||location.hash.startsWith('#ready')||location.hash.startsWith('#continuity')||location.hash.startsWith('#check')||location.hash.startsWith('#live')||location.hash.startsWith('#student')||location.hash.startsWith('#together/')||location.hash.startsWith('#classroom')||location.hash.startsWith('#orchid-relay')||location.hash.startsWith('#signals')||location.hash==='#echo-strait'||location.hash==='#reef-radar'||location.hash==='#changing-tides'||location.hash.startsWith('#night-mail')||location.hash==='#return-flight'||location.hash.startsWith('#first-flight')||location.hash==='#missions'||location.hash.startsWith('#mission/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(['#rescue','#python'].includes(location.hash)||location.hash.startsWith('#practice/'))pinRoute(inFlight?'fly':routeNames[current]);
  if(location.hash==='#trace')pinRoute(inFlight?'fly':routeNames[current]);
  if(['#lumi','#world-map','#library','#passport','#transfer','#sync','#assignments','#revision'].includes(location.hash))pinRoute(inFlight?'fly':routeNames[current]);
@@ -2201,7 +2234,7 @@ function pythonEngine(){
   const unavailable='Python could not load. Retry when connected or switch to Guided to keep playing.';
   try{
    if(!worker){
-    worker=new Worker('./orchid-worker.js?v=7');
+    worker=new Worker('./orchid-worker.js?v=8');
     status('Loading Python for the first time…')
    }else status('Checking the function…');
    const current=worker;
@@ -2854,6 +2887,7 @@ $('mapBtn').onclick=topicMap;
 // A queued close event can arrive after a new deep link. Clear the route
 // synchronously on browsers with dialog beforetoggle support.
 function leavePanel(){
+ pythonLab.stop();
  liveStudent.leave();
  if(syncSession?.waiting)syncSoon();
  const transfer=$('inside').querySelector('.ptBox,.syncBox');if(transfer)transfer.remove();
@@ -5216,6 +5250,7 @@ function ssWrite(course,data){
  try{localStorage.setItem(ssSlot,JSON.stringify(ssMemory))}catch{ssLocal=false}
 }
 function ssClear(){
+ pythonLab.clear();
  catchUp.clear();
  reflection.clear('g3');reflection.clear('h2');
  readiness.clear('g3');readiness.clear('h2');
@@ -5789,6 +5824,321 @@ const catchUp=(()=>{
  return {menu,open,clear,challenge,state}
 })();
 
+const codingBank={"g3":[{"method":"","focus":"Which value is needed by the second calculation?","model":{"goal":"Double n, then add 1.","tests":[[[3],7],[[0],1],[[1],3],[[2],5],[[5],11],[[8],17]],"source":"def solve(n):\n    x = n * 2\n    x = x + 1\n    return x"},
+"modify":{"goal":"Double n, then add 4.","tests":[[[3],10],[[0],4],[[1],6],[[2],8],[[5],14],[[8],20]],"source":"def solve(n):\n    x = n * 2\n    x = ___\n    return x"},"make":{"goal":"A bike costs $3 per hour plus a single $2 fee. Return the cost for n whole hours, including the fee at zero hours.","tests":[[[3],11],[[0],2],[[1],5],[[2],8],[[5],17],[[8],26]],"source":"def solve(n):\n    pass"},"bug":{"goal":"Add 2 to n before tripling it.","tests":[[[3],15],[[0],6],[[1],9],[[2],12],[[5],21],[[8],30]],"source":"def solve(n):\n    x = n + 2\n    x = n * 3\n    return x","line":3,"tag":"Sequence","tip":"Which variable holds the result of the addition?"},"transfer":{"goal":"Pack n pairs of socks and one extra pair. Return the number of individual socks.","tests":[[[3],8],[[0],2],[[1],4],[[2],6],[[5],12],[[8],18]],"source":"def solve(n):\n    pass"}},
+{"method":"","focus":"Which line overwrites the earlier value?","model":{"goal":"Add 5 credits and then spend 2.","tests":[[[3],6],[[0],3],[[1],4],[[2],5],[[5],8],[[8],11]],"source":"def solve(n):\n    x = n + 5\n    x = x - 2\n    return x"},
+"modify":{"goal":"Add 5 credits and double the new balance.","tests":[[[3],16],[[0],10],[[1],12],[[2],14],[[5],20],[[8],26]],"source":"def solve(n):\n    x = n + 5\n    x = ___\n    return x"},"make":{"goal":"Start with n points. Gain 4, triple your new score and then spend 2. Return the final score.","tests":[[[3],19],[[0],10],[[1],13],[[2],16],[[5],25],[[8],34]],"source":"def solve(n):\n    pass"},"bug":{"goal":"Start with n. Add 4 and then subtract 1.","tests":[[[3],6],[[0],3],[[1],4],[[2],5],[[5],8],[[8],11]],"source":"def solve(n):\n    x = n + 4\n    x = n - 1\n    return x","line":3,"tag":"Old value","tip":"After the addition, compare n with x. Which should you spend from?"},"transfer":{"goal":"A tank holds n litres. Add 6 litres, then remove half the new contents rounded down. Return what remains.","tests":[[[3],5],[[0],3],[[1],4],[[2],4],[[5],6],[[8],7]],"source":"def solve(n):\n    pass"}},
+{"method":"","focus":"Which input distinguishes a strict comparison from an inclusive one?","model":{"goal":"Return 1 for scores of at least 10, otherwise 0.","tests":[[[10],1],[[9],0],[[11],1],[[0],0],[[12],1],[[15],1]],"source":"def solve(n):\n    if n >= 10:\n        return 1\n    return 0"},
+"modify":{"goal":"Only scores above 10 qualify. Return 1 if eligible, else 0.","tests":[[[10],0],[[9],0],[[11],1],[[0],0],[[12],1],[[15],1]],"source":"def solve(n):\n    if ___:\n        return 1\n    return 0"},"make":{"goal":"Return 1 for a score in the inclusive range 9 to 12. Return 0 otherwise.","tests":[[[10],1],[[9],1],[[11],1],[[0],0],[[12],1],[[15],0]],"source":"def solve(n):\n    pass"},"bug":{"goal":"Return 1 for a free delivery from $10 inclusive, else 0.","tests":[[[10],1],[[9],0],[[11],1],[[0],0],[[12],1],[[15],1]],"source":"def solve(n):\n    if n > 10:\n        return 1\n    return 0","line":2,"tag":"Boundary","tip":"Compare the cases immediately below, at and above 10."},"transfer":{"goal":"Return 1 if n is outside the inclusive range 10 to 12, else 0.","tests":[[[10],0],[[9],1],[[11],0],[[0],1],[[12],0],[[15],1]],"source":"def solve(n):\n    pass"}},
+{"method":"loop","focus":"Which value of i is visited last?","model":{"goal":"Start at zero and add 2 exactly n times.","tests":[[[3],6],[[0],0],[[1],2],[[2],4],[[5],10],[[8],16]],"source":"def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        total += 2\n    return total"},
+"modify":{"goal":"Start at 1 and add 3 exactly n times.","tests":[[[3],10],[[0],1],[[1],4],[[2],7],[[5],16],[[8],25]],"source":"def solve(n):\n    total = 1\n    for i in range(1, n + 1):\n        total += ___\n    return total"},"make":{"goal":"Start at 2. Double the value n times. Return the result.","tests":[[[3],16],[[0],2],[[1],4],[[2],8],[[5],64],[[8],512]],"source":"def solve(n):\n    pass"},"bug":{"goal":"Sum all integers from 1 through n. For n = 0 return 0.","tests":[[[3],6],[[0],0],[[1],1],[[2],3],[[5],15],[[8],36]],"source":"def solve(n):\n    total = 0\n    for i in range(1, n):\n        total += i\n    return total","line":3,"tag":"Loop stop","tip":"List the values visited. Is the final required value present?"},"transfer":{"goal":"Start with 3. For each i from 1 through n add twice i. Return the result.","tests":[[[3],15],[[0],3],[[1],5],[[2],9],[[5],33],[[8],75]],"source":"def solve(n):\n    pass"}},
+{"method":"loop","focus":"Watch the counter before and after the second match.","model":{"goal":"Count the even numbers from 1 through n.","tests":[[[5],2],[[0],0],[[1],0],[[2],1],[[6],3],[[9],4]],"source":"def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        if i % 2 == 0:\n            total += 1\n    return total"},
+"modify":{"goal":"Count the odd numbers from 1 through n.","tests":[[[5],3],[[0],0],[[1],1],[[2],1],[[6],3],[[9],5]],"source":"def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        if ___:\n            total += 1\n    return total"},"make":{"goal":"Count multiples of 3 from 1 through n.","tests":[[[5],1],[[0],0],[[1],0],[[2],0],[[6],2],[[9],3]],"source":"def solve(n):\n    pass"},"bug":{"goal":"Count values above 2 from 1 through n.","tests":[[[5],3],[[0],0],[[1],0],[[2],0],[[6],4],[[9],7]],"source":"def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        if i > 2:\n            total = 1\n    return total","line":5,"tag":"Counter reset","tip":"Watch the second match. Does the count increase or reset?"},"transfer":{"goal":"Count values from 1 through n whose remainder on division by 3 is 1.","tests":[[[5],2],[[0],0],[[1],1],[[2],1],[[6],2],[[9],3]],"source":"def solve(n):\n    pass"}},
+{"method":"loop","focus":"When an input qualifies, what gets added?","model":{"goal":"Sum the even numbers from 1 through n.","tests":[[[6],12],[[0],0],[[1],0],[[2],2],[[5],6],[[9],20]],"source":"def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        if i % 2 == 0:\n            total += i\n    return total"},
+"modify":{"goal":"Sum the odd numbers from 1 through n.","tests":[[[6],9],[[0],0],[[1],1],[[2],1],[[5],9],[[9],25]],"source":"def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        if ___:\n            total += i\n    return total"},"make":{"goal":"Add the multiples of 3 from 1 through n.","tests":[[[6],9],[[0],0],[[1],0],[[2],0],[[5],3],[[9],18]],"source":"def solve(n):\n    pass"},"bug":{"goal":"Sum the values above 3 from 1 through n.","tests":[[[6],15],[[0],0],[[1],0],[[2],0],[[5],9],[[9],39]],"source":"def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        if i > 3:\n            total += 1\n    return total","line":5,"tag":"Count or sum","tip":"When 4 qualifies, should the sum grow by 1 or by 4?"},"transfer":{"goal":"Sum the values from 1 through n that are not multiples of 3.","tests":[[[6],12],[[0],0],[[1],1],[[2],3],[[5],12],[[9],27]],"source":"def solve(n):\n    pass"}}],"h2":[{"method":"nested","focus":"Which return supplies the starting value for all waiting calls?","model":{"goal":"Start at 1 when n = 0 and double the smaller result at each level.","tests":[[[3],8],[[0],1],[[1],2],[[2],4],[[5],32],[[7],128]],"source":"def solve(n):\n    if n == 0:\n        return 1\n    return 2 * solve(n - 1)"},
+"modify":{"goal":"Start at 3 and double at each level.","tests":[[[3],24],[[0],3],[[1],6],[[2],12],[[5],96],[[7],384]],"source":"def solve(n):\n    if n == 0:\n        return ___\n    return 2 * solve(n - 1)"},"make":{"goal":"A colony starts with 2 cells at hour zero and triples every hour. Return its size at hour n.","tests":[[[3],54],[[0],2],[[1],6],[[2],18],[[5],486],[[7],4374]],"source":"def solve(n):\n    pass"},"bug":{"goal":"Compute n factorial, including 0 factorial = 1.","tests":[[[3],6],[[0],1],[[1],1],[[2],2],[[5],120],[[7],5040]],"source":"def solve(n):\n    if n == 0:\n        return 0\n    return n * solve(n - 1)","line":3,"tag":"Base value","tip":"Inspect the first return. Which starting value leaves a product unchanged?"},"transfer":{"goal":"Return the product of the first n positive odd numbers. The empty product is 1.","tests":[[[3],15],[[0],1],[[1],1],[[2],3],[[5],945],[[7],135135]],"source":"def solve(n):\n    pass"}},
+{"method":"nested","focus":"Compare the deepest frame number with the number of transitions.","model":{"goal":"Count every call as n decreases by 1, including the call at zero.","tests":[[[3],4],[[0],1],[[1],2],[[2],3],[[5],6],[[7],8]],"source":"def solve(n):\n    if n == 0:\n        return 1\n    return solve(n - 1) + 1"},
+"modify":{"goal":"Count only calls with a positive argument.","tests":[[[3],3],[[0],0],[[1],1],[[2],2],[[5],5],[[7],7]],"source":"def solve(n):\n    if n == 0:\n        return ___\n    return solve(n - 1) + 1"},"make":{"goal":"Count calls starting at n, subtracting 2 until the argument is zero or negative. Include the stopping call.","tests":[[[3],3],[[0],1],[[1],2],[[2],2],[[5],4],[[7],5]],"source":"def solve(n):\n    pass"},"bug":{"goal":"Count every invocation in a countdown by 1, including zero.","tests":[[[3],4],[[0],1],[[1],2],[[2],3],[[5],6],[[7],8]],"source":"def solve(n):\n    if n == 0:\n        return 0\n    return solve(n - 1) + 1","line":3,"tag":"Call count","tip":"Draw a box for the stopping call. How many calls does it represent?"},"transfer":{"goal":"Count every call as the argument decreases by 3. Include the first call at or below zero.","tests":[[[3],2],[[0],1],[[1],2],[[2],2],[[5],3],[[7],4]],"source":"def solve(n):\n    pass"}},
+{"method":"nested","focus":"Read the returns from deepest to shallowest. Which frame receives each value?","model":{"goal":"Start at 0. Add 2 to each returning result.","tests":[[[3],6],[[0],0],[[1],2],[[2],4],[[5],10],[[7],14]],"source":"def solve(n):\n    if n == 0:\n        return 0\n    return solve(n - 1) + 2"},
+"modify":{"goal":"Start at 0. Add the current n to the smaller result.","tests":[[[3],6],[[0],0],[[1],1],[[2],3],[[5],15],[[7],28]],"source":"def solve(n):\n    if n == 0:\n        return 0\n    return solve(n - 1) + ___"},"make":{"goal":"Return the sum of squares from 1 through n. The empty sum is 0.","tests":[[[3],14],[[0],0],[[1],1],[[2],5],[[5],55],[[7],140]],"source":"def solve(n):\n    pass"},"bug":{"goal":"Return 5 at zero. Add 2 per waiting call.","tests":[[[3],11],[[0],5],[[1],7],[[2],9],[[5],15],[[7],19]],"source":"def solve(n):\n    if n == 0:\n        return 5\n    solve(n - 1) + 2","line":4,"tag":"Missing return","tip":"An expression can compute a result without passing it to its caller."},"transfer":{"goal":"Start with 1. At each level double the smaller result and add 1.","tests":[[[3],15],[[0],1],[[1],3],[[2],7],[[5],63],[[7],255]],"source":"def solve(n):\n    pass"}},
+{"method":"nested","focus":"What strictly decreases on every call?","model":{"goal":"Return the steps to reach zero by subtracting one.","tests":[[[3],3],[[0],0],[[1],1],[[2],2],[[5],5],[[7],7]],"source":"def solve(n):\n    if n == 0:\n        return 0\n    return solve(n - 1) + 1"},
+"modify":{"goal":"Return the steps to reach zero or below by subtracting two.","tests":[[[3],2],[[0],0],[[1],1],[[2],1],[[5],3],[[7],4]],"source":"def solve(n):\n    if n <= 0:\n        return 0\n    return 1 + solve(___)"},"make":{"goal":"Count the steps to reduce n to zero by repeatedly halving with integer division.","tests":[[[3],2],[[0],0],[[1],1],[[2],2],[[5],3],[[7],3]],"source":"def solve(n):\n    pass"},"bug":{"goal":"Return the steps to zero by subtracting one.","tests":[[[3],3],[[0],0],[[1],1],[[2],2],[[5],5],[[7],7]],"source":"def solve(n):\n    if n == 0:\n        return 0\n    return solve(n) + 1","line":4,"tag":"No progress","tip":"Compare the arguments in two consecutive frames. Which one gets closer to zero?"},"transfer":{"goal":"Count steps to reach zero. Subtract 1 for odd n and halve even n with integer division.","tests":[[[3],3],[[0],0],[[1],1],[[2],2],[[5],4],[[7],5]],"source":"def solve(n):\n    pass"}},
+{"method":"loop","focus":"Where is the base value stored before the loop begins?","model":{"goal":"Translate f(0) = 0 and f(n) = f(n − 1) + 2 to a loop.","tests":[[[3],6],[[0],0],[[1],2],[[2],4],[[5],10],[[7],14]],"source":"def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        total += 2\n    return total"},
+"modify":{"goal":"Translate f(0) = 1 and f(n) = 2 × f(n − 1) to a loop.","tests":[[[3],8],[[0],1],[[1],2],[[2],4],[[5],32],[[7],128]],"source":"def solve(n):\n    total = 1\n    for i in range(1, n + 1):\n        total = ___\n    return total"},"make":{"goal":"Translate f(0) = 1 and f(n) = n × f(n − 1) to a loop.","tests":[[[3],6],[[0],1],[[1],1],[[2],2],[[5],120],[[7],5040]],"source":"def solve(n):\n    pass"},"bug":{"goal":"Translate f(0) = 4 and f(n) = f(n − 1) + n to a loop.","tests":[[[3],10],[[0],4],[[1],5],[[2],7],[[5],19],[[7],32]],"source":"def solve(n):\n    total = 0\n    for i in range(1, n + 1):\n        total += i\n    return total","line":2,"tag":"Accumulator seed","tip":"Try zero iterations. Which value must survive unchanged?"},"transfer":{"goal":"Translate f(0) = 2 and f(n) = 2 × f(n − 1) + 1 to a loop.","tests":[[[3],23],[[0],2],[[1],5],[[2],11],[[5],95],[[7],383]],"source":"def solve(n):\n    pass"}},
+{"method":"nested","focus":"Which expression removes a digit, and which one retrieves it?","model":{"goal":"Sum the digits of n. Return zero for n = 0.","tests":[[[123],6],[[0],0],[[5],5],[[10],1],[[42],6],[[905],14]],"source":"def solve(n):\n    if n == 0:\n        return 0\n    return n % 10 + solve(n // 10)"},
+"modify":{"goal":"Sum the squares of the digits of n.","tests":[[[123],14],[[0],0],[[5],25],[[10],1],[[42],20],[[905],106]],"source":"def solve(n):\n    if n == 0:\n        return 0\n    return ___ + solve(n // 10)"},"make":{"goal":"Count odd digits in n. Return zero for n = 0.","tests":[[[123],2],[[0],0],[[5],1],[[10],1],[[42],0],[[905],2]],"source":"def solve(n):\n    pass"},"bug":{"goal":"Return the sum of the decimal digits.","tests":[[[123],6],[[0],0],[[5],5],[[10],1],[[42],6],[[905],14]],"source":"def solve(n):\n    if n == 0:\n        return 0\n    return n // 10 + solve(n // 10)","line":4,"tag":"Digit extraction","tip":"Compare the last digit with the number remaining after removing it."},"transfer":{"goal":"Find the largest decimal digit of n. Return zero for n = 0.","tests":[[[123],3],[[0],0],[[5],5],[[10],1],[[42],4],[[905],9]],"source":"def solve(n):\n    pass"}}]}; // End coding activities
+// Workshop evidence stays separate from passport, live votes, trial marks and revision.
+const pythonLab=(()=>{
+ const slot='world-python-lab-v1',stages={workshop:['Predict','Investigate','Reorder','Modify','Make'],debug:['Predict','Investigate','Locate','Repair','Explain','Transfer']};
+ const title={workshop:'Interactive Python Coding Workshop',debug:'Intelligent Debugging Coach'};
+ const kinds=['Syntax','Missing return','Name','Boundary','Step limit','Call limit','Method','Wrong result','Diagnosis','Arithmetic','Function header'];
+ let saved={},durable=true,engine=null;
+ function read(){
+  try{
+   const x=JSON.parse(localStorage.getItem(slot)||'{}');
+   saved=x&&typeof x==='object'&&!Array.isArray(x)?x:{}
+  }catch{durable=false}
+ }
+ read();
+ window.addEventListener('storage',e=>{if(!e.key||e.key===slot)read()});
+ function clear(){saved={};try{localStorage.removeItem(slot)}catch{}}
+ function stop(){engine?.stop();engine=null}
+ function history(c,i){
+  const x=resting?{}:saved[c+i]||{};
+  const safe=n=>Number.isSafeInteger(n)&&n>0?Math.min(9999,n):0;
+  const count=field=>Object.fromEntries(field.map(k=>[k,safe(x[k])]));
+  return count([...kinds,'hints','bug','make','transfer','aidbug','aidmake','aidtransfer','runs','fixes'])
+ }
+ function diagnosis(msg,fallback='Wrong result'){
+  if(/could not load/i.test(msg))return ['Connection','Check the connection, then retry. Your code is still in the editor.'];
+  if(/indent|syntax|expected|closed|invalid decimal|unmatched|colon|unterminated/i.test(msg))return ['Syntax','Read the marked line and the line above. Check the colon, matching brackets and indentation.'];
+  if(/None|without a value/i.test(msg))return ['Missing return','Follow the branch that finished. Did it return a number to the caller or only print or calculate it?'];
+  if(/not defined|local variable|before assignment/i.test(msg))return ['Name','Compare spelling and case. Trace where each name first receives a value.'];
+  if(/Call limit|recursion depth/i.test(msg))return ['Call limit','Compare two arguments in the trace. Can every input reach the stopping branch?'];
+  if(/Step limit|four seconds/i.test(msg))return ['Step limit','Check the loop condition and whether each iteration moves closer to stopping.'];
+  if(/zero|product|million|integer division/i.test(msg))return ['Arithmetic','Try the smallest input. Inspect both operands before performing the calculation.'];
+  if(/function|parameter|argument|header/i.test(msg))return ['Function header','Keep def solve(n) and return a whole number. The tests supply n.'];
+  return [fallback,'Find the first step where the value differs from the one you intended. Try zero and a boundary case.']
+ }
+ function route(mode,c='g3',i=0){
+  stop();
+  const p=ssScreen(title[mode],mode+'/'+c+'/'+(i+1),ssNames[c]+' / Lesson '+(i+1)+' of 6');
+  p.classList.add('pyLab');
+  const u=codingBank[c][i],debug=mode==='debug',path=stages[mode],stats=history(c,i);
+  const head=add(p,'div','','labHeader');
+  function select(label,options,index,fn){
+   const select=add(head,'select','');select.setAttribute('aria-label',label);
+   options.forEach((v,j)=>add(select,'option',v).value=j);select.value=index;select.onchange=()=>fn(+select.value)
+  }
+  select('Pathway',['Sec 3 G3','JC H2'],Number(c==='h2'),x=>route(mode,x?'h2':'g3',0));
+  select('Lesson',ssUnits[c].map(([v],j)=>(j+1)+' · '+v),i,x=>route(mode,c,x));
+  button(head,debug?'Coding workshop':'Debugging coach',()=>route(debug?'workshop':'debug',c,i),'chip labSwitch');
+  const rail=add(p,'div','','labRail'),brief=add(p,'div','','labBrief');
+  const grid=add(p,'div','','labGrid'),work=add(grid,'div',''),view=add(grid,'div','');
+  const details=add(p,'details','','labHistory');
+  add(details,'summary','My practice · Private to this browser');
+  const info=add(details,'div','','labStats');
+  const foot=add(p,'div','','nodeButtons');
+  button(foot,'Starter lessons',()=>ssHome(c),'chip');
+  button(foot,'Python visualiser',()=>visualise(c,i),'chip');
+  button(foot,'Restart activity',()=>route(mode,c,i),'chip labRestart');
+  add(p,'small','Practice only. Code and explanations stay on this screen. Changing activity closes your draft. Use a device you trust.','ssNote');
+  const runtime=engine=pythonEngine();
+  const method=u.method==='nested'?'Use a recursive call on a smaller problem.':u.method==='loop'?'Use a loop.':'';
+  let prediction='',demo=null,phase=0,hints=0,reviewed=false;
+  const row=parent=>add(parent,'div','','labControls');
+  const action=(parent,label,fn,key)=>button(parent,label,fn,'cta gold '+key);
+  function remember(){
+   if(!resting){
+    saved[c+i]=stats;
+    try{localStorage.setItem(slot,JSON.stringify(saved))}catch{durable=false}
+   }
+   const mark=k=>['Not yet passed','Passed with hints','Passed without hints'][stats[k]]||'Not yet passed';
+   const repeats=kinds.filter(k=>stats[k]>=2).map(k=>k+' × '+stats[k]);
+   const lines=['Independent task · '+mark('make'),'Bug repair · '+mark('bug'),'New problem · '+mark('transfer'),
+    stats.runs+' coding attempts · '+stats.hints+' hints · '+stats.fixes+' explanations written',
+    'Repeated difficulties · '+(repeats.join(', ')||'None recorded yet')];
+   info.replaceChildren();
+   for(const line of lines)add(info,'p',line);
+   add(info,'small',(resting?'Practice only. No saving.':durable?'Counts stay in this browser. Clear memory removes them.':'Storage unavailable. Keep this tab open.')+' Best results for this lesson. Without hints means no in-app hint before passing this task. A test pass alone cannot prove mastery.');
+   button(info,'Save progress summary',()=>saveText('python-practice-'+c+'-'+(i+1),[ssNames[c],ssUnits[c][i][0],...lines,'Self-practice only · Check understanding with a fresh problem.']),'chip labSummary')
+  }
+  function run(task,src,status,finish){
+   const args={name:'solve',tests:task.tests,workshop:c,method:u.method};
+   runtime.run(5,src,args,t=>status.textContent=t,data=>{
+    if(!p.isConnected||engine!==runtime)return;
+    if(data.error?.includes('could not load'))data.error='Python could not load. Retry when connected or open the visualiser below.';
+    if(data.rows&&!data.rows.every(r=>Array.isArray(r.trace)))data={error:'Python could not load the latest tracing tools. Reload the page.'};
+    finish(data)
+   })
+  }
+  function displayCode(host,src,line=0){
+   const code=add(host,'pre','','labTrace');
+   src.split('\n').forEach((v,j)=>add(code,'span',(j+1)+'  '+v,j+1===line?'lit':''));
+   return code
+  }
+  function results(src,rows,investigate=false){
+   view.replaceChildren();
+   add(view,'h3',investigate?'Follow the execution':'Test cases · Select one to trace');
+   const cases=add(view,'div','','labCases'),panel=add(view,'div','');
+   let selected=investigate?0:Math.max(0,rows.findIndex(x=>!x.pass));
+   const btns=rows.map((x,j)=>button(cases,(x.pass?'✓ ':'✗ ')+x.name,()=>choose(j),x.pass?'pass':'miss'));
+   function choose(j){
+    btns.forEach((b,k)=>b.setAttribute('aria-pressed',j===k));
+    panel.replaceChildren();
+    const x=rows[j];
+    add(panel,'p','Expected '+x.expected+' · Got '+x.got,'labActual');
+    if(x.output)add(panel,'pre',x.output,'ssCode');
+    if(!x.trace.length)return;
+    const trace=add(panel,'div',''),slider=add(panel,'input','','labRange');
+    slider.type='range';slider.min=0;slider.max=x.trace.length-1;slider.value=0;slider.setAttribute('aria-label','Execution step');
+    const actions=row(panel),back=button(actions,'← Back',()=>move(-1),'chip labBack'),next=button(actions,'Step →',()=>move(1),'chip labStep');
+    button(actions,'Last step',()=>move(x.trace.length),'chip labLast');
+    const draw=()=>{
+     const k=+slider.value,[line,event,depth,values]=x.trace[k];
+     trace.replaceChildren();
+     add(trace,'b',(k+1)+' / '+x.trace.length+' · '+event+' · Line '+line+(c==='h2'?' · Frame '+depth:''),'labEvent');
+     displayCode(trace,src,line);
+     const state=add(trace,'div','','labState');
+     for(const [key,val] of Object.entries(values))add(state,'code',key+' = '+val);
+     back.disabled=!k;next.disabled=k===x.trace.length-1;
+     if(investigate&&j===0&&k>0){reviewed=true;const b=work.querySelector('.labInvestigated');if(b)b.disabled=false}
+    };
+    const move=n=>{slider.value=+slider.value+n;draw()};slider.oninput=draw;draw()
+   }
+   choose(selected)
+  }
+  function draw(n){
+   phase=n;rail.replaceChildren();brief.replaceChildren();work.replaceChildren();view.replaceChildren();hints=0;
+   path.forEach((label,k)=>{
+    const b=add(rail,'span',(k<n?'✓ ':'')+label,k<n?'visited':'');if(k===n)b.setAttribute('aria-current','step')
+   });
+   $('modal').scrollTop=0;
+   const lesson=debug?u.bug:u.model;
+   const stage=path[n],key=stage==='Transfer'?'transfer':stage==='Make'?'make':stage==='Modify'?'modify':debug?'bug':'model',task=u[key];
+   add(brief,'b',n===path.length?'Practice complete':task.goal);
+   add(brief,'small',n===path.length?'Explain your solution on a different input.':'n is a non-negative integer. '+method);
+   if(n===path.length){
+    add(work,'h3',debug?'You repaired the program and solved a new problem.':'You built a working function.');
+    add(work,'p','All six test cases passed. Check your private practice summary below.');
+    if(!debug)action(work,'Try debugging →',()=>route('debug',c,i),'labToDebug');
+    if(i<5)button(work,'Next · '+ssUnits[c][i+1][0],()=>route(mode,c,i+1),'chip labNext');
+    else button(work,'Return to starter lessons',()=>ssHome(c),'chip');
+    details.open=true;return
+   }
+   if(stage==='Predict'){
+    const probe=lesson.tests[0][0][0];
+    add(work,'h3','What will solve('+probe+') actually return?');
+    displayCode(work,lesson.source);
+    add(view,'h3',debug?'Find the fault':'Predict before running');
+    add(view,'p',debug?'The function contains one deliberate fault. Predict what happens with the code as written.':'Read the lines in order. Predict the result without running Python.');
+    const field=add(add(view,'label','Your prediction'),'input','','labGuess');
+    field.placeholder=debug?'Number, None or error':'Whole number';field.maxLength=14;
+    const status=add(view,'p','','labStatus');status.setAttribute('role','status');
+    const go=action(view,'Run Python',()=>{
+     prediction=field.value.trim();
+     if(!/^(?:-?\d+|none|error)$/i.test(prediction)){status.textContent='Enter a number, None or error.';field.focus();return}
+     go.disabled=field.disabled=true;
+     run(lesson,lesson.source,status,data=>{
+      if(data.error){status.textContent=data.error;go.disabled=field.disabled=false;return}
+      demo=data.rows;draw(1)
+     })
+    },'labPredict');
+    field.onkeydown=e=>{if(e.key==='Enter'&&!go.disabled)go.click()};
+    add(view,'small','The first run loads Python. If it is unavailable, check the network or use the visualiser below.','ssNote')
+   }else if(stage==='Investigate'){
+    const got=demo[0].got;
+    const actual=/^-?\d+$/.test(got)?got:got.startsWith('None')?'none':'error';
+    add(work,'h3',actual===prediction.toLowerCase()?'Your prediction matched.':'Compare your prediction with the trace.');
+    add(work,'p','You predicted '+prediction+'. The program produced '+got+'.');
+    add(work,'p',debug?lesson.tip:u.focus,'labHelp');
+    add(work,'p','Step through the first test. “Before” shows the values just before the highlighted statement. A return shows the value passed back.');
+    const b=action(work,debug?'Locate the fault →':'Rebuild the example →',()=>draw(2),'labInvestigated');b.disabled=!reviewed;
+    results(lesson.source,demo,true)
+   }else if(stage==='Reorder'){
+    add(work,'h3','Rebuild the example from memory');
+    add(work,'p','Choose lines in order. Indentation travels with each line.');
+    const lines=lesson.source.split('\n'),pool=add(work,'div',''),placed=add(view,'pre','','labOrder'),msg=add(view,'p','','labFeedback');
+    let ids=[];
+    const undo=button(view,'Undo last line',()=>{ids.pop();update()},'chip labUndo');
+    const start=action(view,'Modify the program →',()=>draw(3),'labOrdered');
+    function update(){
+     placed.textContent=ids.length?ids.map(id=>lines[id]).join('\n'):'Your function will appear here.';
+     pool.replaceChildren();undo.disabled=!ids.length;
+     for(const j of lines.map((_,k)=>(k+2)%lines.length)){
+      if(ids.includes(j))continue;
+      const b=button(pool,lines[j],()=>{ids.push(j);update()},'labBlock');b.dataset.pos=j
+     }
+     const correct=ids.every((id,k)=>lines[id]===lines[k]);
+     start.hidden=ids.length!==lines.length||!correct;
+     msg.textContent=ids.length!==lines.length?'':correct?'The steps match the example.':'Check line '+(ids.findIndex((id,k)=>lines[id]!==lines[k])+1)+'. Undo to that point and try again.'
+    }
+    update()
+   }else if(stage==='Locate'){
+    add(work,'h3','Which line needs to change?');
+    const feedback=add(view,'p','Read the failing example again. '+lesson.tip,'labHelp');
+    const go=action(view,'Repair the code →',()=>draw(3),'labLocated');go.hidden=true;
+    lesson.source.split('\n').forEach((v,k)=>{
+     const b=button(work,(k+1)+'  '+v,()=>{
+      if(k+1!==lesson.line){
+       stats.Diagnosis++;remember();feedback.textContent='Look again. '+lesson.tip;b.disabled=true;return
+      }
+      feedback.textContent='Line '+lesson.line+' · '+lesson.tag+'. Test your repair against all six cases.';
+      go.hidden=false;go.focus()
+     },'labBlock labLine');b.dataset.line=k+1
+    })
+   }else if(stage==='Explain'){
+    add(work,'h3','Why did your repair work?');
+    const answer=add(add(work,'label','Explain the fault and one test that exposed it.'),'textarea','','labExplain');
+    answer.rows=5;answer.maxLength=800;
+    const next=action(work,'Try a new problem →',()=>{stats.fixes++;remember();draw(5)},'labTransfer');next.disabled=true;
+    answer.oninput=()=>next.disabled=!answer.value.trim();
+    add(view,'h3',lesson.tag);add(view,'p',lesson.tip);add(view,'p','Your explanation is for self-review. It is not graded.');
+    button(view,'Save my explanation',()=>saveText('repair-'+c+'-'+(i+1),[lesson.goal,answer.value.trim()]),'chip')
+   }else editor(task,key)
+  }
+  function editor(task,key){
+   const independent=key==='make'||key==='transfer';
+   add(work,'h3',independent?'Write your own solution':key==='bug'?'Repair the function':'Complete the missing expression');
+   add(work,'p',independent?'Replace pass with your code. Try the first case on paper.':key==='bug'?'Change the faulty line and test the boundary cases.':'Replace ___ with a Python expression.');
+   const src=add(add(work,'label','Python editor'),'textarea','','labEditor');
+   src.rows=Math.max(7,task.source.split('\n').length+1);src.spellcheck=false;src.maxLength=1500;src.autocomplete='off';
+   src.setAttribute('autocapitalize','off');src.value=task.source;
+   const controls=row(work),status=add(work,'p','','labStatus'),feedback=add(work,'div','','labCue'),hint=add(work,'p','','labHelp');
+   status.setAttribute('role','status');feedback.setAttribute('role','status');
+   const go=action(controls,'Run 6 tests',execute,'labRun');
+   const tab=button(controls,'Indent',()=>{src.setRangeText('    ',src.selectionStart,src.selectionStart,'end');src.focus();dirty()},'chip labIndent');
+   const ask=button(controls,'Get a hint',()=>{
+    const prompts=[key==='bug'?task.tip:independent?(u.method==='nested'?'What should the smallest input return? How does the next call reduce the problem?':u.method==='loop'?'Trace a zero-iteration case. Which initial value do you need?':'List the operations and their order. Try an input on a boundary.'):u.focus,'Try solve('+task.tests[0][0][0]+'). It should return '+task.tests[0][1]+'. Compare intermediate values on paper.',
+     u.method==='nested'?'Write the stopping branch first. Return the combined result in the other branch.':u.method==='loop'?'Set the initial value before the loop. Check the last visited input. Return after the loop.':'Store each intermediate result. Check the boundary or the order of the updates. Return the final value.'];
+    hint.textContent=prompts[hints++];ask.disabled=hints===prompts.length;stats.hints++;
+    if(key!=='modify')stats['aid'+key]=1;
+    remember()
+   },'chip labHint');
+   const reset=button(controls,'Reset code',()=>{if(confirm('Replace this code with the starter?')){src.value=task.source;dirty()}},'chip labReset');
+   const next=action(work,key==='bug'?'Explain the repair →':key==='modify'?'Write your own →':'Finish →',()=>draw(phase+1),'labPass');next.hidden=true;
+   const help=add(work,'details','','classGroup');add(help,'summary','Python tools and limits');
+   add(help,'p','Write one function of up to 1,500 characters. Use integers, comparisons, conditions, loops, +, −, *, //, %, range, min, max, abs and print. Use four spaces for each indent. Return the result as an integer. No imports, lists, strings or input prompts. Runs stop at 250 trace events or four seconds.'+(c==='h2'?' Keep within 24 active calls.':''));
+   function dirty(){
+    next.hidden=true;ask.disabled=hints>=3;status.textContent='';feedback.textContent='';view.replaceChildren();
+    add(view,'h3','Test bench');add(view,'p','Example · solve('+task.tests[0][0][0]+') should return '+task.tests[0][1]+'.');
+    add(view,'p','Run your code, then select any case to compare the result and inspect values line by line.');
+    add(view,'p','Hint use is recorded separately from automatic test feedback.','ssNote')
+   }
+   src.oninput=dirty;
+   src.onkeydown=e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();if(!go.disabled)go.click()}
+    if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+     e.preventDefault();const line=src.value.slice(0,src.selectionStart).split('\n').pop();
+     src.setRangeText('\n'+line.match(/^ */)[0]+(line.trimEnd().endsWith(':')?'    ':''),src.selectionStart,src.selectionEnd,'end');dirty()
+    }
+   };
+   function execute(){
+    const code=src.value;
+    dirty();
+    if(!code.trim()||code.includes('___')){feedback.textContent='Complete the missing code before running.';return}
+    const lock=b=>{src.readOnly=b;go.disabled=reset.disabled=tab.disabled=b;ask.disabled=b||hints>=3};
+    lock(true);
+    run(task,code,status,({error,rows})=>{
+     lock(false);
+     if(error?.includes('could not load')){status.textContent=error;return}
+     stats.runs++;
+     const failed=rows?.find(r=>!r.pass);
+     const wrongMethod=!error&&!failed&&u.method&&!rows.some(r=>r[u.method]);
+     if(rows)results(code,rows);
+     status.textContent=error?'Check the code.':rows.filter(r=>r.pass).length+' / 6 tests passed'+(wrongMethod?' · Method still to check.':'.');
+     if(error||failed||wrongMethod){
+      const text=error||failed?.got||'';
+      const [kind,tip]=wrongMethod?['Method',method]:diagnosis(text,failed&&[0,1,9,10,11,12].includes(task.tests[rows.indexOf(failed)][0][0])&&i===2&&c==='g3'?'Boundary':'Wrong result');
+      stats[kind]++;
+      feedback.textContent=(error?error+' ':'')+kind+' · '+(kind==='Wrong result'&&key==='bug'?task.tip:tip)+(stats[kind]>1?' This pattern has appeared '+stats[kind]+' times in this lesson. Trace a smaller input before editing.':'');
+      if(failed){
+       const distance=r=>Math.abs(task.tests[rows.indexOf(r)][0][0]-task.tests[rows.indexOf(failed)][0][0]);
+       const near=rows.filter(r=>r.pass).sort((a,b)=>distance(a)-distance(b))[0];
+       const last=failed.trace.at(-1);
+       if(last&&kind!=='Wrong result')add(feedback,'p','Last recorded step · Line '+last[0]+(c==='h2'?' · Frame '+last[2]:''));
+       if(near)add(feedback,'p','Compare '+failed.name+' with the passing case '+near.name+'. Which step behaves differently?');
+       if(!near&&kind==='Wrong result')add(feedback,'p','Start with '+failed.name+'. Work out how to obtain '+failed.expected+' instead of '+failed.got+'.')
+      }
+      if(error){view.replaceChildren();displayCode(view,code,Number(error.match(/^Line (\d+)/)?.[1]))}
+     }else{
+      if(key!=='modify'){
+       stats[key]=Math.max(stats[key],stats['aid'+key]?1:2);
+       stats['aid'+key]=0;
+       status.textContent+=hints?' You used hints on this attempt.':'';
+      }
+      next.hidden=false;ask.disabled=true;next.focus()
+     }
+     remember()
+    })
+   }
+   dirty()
+  }
+  remember();draw(0)
+ }
+ return {route,clear,stop,diagnosis,history}
+})();
+
 function ssHome(course){
  const lessons=ssUnits[course],progress=ssProgress(course),done=resting?0:progress.done;
  const count=lessons.filter((_,i)=>done&(1<<i)).length;
@@ -5799,6 +6149,8 @@ function ssHome(course){
  add(intro,'span',course==='g3'?'No coding experience needed. Start by putting instructions in order.':'Use functions, lists and loops first. Then learn how a function calls itself.');
  readiness.menu(p,course);
  const study=add(p,'div','','nodeButtons');
+ button(study,'Python Coding Workshop',()=>pythonLab.route('workshop',course,resting?0:progress.lesson),'chip labOpen');
+ button(study,'Debugging Coach',()=>pythonLab.route('debug',course,resting?0:progress.lesson),'chip labCoach');
  button(study,'Interactive Python Visualiser',()=>visualise(course,resting?0:progress.lesson),'chip pvLaunch');
  button(study,'Student Catch-Up Mode',()=>catchUp.menu(course),'chip cuOpen');
  button(study,'My confidence',()=>reflection.history(course),'chip cfHistory');
@@ -5869,7 +6221,13 @@ function ssLesson(course,index,step=0){
  const card=add(p,'div','','classGoal');
  add(card,'small',!step?'3 MIN · START HERE':step===4?'3 MIN · WORK ALONE':'9 MIN · CHECK '+step+' OF 3');
  add(card,'b',goal);
- if(step>0&&step<4){readiness.practice(p,course,index,step);traceLink(p,course,index)}
+ if(step>0&&step<4){
+  readiness.practice(p,course,index,step);traceLink(p,course,index);
+  const tools=add(p,'div','','nodeButtons');
+  for(const [k,label] of [['workshop','Code it'],['debug','Debug it']]){
+   const a=add(tools,'a',label+' ↗','pvOpen');a.href='./#'+k+'/'+course+'/'+(index+1);a.target='_blank';a.rel='noopener'
+  }
+ }
  if(!step){
   add(p,'p','Make a prediction before checking. In pairs, explain your choice and swap roles after each check.');
   if(!index)add(p,'p',course==='h2'?'A recursive function calls itself on a smaller problem. The base case gives an immediate result.':'A sequence is a list of instructions carried out in order. Think about what each step needs.')
@@ -6834,6 +7192,8 @@ const continuity=(()=>{
 })();
 
 function openRoute(){
+ const lab=/^#(workshop|debug)(?:\/(g3|h2)(?:\/([1-6]))?)?$/.exec(location.hash);
+ if(lab)return pythonLab.route(lab[1],lab[2]||'g3',Number(lab[3]||1)-1);
  const recovery=/^#catch-up(?:\/(g3|h2)(?:\/([1-6]))?)?$/.exec(location.hash);
  if(recovery)return recovery[2]?catchUp.open(recovery[1],+recovery[2]-1):catchUp.menu(recovery[1]);
  const traceRoute=/^#visualise(?:\/(g3|h2)(?:\/([1-6])(?:\/(show))?)?)?$/.exec(location.hash);

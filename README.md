@@ -20,6 +20,23 @@ The dashboard checks for updates every 30 seconds while visible. Click a realm t
 
 **Stop sharing and leave** removes the class record across devices. Disconnecting a browser leaves the membership in place. Closing the class removes all summaries and the teacher sign-in. A student whose class has closed can leave it before joining another. Existing teacher exports stay on the device that downloaded them.
 
+### Interactive Python Coding Workshop and Intelligent Debugging Coach
+
+| Pathway | Workshop | Coach |
+|---|---|---|
+| Sec 3 G3 | [Sequence](https://computing.sg/world/#workshop/g3/1) | [Using the updated value](https://computing.sg/world/#debug/g3/1) |
+| JC H2 | [Base cases](https://computing.sg/world/#workshop/h2/1) | [Repair a base case](https://computing.sg/world/#debug/h2/1) |
+
+**Prepare.** Select the pathway and lesson in Teacher Today or Teacher Starter Mode. Expand **Python Coding Workshop & Debugging Coach** to share the appropriate link. Links also appear in the lesson planner. Students can begin through Student Starter Mode. Use a connected browser and check Python in Classroom Readiness before teaching. Give independent trial assessments before practice.
+
+**Workshop.** Predict the first result, run the example, and step through the trace. “Before” shows variables immediately before the highlighted statement. “Return” shows a result leaving a call. Reorder the lines, modify an incomplete function and write a new solution. Test each function on six inputs. Choose a failing input to inspect its trace.
+
+**Coach.** Predict what the faulty program actually does. Investigate a failing input, locate the line, repair it and test again. Explain the cause and a revealing test in your own words. Solve a different problem to check transfer. Try without hints first. A prediction is a prompt for thinking, not a graded answer.
+
+The browser runs one restricted Python function named `solve(n)` with a non-negative integer input. Use whole numbers, variables, comparisons, arithmetic, conditions, loops and the supported calls listed in the editor. H2 includes recursive calls. G3 uses direct steps and loops. The worker limits trace length, active calls and runtime. Test results check examples and broad method use. Ask learners to justify the method and predict another case.
+
+**Review.** Open **My practice** for each lesson to see repeated difficulties, hints, repairs, explanations and transfer. “Without hints” refers to the optional hint button. Test feedback and guided prompts are available to everyone. Learners can save a summary or their explanation to share privately. The browser saves counts and best outcomes locally. Code and written explanations stay on screen until navigation. Clear memory on a shared device. Lumi's resting mode skips saved practice. No class, trial, warning or mastery records are changed.
+
 ### Teacher Today and Student Catch-Up Mode
 
 | Course | Teacher Today with sample seats | Student Catch-Up Mode |
