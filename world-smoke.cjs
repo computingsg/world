@@ -2034,6 +2034,16 @@ async function studioJourney(browser,link,width){
    assert.match(await p.textContent('#ipNote'),/Private teacher cue/);
    assert(!(await p.textContent('#lpSlide')).includes('Private teacher cue'));
    const time=await p.textContent('#lpSlide time');assert(time.includes(String(plan.times[0]+plan.times[1]).padStart(2,'0')+':'));
+   await p.click('#mcAsk');assert(await p.evaluate(()=>document.querySelector('#ipNote').textContent.includes(mcItem(document.querySelector('#lpCourse').value,3,1).prompt)));
+   await p.click('#lpNext');await p.click('#lpStep');
+   assert((await p.textContent('#ipNote')).includes(await p.textContent('#lpSlide .trace')));
+   await p.click('#lpClose');
+   await p.goto(link+'#planner/'+c+'/1');await p.waitForSelector('#ipGenerate');
+   await p.selectOption('#ipUnit','3');assert.equal(await p.locator('.ipPrompt').first().inputValue(),'Private teacher cue');
+   await p.click('#ipLaunch');await p.fill('#lpSize','1');assert.match(await p.textContent('#ipNote'),/Work individually/);
+   await p.click('#lpCreate');for(let j=0;j<3;j++)await p.click('#lpNext');
+   assert.match(await p.textContent('#lpSlide'),/Work independently/);
+   assert(!/7 pairs/.test(await p.textContent('#ipNote')));
    await p.click('#lpClose');
    await p.goto(link+'#research/'+c);await p.waitForSelector('#rsCreate');
    assert.equal(await p.inputValue('#studioCourse'),c);

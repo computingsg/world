@@ -5749,8 +5749,13 @@ function mcFeedback(c,i,votes){
  if(e.status==='Correct on latest check')return 'Your latest answer is correct. Explain what changed, then test a new example.';
  return e.rule?e.rule[1]:'Your answers suggest different difficulties. Trace one example slowly and explain each step.'
 }
-const launchpad=(()=>{
-const examples={
+function groupInstruction(n){
+ if(n===1)return 'Work individually and explain aloud.';
+ const pairs=Math.floor(n/2)-(n%2);
+ const label=pairs?pairs+(pairs===1?' pair':' pairs'):'';
+ return (n%2?(label?label+' and one trio':'One trio'):label)+'. Swap driver and navigator.'+(n%2?' The third learner checks each step.':'')
+}
+const lessonExamples={
  g3:[
  ['A ticket costs $4.','Read price → 4','Double → 8','Display → $8'],
  ['Start with 8.','Subtract 3 → 5','Double the current value → 10'],
@@ -5767,6 +5772,8 @@ const examples={
  ['Replace three additions of 2.','total = 0','for _ in range(3):\n    total += 2','total moves through 0 → 2 → 4 → 6.'],
  ['Sum 1 to 3. Let s(0) = 0.','s(3) = 3 + s(2)','= 3 + 2 + s(1)','= 3 + 2 + 1 + 0 = 6']
  ]};
+const launchpad=(()=>{
+const examples=lessonExamples;
 const phaseName=['Join','Predict','Discuss','Practise','Explain','Review'];
 const actions=['Start prediction','Close vote & reveal','Start practice','Ask exit question','Reveal example','Finish lesson'];
 const letters='ABC';
@@ -6111,8 +6118,18 @@ function planGuide(phase){
  if(!planned)return;
  const x=planned,steps=['Retrieve','Predict','Model','Practise together','Try independently','Exit ticket'];
  const parts=phase===0?[0,1,2,3,4,5]:phase===1?[0,1]:phase===2?[2]:phase===3?[3,4]:phase===4?[5]:[];
- set('ipNote',[x.goal,...parts.map(j=>steps[j]+' · '+x.times[j]+' min\n'+x.activity[j]),phase===5?x.revision:x.moves,x.fallback].join('\n\n'))
+ const prompts=x.activity.slice(),n=live?.n||Number($('lpSize').value);
+ if(n!==x.n&&Number.isInteger(n)&&n>0){
+  const old=groupInstruction(x.n);
+  prompts[3]=groupInstruction(n)+'\n'+(prompts[3].startsWith(old)?prompts[3].slice(old.length).trim():'Check edited grouping notes for this new size.\n'+prompts[3])
+ }
+ if(live?.round&&phase===1){
+  const u=live.unit;
+  prompts[1]='Question '+(live.round+1)+' · '+u[3]+'\n'+u[4].map((v,k)=>'ABC'[k]+' · '+v).join('   ')+'\nListen for · '+u[6]
+ }
+ set('ipNote',[x.goal,...parts.map(j=>steps[j]+' · '+x.times[j]+' min\n'+prompts[j]),phase===5?x.revision:x.moves,x.fallback].join('\n\n'))
 }
+$('lpSize').addEventListener('input',()=>{if(!live)planGuide(0)});
 function localSetup(c='g3',i=0){
  if(live||busy||session)return;
  show('lp',true);document.body.classList.add('lpOpen');show('rhSetup',false);
@@ -6164,10 +6181,10 @@ function localControls(l){
  if(!l.local)return;
  set('lpTitle','Lesson Continuity Mode');
  set('lcDirections',[
-  'Choose a seat partner. Ask for A, B or C by hand. Advance when everyone can see the question.',
+  'Ask for A, B or C by hand. Advance when everyone can see the question.',
   'Use one count per learner. Ask a fresh question to start a new tally. The projector shows counts only when you choose Show votes and at least three respond.',
   'Ask a learner to justify the answer. Use Next worked step to trace an example.',
-  'Read the trace aloud. Pause before the final line. Partners take turns predicting and checking.',
+  'Read the trace aloud. Pause before the final line. '+groupInstruction(l.n),
   'Collect an individual explanation on paper. Reveal the example only after everyone has tried.',
   'Compare the answers. Note one idea to revisit in the next lesson.'
  ][l.phase]);
@@ -6357,7 +6374,7 @@ function board(root,l,r){
    if(l.step)make('p',l.example.slice(0,l.step).join('   →   '),'option trace')
   }
  }else if(l.phase===3){
-  make('h2','Work in pairs');make('p','Open guided practice. Swap driver and navigator after each check. Try again independently after a hint.');
+  make('h2',l.n===1?'Work independently':'Guided practice');make('p',groupInstruction(l.n)+' Open guided practice. Try again independently after a hint.');
   if(l.local)make('div',l.example.join('\n'),'work');
   else make('div',r.done+' finished · '+r.started+' started','work')
  }else{
@@ -6384,7 +6401,7 @@ function draw(){
   const common=wrong.indexOf(Math.max(...wrong));
   el(advice,'p',r.votes<3||r.votes<l.n/2?'Wait for more responses or check verbally.':r.miss.length*2>=r.votes?'Pause and reteach. '+l.unit[6]:r.miss.length?'Check understanding with the seats below before proceeding.':'Proceed if the class can explain why.');
   if(r.miss.length)el(advice,'p','Most frequent incorrect choice · '+letters[common]+' — '+l.unit[4][common]+'. Check seats '+r.miss.join(', ')+'.');
-  if(l.phase>=3)el(advice,'p','Ask a pair to trace the next step. '+l.unit[6])
+  if(l.phase>=3)el(advice,'p','Ask for a trace of the next step. '+l.unit[6])
  }else el(advice,'p','Check numbers and connections. Start when the class is ready.');
  const seats=$('lpSeats');seats.replaceChildren();
  for(const [id,label,warn] of r.seats)el(seats,'span','Seat '+id+' · '+label,warn?'lpWarn':'');
@@ -6477,7 +6494,7 @@ return {reset,cleanup,report,open,localSetup,fromPlan}
 // Private teaching workspaces. Drafts are deliberately scoped to this teacher tab.
 const studio=(()=>{
  const {fileOut,kitCSV,kitTable,validBook,recordTotal}=clearTeachingTools;
- const plans={},studies={},names=['World','Comparison'],work=$('studioWork');
+ const edits=new WeakSet(),plans={},studies={},names=['World','Comparison'],work=$('studioWork');
  let mode='',course='',version=0;
  const num=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
  const opt=(p,id,title,values,selected=0)=>{
@@ -6562,21 +6579,21 @@ const studio=(()=>{
  }
  function generate(c,i,n,minutes,p,goal){
   const u=ssUnits[c][i],prior=ssUnits[c][i-1],e=context(c,i),profile=p||e.profile;
-  const [needs,steps,extra]=rdLessons[c][i],skills=rdSkills[c],q=mcItem(c,i,1);
-  const group=n===1?'Work individually and explain aloud.':Math.floor(n/2)-(n%2)+' pairs'+(n%2?' and one trio':'')+'. Swap driver and navigator. '+(n%2?'The third learner checks each step.':'');
+  const [needs,,extra]=rdLessons[c][i],steps=lessonExamples[c][i],skills=rdSkills[c],q=mcItem(c,i,1);
+  const group=groupInstruction(n);
   const first=prior?prior[3]:skills[needs[0]][1][0];
   const review=prior?prior[6]:skills[needs[0]][1][1][skills[needs[0]][1][2]];
   const activity=[
    'Recall without notes. '+first+'\nListen for · '+review,
    u[3]+'\n'+u[4].map((v,k)=>'ABC'[k]+' · '+v).join('   ')+'\nAsk for confidence before revealing. '+u[6],
    ['','Reveal one step at a time. Ask learners to explain each change.','Pause before the last step. Compare two possible outcomes.','Ask learners to lead the trace, then test a boundary input.'][profile]+'\n'+steps.join('\n'),
-   group.trim()+'\n'+['','Walk through the supported example before the common checks.','Offer worked steps or extension privately. Use the same three common checks.','Complete the common checks and justify a new input to a partner.'][profile]+'\nCheck · '+q.prompt+' '+q.choices.join(' / ')+'\nListen for · '+q.why,
+   group.trim()+'\n'+['','Walk through the supported example before the common checks.','Offer worked steps or extension privately. Use the same three common checks.','Complete the common checks and justify a new input aloud.'][profile]+'\nCheck · '+q.prompt+' '+q.choices.join(' / ')+'\nListen for · '+q.why,
    (profile===1?'Trace this smaller example first. '+skills[needs[0]][3]+'\n':'')+extra[0]+' '+extra[1].join(' / ')+'\nTeacher key · '+extra[3],
    u[7]+'\nCollect explanations before revealing. '+u[8]
   ];
   return {type:'CW-plan-1',course:c,i,n,minutes,p,profile,goal,activity,times:allocate(minutes,profile),
    moves:mcBank[c][i][0].filter(Boolean).map(v=>v.join(' → ')).join('\n'),
-   fallback:'If devices fail, project the saved example or draw each step on paper. Tally A, B and C by hand. If time is short, reduce paired practice and keep the exit ticket.',
+   fallback:'If devices fail, project the saved example or draw each step on paper. Tally A, B and C by hand. If time is short, reduce guided practice and keep the exit ticket.',
    revision:'At the next lesson, repeat the idea with a changed input. Ask learners to explain one change. Check My revision for due practice. In a trial, give the independent assessment first.'}
  }
  function validPlan(x,c){
@@ -6585,26 +6602,26 @@ const studio=(()=>{
    [x.goal,x.moves,x.fallback,x.revision].every(note)&&Array.isArray(x.activity)&&x.activity.length===6&&x.activity.every(note)&&Array.isArray(x.times)&&x.times.length===6&&x.times.every(v=>num(v,1,120))&&sum(x.times,v=>v)===x.minutes
  }
  function planner(c,unit){
-  const old=plans[c],i=unit??old?.i??0,init=old?.i===i?old:generate(c,i,session?.st?.trials[c]?.sizes[0]||20,50,0,ssUnits[c][i][2]);
+  const drafts=plans[c]??={},i=unit??drafts.last??0,init=drafts[i]??generate(c,i,session?.st?.trials[c]?.sizes[0]||20,50,0,ssUnits[c][i][2]);
   const form=el(work,'section','','panel'),r=el(form,'div','','row');
   const topic=opt(r,'ipUnit','Lesson',ssUnits[c].map((u,j)=>(j+1)+' · '+u[0]),i);
   const duration=number(r,'ipLength','Minutes',init.minutes,15,120),size=number(r,'ipSize','Class size',init.n,1,9999);
   const group=opt(r,'ipProfile','Class profile',profiles,init.p);
   const evidence=el(form,'p',context(c,i).info,'studioNote');
-  const objective=area(form,'Learning objective',init.goal,()=>{if(+topic.value===plan.i)plan.goal=objective.value;validate()});objective.id='ipGoal';
+  const objective=area(form,'Learning objective',init.goal,()=>{if(+topic.value===plan.i){edits.add(plan);plan.goal=objective.value}validate()});objective.id='ipGoal';
   const buttons=el(form,'div','','row');
   action(buttons,'ipGenerate','Generate plan',()=>{
    if(!num(+duration.value,15,120)||!num(+size.value,1,9999)||!objective.value.trim())return notify('Choose 15–120 whole minutes, 1–9,999 students and an objective.');
-   if(edited&&!confirm('Replace your edited teaching notes and timings with a new plan?'))return;
+   if(edits.has(drafts[+topic.value])&&!confirm('Replace your edited teaching notes and timings with a new plan?'))return;
    paint(generate(c,+topic.value,+size.value,+duration.value,+group.value,objective.value.trim()))
   },true);
   file(buttons,'ipImport','Open saved plan',x=>{
    if(!validPlan(x,c))throw Error();
-   if(edited&&!confirm('Replace your current edited plan?'))return;
-   paint(x)
+   if(edits.has(drafts[x.i])&&!confirm('Replace your current edited plan?'))return;
+   edits.add(x);paint(x)
   });
   const result=el(work,'section','','panel');
-  let plan,edited=false;
+  let plan;
   function validate(){
    const total=sum(plan.times,v=>v),diff=plan.minutes-total;
    const stale=+topic.value!==plan.i||+duration.value!==plan.minutes||+group.value!==plan.p||+size.value!==plan.n;
@@ -6619,11 +6636,12 @@ const studio=(()=>{
    return valid
   }
   topic.onchange=()=>{
-   objective.value=+topic.value===plan.i?plan.goal:ssUnits[c][+topic.value][2];evidence.textContent=context(c,+topic.value).info;validate()
+   if(drafts[+topic.value])return paint(drafts[+topic.value]);
+   objective.value=ssUnits[c][+topic.value][2];evidence.textContent=context(c,+topic.value).info;validate()
   };
   size.oninput=duration.oninput=group.onchange=validate;
   function paint(x){
-   plan=plans[c]=x;edited=false;result.replaceChildren();$('studioInfo').textContent='';
+   plan=drafts[x.i]=x;drafts.last=x.i;result.replaceChildren();$('studioInfo').textContent='';
    topic.value=x.i;duration.value=x.minutes;size.value=x.n;group.value=x.p;objective.value=x.goal;evidence.textContent=context(c,x.i).info;
    el(result,'div',profiles[x.profile]+' · '+x.n+' learners','kicker');
    el(result,'h2',ssUnits[c][x.i][0]);
@@ -6646,11 +6664,11 @@ const studio=(()=>{
     const box=el(result,'div','','ipBlock'),cell=el(box,'div');
     el(cell,'strong').id='ipWhen'+j;
     const m=number(cell,'ipMin'+j,'Minutes',x.times[j],1,120);
-    m.oninput=()=>{edited=true;x.times[j]=+m.value;validate()};
-    area(box,(j+1)+' · '+title,x.activity[j],v=>{x.activity[j]=v;edited=true;validate()},'ipPrompt')
+    m.oninput=()=>{edits.add(plan);x.times[j]=+m.value;validate()};
+    area(box,(j+1)+' · '+title,x.activity[j],v=>{x.activity[j]=v;edits.add(plan);validate()},'ipPrompt')
    });
    for(const [key,title] of [['moves','Likely misconceptions and teaching moves'],['fallback','Contingency'],['revision','After the lesson']])
-    area(result,title,x[key],v=>{x[key]=v;edited=true;validate()});
+    area(result,title,x[key],v=>{x[key]=v;edits.add(plan);validate()});
    validate()
   }
   paint(init)
